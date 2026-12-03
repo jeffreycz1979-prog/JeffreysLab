@@ -283,6 +283,22 @@
   const ready = () => (st.ready ? Promise.resolve() : new Promise((r) => addEventListener('island-ready', r, { once: true })));
   ready().then(async () => {
     auth = (await db.get('auth')) || null;
+    // 舊登入小卡：測試島用 QR 代碼登入後轉過來（#login=，2026/12/03）；讀完馬上從網址拿掉
+    const lm = location.hash.match(/(?:^#|&)login=([^&]+)/);
+    if (lm) {
+      let sh = null; try { sh = JSON.parse(decodeURIComponent(lm[1])); } catch (e) {}
+      history.replaceState(null, '', location.pathname + location.search);
+      if (sh && sh.t) {
+        if (auth && auth.sid !== sh.s) toast('這支手機已經登入 ' + auth.sid + '，要換帳號請先到「我的」登出');
+        else if (auth) toast('已經登入了');
+        else {
+          auth = { token: sh.t, sid: sh.s, nick: sh.n || '', cls: sh.c || '', syncedAt: 0, syncedPts: null };
+          await saveAuth(); render();
+          try { await afterAuth(); } catch (e) { toast('登入失敗：' + e.message); }
+        }
+        return;
+      }
+    }
     // 老師從別的島搭船過來：網址 #isl= 帶著老師的登入（只有老師帳號會帶；讀完馬上從網址拿掉）
     let hand = null;
     const hm = location.hash.match(/(?:^#|&)isl=([^&]+)/);

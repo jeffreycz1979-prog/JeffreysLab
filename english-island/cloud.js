@@ -13,6 +13,46 @@
   const MOCK = qs.get('api') === 'mock';
   const ON = !!ISLAND_API || MOCK;
   window.cloud = { on: ON, mock: MOCK };
+
+  // ── 舊登入小卡轉送（2026/12/03）──
+  // 11 月印的小卡 QR 全部指向測試島（english-island/?k=代碼），測試島沒有雲端帳號 → 孩子掃了登不進去。
+  // 看到 ?k= 就先用代碼向後台登入、查出班級，再帶著登入狀態轉到自己班的島（#login=，各島 cloud.js 接手）
+  const CARD_API = 'https://script.google.com/macros/s/AKfycbxmJlWTArNJDbuGzpUm0OC3wxqx6FS1aGNonU4RMFyKbEeY31SOQxPhc323PEiZS8DgQA/exec';
+  const cardIsland = (cls) => {   // 名冊班級 → 島的資料夾（同 名冊.gs 的 ISL_cardUrl_）
+    const c = String(cls || '').toUpperCase();
+    if (/THC6$/.test(c)) return 'thc6/';
+    if (c === 'THP5' || c === 'THP05') return 'thp5/';
+    if (c === 'THP11') return 'vocab-thp11/';
+    if (/^IA\d$/.test(c)) return 'ia-core/';
+    return '';
+  };
+  const cardCode = qs.get('k');
+  if (cardCode && !MOCK) {
+    history.replaceState(null, '', location.pathname);   // 代碼只能用一次：先從網址拿掉，重新整理不會再送
+    const root = location.pathname.replace(/english-island\/.*$/, '');   // /JeffreysLab/
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0a0a14;color:#fff;font:16px/1.6 "Noto Sans TC",sans-serif;padding:24px;text-align:center';
+    box.innerHTML = '<div><div style="font-size:48px">⛵</div><b style="font-size:20px">正在帶你回到自己的島…</b><p style="color:#9aa">登入中，請稍等幾秒</p></div>';
+    document.body.appendChild(box);
+    (async () => {
+      try {
+        const r = await fetch(CARD_API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'login', token: '', params: { code: cardCode } }) });
+        const j = await r.json();
+        if (!j || !j.ok) throw new Error((j && j.error) || '後台沒有回應');
+        const d = j.data || {}, path = cardIsland(d.cls);
+        if (!path) throw new Error('找不到「' + d.cls + '」的島，請跟 Jeffrey 老師說');
+        const hand = { t: d.token, s: d.sid, n: d.nick || '', c: d.cls || '' };
+        location.replace(root + path + '#login=' + encodeURIComponent(JSON.stringify(hand)));
+      } catch (e) {
+        const link = (p, t) => `<a href="${root + p}" style="display:block;margin:8px 0;padding:12px;border-radius:14px;background:#1a3a1a;color:#CCFF00;text-decoration:none;font-weight:800">${t}</a>`;
+        box.innerHTML = `<div style="max-width:360px"><div style="font-size:42px">🎫</div><b style="font-size:19px">QR 登入沒有成功</b>
+          <p style="color:#ffc9c0;font-size:14px">${String(e.message).replace(/[<>&]/g, '')}</p>
+          <p style="font-size:14px">小卡上的 QR 只能用一次。請點你的班級，進島後到<b>「我的 → ☁️ 雲端帳號」</b>輸入小卡上的學號和 4 位數密碼：</p>
+          ${link('thp5/', 'THP5 島')}${link('thc6/', 'THC6 島')}${link('vocab-thp11/', 'THP11 島')}</div>`;
+      }
+    })();
+    return;
+  }
   if (!ON) return;
 
   let auth = null;        // {token, sid, nick, cls, syncedAt, syncedPts, print}
