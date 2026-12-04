@@ -1166,7 +1166,7 @@ function rowsToWords(rows) {
   }));
 }
 // 單元開放：Sheet 有「開放」欄就照它（填 N 的字不開放）；沒有這欄就只開放 DEFAULT_OPEN
-const DEFAULT_OPEN = ['U1', 'U2', 'U3', 'U4', 'U5', 'U6'];
+const DEFAULT_OPEN = ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9'];
 function setWords(words) {
   const useCol = words.some((w) => w.openCol);
   const isOpen = (w) => (useCol ? w.open !== false : DEFAULT_OPEN.includes(w.unit));
@@ -4059,6 +4059,9 @@ document.addEventListener('keydown', (e) => {
 <script src="games/shoot.js?v=0.9.2"></script>
 <script src="games/dino.js?v=0.8.3"></script>
 <script src="games/horde.js?v=0.5.2"></script>
+<script src="games/orbs.js?v=0.6"></script>
+<script src="games/slice.js?v=0.3"></script>
+<script src="games/beat.js?v=0.2"></script>
 <script src="cloud.js?v=14"></script>
 <script src="msg.js?v=8"></script>
 <script src="grant.js?v=1"></script>
