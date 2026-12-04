@@ -71,7 +71,7 @@
   // 後台進度已改成「學號@島」各一列（2026/11/03）→ 一個老師帳號三座島共用，鑰匙圈只記一把 teacher
   const ringSet = (a) => { try { const r = ring(); if (a && a.cls === '老師') r.teacher = { token: a.token, sid: a.sid, nick: a.nick, cls: a.cls }; else if (!a) delete r.teacher; localStorage.setItem(KEYRING, JSON.stringify(r)); } catch (e) {} };
   const saveAuth = () => { ringSet(auth); return db.set('auth', auth); };
-  async function dropAuth() { auth = null; ringSet(null); await db.del('auth'); render(); }
+  async function dropAuth() { auth = null; lwDone = ''; ringSet(null); await db.del('auth'); render(); }
 
   // ── 備份 ──
   let lastPack = '';
@@ -209,19 +209,59 @@
     nagBar();
   }
 
+  // ── 每週登入禮（Jeffrey 2026/12/04）：用帳號登入、這週第一次成功備份 → +100（帳本 login:週一日期，每座島各算）──
+  // 先備份一次確認帳號有效（token 失效會被登出、拿不到），週別用後台回傳的時間算，改手機時間沒用
+  const LOGIN_PTS = 100;
+  const loginWeekKey = (t) => 'login:' + weekOf(keyOf(t ? new Date(t) : new Date()));
+  const loginClaimed = (k) => st.ledger.bonus.some((b) => b.k === (k || loginWeekKey()));
+  let lwBusy = false, lwDone = '';   // lwDone：這支手機這週已確認過（手機時間和後台不同週時，避免一直重複備份）
+  const weekDone = () => loginClaimed() || lwDone === loginWeekKey();
+  async function loginWeekly() {
+    if (!auth || !st.profile || st.meta.movedOut || pending || lwBusy || weekDone()) return;
+    lwBusy = true;
+    try {
+      if (!(await push(true)) || !auth || pending) return;
+      const k = loginWeekKey(auth.syncedAt);
+      lwDone = loginWeekKey();
+      if (loginClaimed(k)) { nagBar(); return; }
+      st.ledger.bonus.push({ t: Date.now(), k, p: LOGIN_PTS }); await saveLedger();
+      renderHeader(true); nagBar();
+      if (typeof confetti === 'function') confetti(60);
+      toast(`🔑 本週登入禮 +${LOGIN_PTS} ⭐`);
+    } catch (e) {} finally { lwBusy = false; }
+  }
+  setInterval(loginWeekly, 5 * 60000);   // App 一直開著跨到下一週也領得到
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loginWeekly(); });
+
   // ── 還沒登入的提醒（Jeffrey 2026/11/02：學生沒登入就直接玩，不知道去哪登入）──
   // 首頁地圖上方一條紅色提醒（登入前一直在）＋每天第一次打開跳一次教學
   const NAG_KEY = 'island-login-nag';
   function nagBar() {
     let bar = $('loginNag');
     const need = !auth && st.profile;
+    weekBar();
     if (!need) { if (bar) bar.remove(); return; }
     if (!bar) {
       const home = $('v-home'), card = home && home.querySelector('.island-card'); if (!card) return;
       bar = document.createElement('button'); bar.id = 'loginNag'; bar.className = 'login-nag'; bar.dataset.act = 'cloudguide';
       card.parentNode.insertBefore(bar, card);
     }
-    bar.innerHTML = `<span>⚠️</span><div><b>你還沒登入！</b><small>進度沒有備份，換手機或刪掉 App 就會不見</small></div><i>怎麼登入 ›</i>`;
+    bar.innerHTML = `<span>⚠️</span><div><b>你還沒登入！</b><small>登入後<b style="display:inline;color:#CCFF00">每週送 ${LOGIN_PTS} ⭐</b>，進度也會備份到雲端</small></div><i>怎麼登入 ›</i>`;
+  }
+  function weekBar() {   // 已登入：首頁顯示這週的登入禮領了沒
+    let bar = $('loginWeek');
+    if (!auth || !st.profile) { if (bar) bar.remove(); return; }
+    const got = weekDone();
+    if (!got) setTimeout(loginWeekly, 0);
+    if (!bar) {
+      const home = $('v-home'), card = home && home.querySelector('.island-card'); if (!card) return;
+      bar = document.createElement('div'); bar.id = 'loginWeek'; bar.className = 'login-week';
+      card.parentNode.insertBefore(bar, card);
+    }
+    bar.classList.toggle('got', got);
+    bar.innerHTML = got
+      ? `<span>🔑</span><div><b>本週登入禮 +${LOGIN_PTS} ⭐ 已領取</b><small>每週一重新計算，下週記得再打開英文島</small></div><i>✅</i>`
+      : `<span>🔑</span><div><b>本週登入禮 +${LOGIN_PTS} ⭐</b><small>正在確認帳號，馬上送到…</small></div><i>⏳</i>`;
   }
   function loginGuide() {
     const app = typeof isStandalone === 'function' && isStandalone();
@@ -252,6 +292,10 @@
       .login-nag>span{font-size:22px}.login-nag>div{flex:1;min-width:0}.login-nag b{display:block;font-size:15px}.login-nag small{display:block;font-size:12px;color:#ffc9c0}
       .login-nag i{font-style:normal;font-weight:800;font-size:13px;background:#FF6B57;color:#1a0a08;border-radius:10px;padding:6px 10px;white-space:nowrap}
       @keyframes lgPulse{50%{box-shadow:0 0 0 4px rgba(255,107,87,.25)}}
+      .login-week{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 12px;border-radius:16px;border:2px solid #CCFF00;background:#1a3a1a;color:#fff}
+      .login-week.got{border-color:#4ECDC4;background:rgba(78,205,196,.10)}
+      .login-week>span{font-size:20px}.login-week>div{flex:1;min-width:0}.login-week b{display:block;font-size:14px}.login-week small{display:block;font-size:12px;color:var(--muted)}
+      .login-week i{font-style:normal;font-size:18px}
       .lg-steps{display:flex;flex-direction:column;gap:8px;margin:12px 0}
       .lg-step{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.5}
       .lg-step>b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--lime);color:#10140a;display:grid;place-items:center;font-family:Syne,sans-serif}
