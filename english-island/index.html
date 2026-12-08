@@ -170,6 +170,9 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .avwallet b{font-family:'Syne',sans-serif;color:var(--lime);font-size:16px}
 .avopt small{font-weight:800;color:#1a3a1a}
 .avopt small.short{color:#8a5a00}
+.avopt small.sale{color:#C62828}.avopt small.sale s{color:#8a8a8a;font-weight:600}
+.tip.xmas{display:block;width:100%;text-align:left;color:inherit;font:inherit;border:2px solid #E53935;background:linear-gradient(135deg,#3a1418,#1b2236);cursor:pointer}
+.tip.xmas b{color:#FFD84D}.tip.xmas s{color:var(--muted)}
 .avfoot{position:sticky;bottom:calc(-18px - var(--safe-b));margin:14px -18px calc(-18px - var(--safe-b));padding:12px 18px calc(14px + var(--safe-b));background:var(--bg);border-top:1px solid var(--line);z-index:2}
 .avbuy{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:#1f2a12;border:2px solid var(--lime)}
 .avbuy > div{flex:1;min-width:0;font-size:14px}
@@ -1692,6 +1695,12 @@ function renderInstallTip() {   // 用瀏覽器開啟時的警告；按 ✕ 只�
     ⚠️ <b>你現在是用瀏覽器開啟</b><br>這裡的積分<b>不會</b>出現在主畫面 App${ios ? '，而且 7 天沒開可能被 Safari 清除' : ''}。<br>
     請加到主畫面：${ios ? 'Safari 下方按 <b>分享</b> ⬆️ → <b>加入主畫面</b>' : '右上角 <b>⋮</b> → <b>加到主畫面</b>'}<br>
     已經在這裡練了積分？到「我的 → 產生轉移碼」搬過去。</div>`;
+  $('installTip').innerHTML += xmasTipHTML();
+}
+function xmasTipHTML() {   // 聖誕限時特價：還沒買聖誕老人裝的才顯示，點了直接試穿
+  if (!xmasOn() || !st.profile || owns(XMAS_SALE.key)) return '';
+  return `<button class="tip xmas" data-act="xmas">🎅 <b>${L('聖誕老人裝限時特價', 'Santa outfit — holiday sale')}</b>　<s>${XMAS_SALE.was}</s> → <b>${XMAS_SALE.price}</b> ${L('積分', 'points')}<br>
+    ${L('只到 12/31！點這裡馬上試穿 🎄', 'Only until Dec 31 — tap to try it on 🎄')}</button>`;
 }
 function renderHome() {
   renderInstallTip();
@@ -2087,10 +2096,12 @@ const AV_OPTS = {
   hair:  [['short', '短髮'], ['spiky', '刺刺頭'], ['bob', '妹妹頭'], ['long', '長髮'], ['bun', '包包頭'], ['curly', '捲髮']],
   top:   [['tee', 'T 恤'], ['hoodie', '帽 T'], ['skirt', '裙子'], ['stripe', '條紋衫'], ['dress', '洋裝'], ['jacket', '外套'],
           ['princess', '公主裝'], ['hero', '超人裝'], ['knight', '騎士裝'], ['robot', '機器人裝'], ['warrior', '勇士裝'], ['dino', '恐龍裝'],
-          ['elf', '精靈裝'], ['commando', '特種兵裝'], ['police', '警察裝'], ['santa', '聖誕老人裝']],
+          ['elf', '精靈裝'], ['commando', '特種兵裝'], ['police', '警察裝'], ['santa', '聖誕老人裝'],
+          ['baseball', '棒球裝'], ['soccer', '足球裝'], ['basketball', '籃球裝'], ['astro', '太空人裝'], ['wizard', '巫師裝']],
   deco:  [['none', '不戴'], ['bow', '蝴蝶結'], ['clip', '髮夾'], ['headband', '髮箍'], ['flowercrown', '花圈'], ['tiara', '小皇冠']],
   ear:   [['none', '不戴'], ['pearl', '珍珠'], ['heart', '愛心'], ['star', '星星'], ['hoop', '圓圈']],
-  hold:  [['none', '空手'], ['bouquet', '花束'], ['wand', '魔法棒'], ['balloon', '氣球'], ['icecream', '冰淇淋'], ['sword', '寶劍'], ['katana', '武士刀'], ['bow', '弓箭']],
+  hold:  [['none', '空手'], ['bouquet', '花束'], ['wand', '魔法棒'], ['balloon', '氣球'], ['icecream', '冰淇淋'], ['sword', '寶劍'], ['katana', '武士刀'], ['bow', '弓箭'],
+          ['pistol', '手槍'], ['rifle', '步槍'], ['bazooka', '火箭筒'], ['glove', '棒球手套'], ['soccer', '足球'], ['basketball', '籃球']],
   hat:   [['none', '不戴'], ['cap', '棒球帽'], ['flower', '小花'], ['beanie', '毛帽'], ['headphones', '耳機'], ['wizard', '魔法帽'], ['crown', '皇冠'], ['straw', '草帽']],
   acc:   [['none', '不戴'], ['glasses', '眼鏡'], ['scarf', '圍巾'], ['backpack', '背包'], ['star', '星星貼紙'], ['cape', '披風']],
   pet:   [['none', '不帶'], ['dog', '小狗'], ['cat', '小貓'], ['bird', '小鳥'], ['rabbit', '兔子'], ['turtle', '烏龜'], ['snake', '小蛇'],
@@ -2105,16 +2116,25 @@ const PRICE_BASIC = 30, PRICE_COOL = 60, PRICE_COLOR = 20;
 const AV_COOL = ['top:princess', 'top:hero', 'top:knight', 'top:robot', 'top:warrior', 'top:dino', 'hat:wizard', 'hat:crown', 'acc:cape',
   'deco:flowercrown', 'deco:tiara', 'pet:dog', 'pet:cat', 'pet:bird', 'pet:rabbit', 'pet:turtle', 'pet:snake',
   'pet:capybara', 'pet:seal', 'pet:trex', 'pet:dragon', 'pet:unicorn',
-  'top:elf', 'top:commando', 'top:police', 'top:santa', 'hat:straw', 'hold:sword', 'hold:katana', 'hold:bow'];
+  'top:elf', 'top:commando', 'top:police', 'top:santa', 'hat:straw', 'hold:sword', 'hold:katana', 'hold:bow',
+  'top:baseball', 'top:soccer', 'top:basketball', 'top:astro', 'top:wizard', 'hold:pistol', 'hold:rifle'];
 // 新上架（2026/11/06 學生許願）：商店顯示 NEW，買了就消失
 const AV_NEW = ['top:elf', 'top:commando', 'top:police', 'top:santa', 'hat:straw', 'hold:sword', 'hold:katana', 'hold:bow',
-  'ride:jetski', 'ride:glider', 'ride:balloon', 'ride:whale', 'ride:plane', 'ride:dragon', 'ride:rocket'];
+  'ride:jetski', 'ride:glider', 'ride:balloon', 'ride:whale', 'ride:plane', 'ride:dragon', 'ride:rocket',
+  // 2026/12/08 學生許願第二批
+  'top:baseball', 'top:soccer', 'top:basketball', 'top:astro', 'top:wizard',
+  'hold:pistol', 'hold:rifle', 'hold:bazooka', 'hold:glove', 'hold:soccer', 'hold:basketball'];
 const AV_PRICE = { 'color:hair': PRICE_COLOR, 'color:top': PRICE_COLOR, 'color:bot': PRICE_COLOR };
 ['top', 'hat', 'deco', 'ear', 'acc', 'hold', 'pet'].forEach((k) => AV_OPTS[k].forEach(([v]) => {
   if (v !== 'tee' && v !== 'none') AV_PRICE[k + ':' + v] = AV_COOL.includes(k + ':' + v) ? PRICE_COOL : PRICE_BASIC;
 }));
 // 交通工具比衣服貴：積分換島會累加，要有值得存的東西
 Object.assign(AV_PRICE, { 'ride:jetski': 100, 'ride:glider': 120, 'ride:balloon': 150, 'ride:whale': 200, 'ride:plane': 250, 'ride:dragon': 350, 'ride:rocket': 500 });
+AV_PRICE['hold:bazooka'] = 100;   // 火箭筒比較大，定價跟交通工具一樣起跳
+// 聖誕限時特價（2026/12/08）：聖誕老人裝 12/31 前只要 5 積分；首頁顯示提示條。明年要再辦就改 until
+const XMAS_SALE = { key: 'top:santa', price: 5, was: PRICE_COOL, until: new Date(2027, 0, 1).getTime() };
+const xmasOn = () => Date.now() < XMAS_SALE.until;
+if (xmasOn()) AV_PRICE[XMAS_SALE.key] = XMAS_SALE.price;
 const spentPts = () => (st.ledger.shop || []).reduce((a, b) => a + b.p, 0);
 const redeemSpent = () => (st.ledger.redeem || []).reduce((a, b) => a + (b.cost || 0), 0);
 const walletPts = () => Math.max(0, points().total - spentPts() - redeemSpent());
@@ -2428,6 +2448,49 @@ function outfitOf(lk, S, T, B, st2) {
         <rect x="21" y="27" width="58" height="9" rx="4.5" fill="#ffffff" ${st2}/><circle cx="86" cy="36" r="6" fill="#ffffff" ${st2}/>`;
       o.armC = '#E53935'; o.legC = '#E53935'; o.hand = '#ffffff';
       break;
+    case 'baseball':   // 棒球裝：白底細條紋球衣＋背號＋皮帶＋棒球帽
+      o.body = shirt('#F7F7F2') + `<path d="M37 78 V107 M43 76 V109 M57 76 V109 M63 78 V107" stroke="#3B5BA9" stroke-opacity=".45" stroke-width="1.2"/>
+        <path d="M50 76 V109" stroke="#24365C" stroke-width="2"/><path d="M42 76 Q50 82 58 76" fill="none" stroke="#24365C" stroke-width="2.4"/>
+        <text x="60" y="98" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="12" fill="#D62828" stroke="#24365C" stroke-width=".8">7</text>
+        <rect x="30" y="102" width="40" height="5" rx="2" fill="#24365C" ${st2}/><path d="M31 78 Q50 72 69 78 L70 107 Q50 111 30 107 Z" fill="none" ${st2}/>`;
+      o.over = `<path d="M23 38 Q24 13 50 13 Q76 13 77 38 Z" fill="#24365C" ${st2}/><path d="M21 37 H82 Q86 37 86 41 H19 Q19 37 21 37 Z" fill="#1a2a48" ${st2}/>
+        <circle cx="50" cy="14" r="2.2" fill="#1a2a48"/><path d="M50 21 l1.5 3 3.3 .5 -2.4 2.3 .6 3.3 -3 -1.6 -3 1.6 .6 -3.3 -2.4 -2.3 3.3 -.5 z" fill="#ffffff"/>`;
+      o.armC = '#F7F7F2'; o.legC = '#ECEBE4';
+      break;
+    case 'soccer':   // 足球裝：藍色球衣＋背號 10＋白短褲＋藍長襪
+      o.body = `<path d="M30 102 H70 L71 117 H52 L50 110 L48 117 H29 Z" fill="#ffffff" ${st2}/>` + shirt('#1E88E5')
+        + `<path d="M42 76 L50 85 L58 76" fill="#ffffff" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><path d="M31 82 H36 M64 82 H69" stroke="#ffffff" stroke-width="2"/>
+        <text x="50" y="102" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="14" fill="#ffffff" stroke="${INK}" stroke-width=".7">10</text>`;
+      o.armC = '#1E88E5'; o.legC = '#1E88E5';
+      break;
+    case 'basketball':   // 籃球裝：無袖球衣（深綠＋螢光黃邊）＋背號 23＋寬鬆短褲
+      o.body = `<path d="M29 100 H71 L73 121 H53 L50 113 L47 121 H27 Z" fill="#1a3a1a" ${st2}/><path d="M30 104 L28 120 M70 104 L72 120" stroke="#CCFF00" stroke-width="2.4"/>
+        <path d="M37 76 Q50 86 63 76 L69 81 L70 107 Q50 111 30 107 L31 81 Z" fill="#1a3a1a" ${st2}/>
+        <path d="M37.5 77 Q50 86.5 62.5 77 M33 82 Q35 90 31.5 95 M67 82 Q65 90 68.5 95" fill="none" stroke="#CCFF00" stroke-width="2.2"/>
+        <text x="50" y="103" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="14" fill="#CCFF00" stroke="${INK}" stroke-width=".7">23</text>`;
+      o.armC = S; o.legC = S;
+      break;
+    case 'astro':   // 太空人裝：白色太空衣＋胸前控制面板＋背包＋透明頭盔（看得到臉）
+      o.back = `<rect x="25" y="76" width="50" height="34" rx="7" fill="#C9D1D9" ${st2}/>`;
+      o.body = shirt('#F4F6F8') + `<rect x="40" y="86" width="20" height="13" rx="2.5" fill="#DDE3EA" stroke="${INK}" stroke-width="1.6"/>
+        <circle cx="45" cy="92.5" r="2" fill="#FF6B57"/><circle cx="50" cy="92.5" r="2" fill="#4ECDC4"/><circle cx="55" cy="92.5" r="2" fill="#CCFF00"/>
+        <rect x="33" y="80" width="7" height="5" rx="1" fill="#3B6BFF" stroke="${INK}" stroke-width="1"/>
+        <rect x="30" y="102" width="40" height="5" rx="2" fill="#AEB8C2" ${st2}/>`;
+      o.over = `<circle cx="50" cy="47" r="34" fill="#E8F7FF" fill-opacity=".14" stroke="${INK}" stroke-width="2.5"/>
+        <circle cx="50" cy="47" r="31.5" fill="none" stroke="#F4F6F8" stroke-width="2.5" stroke-opacity=".9"/>
+        <path d="M27 34 Q33 21 46 17" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+        <rect x="30" y="73" width="40" height="7" rx="3.5" fill="#C9D1D9" ${st2}/>`;
+      o.armC = '#F4F6F8'; o.legC = '#E6EBF0'; o.hand = '#DDE3EA';
+      break;
+    case 'wizard':   // 巫師裝：深藍長袍＋金色星星月亮＋繩腰帶（配魔法帽、魔法棒）
+      o.body = `<path d="M30 78 Q50 72 70 78 L76 122 Q50 128 24 122 Z" fill="#2E3A8C" ${st2}/>
+        <path d="M42 77 L50 90 L58 77" fill="none" stroke="#FFD84D" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M34 108 l1.4 2.9 3.2 .5 -2.3 2.2 .6 3.2 -2.9 -1.5 -2.9 1.5 .6 -3.2 -2.3 -2.2 3.2 -.5 z M63 86 l1.1 2.3 2.5 .4 -1.8 1.7 .4 2.5 -2.2 -1.2 -2.2 1.2 .4 -2.5 -1.8 -1.7 2.5 -.4 z" fill="#FFD84D"/>
+        <path d="M62 110 a5 5 0 1 0 4 7 a4 4 0 1 1 -4 -7 z M37 84 a3.5 3.5 0 1 0 3 5 a2.8 2.8 0 1 1 -3 -5 z" fill="#FFD84D"/>
+        <circle cx="46" cy="116" r="1.2" fill="#ffffff"/><circle cx="56" cy="104" r="1" fill="#ffffff"/><circle cx="68" cy="99" r="1" fill="#ffffff"/>
+        <path d="M31 98 Q50 103 69 98" fill="none" stroke="#FFD84D" stroke-width="2.6"/><path d="M57 101 l2 9 M60 100.5 l3 8" stroke="#FFD84D" stroke-width="1.8" stroke-linecap="round"/>`;
+      o.armC = '#2E3A8C'; o.legC = '#1a1a2e';
+      break;
     default:
       o.body = shirt(T);
   }
@@ -2521,6 +2584,28 @@ function avatarParts(look) {
       <path d="M4 106 l7 -4.5 v9 z" fill="#AEB8C2" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/><path d="M38 106 l5 -5 M38 106 l5 5 M41 106 l4 -4 M41 106 l4 4" stroke="#FF6B57" stroke-width="2" stroke-linecap="round"/>`,
     icecream: `<path d="M20 102 L33 102 L26.5 121 Z" fill="#E3A878" ${st2}/><path d="M22 106 L31 112 M24 111 L29 106" stroke="#B97D55" stroke-width="1.4"/>
       <circle cx="23.5" cy="98" r="5.5" fill="#FF9AC1" stroke="${INK}" stroke-width="1.8"/><circle cx="30" cy="97" r="5.5" fill="#CDEFA0" stroke="${INK}" stroke-width="1.8"/><circle cx="27" cy="91" r="5" fill="#FFF3D6" stroke="${INK}" stroke-width="1.8"/>`,
+    // 2026/12/08 學生許願：兒童版真槍（真實外型、卡通圓角）、火箭筒、球類
+    pistol: `<path d="M24 102 L31.5 102 L33.5 118 Q30 120 26 119 Z" fill="#5A3B26" ${st2}/><path d="M25.5 108 l6 -1 M26 112 l6.5 -1" stroke="#3E2817" stroke-width="1.2"/>
+      <path d="M7 95.5 H33 Q36 95.5 36 98.5 V104 H7 Z" fill="#3A3F47" ${st2}/><path d="M9 99 H33" stroke="#6B7480" stroke-width="1.4"/><path d="M27 96.5 v6 M29.5 96.5 v6 M32 96.5 v6" stroke="#22262C" stroke-width=".9"/>
+      <rect x="3.5" y="97" width="4.5" height="5.5" rx="1.2" fill="#22262C" stroke="${INK}" stroke-width="1.4"/><rect x="9" y="93" width="2.5" height="3" rx=".6" fill="${INK}"/>
+      <path d="M19 104 Q18.5 111 25 111" fill="none" stroke="${INK}" stroke-width="2"/><path d="M22 104 q.5 3 2 4" stroke="${INK}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
+    rifle: `<g transform="rotate(-22 26.5 106)"><rect x="25.2" y="40" width="3.2" height="26" rx="1" fill="#3A3F47" ${st2}/><rect x="24.6" y="44" width="4.4" height="3" rx=".8" fill="#22262C"/>
+      <rect x="22.5" y="62" width="8.6" height="20" rx="2.5" fill="#7A5230" ${st2}/><path d="M24.5 67 h4.6 M24.5 71 h4.6 M24.5 75 h4.6" stroke="#5A3B26" stroke-width="1.2"/>
+      <rect x="22" y="81" width="9.6" height="20" rx="1.8" fill="#3A3F47" ${st2}/><path d="M31.5 86 L37.5 88 L36 101 L31.5 100 Z" fill="#2B2F36" ${st2}/>
+      <rect x="23" y="76" width="7.6" height="4" rx="1" fill="#22262C"/><path d="M22.5 107 L31 107 L33.5 126 Q27 128 21 126 Z" fill="#7A5230" ${st2}/></g>`,
+    bazooka: `<g transform="rotate(-16 26.5 106)"><path d="M22.2 50 L26.5 34 L30.8 50 Z" fill="#E53935" ${st2}/><rect x="19.5" y="49" width="14" height="7" rx="2" fill="#44592A" ${st2}/>
+      <rect x="21" y="55" width="11" height="64" rx="3" fill="#5E7A3A" ${st2}/><path d="M21.5 63 h10 M21.5 111 h10" stroke="#44592A" stroke-width="3"/>
+      <path d="M24 58 V108" stroke="#8FA866" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="13.5" y="76" width="8" height="9" rx="1.5" fill="#2B2F36" ${st2}/><circle cx="15.5" cy="80.5" r="1.8" fill="#4ECDC4"/>
+      <rect x="32" y="96" width="5" height="11" rx="1.5" fill="#2B2F36" ${st2}/></g>`,
+    glove: `<path d="M10 97 Q7 86 15 83 Q19 78 24 83 Q31 82 32 91 L32 107 Q25 116 15 113 Q8 108 10 97 Z" fill="#B5652B" ${st2}/>
+      <path d="M13 87 Q19 84 25 87 M12 92 Q17 90 21 92" fill="none" stroke="#7A3E14" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="19" cy="100" r="5.5" fill="#ffffff" stroke="${INK}" stroke-width="1.8"/><path d="M15.8 96.5 q2.2 3.5 0 7 M22.2 96.5 q-2.2 3.5 0 7" fill="none" stroke="#E53935" stroke-width="1.1"/>`,
+    soccer: `<circle cx="15" cy="112" r="9.5" fill="#ffffff" ${st2}/><path d="M15 107.5 l4.3 3.1 -1.6 5 h-5.4 l-1.6 -5 z" fill="${INK}"/>
+      <path d="M15 107.5 V103 M19.3 110.6 l4.4 -1.6 M17.7 115.6 l2.7 3.8 M12.3 115.6 l-2.7 3.8 M10.7 110.6 l-4.4 -1.6" stroke="${INK}" stroke-width="1.3"/>
+      <path d="M13 102.8 l2 -.4 2 .4 M24 110 l.4 2.5 M7 110 l-.4 2.5" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`,
+    basketball: `<circle cx="15" cy="112" r="9.5" fill="#F28C28" ${st2}/><path d="M5.5 112 H24.5 M15 102.5 V121.5" stroke="${INK}" stroke-width="1.4"/>
+      <path d="M8 105 Q13 112 8 119 M22 105 Q17 112 22 119" fill="none" stroke="${INK}" stroke-width="1.4"/><path d="M10 106 q2 -2 4 -2" stroke="#FFC48A" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
   };
   const arms = `<g class="armL"><rect x="21" y="80" width="11" height="24" rx="5.5" fill="${O.armC}" ${st2}/>${HOLD[lk2.hold] || ''}<circle cx="26.5" cy="106" r="5.5" fill="${O.hand}" ${st2}/></g>
     <g class="armR"><rect x="68" y="80" width="11" height="24" rx="5.5" fill="${O.armC}" ${st2}/><circle cx="73.5" cy="106" r="5.5" fill="${O.hand}" ${st2}/></g>`;
@@ -2643,16 +2728,18 @@ function cancelBuy(render = true) {
 }
 async function confirmBuy() {
   const b = st.avBuy; if (!b) return;
-  if (await buyItem(b.key)) { st.avBuy = null; renderHeader(); }
+  if (await buyItem(b.key)) { st.avBuy = null; renderHeader(); renderInstallTip(); }
   renderAvCreator();
 }
 function renderAvCreator() {
   const d = st.avDraft, w = walletPts();
-  const tag = (pr) => `<small class="${pr > w ? 'short' : ''}">💰 ${pr}${pr >= PRICE_COOL ? ' ✨' : ''}</small>`;
+  const tag = (pr, key) => (key === XMAS_SALE.key && xmasOn()
+    ? `<small class="sale">💰 <s>${XMAS_SALE.was}</s> ${pr} 🎄</small>`
+    : `<small class="${pr > w ? 'short' : ''}">💰 ${pr}${pr >= PRICE_COOL ? ' ✨' : ''}</small>`);
   const opt = (k, label, vb = 'head') => `<div class="flabel">${label}</div><div class="avopts">${AV_OPTS[k].map(([v, name]) => {
     const pr = avLock(k, v), on = d[k] === v;
     return `<button class="avopt ${on ? 'on' : ''} ${pr ? 'avlocked' : ''}" data-avopt="${k}:${v}" aria-label="${esc(name)}${pr ? L(`（${pr} 積分）`, ` (${pr} points)`) : ''}" aria-pressed="${on}">
-      ${k === 'pet' ? petThumb(v) : k === 'ride' ? rideThumb(v) : avatarSVG({ ...d, pet: 'none', [k]: v }, '', vb)}<span>${esc(name)}</span>${pr ? tag(pr) : ''}${pr && AV_NEW.includes(k + ':' + v) ? '<i class="avnew">NEW</i>' : ''}</button>`;
+      ${k === 'pet' ? petThumb(v) : k === 'ride' ? rideThumb(v) : avatarSVG({ ...d, pet: 'none', [k]: v }, '', vb)}<span>${esc(name)}</span>${pr ? tag(pr, k + ':' + v) : ''}${pr && AV_NEW.includes(k + ':' + v) ? '<i class="avnew">NEW</i>' : ''}</button>`;
   }).join('')}</div>`;
   const col = (k, list, label) => {
     const pr = colorLock(k);
@@ -3300,6 +3387,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.st) { st.listStatus = t.dataset.st; return renderList(); }
   if (t.dataset.luSet) { st.listUnit = t.dataset.lu; return renderList(); }
   if (t.dataset.unit) { $('modal').classList.remove('show'); st.set.units = [t.dataset.unit]; st.set.lessons = []; saveSet(); renderFilters(); showView('v-review'); return buildQueue(); }
+  if (t.dataset.act === 'xmas') { st.avTab = 'clothes'; openAvCreator(); return tryOn('top', 'santa', XMAS_SALE.key); }
   if (t.dataset.act === 'tipoff') { try { sessionStorage.setItem('eisland-tip-off', '1'); } catch (e) {} return renderInstallTip(); }
   if (t.dataset.act === 'codeout') return openCodeOut();
   if (t.dataset.act === 'codein') return openCodeIn();
