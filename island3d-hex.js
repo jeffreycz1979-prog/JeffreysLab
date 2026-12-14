@@ -859,7 +859,7 @@ export async function createIsland3D(el, host) {
     });
   }
 
-  // ── 每週神秘寶箱：放在風景小島朝外的沙灘上；點了交給 host.chestTap ──
+  // ── 每週神秘寶箱：放在風景小島朝島中心的沙灘上；點了交給 host.chestTap ──
   const chestG = new THREE.Group(); scene.add(chestG);
   let chestPick = [], chestSig = '';
   function buildChests(list) {
@@ -870,7 +870,7 @@ export async function createIsland3D(el, host) {
       if (!decorSpots.length) return;
       let k = Math.abs(Math.round(c.x * 0.37 + c.y * 0.11 + c.i * 5)) % decorSpots.length;   // 同一週、同一個學生位置固定（2D 座標本來就依週＋學生 ID 挑）
       while (used.has(k) && used.size < decorSpots.length) k = (k + 1) % decorSpots.length; used.add(k);
-      const d = decorSpots[k], a = Math.atan2(d.z, d.x) + (rnd(c.i + c.x) - 0.5) * 0.8;
+      const d = decorSpots[k], a = Math.atan2(-d.z, -d.x) + (rnd(c.i + c.x) - 0.5) * 0.8;   // 朝島中心那一側的沙灘（2026/12/14：原本朝外，手機直式會被切掉）
       const g = new THREE.Group(); g.position.set(d.x + Math.cos(a) * (R - GAP + 0.6), -0.05, d.z + Math.sin(a) * (R - GAP + 0.6)); g.rotation.y = -a + Math.PI / 2;
       const box = new THREE.Group(); box.scale.setScalar(1.4); g.add(box);
       box.add(mesh(new THREE.BoxGeometry(1.5, 0.9, 1.0), M(0xB9773A), 0, 0.45, 0));
@@ -878,7 +878,7 @@ export async function createIsland3D(el, host) {
       box.add(mesh(new THREE.BoxGeometry(0.34, 0.42, 0.08), M(0xFFD84D), 0, 0.7, 0.52, false));
       [-0.55, 0.55].forEach((bx) => box.add(mesh(new THREE.BoxGeometry(0.12, 0.92, 1.04), M(0x6B4423), bx, 0.46, 0, false)));
       if (!c.tried) {
-        const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.9, 7, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFD84D, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }));
+        const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.9, 7, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFD84D, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
         beam.position.y = 3.5; g.add(beam); beam.userData.chest = c.i; chestPick.push(beam);
       }
       box.children.forEach((m) => { m.userData.chest = c.i; chestPick.push(m); });

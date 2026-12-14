@@ -643,6 +643,12 @@ nav button.on{color:var(--lime);font-weight:700}
 .sc-msg b{display:block;font:800 30px/1.2 Syne,'Noto Sans TC',sans-serif;color:var(--lime)}
 .sc-gold{position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(circle,rgba(255,215,0,.55),rgba(255,181,71,.15) 60%,transparent 80%);animation:scgold 1.8s ease-out forwards}
 @keyframes scgold{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.wch{cursor:pointer}.wch .wchb{animation:wbob 1.6s ease-in-out infinite;transform-box:fill-box}
+@keyframes wbob{50%{transform:translateY(-3px)}}.wch .wglow{animation:wglow 1.6s ease-in-out infinite}@keyframes wglow{50%{opacity:.08}}
+.wch.tired{opacity:.65}.wch.tired .wchb{animation:none}
+.wchintro{text-align:center;padding:10px 6px}.wchintro .bigchest{font-size:64px}.wchintro p{margin:8px 0}
+.bigchest{font-size:72px;line-height:1;margin:6px 0}.chestpts{display:inline-block;margin-top:6px;padding:6px 14px;border-radius:20px;background:rgba(255,181,71,.15);color:#FFB547;font-weight:800}
+@media (prefers-reduced-motion:reduce){.wch .wchb,.wch .wglow{animation:none}}
 </style>
 </head>
 <body>
@@ -1042,8 +1048,9 @@ function points() {
     game += bestOf(W[k].gb);   // 遊戲：所有遊戲共用，每週取最高一局，最多 20
     spot += Math.min(SPOT_CAP, W[k].spot || 0);   // 抽查：每週最多 15
   }
-  st.ledger.bonus.forEach((b) => { if (b.k.startsWith('wk') || b.k.startsWith('streak')) streak += b.p; else if (b.k.startsWith('legend:')) legend += b.p; else if (b.k.startsWith('grant:')) teacher += b.p; else if (b.k.startsWith('login:')) login += b.p; else if (b.k.startsWith('ship:')) ship += b.p; else master += b.p; });
-  return { card, goal, streak, quiz: quiz + master, quizOnly: quiz, master, game, spot, legend, teacher, login, ship, total: login + ship + teacher + legend + card + goal + streak + quiz + master + game + spot };
+  let chest = 0;
+  st.ledger.bonus.forEach((b) => { if (b.k.startsWith('wk') || b.k.startsWith('streak')) streak += b.p; else if (b.k.startsWith('legend:')) legend += b.p; else if (b.k.startsWith('grant:')) teacher += b.p; else if (b.k.startsWith('login:')) login += b.p; else if (b.k.startsWith('ship:')) ship += b.p; else if (b.k.startsWith('wchest:')) chest += b.p; else master += b.p; });
+  return { card, goal, streak, quiz: quiz + master, quizOnly: quiz, master, game, spot, chest, legend, teacher, login, ship, total: login + ship + teacher + legend + card + goal + streak + quiz + master + game + spot + chest };
 }
 // 10/15 刷分漏洞修正：挑戰一次最多 35 分；最佳超過 100% 的單元收回精熟（可重新挑戰拿回）
 const QUIZ_MAX_PTS = 35;
@@ -1886,6 +1893,16 @@ function islandDecor(lay) {   // THP11 火山椰林島：椰子樹、火山、�
       + DECO.hut(184, 70, .75) + DECO.palm(246, 64, .8, 1.1) + DECO.palm(272, 56, .75, 2.6) + DECO.palm(128, 330, .8, 1.5),
   };
 }
+const CHEST_ICON = (w) => `<svg width="${w}" height="${w * .8}" viewBox="-14 -27 28 22" aria-hidden="true"><rect x="-11" y="-14" width="22" height="14" rx="2" fill="#B9773A" stroke="#1a3a1a" stroke-width="1.6"/>
+  <path d="M-11 -14 Q0 -25 11 -14 Z" fill="#E09A4A" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><rect x="-3" y="-12" width="6" height="7" rx="1.2" fill="#FFD84D" stroke="#1a3a1a" stroke-width="1.1"/></svg>`;
+function chestsSVG() {
+  return weekChests().filter((c) => !c.opened).map((c) => `<g class="wch ${c.tried ? 'tired' : ''}" data-chest="${c.i}" transform="translate(${c.x} ${c.y})" role="button" tabindex="0" aria-label="${L('神秘寶箱', 'Mystery chest')}">
+    <ellipse cx="0" cy="1" rx="13" ry="4" fill="#1a3a1a" opacity=".18"/>${c.tried ? '' : '<circle class="wglow" cy="-10" r="17" fill="#FFD84D" opacity=".4"/>'}
+    <g class="wchb"><rect x="-11" y="-14" width="22" height="14" rx="2" fill="#B9773A" stroke="#1a3a1a" stroke-width="1.8"/>
+    <path d="M-11 -14 Q0 -25 11 -14 Z" fill="#E09A4A" stroke="#1a3a1a" stroke-width="1.8" stroke-linejoin="round"/>
+    <rect x="-3" y="-12" width="6" height="7" rx="1.2" fill="#FFD84D" stroke="#1a3a1a" stroke-width="1.2"/>
+    ${c.tried ? '<text y="-22" text-anchor="middle" font-size="11">💤</text>' : ''}</g></g>`).join('');
+}
 function renderIsland() {
   const open = allUnits(), locked = st.lockedUnits || [];
   const units = [...open.map((u) => ({ u, locked: false })), ...locked.map((u) => ({ u, locked: true }))].slice(0, 9);
@@ -1937,7 +1954,7 @@ function renderIsland() {
     <path id="islandRoad" d="${ISLAND_ROAD[lay]}" fill="none" stroke="${TH.road}" stroke-width="16" stroke-linecap="round"/>
     <path d="${ISLAND_ROAD[lay]}" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
     <g class="deco">${D.objects}</g>
-    ${tiles}<g class="deco">${D.sky}</g><g id="mates"></g><g id="hero"></g></svg>`;
+    ${tiles}${chestsSVG()}<g class="deco">${D.sky}</g><g id="mates"></g><g id="hero"></g></svg>`;
   placeHero();
   if (window.islandMsg) islandMsg.draw2D();   // 同學分身（msg.js）
   const on3 = use3D();
@@ -1945,7 +1962,8 @@ function renderIsland() {
   $('mapTog').style.display = webglOK && !st.map3dFailed ? '' : 'none';
   $('mapTog').textContent = on3 ? '2D' : '3D';
   if (on3) ensure3D();
-  $('islandSum').textContent = L(`蓋好 ${fullCount} / ${units.length} 座`, `${fullCount} / ${units.length} built`);
+  const wl = wchLeft();
+  $('islandSum').textContent = L(`蓋好 ${fullCount} / ${units.length} 座`, `${fullCount} / ${units.length} built`) + (wl ? L(`・寶箱 ${wl}`, ` · ${wl} chest${wl > 1 ? 's' : ''}`) : '');
   const unlocked = GAMES.filter(gameOpen).length;
   if (window.archipelago) archipelago.render();
   $('islandPort').innerHTML = `<i>🎮</i><span>${L('遊戲港口', 'Game Harbor')}<small>${L('挑戰過關的單元越多，開放越多獎勵遊戲', 'Pass more unit challenges to unlock more games')}</small></span><b>${unlocked} / ${GAMES.filter(gameShown).length}</b>`;
@@ -2006,6 +2024,8 @@ function heroCanvas(pose, flip) {   // 自己的角色（含寵物）＋頭上�
   return avatarCanvas(lookOf(), pose, flip, tags);
 }
 const island3dHost = {
+  chests: () => weekChests().filter((c) => !c.opened),
+  chestTap(i) { openWeekChest(i); },
   ride: () => lookOf().ride,   // 出海用的交通工具（商店買的）
   hexTheme: 'tropical',   // 六角群島版：火山椰林島（椰林、火山、草屋村、珊瑚海灘）
   theme: () => ({   // 3D 版的火山椰林島（景物位置對齊 2D 的 islandDecor）
@@ -2052,7 +2072,7 @@ function ensure3D() {
   i3dLoading = (async () => {
     try {
       // 六角群島版（各島共用 /JeffreysLab/island3d-hex.js）；?hex=0 看舊版
-      const mod = await import(/[?&]hex=0\b/.test(location.search) ? './island3d.js?v=6' : '/JeffreysLab/island3d-hex.js?v=11');
+      const mod = await import(/[?&]hex=0\b/.test(location.search) ? './island3d.js?v=6' : '/JeffreysLab/island3d-hex.js?v=12');
       i3d = await mod.createIsland3D($('island3d'), island3dHost);
       $('island3d').classList.add('ready');
     } catch (e) {
@@ -2894,6 +2914,7 @@ function renderMe() {
     <div class="srow"><div>${L('挑戰全對', 'Perfect quiz')}<small>${L('10 題全部答對', 'All 10 correct')}</small></div><b>+${PERFECT_PTS}</b></div>
     <div class="srow"><div>${L('🔍 抽查通過', '🔍 Quick check passed')}<small>${L(`按「記得／太簡單」時隨機抽查，意思和拼字都對；每週最多 ${SPOT_CAP} 分。答錯那張不算分`, `Random checks when you tap Got it / Easy; up to ${SPOT_CAP} a week. A miss doesn't count`)}</small></div><b>+1</b></div>
     <div class="srow"><div>${L('🎮 獎勵遊戲', '🎮 Bonus game')}<small>${L('精熟 1／2／3 個單元依序解鎖 3 款；所有遊戲每週共用，只算最高一局', 'Master 1 / 2 / 3 units to unlock 3 games; all games share one weekly best')}</small></div><b>0～${GAME_CAP}</b></div>
+    <div class="srow"><div>${L('🎁 島上神秘寶箱', '🎁 Mystery chests')}<small>${L(`每週一島上冒出 ${WCH_N} 個寶箱，混合複習答對 ${WCH_PASS} 題打開（每週最多 ${WCH_N * WCH_PTS}）`, `${WCH_N} new chests every Monday; ${WCH_PASS}+ right opens one (max ${WCH_N * WCH_PTS} / week)`)}</small></div><b>+${WCH_PTS}</b></div>
     <div class="srow"><div>${L('🛍 角色商店', '🛍 Character shop')}<small>${L(`用積分買衣服、帽子、配件、寵物（一般 ${PRICE_BASIC}、很酷的 ${PRICE_COOL}、換色 ${PRICE_COLOR}）；只扣可用積分，總積分和等級不會變少。目前可用 ${walletPts()}`, `Spend points on outfits, hats, extras and pets (${PRICE_BASIC} / ${PRICE_COOL} / colors ${PRICE_COLOR}). Your total and rank never go down. Now: ${walletPts()}`)}</small></div><b>💰</b></div>
     <div class="srow"><div>${L('🎟️ 積分兌換', '🎟️ Redeem points')}<small>${L(`總積分 ${RD_TOTAL} 換一杯飲料（一次）；再加上商店花滿 ${RD_SHOP}，就能用可用積分換 5 張點數卡（600）或刮刮樂（1000，3～50 張）。兌換後截圖兌換券給老師`, `${RD_TOTAL} total points: a drink (once). After spending ${RD_SHOP} in the shop: 5 class cards (600) or a scratch card (1000, 3–50 cards). Screenshot the voucher for your teacher`)}</small></div><b>🎟️</b></div>
     <div class="srow"><div>${L('單元精熟', 'Unit mastery')}<small>${L(`某單元第一次拿到 ${MASTER_PCT}% 以上（每單元一次）`, `First time scoring ${MASTER_PCT}%+ on a unit (once per unit)`)}</small></div><b>+${MASTER_PTS}</b></div>
@@ -2928,6 +2949,7 @@ function openProof() {
         <div><b>${totalCards}</b>${L('總複習張數', 'Cards reviewed')}</div><div><b>${acc}</b>${L('挑戰正確率', 'Quiz accuracy')}</div>
         <div><b>${spentPts()}</b>${L('🛍 商店花費', '🛍 Spent in shop')}</div><div><b>${walletPts()}</b>${L('💰 可用積分', '💰 Points to spend')}</div>
         ${P.ship ? `<div><b>${P.ship}</b>${L('🛸 國中星艦', '🛸 JH Starship')}</div><div><b>${Object.keys(st.meta.ship || {}).length}</b>${L('參加過的航程', 'Voyages joined')}</div>` : ''}
+        ${P.chest ? `<div><b>${P.chest}</b>${L('🎁 神秘寶箱', '🎁 Mystery chests')}</div><div><b>${st.ledger.bonus.filter((b) => b.k.startsWith('wchest:')).length}</b>${L('開過的寶箱', 'Chests opened')}</div>` : ''}
         ${P.teacher ? `<div><b>${P.teacher}</b>${L('🎁 老師加分', '🎁 From teacher')}</div><div><b>${st.ledger.bonus.filter((b) => b.k.startsWith('grant:')).length}</b>${L('收到禮物次數', 'Gifts received')}</div>` : ''}
         ${P.login ? `<div><b>${P.login}</b>${L('🔑 每週登入禮', '🔑 Weekly login')}</div><div><b>${st.ledger.bonus.filter((b) => b.k.startsWith('login:')).length} ${L('週', 'wk')}</b>${L('領過登入禮', 'Login weeks')}</div>` : ''}
         ${rdList().length ? `<div><b>${rdList().length}</b>${L('🎟️ 兌換次數', '🎟️ Redemptions')}</div><div><b>${rdList().reduce((a, r) => a + r.cards, 0)}</b>${L('累計點數卡', 'Class cards')}</div>` : ''}
@@ -3064,7 +3086,7 @@ function startQuiz(unit) {
     if (!q) { const w = take(() => true); if (w) q = choice('en2zh', w); }
     if (q) qs.push(q);
   }
-  Object.assign(qz, { unit, qs, i: 0, right: 0, combo: 0, pts: 0, wrong: [], gwrong: 0, answered: false, result: null, before: points().total });
+  Object.assign(qz, { unit, chest: null, qs, i: 0, right: 0, combo: 0, pts: 0, wrong: [], gwrong: 0, answered: false, result: null, before: points().total });
   qs.forEach((q) => {   // 背景依序預先下載：聽力題的句子先抓
     if (q.type === 'lsent') prefetch(q.w.ex);
     else if (q.g && /^(reply|lfill|lpick|lorder)$/.test(q.type)) prefetch(sayOf(q.g));
@@ -3072,10 +3094,75 @@ function startQuiz(unit) {
   qs.forEach((q) => { if (q.w) prefetch(q.w.word); });
   showView('v-quiz');
 }
+// ═══════════════════════════════════════════════════════
+//  每週神秘寶箱（2026/12/14 從 THP5 移植；題目用挑戰引擎 qz，qz.chest＝寶箱編號）
+// ═══════════════════════════════════════════════════════
+const WCH_N = 3, WCH_PTS = 10, WCH_Q = 5, WCH_PASS = 4;
+const WCH_SPOTS = [[110, 215], [255, 228], [125, 355], [265, 335], [248, 442], [265, 178], [205, 78], [55, 100]];   // 2D 座標，避開地塊和小路
+const wchKey = (wk, i) => `wchest:${wk}:${i}`;
+const islandLay = () => (Math.min(9, allUnits().length + (st.lockedUnits || []).length) <= 6 ? 6 : 9);
+function seeded(str) {
+  let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; };
+}
+function wchState() { const wk = thisWeek(); if (!st.meta.wch || st.meta.wch.wk !== wk) st.meta.wch = { wk, tried: {} }; return st.meta.wch; }
+function weekChests() {
+  if (!st.profile || !allUnits().length) return [];
+  const wk = thisWeek(), pos = ISLAND_POS[islandLay()], m = wchState();
+  const free = WCH_SPOTS.filter(([x, y]) => !pos.some(([tx, ty]) => x > tx - 8 && x < tx + 104 && y > ty + 34 && y < ty + 136));
+  const rnd = seeded(wk + '|' + studentId());
+  const pick = free.map((p) => [rnd(), p]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, WCH_N);
+  return pick.map(([x, y], i) => ({ i, x, y, opened: st.ledger.bonus.some((b) => b.k === wchKey(wk, i)), tried: m.tried[i] === todayKey() }));
+}
+const wchLeft = () => weekChests().filter((c) => !c.opened).length;
+function chestQs() {   // 2 題句型（所有開放單元）＋ 單字題（英→中、中→英、聽音選字）
+  const us = allUnits();
+  const gq = shuffle(us.flatMap((u) => ((GRAM.questions || {})[u] || []).filter((g) => g.type === 'choice' || g.type === 'order'))).slice(0, 2).map(makeG);
+  const types = ['en2zh', 'zh2en', 'listen'];
+  const ws = shuffle(st.words.filter((w) => w.zh && w.word)).slice(0, WCH_Q - gq.length);
+  const vq = ws.map((w, k) => ({ type: types[k % 3], w, opts: shuffle([w, ...distract(w)]) }));
+  return shuffle([...gq, ...vq]);
+}
+function openWeekChest(i) {
+  const c = weekChests().find((x) => x.i === i); if (!c) return;
+  if (c.opened) return toast(L('這個寶箱已經打開了', 'Already opened'));
+  if (c.tried) return toast(L('💤 寶箱睡著了，明天再來挑戰！', '💤 Come back tomorrow!'));
+  $('sheet').innerHTML = `<div class="wchintro"><div class="pop">${CHEST_ICON(96)}</div>
+    <h3 style="margin:6px 0;text-align:center">${L('你發現了一個神秘寶箱！', 'You found a mystery chest!')}</h3>
+    <p>${L(`裡面是之前單元的混合題（單字、句型）<br>${WCH_Q} 題答對 ${WCH_PASS} 題就能打開，<b style="color:#FFB547">+${WCH_PTS} ⭐</b>`, `Mixed review from your units.<br>${WCH_PASS} / ${WCH_Q} right opens it: <b style="color:#FFB547">+${WCH_PTS} ⭐</b>`)}</p>
+    <p class="hint">${L('沒打開的話，寶箱會睡著，明天才能再試。每週一島上會冒出新寶箱。', 'If it stays locked, try again tomorrow. New chests every Monday.')}</p>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" data-wgo="${i}">${L('打開看看 ▶', 'Open it ▶')}</button><button class="btn ghost" data-close="1">${L('等一下', 'Later')}</button></div></div>`;
+  $('modal').classList.add('show'); $('sheet').scrollTop = 0;
+}
+function startWeekChest(i) {
+  const qs = chestQs(); if (qs.length < 3) return toast(L('題目還沒準備好', 'Not ready yet'));
+  $('modal').classList.remove('show');
+  Object.assign(qz, { unit: '🎁', chest: i, qs, i: 0, right: 0, combo: 0, pts: 0, wrong: [], gwrong: 0, answered: false, result: null, before: points().total });
+  qs.forEach((q) => { if (q.w) prefetch(q.w.word); });
+  showView('v-quiz');
+}
+function wchResult() {
+  const i = qz.chest, sc = qz.right, n = qz.qs.length, pass = sc >= WCH_PASS, wk = thisWeek(), m = wchState();
+  if (qz.result == null) {   // 只結算一次（切分頁回來不重複）
+    qz.result = { got: false };
+    if (pass && !st.ledger.bonus.some((b) => b.k === wchKey(wk, i))) { st.ledger.bonus.push({ t: Date.now(), k: wchKey(wk, i), p: WCH_PTS }); qz.result.got = true; saveLedger(); renderHeader(); setTimeout(() => confetti(60), 200); }
+    if (!pass) m.tried[i] = todayKey();
+    saveMeta();
+  }
+  const left = wchLeft();
+  $('quizBox').innerHTML = `<div class="qcard qres" style="text-align:center">
+      <div class="qtype">🎁 ${L('神秘寶箱', 'MYSTERY CHEST')}</div>
+      <div class="bigchest pop">${pass ? '💰' : '💤'}</div><div class="pct" style="font-size:40px">${sc} / ${n}</div>
+      ${qz.result.got ? `<div class="chestpts">💰 ${L('寶箱打開了！', 'Chest opened!')} +${WCH_PTS} ⭐</div>` : ''}
+      <p class="note" style="margin-top:10px">${pass ? (left ? L(`這週島上還藏著 ${left} 個寶箱，去找找看！`, `${left} more chest${left > 1 ? 's' : ''} hidden this week!`) : L('這週的寶箱全部找到了！下週一會有新的 🎉', 'All chests found! New ones on Monday 🎉'))
+        : L(`差一點！寶箱睡著了，明天再來挑戰（要答對 ${WCH_PASS} 題）`, `So close! Try again tomorrow (${WCH_PASS} right to open)`)}</p>
+    </div>
+    <div class="btnrow" style="margin-top:16px"><button class="btn" data-wdone="1">${L('回島上', 'Back to island')}</button></div>`;
+}
 function renderQuiz() {
   const box = $('quizBox');
-  if (!qz.qs.length) return renderQuizHome();
-  if (qz.i >= qz.qs.length) return renderQuizResult();
+  if (!qz.qs.length) { qz.chest = null; return renderQuizHome(); }
+  if (qz.i >= qz.qs.length) return qz.chest != null ? wchResult() : renderQuizResult();
   const q = qz.qs[qz.i];
   if (q.scored) { qz.i++; return renderQuiz(); }   // 已作答：切分頁回來不能再答一次（防刷分）
   qz.answered = false;
@@ -3412,6 +3499,11 @@ $('onbGo').onclick = async () => {
 //  事件
 // ═══════════════════════════════════════════════════════
 document.addEventListener('click', (e) => {
+  const wc = e.target.closest('[data-chest]');
+  if (wc) return openWeekChest(+wc.getAttribute('data-chest'));
+  const wg = e.target.closest('[data-wgo]');
+  if (wg) return startWeekChest(+wg.getAttribute('data-wgo'));
+  if (e.target.closest('[data-wdone]')) { qz.qs = []; qz.chest = null; showView('v-home'); if (typeof renderIsland === 'function') renderIsland(); return; }
   if (st.walking && e.target.closest('#island')) { st.walkSkip = true; return; }   // 走路中點島嶼＝跳過動畫
   if (e.target.closest('[data-hero]')) return openAvCreator();
   const tile = e.target.closest('[data-iunit]');
