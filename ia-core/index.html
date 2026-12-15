@@ -3018,7 +3018,7 @@ async function loadGrammar() {
 const qz = { unit: '', qs: [], i: 0, right: 0, combo: 0, pts: 0, wrong: [], answered: false, result: null };
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const norm = (s) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/\s*(?:\.{2,}|…+|。{2,})\s*/g, ' … ').replace(/\s+/g, ' ').trim();   // 「...」「…」都當成同一個空格記號
-const blanks = (a) => a.split(' ').map((wd, i) => wd === '…' ? '<span class="hw">…</span>' : `<span class="hw">${wd.split('').map((c, j) => (i === 0 && j === 0 ? esc(c) : c === '-' || c === "'" ? c : '_')).join(' ')}</span>`).join('');   // 拼字提示：一個字一組不斷行，' 和 - 直接顯示
+const blanks = (a) => a.split(' ').map((wd, i) => wd === '…' ? '<span class="hw">…</span>' : `<span class="hw">${wd.split('').map((c, j) => (i === 0 && j === 0 ? esc(c) : /[-'.,!?;:]/.test(c) ? esc(c) : '_')).join(' ')}</span>`).join('');   // 拼字提示：一個字一組不斷行，' - 和標點直接顯示（標點不用打，Jeffrey 2026/12/15）
 function answersOf(w) {   // 可接受的拼法：括號裡的字打或不打都算對（roll (one's) eyes → roll one's eyes／roll eyes），斜線兩種都算對
   const forms = [w.word.replace(/[()]/g, ''), w.word.replace(/\s*\([^)]*\)\s*/g, ' ')];   // 第一個＝完整片語，拼字提示用這個
   const out = [];
@@ -3036,7 +3036,23 @@ function answersOf(w) {   // 可接受的拼法：括號裡的字打或不打都
 // 連字號打空格或不打都算對（hide and seek／hideandseek = hide-and-seek）；大小寫、多個空白本來就不管
 const looseA = (s) => norm(s).replace(/['".,!?;:“”]/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
 const looseB = (s) => norm(s).replace(/['".,!?;:“”]/g, '').replace(/\s*-\s*/g, '').replace(/\s+/g, ' ').trim();
-const spellOk = (w, v) => answersOf(w).some((a) => a === v || looseA(a) === looseA(v) || looseB(a) === looseB(v));
+// 代稱換成 sb／sth／代名詞也算對（Jeffrey 2026/12/15）：lend me a hand、roll my eyes、cut down on sth
+const PH_ALT = {
+  "someone's": ["somebody's", "sb's", 'my', 'your', 'his', 'her', 'our', 'their'],
+  "one's": ['my', 'your', 'his', 'her', 'its', 'our', 'their'],
+  someone: ['somebody', 'sb', 'me', 'you', 'him', 'her', 'us', 'them'],
+  somebody: ['someone', 'sb', 'me', 'you', 'him', 'her', 'us', 'them'],
+  something: ['sth', 'it', 'this', 'that'],
+};
+const phForms = (a, from = 0) => {   // 每個代稱各自換，組合全部列出（stick sth in it 也算）
+  const re = /\b(?:someone's|one's|someone|somebody|something)(?![\w'])/g; re.lastIndex = from;
+  const m = re.exec(a); if (!m) return [];
+  return [m[0], ...PH_ALT[m[0]]].flatMap((r) => {
+    const b = a.slice(0, m.index) + r + a.slice(m.index + m[0].length), nx = m.index + r.length;
+    return r === m[0] ? phForms(b, nx) : [b, ...phForms(b, nx)];
+  });
+};
+const spellOk = (w, v) => answersOf(w).flatMap((a) => [a, ...phForms(a)]).some((a) => a === v || looseA(a) === looseA(v) || looseB(a) === looseB(v));
 function clozeOf(w) {
   if (!w.ex || /[()/]/.test(w.word)) return null;
   const base = w.word.length > 4 && !w.word.includes(' ') ? w.word.replace(/(e|y)$/i, '') : w.word;
