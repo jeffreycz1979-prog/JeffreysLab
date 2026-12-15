@@ -45,7 +45,7 @@ const WJ = (() => {
     if (w.key) return w.key;   // 題庫「關鍵字」欄手動指定（例：THC10 文法句 → those、were）
     const s = String(w.word || '');
     if (!/[ ()…]|\.\.\./.test(s)) return null;   // color/colour 這種沒有空格的斜線＝兩種拼法，照原本的 answersOf
-    const ws = s.split('/')[0].replace(/\([^)]*\)/g, ' ').replace(/\.{2,}|…/g, ' ').split(/\s+/)
+    const ws = s.split(/\s\/\s/)[0].replace(/\([^)]*\)/g, ' ').replace(/\.{2,}|…/g, ' ').split(/\s+/)
       .map((x) => x.replace(/^[^a-z]+|[^a-z]+$/gi, ''))
       .filter((x) => /^[a-z][a-z-]*[a-z]$/i.test(x) && x.length >= 3 && !SMALL.has(x.toLowerCase()));
     return ws.reduce((b, x) => (x.length > b.length ? x : b), '') || null;
