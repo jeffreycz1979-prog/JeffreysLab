@@ -3,7 +3,7 @@
 # 欄位：單字 | 類型 | 詞性 | 中文 | 英文定義（課本手寫的同義說明） | 例句 | 例句中文 | 關鍵字
 # 類型：單字／片語／句子。遊戲的拼字題：片語、句子只拼「關鍵字」——關鍵字欄空白就自動挑最長的字；
 #       文法句子手動指定關鍵字＝文法重點（例：These priests are richer than ____ priests. → those）
-# 單元全部是 U5（課本 Unit 5）→ 第 5 款只出 U5；其他款找不到自己的單元就用全部單字＝也是 U5 → 九款都出這一份
+# 單元：U5（課本 Unit 5）＋ U10（Holiday Unit：Earth Day，2026/12/16 加）；測試島九款遊戲不分單元，兩個單元的字一起出
 import csv, sys
 
 V = [
@@ -80,6 +80,73 @@ G = [
   ('cool down', '片語', 'v.', '變涼；冷靜下來（↔ warm up）', 'something gets cooler', 'Wait for the soup to cool down.', '等湯涼一點。', ''),
 ]
 
+# ═══ THC10 Unit 10（Holiday Unit：Earth Day）2026/12/16 ═══
+# 課本 Vocabulary C28＋Grammar C29（How can we ...? by Ving／so that）＋Conversation C30＋Reading C32（Earth Day）
+# 在島上是另一座塔（U10）；ID 用 T10-U10-xxx，U5 的 ID 不動（學生進度靠 ID 對應）
+H = [
+  # ── Verb Phrases ──
+  ('conserve energy', '片語', 'v.', '節約能源', 'use less energy', 'Turn off the lights to conserve energy.', '關燈來節約能源。', 'conserve'),
+  ('conserve water', '片語', 'v.', '節約用水', 'use less water', 'We can conserve water by taking short showers.', '我們可以洗快一點的澡來節約用水。', 'conserve'),
+  ('reduce pollution', '片語', 'v.', '減少污染', 'decrease pollution', 'Riding a bike helps reduce pollution.', '騎腳踏車有助於減少污染。', 'pollution'),
+  ('reduce waste', '片語', 'v.', '減少垃圾', 'make less trash', 'We can reduce waste by reusing paper.', '我們可以重複使用紙張來減少垃圾。', 'waste'),
+  ('improve the environment around us', '片語', 'v.', '改善我們周遭的環境', 'make the place we live better', 'Planting trees can improve the environment around us.', '種樹可以改善我們周遭的環境。', 'environment'),
+  ('improve our quality of life', '片語', 'v.', '提升我們的生活品質', 'make our lives better', 'Clean air can improve our quality of life.', '乾淨的空氣能提升我們的生活品質。', 'quality'),
+  ('reuse paper', '片語', 'v.', '重複使用紙張', 'use paper again', 'I reuse paper to make gift boxes.', '我重複使用紙張來做禮物盒。', 'reuse'),
+  ('eat with reusable chopsticks', '片語', 'v.', '用環保筷吃飯', '', 'I always eat with reusable chopsticks at school.', '我在學校都用環保筷吃飯。', 'reusable'),
+  ('use recycling bins', '片語', 'v.', '使用資源回收桶', '', 'Please use recycling bins for cans and bottles.', '鋁罐和瓶子請丟資源回收桶。', 'recycling'),
+  ('pick up litter', '片語', 'v.', '撿垃圾', 'collect trash', 'We picked up litter on the beach.', '我們在海邊撿垃圾。', 'litter'),
+  ('ride electric scooters', '片語', 'v.', '騎電動機車', '', 'Many people in Taipei ride electric scooters.', '台北很多人騎電動機車。', 'electric'),
+  ('create less noise', '片語', 'v.', '少製造噪音', 'make less noise', 'Please create less noise in the library.', '在圖書館請少製造噪音。', 'noise'),
+  # ── 圖片標籤＋Extra Vocabulary ──
+  ('waste', '單字', 'n.', '垃圾；廢棄物', 'trash', 'There is a lot of waste in the landfill.', '掩埋場裡有很多垃圾。', ''),
+  ('pollution', '單字', 'n.', '污染', '', 'Air pollution can make people sick.', '空氣污染會讓人生病。', ''),
+  ('recycle', '單字', 'v.', '回收', '', 'We recycle paper, glass, plastic and metal.', '我們回收紙、玻璃、塑膠和金屬。', ''),
+  ('reusable', '單字', 'adj.', '可重複使用的', 'able to be used again', 'A canvas bag is reusable.', '帆布袋可以重複使用。', ''),
+  ('disposable', '單字', 'adj.', '用完就丟的；拋棄式的', 'used one time and then thrown away', 'Paper plates and plastic cups are disposable.', '紙盤和塑膠杯是用完就丟的。', ''),
+  ('an electric car', '片語', 'n.', '電動車', '', "An electric car doesn't use gas.", '電動車不用汽油。', 'electric'),
+  ('clothesline', '單字', 'n.', '曬衣繩', '', 'Mom hangs the shirts on the clothesline.', '媽媽把襯衫掛在曬衣繩上。', ''),
+  ('faucet', '單字', 'n.', '水龍頭', '', 'Turn off the faucet when you brush your teeth.', '刷牙時要關掉水龍頭。', ''),
+  ('a canvas bag', '片語', 'n.', '帆布袋', '', 'I take a canvas bag to the supermarket.', '我帶帆布袋去超市。', 'canvas'),
+  ('an air conditioner', '片語', 'n.', '冷氣機', '', 'Our air conditioner uses a lot of energy.', '我們家的冷氣很耗電。', 'conditioner'),
+  # ── Conversation ──
+  ('mess', '單字', 'n.', '一團亂；髒亂', '', 'Look at this mess!', '看看這一團亂！', ''),
+  ('mad', '單字', 'adj.', '生氣的', 'angry', 'It makes me so mad when people litter.', '有人亂丟垃圾讓我很生氣。', ''),
+  ('litter', '單字', 'v.', '亂丟垃圾', 'throw trash on the ground', "Please don't litter in the park.", '請不要在公園亂丟垃圾。', ''),
+  ('litterbug', '單字', 'n.', '亂丟垃圾的人', 'a person who litters', 'The litterbug left a chips bag on the path.', '那個亂丟垃圾的人把洋芋片袋子丟在步道上。', ''),
+  ('inconsiderate', '單字', 'adj.', '不替別人著想的', 'not thinking about other people', 'People who litter are inconsiderate.', '亂丟垃圾的人很不替別人著想。', ''),
+  ('clean up this mess', '片語', 'v.', '把這團髒亂清乾淨', '', 'We can clean up this mess ourselves.', '我們可以自己把這團髒亂清乾淨。', 'clean'),
+  # ── Reading：Earth Day ──
+  ('Earth Day', '片語', 'n.', '地球日（每年 4 月 22 日）', '', 'Earth Day is celebrated on April 22.', '地球日在 4 月 22 日慶祝。', 'earth'),
+  ('celebrate', '單字', 'v.', '慶祝', '', 'People in more than 175 countries celebrate Earth Day.', '超過 175 個國家的人慶祝地球日。', ''),
+  ('planet', '單字', 'n.', '行星（指地球）', '', 'We should be grateful for the planet we live on.', '我們應該感謝我們住的這顆星球。', ''),
+  ('environment', '單字', 'n.', '環境', '', 'We need to protect the environment.', '我們需要保護環境。', ''),
+  ('protect', '單字', 'v.', '保護', 'keep safe', 'Senator Nelson wanted to protect the environment from pollution.', '尼爾森參議員想保護環境不受污染。', ''),
+  ('senator', '單字', 'n.', '參議員', '', 'Earth Day was started by an American senator.', '地球日是一位美國參議員發起的。', ''),
+  ('landfill', '單字', 'n.', '垃圾掩埋場', 'a place where garbage is dumped', 'The landfills were becoming full.', '垃圾掩埋場快要滿了。', ''),
+  ('garbage', '單字', 'n.', '垃圾', 'trash', 'Almost all the garbage was dumped into landfills.', '幾乎所有垃圾都被倒進掩埋場。', ''),
+  ('chemicals', '單字', 'n.', '化學物質（複數）', '', 'Chemicals from the landfills got into the water people drank.', '掩埋場的化學物質跑進人們喝的水裡。', ''),
+  ('an oil spill', '片語', 'n.', '漏油事件', 'oil that spills into the ocean', 'The oil spill killed thousands of fish and birds.', '漏油事件害死了成千上萬的魚和鳥。', 'spill'),
+  ('pollute', '單字', 'v.', '污染', 'make dirty', 'Companies were polluting the air, water and land.', '公司在污染空氣、水和土地。', ''),
+  ('stricter laws', '片語', 'n.', '更嚴格的法律', '', 'People asked the government to make stricter laws.', '人們要求政府訂更嚴格的法律。', 'stricter'),
+  ('reduce, reuse and recycle', '片語', 'v.', '減量、重複使用、回收（3R）', "the three R's", 'Almost everyone knows about reduce, reuse and recycle.', '幾乎每個人都知道減量、重複使用和回收。', 'reuse'),
+  ('natural resources', '片語', 'n.', '自然資源', 'things from nature that people use', 'Coal, oil and gas are natural resources.', '煤、石油和天然氣都是自然資源。', 'resources'),
+  ('nonrenewable', '單字', 'adj.', '不可再生的', 'one day we may run out of it', 'Coal, oil and gas are nonrenewable.', '煤、石油和天然氣是不可再生的。', ''),
+  ('run out of', '片語', 'v.', '用完；耗盡', '', 'One day we may run out of oil.', '總有一天我們可能會把石油用光。', 'run'),
+  # ── Grammar：How can we ...? by Ving ──
+  ('How can we reduce waste? We can reduce waste by reusing paper.', '句子', '文法', '我們要怎麼減少垃圾？我們可以重複使用紙張來減少垃圾。', 'How can we (verb) (object)? by + V-ing', '', '', 'reusing'),
+  ("He can conserve water by turning it off while he's brushing his teeth.", '句子', '文法', '他可以在刷牙時把水關掉來節約用水。', 'by + V-ing', '', '', 'turning'),
+  ('We can conserve energy by drying clothes on a clothesline.', '句子', '文法', '我們可以把衣服晾在曬衣繩上來節約能源。', 'by + V-ing', '', '', 'drying'),
+  ('We can reduce waste by eating with reusable chopsticks.', '句子', '文法', '我們可以用環保筷吃飯來減少垃圾。', 'by + V-ing', '', '', 'eating'),
+  ('We can reduce pollution by riding electric scooters.', '句子', '文法', '我們可以騎電動機車來減少污染。', 'by + V-ing', '', '', 'riding'),
+  # ── Grammar：so that ──
+  ("Take your own bag so that you don't have to buy one.", '句子', '文法', '自己帶袋子，這樣你就不用買一個。', 'so that（不用加逗號）', '', '', 'that'),
+  ("Take your own bag so you don't have to buy one.", '句子', '文法', '自己帶袋子，這樣你就不用買。', 'so that 可以簡寫成 so', '', '', 'so'),
+  ("We should turn off lights when we aren't using them so that we can conserve energy.", '句子', '文法', '不用燈的時候應該關燈，這樣才能節約能源。', 'so that', '', '', 'that'),
+  ('Tim brought an extra bag so that he can pick up litter.', '句子', '文法', 'Tim 多帶了一個袋子，這樣他就可以撿垃圾。', 'so that', '', '', 'extra'),
+  ('We should create less noise so that we can improve the environment around us.', '句子', '文法', '我們應該少製造噪音，這樣才能改善周遭的環境。', 'so that', '', '', 'improve'),
+  ("There isn't a recycling bin in the park, so people throw plastic bottles into the trash.", '句子', '文法', '公園裡沒有回收桶，所以大家把塑膠瓶丟進垃圾桶。', 'so（連接兩個句子，要加逗號）', '', '', 'so'),
+]
+
 def main(out):
   with open(out, 'w', newline='', encoding='utf-8') as f:
     wr = csv.writer(f)
@@ -89,6 +156,9 @@ def main(out):
       for (w, t, pos, zh, d, ex, exzh, key) in rows:
         n += 1
         wr.writerow([f'T10-{n:03d}', w, t, pos, '', zh, d, ex, exzh, 'THC10', 'U5', '', '', '', '', '', key])
+    for i, (w, t, pos, zh, d, ex, exzh, key) in enumerate(H, 1):
+      n += 1
+      wr.writerow([f'T10-U10-{i:03d}', w, t, pos, '', zh, d, ex, exzh, 'THC10', 'U10', '', '', '', '', '', key])
   print(out, n, '筆')
 
 if __name__ == '__main__':
