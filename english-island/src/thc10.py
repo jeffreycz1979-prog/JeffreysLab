@@ -3,7 +3,7 @@
 # 欄位：單字 | 類型 | 詞性 | 中文 | 英文定義（課本手寫的同義說明） | 例句 | 例句中文 | 關鍵字
 # 類型：單字／片語／句子。遊戲的拼字題：片語、句子只拼「關鍵字」——關鍵字欄空白就自動挑最長的字；
 #       文法句子手動指定關鍵字＝文法重點（例：These priests are richer than ____ priests. → those）
-# 單元：U5（課本 Unit 5）＋ U10（Holiday Unit：Earth Day，2026/12/16 加）；測試島九款遊戲不分單元，兩個單元的字一起出
+# 單元：U5（課本 Unit 5）＋ HOL（Holiday Unit：Earth Day，2026/12/16 加）；測試島九款遊戲不分單元，兩個單元的字一起出
 import csv, sys
 
 V = [
@@ -80,9 +80,9 @@ G = [
   ('cool down', '片語', 'v.', '變涼；冷靜下來（↔ warm up）', 'something gets cooler', 'Wait for the soup to cool down.', '等湯涼一點。', ''),
 ]
 
-# ═══ THC10 Unit 10（Holiday Unit：Earth Day）2026/12/16 ═══
+# ═══ THC10 Holiday Unit（Earth Day，Unit 6 之後、大考後上）2026/12/16 ═══
 # 課本 Vocabulary C28＋Grammar C29（How can we ...? by Ving／so that）＋Conversation C30＋Reading C32（Earth Day）
-# 在島上是另一座塔（U10）；ID 用 T10-U10-xxx，U5 的 ID 不動（學生進度靠 ID 對應）
+# 在島上是另一座塔，單元代碼 HOL（島上代碼位置只放得下約 3 個字母）；ID 沿用 T10-U10-xxx 不改（學生進度靠 ID 對應），U5 的 ID 也不動
 H = [
   # ── Verb Phrases ──
   ('conserve energy', '片語', 'v.', '節約能源', 'use less energy', 'Turn off the lights to conserve energy.', '關燈來節約能源。', 'conserve'),
@@ -158,7 +158,7 @@ def main(out):
         wr.writerow([f'T10-{n:03d}', w, t, pos, '', zh, d, ex, exzh, 'THC10', 'U5', '', '', '', '', '', key])
     for i, (w, t, pos, zh, d, ex, exzh, key) in enumerate(H, 1):
       n += 1
-      wr.writerow([f'T10-U10-{i:03d}', w, t, pos, '', zh, d, ex, exzh, 'THC10', 'U10', '', '', '', '', '', key])
+      wr.writerow([f'T10-U10-{i:03d}', w, t, pos, '', zh, d, ex, exzh, 'THC10', 'HOL', '', '', '', '', '', key])
   print(out, n, '筆')
 
 if __name__ == '__main__':
