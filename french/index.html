@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a3a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="法文">
+<title>法文小學堂 Petit Français</title>
+<link rel="manifest" href="/JeffreysLab/french/manifest.json">
+<link rel="apple-touch-icon" href="/JeffreysLab/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#1a3a1a; --green2:#2b5a2b; --lime:#CCFF00; --mint:#4ECDC4;
+  --bg:#F4F1EB; --card:#fff; --ink:#1c1f1a; --muted:#6c6f63; --line:#e2ddd2;
+  --coral:#e8604c; --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  overscroll-behavior:none;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer}
+.syne{font-family:'Syne',system-ui,sans-serif}
+
+/* ── 頂部 ── */
+header{background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;font-weight:700;line-height:1.1}
+header h1 small{display:block;font-family:'Syne',sans-serif;font-size:11px;font-weight:600;color:var(--lime);letter-spacing:.5px}
+header .sp{flex:1}
+.pill{font-size:12px;background:rgba(255,255,255,.12);border-radius:20px;padding:4px 10px;white-space:nowrap}
+.pill b{color:var(--lime)}
+
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.view{display:none;padding:14px 16px calc(84px + var(--safe-b));max-width:560px;margin:0 auto}
+.view.active{display:block}
+#v-review.active{display:flex;flex-direction:column;height:100%}
+
+/* ── 今天 ── */
+.hero{background:var(--green);color:#fff;border-radius:20px;padding:20px;margin-bottom:14px}
+.hero h2{font-family:'Syne',sans-serif;font-size:22px;color:var(--lime)}
+.hero p{font-size:13px;opacity:.85;margin-top:2px}
+.nums{display:flex;gap:10px;margin:16px 0}
+.num{flex:1;background:rgba(255,255,255,.1);border-radius:14px;padding:10px;text-align:center}
+.num b{display:block;font-family:'Syne',sans-serif;font-size:26px;color:var(--lime)}
+.num span{font-size:11px;opacity:.8}
+.btn{border:none;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:700}
+.btn.main{width:100%;background:var(--lime);color:var(--green)}
+.btn.main:disabled{opacity:.4}
+.btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--line);font-size:13px;padding:9px 14px}
+.btn.danger{background:#fff;color:var(--coral);border:1.5px solid #f1c9c1;font-size:13px;padding:9px 14px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.sec{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.5px;margin:18px 0 8px;text-transform:uppercase}
+.theme{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.theme .t{flex:1;min-width:0}
+.theme .t b{display:block;font-size:15px}
+.theme .t span{font-size:12px;color:var(--muted)}
+.theme .bar{width:70px;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.theme .bar i{display:block;height:100%;background:var(--mint)}
+.theme .c{font-size:12px;color:var(--muted);width:44px;text-align:right}
+.theme.now{outline:2px solid var(--lime)}
+
+/* ── 複習 ── */
+.sessbar{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-size:12px;color:var(--muted)}
+.track{flex:1;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--mint);width:0;transition:width .3s}
+.linkbtn{border:none;background:none;color:var(--green2);font-size:12px;font-weight:700;padding:4px 0}
+.stage{flex:1;position:relative;min-height:0}
+.card{position:absolute;inset:0;background:var(--card);border-radius:22px;box-shadow:0 6px 24px rgba(26,58,26,.12);
+  border-top:8px solid var(--line);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y;user-select:none}
+.card.g-m{border-top-color:var(--mint)} .card.g-f{border-top-color:var(--lime)}
+.card.anim{transition:transform .22s ease,opacity .22s ease}
+.card .face{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;gap:12px}
+.card .back{display:none;justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
+.card.flipped .front{display:none} .card.flipped .back{display:flex}
+.fr{font-size:34px;font-weight:700;line-height:1.2;word-break:break-word}
+.fr.sm{font-size:26px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;background:var(--line);color:var(--muted)}
+.tag.m{background:var(--mint);color:var(--green)} .tag.f{background:var(--lime);color:var(--green)}
+.hint{font-size:12px;color:var(--muted)}
+.say{display:flex;gap:10px;justify-content:center}
+.say button{border:none;background:var(--bg);border-radius:50%;width:48px;height:48px;font-size:20px}
+.say button.busy{opacity:.4}
+.bigear{border:none;background:var(--green);color:var(--lime);border-radius:50%;width:96px;height:96px;font-size:40px}
+.mean{font-size:20px;font-weight:700;color:var(--green)}
+.ex{width:100%;background:var(--bg);border-radius:14px;padding:12px 14px;text-align:left}
+.ex .f{font-size:16px;font-weight:500;display:flex;gap:8px;align-items:flex-start}
+.ex .f span{flex:1}
+.ex .f button{border:none;background:#fff;border-radius:50%;width:32px;height:32px;flex:none}
+.ex .e{font-size:13px;color:var(--muted);margin-top:4px}
+.tip{width:100%;font-size:13px;text-align:left;background:#fffbe0;border-left:4px solid var(--lime);border-radius:8px;padding:8px 12px}
+.stamp{position:absolute;top:20px;font-family:'Syne',sans-serif;font-weight:800;font-size:22px;padding:4px 12px;border-radius:10px;border:3px solid;opacity:0;pointer-events:none}
+.stamp.l{right:18px;color:var(--coral);border-color:var(--coral);transform:rotate(12deg)}
+.stamp.r{left:18px;color:var(--mint);border-color:var(--mint);transform:rotate(-12deg)}
+.rate{display:flex;gap:8px;margin-top:12px}
+.rate button{flex:1;border:none;border-radius:14px;padding:13px 4px;font-size:14px;font-weight:700}
+.rate .r1{background:#fbe3de;color:var(--coral)} .rate .r4{background:#fff;color:var(--muted);border:1.5px solid var(--line)} .rate .r3{background:var(--green);color:var(--lime)}
+.done{text-align:center;padding:40px 10px}
+.done b{display:block;font-family:'Syne',sans-serif;font-size:28px;color:var(--green);margin-bottom:6px}
+
+/* ── 單字列表 ── */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:500}
+.chip.on{background:var(--green);border-color:var(--green);color:var(--lime)}
+.row{background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px}
+.row .top{display:flex;align-items:center;gap:8px}
+.row .top b{font-size:16px} .row .top span.en{flex:1;font-size:13px;color:var(--muted);text-align:right}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line)}
+.dot.learn{background:var(--lime)} .dot.known{background:var(--mint)} .dot.hard{background:var(--coral)}
+.row .more{display:none;margin-top:8px}
+.row.open .more{display:block}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--muted);margin:6px 0}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+/* ── 設定 ── */
+.set{background:#fff;border-radius:14px;padding:4px 14px;margin-bottom:10px}
+.srow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:none}
+.srow > div:first-child{flex:1;font-size:14px;font-weight:500}
+.srow small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{border:none;background:none;border-radius:8px;padding:6px 10px;font-size:12px;color:var(--muted);font-weight:700}
+.seg button.on{background:var(--green);color:var(--lime)}
+.diag{font-size:11px;color:var(--muted);word-break:break-all;margin-top:6px}
+
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 0 calc(6px + var(--safe-b))}
+nav button{flex:1;border:none;background:none;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button i{font-style:normal;font-size:20px}
+nav button.on{color:var(--green);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(90px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--green);color:#fff;
+  padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header>
+  <h1>法文小學堂<small>PETIT FRANÇAIS</small></h1>
+  <div class="sp"></div>
+  <div class="pill">🔥 <b id="streak">0</b> <span id="streakUnit">days</span></div>
+</header>
+
+<main>
+  <!-- 今天 -->
+  <section class="view active" id="v-home">
+    <div class="hero">
+      <h2>Bonjour !</h2>
+      <p id="heroMsg">Today's practice</p>
+      <div class="nums">
+        <div class="num"><b id="nDue">0</b><span>to review</span></div>
+        <div class="num"><b id="nNew">0</b><span>new words</span></div>
+        <div class="num"><b id="nKnown">0</b><span>learned</span></div>
+      </div>
+      <button class="btn main" id="btnStart">Start</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" id="btnMore">+5 new words</button>
+      <button class="btn ghost" id="btnHard">Practise tricky words</button>
+    </div>
+    <div class="sec">Themes</div>
+    <div id="themeList"></div>
+  </section>
+
+  <!-- 複習 -->
+  <section class="view" id="v-review">
+    <div class="sessbar">
+      <button class="linkbtn" id="btnBack">‹ Today</button>
+      <div class="track"><i id="trackFill"></i></div>
+      <span id="sessTxt">0 / 0</span>
+      <button class="linkbtn" id="btnUndo">↶ Undo</button>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="rate" id="rateBar">
+      <button class="r1" data-g="1">← Again</button>
+      <button class="r4" data-g="4">Easy</button>
+      <button class="r3" data-g="3">Got it →</button>
+    </div>
+  </section>
+
+  <!-- 單字 -->
+  <section class="view" id="v-words">
+    <div class="chips" id="themeChips"></div>
+    <div class="legend"><span><i style="background:var(--line)"></i>new</span><span><i style="background:var(--lime)"></i>learning</span><span><i style="background:var(--mint)"></i>learned</span><span><i style="background:var(--coral)"></i>tricky</span></div>
+    <div id="wordList"></div>
+  </section>
+
+  <!-- 設定 -->
+  <section class="view" id="v-settings">
+    <div class="set">
+      <div class="srow"><div>New words per day</div><div class="seg" id="segNew"></div></div>
+      <div class="srow"><div>Card front<small>Listen = hear the word first, then recall it</small></div><div class="seg" id="segFront"></div></div>
+      <div class="srow"><div>Play sound automatically</div><div class="seg" id="segAuto"></div></div>
+    </div>
+    <div class="set">
+      <div class="srow"><div>Voice<small>Phone = built-in French voice, works offline. Gateway = Google neural voice (test it first).</small></div><div class="seg" id="segVoice"></div></div>
+      <div class="srow" style="display:block">
+        <div class="btnrow">
+          <button class="btn ghost" id="btnTest">Test voice</button>
+          <button class="btn ghost" id="btnClear">Clear voice cache</button>
+        </div>
+        <div class="diag" id="diag"></div>
+      </div>
+    </div>
+    <div class="set">
+      <div class="srow" style="display:block">
+        <div>Backup<small>Progress is saved on this phone only. Export before changing phones.</small></div>
+        <div class="btnrow" style="margin-top:8px">
+          <button class="btn ghost" id="btnExport">Export</button>
+          <button class="btn ghost" id="btnImport">Import</button>
+          <button class="btn danger" id="btnReset">Reset all</button>
+        </div>
+        <input type="file" id="fileImport" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <p class="hint">Keyboard: Space flip · ← again · → got it · ↑ easy · P play · Z undo</p>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-v="v-home" class="on"><i>☀️</i>Today</button>
+  <button data-v="v-words"><i>📖</i>Words</button>
+  <button data-v="v-settings"><i>⚙️</i>Settings</button>
+</nav>
+<div id="toast"></div>
+
+<script src="words.js"></script>
+<script>
+const GATEWAY_URL = 'https://script.google.com/macros/s/AKfycbz0O6eB9fVC3Xp7g0Kt4U-32Inmf9ieDYJygEf3jW78xaWx10glPscEefEQwgB0jCioug/exec';
+const GATEWAY_TOKEN = 'MYVIEWBOARDgoogleAPI';
+const GW_VOICE = 'fr-FR-Neural2-A';   // Gateway 用的法文音色（Neural2 有免費額度，不要用 Studio）
+const DAY = 86400000;
+const KNOWN_DAYS = 21;   // 穩定度 ≥ 21 天算「learned」
+const HARD_FAILS = 3;    // Again ≥ 3 次算「tricky」
+
+// ═══════════════════════════════════════════════════════
+//  IndexedDB（進度、設定、語音快取）
+// ═══════════════════════════════════════════════════════
+const db = (() => {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('french-a1', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  }));
+  const tx = async (mode, fn) => {
+    const d = await open();
+    return new Promise((res, rej) => {
+      const t = d.transaction('kv', mode), s = t.objectStore('kv');
+      const req = fn(s);
+      t.oncomplete = () => res(req && req.result);
+      t.onerror = () => rej(t.error);
+    });
+  };
+  return {
+    get: (k) => tx('readonly', (s) => s.get(k)),
+    set: (k, v) => tx('readwrite', (s) => s.put(v, k)),
+    del: (k) => tx('readwrite', (s) => s.delete(k)),
+    keys: () => tx('readonly', (s) => s.getAllKeys()),
+  };
+})();
+
+// ═══════════════════════════════════════════════════════
+//  FSRS-4.5（預設參數，和單字記憶庫同一套）
+// ═══════════════════════════════════════════════════════
+const FSRS = (() => {
+  const w = [0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755];
+  const DECAY = -0.5, FACTOR = 19 / 81;
+  const clampD = (d) => Math.min(10, Math.max(1, d));
+  const d0 = (g) => clampD(w[4] - (g - 3) * w[5]);
+  const retr = (t, s) => Math.pow(1 + FACTOR * t / s, DECAY);
+  const interval = (s, r) => Math.min(36500, Math.max(1, Math.round(s / FACTOR * (Math.pow(r, 1 / DECAY) - 1))));
+  function next(card, g, now) {   // g: 1 Again / 3 Got it / 4 Easy
+    if (!card) return { S: w[g - 1], D: d0(g), last: now };
+    const t = Math.max(0, (now - card.last) / DAY);
+    const R = retr(t, card.S);
+    const D = clampD(w[7] * d0(3) + (1 - w[7]) * (card.D - w[6] * (g - 3)));
+    let S;
+    if (g === 1) {
+      S = w[11] * Math.pow(card.D, -w[12]) * (Math.pow(card.S + 1, w[13]) - 1) * Math.exp(w[14] * (1 - R));
+      S = Math.min(S, card.S);
+    } else {
+      S = card.S * (Math.exp(w[8]) * (11 - card.D) * Math.pow(card.S, -w[9]) * (Math.exp(w[10] * (1 - R)) - 1) * (g === 4 ? w[16] : 1) + 1);
+    }
+    return { S: Math.max(0.1, S), D, last: now };
+  }
+  return { next, interval, retr };
+})();
+
+// ═══════════════════════════════════════════════════════
+//  單字資料（words.js → 統一格式；id = 法文本身，改英文解釋不會掉進度）
+// ═══════════════════════════════════════════════════════
+const WORDS = [];
+THEMES.forEach((t) => t.words.forEach(([fr, g, en, ex, exEn, tip]) => WORDS.push({ id: fr, fr, g, en, ex, exEn, tip, theme: t.id })));
+const BY_ID = Object.fromEntries(WORDS.map((w) => [w.id, w]));
+const TAG = { m: 'masculine', f: 'feminine', adj: 'adjective · m / f', v: 'verb', n: 'number', x: '' };
+
+// ═══════════════════════════════════════════════════════
+//  狀態
+// ═══════════════════════════════════════════════════════
+const st = {
+  prog: {},                                   // id → {S,D,last,due,reps,fails}
+  meta: { day: '', newToday: 0, days: [] },
+  set: { newPerDay: 10, retention: 0.9, front: 'word', autoSpeak: true, voice: 'phone' },
+  queue: [], cur: null, flipped: false,
+  sess: { total: 0, done: 0 }, undoStack: [], listTheme: THEMES[0].id,
+};
+const todayKey = (d = new Date()) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2400); }
+const saveProg = () => db.set('prog', st.prog);
+const saveMeta = () => db.set('meta', st.meta);
+const saveSet = () => db.set('settings', st.set);
+
+// ═══════════════════════════════════════════════════════
+//  語音：手機內建法文語音 或 Gateway generate_tts（快取在 IndexedDB）
+// ═══════════════════════════════════════════════════════
+const tts = { audio: new Audio(), inflight: {}, fails: 0, lastDiag: '' };
+const useFreeKey = (localStorage.getItem('newcore_tools_plan') !== 'pro');
+const sayText = (s) => s.replace(/\s\/\s/g, ', ').replace(/\s*\?$/, '');   // "bleu / bleue" 念成 "bleu, bleue"
+
+function b64ToBytes(b64) {
+  const bin = atob(b64.replace(/\s/g, '')); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+function pcmToWav(pcm, rate) {   // Gemini TTS 回傳 16-bit PCM，要包 WAV 標頭才能播
+  const h = new ArrayBuffer(44), v = new DataView(h);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); v.setUint32(4, 36 + pcm.length, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  ws(36, 'data'); v.setUint32(40, pcm.length, true);
+  return new Blob([h, pcm], { type: 'audio/wav' });
+}
+function findAudio(obj, depth = 0) {   // 在回應裡找音訊（audioContent／inlineData／網址／data URI）
+  if (!obj || depth > 6) return null;
+  if (typeof obj === 'string') {
+    if (/^https?:\/\//.test(obj)) return { url: obj };
+    const m = obj.match(/^data:([^;]+);base64,(.+)$/s);
+    return m ? { b64: m[2], mime: m[1] } : null;
+  }
+  if (typeof obj !== 'object') return null;
+  for (const k of ['audioContent', 'audio', 'audioBase64', 'base64', 'audioData']) {
+    if (typeof obj[k] === 'string' && obj[k].length > 100)
+      return findAudio(obj[k], depth + 1) || { b64: obj[k], mime: obj.mimeType || obj.mime || 'audio/mpeg' };
+  }
+  if (obj.inlineData && typeof obj.inlineData.data === 'string')
+    return { b64: obj.inlineData.data, mime: obj.inlineData.mimeType || 'audio/L16;rate=24000' };
+  if (typeof obj.data === 'string' && obj.data.length > 100 && obj.mimeType) return { b64: obj.data, mime: obj.mimeType };
+  for (const k of Object.keys(obj)) { const r = findAudio(obj[k], depth + 1); if (r) return r; }
+  return null;
+}
+function describe(obj, depth = 0) {   // 診斷用：列出回應結構，長字串截斷
+  if (typeof obj === 'string') return obj.length > 40 ? '"' + obj.slice(0, 30) + '…" (' + obj.length + ')' : JSON.stringify(obj);
+  if (!obj || typeof obj !== 'object' || depth > 3) return JSON.stringify(obj);
+  return '{ ' + Object.keys(obj).map((k) => k + ': ' + describe(obj[k], depth + 1)).join(', ') + ' }';
+}
+async function fetchTTS(text) {
+  const res = await fetch(GATEWAY_URL, {
+    method: 'POST',
+    redirect: 'follow',          // 鐵律：一定要加；且不加 Content-Type
+    body: JSON.stringify({
+      auth: GATEWAY_TOKEN,
+      action: 'generate_tts',
+      params: { text, prompt: text, languageCode: 'fr-FR', voiceName: GW_VOICE, voice: GW_VOICE, useFreeKey },
+    }),
+  });
+  const gw = await res.json();
+  tts.lastDiag = describe(gw);
+  if (!gw.ok) throw new Error(gw.error || 'Gateway failed');
+  const a = findAudio(gw);
+  if (!a) throw new Error('No audio in response');
+  if (a.url) { const r = await fetch(a.url); return await r.blob(); }
+  const bytes = b64ToBytes(a.b64), mime = (a.mime || '').toLowerCase();
+  if (mime.includes('l16') || mime.includes('pcm')) return pcmToWav(bytes, parseInt((mime.match(/rate=(\d+)/) || [])[1] || '24000', 10));
+  const isWav = bytes[0] === 0x52 && bytes[1] === 0x49;
+  return new Blob([bytes], { type: isWav ? 'audio/wav' : (mime || 'audio/mpeg') });
+}
+async function getAudio(text) {
+  const key = 'tts:' + GW_VOICE + ':' + text;
+  const hit = await db.get(key);
+  if (hit) return hit;
+  if (!navigator.onLine) throw new Error('offline');
+  if (tts.fails >= 2) throw new Error('Gateway failed twice, using phone voice');
+  if (!tts.inflight[key]) {
+    tts.inflight[key] = fetchTTS(text)
+      .then(async (blob) => { tts.fails = 0; await db.set(key, blob); return blob; })
+      .catch((e) => { tts.fails++; throw e; })
+      .finally(() => delete tts.inflight[key]);
+  }
+  return tts.inflight[key];
+}
+function frVoice() {
+  const vs = speechSynthesis.getVoices().filter((v) => /^fr[-_]FR/i.test(v.lang));
+  const pick = (re) => vs.find((v) => re.test(v.name));
+  return pick(/(Natural|Neural|Premium|Enhanced|Amélie|Thomas|Audrey|Google)/i) || vs[0]
+      || speechSynthesis.getVoices().find((v) => /^fr/i.test(v.lang));
+}
+function phoneSpeak(text, slow) {
+  if (!('speechSynthesis' in window)) { toast('This browser has no built-in voice'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'fr-FR'; u.rate = slow ? 0.55 : 0.85;
+  const v = frVoice(); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+async function speak(raw, btn, slow) {
+  if (!raw) return;
+  const text = sayText(raw);
+  tts.audio.pause();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (st.set.voice !== 'gateway') return phoneSpeak(text, slow);
+  btn && btn.classList.add('busy');
+  try {
+    const blob = await getAudio(text);
+    if (tts.audio.src) URL.revokeObjectURL(tts.audio.src);
+    tts.audio.src = URL.createObjectURL(blob);
+    tts.audio.defaultPlaybackRate = tts.audio.playbackRate = slow ? 0.7 : 1;
+    await tts.audio.play().catch(() => {});   // iOS 未互動前可能擋自動播放
+  } catch (e) {
+    tts.lastError = e.message;
+    phoneSpeak(text, slow);
+  } finally { btn && btn.classList.remove('busy'); }
+}
+const prefetch = (w) => { if (w && st.set.voice === 'gateway' && navigator.onLine) getAudio(sayText(w.fr)).catch(() => {}); };
+
+// ═══════════════════════════════════════════════════════
+//  狀態判定與排程
+// ═══════════════════════════════════════════════════════
+function statusOf(w) {
+  const p = st.prog[w.id];
+  if (!p) return 'new';
+  if (p.fails >= HARD_FAILS && p.S < KNOWN_DAYS) return 'hard';
+  return p.S >= KNOWN_DAYS ? 'known' : 'learn';
+}
+function rollDay() {
+  const k = todayKey();
+  if (st.meta.day !== k) { st.meta.day = k; st.meta.newToday = 0; saveMeta(); }
+}
+const dueWords = () => { const now = Date.now(); return WORDS.filter((w) => st.prog[w.id] && st.prog[w.id].due <= now).sort((a, b) => st.prog[a.id].due - st.prog[b.id].due); };
+const newLeft = () => Math.max(0, st.set.newPerDay - st.meta.newToday);
+const freshWords = (n) => WORDS.filter((w) => !st.prog[w.id]).slice(0, n);   // 依主題順序介紹新字
+
+function startSession(extraNew = 0) {
+  rollDay();
+  const due = dueWords(), fresh = freshWords(newLeft() + extraNew);
+  const q = []; let i = 0, j = 0;   // 每 3 個複習字插 1 個新字
+  while (i < due.length || j < fresh.length) {
+    for (let k = 0; k < 3 && i < due.length; k++) q.push(due[i++].id);
+    if (j < fresh.length) q.push(fresh[j++].id);
+  }
+  if (!q.length) { toast('Nothing due right now — try +5 new words'); return; }
+  runQueue(q);
+}
+function runQueue(ids) {
+  st.queue = ids;
+  st.sess = { total: ids.length, done: 0 };
+  st.undoStack = [];
+  showView('v-review');
+  nextCard();
+}
+function practiceHard() {
+  const ids = WORDS.filter((w) => { const p = st.prog[w.id]; return p && p.fails > 0 && statusOf(w) !== 'known'; }).map((w) => w.id);
+  if (!ids.length) { toast('No tricky words yet 👍'); return; }
+  runQueue(ids.sort(() => Math.random() - 0.5));
+}
+function nextCard() {
+  st.cur = st.queue.length ? BY_ID[st.queue.shift()] : null;
+  if (st.cur === undefined) return nextCard();   // 字已從 words.js 刪除
+  st.flipped = false;
+  renderCard(); renderSess();
+  if (st.cur) {
+    if (st.set.autoSpeak || frontMode() === 'listen') speak(st.cur.fr);
+    prefetch(BY_ID[st.queue[0]]);
+  }
+}
+function rate(g) {
+  const w = st.cur; if (!w) return;
+  const now = Date.now();
+  const prev = st.prog[w.id] ? { ...st.prog[w.id] } : null;
+  st.undoStack.push({ id: w.id, prev, queue: st.queue.slice(), sess: { ...st.sess }, newToday: st.meta.newToday });
+  if (st.undoStack.length > 20) st.undoStack.shift();
+  const p = { ...(prev || { reps: 0, fails: 0 }), ...FSRS.next(prev, g, now) };
+  p.reps++;
+  if (g === 1) {
+    p.fails++;
+    p.due = now + 10 * 60000;                                    // 10 分鐘後到期
+    st.queue.splice(Math.min(3, st.queue.length), 0, w.id);     // 本輪 3 張後再出現
+    st.sess.total++;
+  } else {
+    p.due = now + FSRS.interval(p.S, st.set.retention) * DAY;
+  }
+  st.sess.done++;
+  if (!prev) st.meta.newToday++;
+  const k = todayKey();
+  if (!st.meta.days.includes(k)) st.meta.days.push(k);
+  st.prog[w.id] = p;
+  saveProg(); saveMeta();
+  nextCard();
+}
+function undo() {
+  const u = st.undoStack.pop(); if (!u) return;
+  if (u.prev) st.prog[u.id] = u.prev; else delete st.prog[u.id];
+  st.queue = u.queue; st.sess = u.sess; st.meta.newToday = u.newToday;
+  st.cur = BY_ID[u.id]; st.flipped = false;
+  saveProg(); saveMeta();
+  renderCard(); renderSess();
+}
+function streak() {
+  const set = new Set(st.meta.days); let n = 0; const d = new Date();
+  if (!set.has(todayKey(d))) d.setDate(d.getDate() - 1);   // 今天還沒練不算斷
+  while (set.has(todayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+// ═══════════════════════════════════════════════════════
+//  卡片
+// ═══════════════════════════════════════════════════════
+let mixFlag = false;
+const frontMode = () => st.set.front === 'mix' ? (mixFlag ? 'listen' : 'word') : st.set.front;
+function tagHTML(w) { return TAG[w.g] ? `<span class="tag ${w.g === 'm' || w.g === 'f' ? w.g : ''}">${TAG[w.g]}</span>` : ''; }
+function exHTML(w) {
+  return `<div class="ex"><div class="f"><span>${esc(w.ex)}</span><button data-say="ex" aria-label="Play example">🔊</button></div><div class="e">${esc(w.exEn)}</div></div>`;
+}
+function cardHTML(w) {
+  const isNew = !st.prog[w.id];
+  const big = w.fr.length > 14 ? 'fr sm' : 'fr';
+  const front = frontMode() === 'listen'
+    ? `<button class="bigear" data-say="word" aria-label="Play">🎧</button><div class="hint">Listen. What does it mean?<br>Tap the card to check.</div>`
+    : `${tagHTML(w)}<div class="${big}">${esc(w.fr)}</div>
+       <div class="say"><button data-say="word" aria-label="Play">🔊</button><button data-say="slow" aria-label="Play slowly">🐢</button></div>
+       <div class="hint">${isNew ? '✨ New word · ' : ''}Tap to see the meaning</div>`;
+  return `<div class="card g-${w.g}" id="card">
+    <div class="stamp l">AGAIN</div><div class="stamp r">GOT IT</div>
+    <div class="face front">${front}</div>
+    <div class="face back">
+      ${tagHTML(w)}
+      <div class="${big}">${esc(w.fr)}</div>
+      <div class="say"><button data-say="word" aria-label="Play">🔊</button><button data-say="slow" aria-label="Play slowly">🐢</button></div>
+      <div class="mean">${esc(w.en)}</div>
+      ${exHTML(w)}
+      ${w.tip ? `<div class="tip">💡 ${esc(w.tip)}</div>` : ''}
+    </div></div>`;
+}
+function renderCard() {
+  const stage = $('stage');
+  if (!st.cur) {
+    $('rateBar').style.visibility = 'hidden';
+    stage.innerHTML = `<div class="done"><b>Très bien !</b><p class="hint">Session complete. See you tomorrow — à demain !</p><br><button class="btn main" id="btnDoneHome" style="max-width:240px">Back to Today</button></div>`;
+    $('btnDoneHome').onclick = () => showView('v-home');
+    return;
+  }
+  mixFlag = Math.random() < 0.5;
+  $('rateBar').style.visibility = '';
+  stage.innerHTML = cardHTML(st.cur);
+  const card = $('card');
+  card.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const k = b.dataset.say;
+    speak(k === 'ex' ? st.cur.ex : st.cur.fr, b, k === 'slow');
+  }));
+  bindSwipe(card);
+}
+function renderSess() {
+  const { total, done } = st.sess;
+  $('sessTxt').textContent = Math.min(done, total) + ' / ' + total;
+  $('trackFill').style.width = (total ? done / total * 100 : 0) + '%';
+}
+function flip() {
+  if (!st.cur) return;
+  st.flipped = !st.flipped;
+  $('card').classList.toggle('flipped', st.flipped);
+  if (st.flipped && frontMode() === 'listen' && !st.set.autoSpeak) speak(st.cur.fr);
+}
+function flyOut(g) {
+  if (!st.cur || st.flying) return;
+  const card = $('card'); if (!card) return rate(g);
+  st.flying = true;
+  const dx = g === 1 ? -1 : g === 3 ? 1 : 0;
+  card.classList.add('anim');
+  card.style.transform = g === 4 ? 'translateY(-120%)' : `translateX(${dx * 130}%) rotate(${dx * 18}deg)`;
+  card.style.opacity = '0';
+  setTimeout(() => { st.flying = false; rate(g); }, 220);
+}
+function bindSwipe(card) {   // 左右滑 = 評分；上下 = 捲動（不評分）
+  let sx = 0, sy = 0, dx = 0, dy = 0, down = false, moved = false, axis = '';
+  const stamps = { l: card.querySelector('.stamp.l'), r: card.querySelector('.stamp.r') };
+  card.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    down = true; moved = false; axis = ''; sx = e.clientX; sy = e.clientY; dx = dy = 0;
+    card.classList.remove('anim');
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    dx = e.clientX - sx; dy = e.clientY - sy;
+    if (!axis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+      moved = true;
+      axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (axis === 'x') card.setPointerCapture(e.pointerId);
+    }
+    if (axis !== 'x') return;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+    stamps.l.style.opacity = Math.min(1, Math.max(0, -dx / 90));
+    stamps.r.style.opacity = Math.min(1, Math.max(0, dx / 90));
+  });
+  const end = () => {
+    if (!down) return; down = false;
+    if (!moved) { card.style.transform = ''; flip(); return; }
+    if (axis === 'x' && dx < -90) return flyOut(1);
+    if (axis === 'x' && dx > 90) return flyOut(3);
+    card.classList.add('anim'); card.style.transform = '';
+    Object.values(stamps).forEach((s) => (s.style.opacity = 0));
+  };
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+}
+
+// ═══════════════════════════════════════════════════════
+//  今天、單字列表、設定
+// ═══════════════════════════════════════════════════════
+function renderHome() {
+  rollDay();
+  const due = dueWords().length, fresh = Math.min(newLeft(), freshWords(999).length);
+  const known = WORDS.filter((w) => statusOf(w) === 'known').length;
+  const started = WORDS.filter((w) => st.prog[w.id]).length;
+  $('nDue').textContent = due; $('nNew').textContent = fresh; $('nKnown').textContent = known;
+  const sk = streak();
+  $('streak').textContent = sk; $('streakUnit').textContent = sk === 1 ? 'day' : 'days';
+  $('heroMsg').textContent = due + fresh ? `About ${Math.max(1, Math.round((due * 8 + fresh * 20) / 60))} min · ${started} / ${WORDS.length} words started`
+                                         : `All done for today 🎉 · ${started} / ${WORDS.length} words started`;
+  $('btnStart').disabled = !(due + fresh);
+  const nextNew = freshWords(1)[0];
+  $('themeList').innerHTML = THEMES.map((t) => {
+    const ws = WORDS.filter((w) => w.theme === t.id);
+    const s = ws.filter((w) => st.prog[w.id]).length;
+    return `<div class="theme ${nextNew && nextNew.theme === t.id ? 'now' : ''}"><div class="t"><b>${esc(t.fr)}</b><span>${esc(t.en)}</span></div>
+      <div class="bar"><i style="width:${s / ws.length * 100}%"></i></div><div class="c">${s}/${ws.length}</div></div>`;
+  }).join('');
+}
+function renderWords() {
+  $('themeChips').innerHTML = THEMES.map((t) => `<button class="chip ${t.id === st.listTheme ? 'on' : ''}" data-t="${t.id}">${esc(t.en)}</button>`).join('');
+  $('themeChips').querySelectorAll('.chip').forEach((c) => (c.onclick = () => { st.listTheme = c.dataset.t; renderWords(); }));
+  const ws = WORDS.filter((w) => w.theme === st.listTheme);
+  $('wordList').innerHTML = ws.map((w, i) => `<div class="row" data-i="${i}">
+      <div class="top"><span class="dot ${statusOf(w)}"></span><b>${esc(w.fr)}</b>${w.g === 'm' || w.g === 'f' ? tagHTML(w) : ''}<span class="en">${esc(w.en)}</span></div>
+      <div class="more">${exHTML(w)}${w.tip ? `<div class="tip" style="margin-top:6px">💡 ${esc(w.tip)}</div>` : ''}</div></div>`).join('');
+  $('wordList').querySelectorAll('.row').forEach((r) => {
+    const w = ws[+r.dataset.i];
+    r.onclick = (e) => {
+      const b = e.target.closest('[data-say]');
+      if (b) { e.stopPropagation(); return speak(w.ex, b); }
+      r.classList.toggle('open'); speak(w.fr);
+    };
+  });
+}
+function seg(id, opts, key, after) {
+  const el = $(id);
+  el.innerHTML = opts.map(([v, label]) => `<button data-v="${v}" class="${st.set[key] === v ? 'on' : ''}">${label}</button>`).join('');
+  el.querySelectorAll('button').forEach((b) => (b.onclick = () => {
+    const v = opts.find((o) => String(o[0]) === b.dataset.v)[0];
+    st.set[key] = v; saveSet(); renderSettings(); after && after(v);
+  }));
+}
+function renderSettings() {
+  seg('segNew', [[5, '5'], [10, '10'], [15, '15'], [20, '20']], 'newPerDay');
+  seg('segFront', [['word', 'Word'], ['listen', 'Listen'], ['mix', 'Mix']], 'front');
+  seg('segAuto', [[true, 'On'], [false, 'Off']], 'autoSpeak');
+  seg('segVoice', [['phone', 'Phone'], ['gateway', 'Gateway']], 'voice', () => { tts.fails = 0; });
+  const v = 'speechSynthesis' in window ? frVoice() : null;
+  $('diag').textContent = st.set.voice === 'phone'
+    ? (v ? 'Phone voice: ' + v.name + ' (' + v.lang + ')' : 'No French voice found on this phone yet (iPhone: Settings → Accessibility → Spoken Content → Voices → French).')
+    : 'Gateway voice: ' + GW_VOICE + (tts.lastError ? ' · last error: ' + tts.lastError : '') + (tts.lastDiag ? ' · ' + tts.lastDiag : '');
+}
+function showView(id) {
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === id));
+  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === id || (id === 'v-review' && b.dataset.v === 'v-home')));
+  $('nav').style.display = id === 'v-review' ? 'none' : '';
+  if (id === 'v-home') renderHome();
+  if (id === 'v-words') renderWords();
+  if (id === 'v-settings') renderSettings();
+}
+
+// ═══════════════════════════════════════════════════════
+//  備份
+// ═══════════════════════════════════════════════════════
+function exportJSON() {
+  const data = JSON.stringify({ app: 'french-a1', v: 1, at: Date.now(), prog: st.prog, meta: st.meta, set: st.set });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = 'french-progress-' + todayKey() + '.json';
+  a.click();
+}
+async function importJSON(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    if (d.app !== 'french-a1') throw new Error('not a French backup file');
+    st.prog = d.prog || {}; st.meta = { ...st.meta, ...d.meta }; st.set = { ...st.set, ...d.set };
+    await Promise.all([saveProg(), saveMeta(), saveSet()]);
+    toast('Progress restored ✓'); showView('v-home');
+  } catch (e) { toast('Import failed: ' + e.message); }
+}
+async function resetAll() {
+  if (!confirm('Delete ALL progress on this phone? This cannot be undone.')) return;
+  st.prog = {}; st.meta = { day: '', newToday: 0, days: [] };
+  await Promise.all([saveProg(), saveMeta()]);
+  toast('Progress reset'); showView('v-home');
+}
+
+// ═══════════════════════════════════════════════════════
+//  啟動
+// ═══════════════════════════════════════════════════════
+(async function init() {
+  const [prog, meta, set] = await Promise.all([db.get('prog'), db.get('meta'), db.get('settings')]);
+  if (prog) st.prog = prog;
+  if (meta) st.meta = { ...st.meta, ...meta };
+  if (set) st.set = { ...st.set, ...set };
+
+  $('nav').querySelectorAll('button').forEach((b) => (b.onclick = () => showView(b.dataset.v)));
+  $('btnStart').onclick = () => startSession();
+  $('btnMore').onclick = () => startSession(5);
+  $('btnHard').onclick = practiceHard;
+  $('btnBack').onclick = () => showView('v-home');
+  $('btnUndo').onclick = undo;
+  $('rateBar').querySelectorAll('button').forEach((b) => (b.onclick = () => flyOut(+b.dataset.g)));
+  $('btnTest').onclick = (e) => speak('Bonjour ! Je m\'appelle Jeffrey. Ça va ?', e.target);
+  $('btnClear').onclick = async () => {
+    const ks = (await db.keys()).filter((k) => String(k).startsWith('tts:'));
+    await Promise.all(ks.map((k) => db.del(k)));
+    tts.fails = 0; toast('Cleared ' + ks.length + ' sounds');
+  };
+  $('btnExport').onclick = exportJSON;
+  $('btnImport').onclick = () => $('fileImport').click();
+  $('fileImport').onchange = (e) => e.target.files[0] && importJSON(e.target.files[0]);
+  $('btnReset').onclick = resetAll;
+  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { if ($('v-settings').classList.contains('active')) renderSettings(); };
+
+  document.addEventListener('keydown', (e) => {
+    if (!$('v-review').classList.contains('active') || !st.cur) return;
+    if (e.key === ' ') { e.preventDefault(); flip(); }
+    else if (e.key === 'ArrowLeft') flyOut(1);
+    else if (e.key === 'ArrowRight') flyOut(3);
+    else if (e.key === 'ArrowUp') { e.preventDefault(); flyOut(4); }
+    else if (e.key.toLowerCase() === 'p') speak(st.cur.fr);
+    else if (e.key.toLowerCase() === 'z') undo();
+  });
+
+  showView('v-home');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/JeffreysLab/french/sw.js', { scope: '/JeffreysLab/french/' }).catch(() => {});
+})();
+</script>
+</body>
+</html>
