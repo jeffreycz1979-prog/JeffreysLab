@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1a3a1a">
+<meta name="theme-color" content="#002654">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>動詞變化 French Verbs · 法文小學堂</title>
@@ -11,11 +11,12 @@
 <link rel="apple-touch-icon" href="/JeffreysLab/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --green:#1a3a1a; --green2:#2b5a2b; --lime:#CCFF00; --mint:#4ECDC4;
-  --bg:#F4F1EB; --ink:#1c1f1a; --muted:#6c6f63; --line:#e2ddd2; --coral:#e8604c;
+  /* 法式配色：藍 #0055A4、白、紅 #EF4135、深藍 #002654 */
+  --green:#002654; --green2:#0055A4; --lime:#EF4135; --mint:#0055A4;
+  --bg:#F5F6FA; --ink:#1a1f2e; --muted:#6b7280; --line:#E1E5EE; --coral:#EF4135;
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -25,7 +26,7 @@ header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;paddin
 .hrow{display:flex;align-items:center;gap:10px}
 header h1{font-size:17px;font-weight:700;line-height:1.1;flex:1}
 header h1 small{display:block;font-family:'Syne',sans-serif;font-size:11px;font-weight:600;color:var(--lime);letter-spacing:.5px}
-.back{color:var(--lime);text-decoration:none;font-size:13px;font-weight:700}
+.back{color:#fff;text-decoration:none;font-size:13px;font-weight:700}
 .toggle{border:1.5px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:700}
 .toggle.on{background:var(--lime);color:var(--green);border-color:var(--lime)}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
@@ -83,13 +84,31 @@ li{margin:3px 0}
 #toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--green);color:#fff;
   padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 #toast.show{opacity:1;transform:translateX(-50%)}
+
+/* ── 法式配色覆蓋（紅藍白） ── */
+
+header::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:4px;z-index:2;background:linear-gradient(90deg,#0055A4 0 33.3%,#fff 33.3% 66.6%,#EF4135 66.6%)}
+header h1 small{font-family:'Playfair Display',Georgia,serif!important;font-style:italic;color:#c9d6ea!important;letter-spacing:.3px}
+h2{font-family:'Playfair Display',Georgia,'Noto Sans TC',serif}
+.toggle.on{color:#fff}
+.chips a.on{background:#fff;color:#002654}
+.lvl{color:#fff}
+.lvl.b{color:var(--muted)}
+.key{background:linear-gradient(135deg,#002654,#0055A4)}
+.key b{color:#FFC9C2}
+.tip{background:#EAF1FA;border-left-color:#0055A4}
+.end{color:#0055A4}
+.chg{background:#FFD9D4}
+.vt tr.boot td{background:#FDF1EF}
+.vt .vh b{font-family:'Playfair Display',Georgia,serif}
+.tbl th{color:#fff}
 </style>
 </head>
 <body>
 <header>
   <div class="hrow">
     <a class="back" href="/JeffreysLab/french/">‹ Cards</a>
-    <h1>動詞變化<small>FRENCH VERBS</small></h1>
+    <h1>動詞變化<small>Les verbes</small></h1>
     <button class="toggle" id="btnHide">🙈 Practice</button>
   </div>
   <nav class="chips" id="chips">

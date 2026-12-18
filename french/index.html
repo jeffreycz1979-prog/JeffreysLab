@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1a3a1a">
+<meta name="theme-color" content="#002654">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="法文">
@@ -12,19 +12,20 @@
 <link rel="apple-touch-icon" href="/JeffreysLab/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --green:#1a3a1a; --green2:#2b5a2b; --lime:#CCFF00; --mint:#4ECDC4;
-  --bg:#F4F1EB; --card:#fff; --ink:#1c1f1a; --muted:#6c6f63; --line:#e2ddd2;
-  --coral:#e8604c; --safe-b:env(safe-area-inset-bottom,0px);
+  /* 法式配色：藍 #0055A4、白、紅 #EF4135、深藍 #002654 */
+  --green:#002654; --green2:#0055A4; --lime:#EF4135; --mint:#0055A4;
+  --bg:#F5F6FA; --card:#fff; --ink:#1a1f2e; --muted:#6b7280; --line:#E1E5EE;
+  --coral:#EF4135; --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--bg);color:var(--ink);
   overscroll-behavior:none;display:flex;flex-direction:column}
 button{font-family:inherit;cursor:pointer}
-.syne{font-family:'Syne',system-ui,sans-serif}
+.syne{font-family:'Playfair Display',Georgia,serif}
 
 /* ── 頂部 ── */
 header{background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
@@ -134,11 +135,32 @@ nav button.on{color:var(--green);font-weight:700}
 #toast{position:fixed;left:50%;bottom:calc(90px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--green);color:#fff;
   padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
+
+/* ── 法式配色覆蓋（紅藍白） ── */
+header{position:relative}
+header::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:4px;z-index:2;background:linear-gradient(90deg,#0055A4 0 33.3%,#fff 33.3% 66.6%,#EF4135 66.6%)}
+header h1 small{font-family:'Playfair Display',Georgia,serif!important;font-style:italic;color:#c9d6ea!important;letter-spacing:.3px}
+main{padding-top:4px}
+.pill b,.num b{color:#fff}
+.hero{background:linear-gradient(135deg,#002654,#0055A4)}
+.hero h2{font-family:'Playfair Display',Georgia,serif;font-size:28px;color:#fff}
+.hero h2::after{content:' 🇫🇷';font-size:20px}
+.btn.main{color:#fff}
+.chip.on,.seg button.on,.rate .r3{color:#fff}
+.rate .r3{background:#0055A4}
+.rate .r1{background:#FDECEA;color:#EF4135}
+.tag.m,.tag.f{color:#fff}
+.tip{background:#EAF1FA;border-left-color:#0055A4}
+.dot.learn{background:#8FB3E0} .dot.known{background:#0055A4} .dot.hard{background:#EF4135}
+.theme .bar i{background:linear-gradient(90deg,#0055A4,#EF4135)}
+.theme .t b{font-family:'Playfair Display',Georgia,serif;font-size:16px}
+.track i{background:linear-gradient(90deg,#0055A4,#EF4135)}
+.done b{font-family:'Playfair Display',Georgia,serif;color:#002654}
 </style>
 </head>
 <body>
 <header>
-  <h1>法文小學堂<small>PETIT FRANÇAIS</small></h1>
+  <h1>法文小學堂<small>Petit Français</small></h1>
   <div class="sp"></div>
   <div class="pill">🔥 <b id="streak">0</b> <span id="streakUnit">days</span></div>
 </header>
@@ -183,7 +205,7 @@ nav button.on{color:var(--green);font-weight:700}
   <!-- 單字 -->
   <section class="view" id="v-words">
     <div class="chips" id="themeChips"></div>
-    <div class="legend"><span><i style="background:var(--line)"></i>new</span><span><i style="background:var(--lime)"></i>learning</span><span><i style="background:var(--mint)"></i>learned</span><span><i style="background:var(--coral)"></i>tricky</span></div>
+    <div class="legend"><span><i style="background:var(--line)"></i>new</span><span><i style="background:#8FB3E0"></i>learning</span><span><i style="background:#0055A4"></i>learned</span><span><i style="background:#EF4135"></i>tricky</span></div>
     <div id="wordList"></div>
   </section>
 
@@ -222,6 +244,7 @@ nav button.on{color:var(--green);font-weight:700}
 <nav id="nav">
   <button data-v="v-home" class="on"><i>☀️</i>Today</button>
   <button data-v="v-words"><i>📖</i>Words</button>
+  <button data-href="grammar.html"><i>📝</i>Grammar</button>
   <button data-href="verbs.html"><i>🔤</i>Verbs</button>
   <button data-v="v-settings"><i>⚙️</i>Settings</button>
 </nav>

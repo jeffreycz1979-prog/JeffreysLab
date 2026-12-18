@@ -1,6 +1,6 @@
 // 法文小學堂 - Service Worker（scope：/JeffreysLab/french/）
 // 改了 index.html 之後把版本號 +1，舊快取會自動清除
-const CACHE_NAME = 'french-v2';
+const CACHE_NAME = 'french-v3';
 
 const PRECACHE_URLS = [
   '/JeffreysLab/french/',
@@ -8,6 +8,8 @@ const PRECACHE_URLS = [
   '/JeffreysLab/french/manifest.json',
   '/JeffreysLab/french/words.js',
   '/JeffreysLab/french/verbs.html',
+  '/JeffreysLab/french/grammar.html',
+  '/JeffreysLab/french/grammar-data.js',
   '/JeffreysLab/icons/icon-192.png',
   '/JeffreysLab/icons/icon-512.png',
 ];
