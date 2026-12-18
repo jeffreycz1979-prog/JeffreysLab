@@ -1,12 +1,13 @@
 // 法文小學堂 - Service Worker（scope：/JeffreysLab/french/）
 // 改了 index.html 之後把版本號 +1，舊快取會自動清除
-const CACHE_NAME = 'french-v1';
+const CACHE_NAME = 'french-v2';
 
 const PRECACHE_URLS = [
   '/JeffreysLab/french/',
   '/JeffreysLab/french/index.html',
   '/JeffreysLab/french/manifest.json',
   '/JeffreysLab/french/words.js',
+  '/JeffreysLab/french/verbs.html',
   '/JeffreysLab/icons/icon-192.png',
   '/JeffreysLab/icons/icon-512.png',
 ];

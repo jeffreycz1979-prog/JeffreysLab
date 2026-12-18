@@ -222,6 +222,7 @@ nav button.on{color:var(--green);font-weight:700}
 <nav id="nav">
   <button data-v="v-home" class="on"><i>☀️</i>Today</button>
   <button data-v="v-words"><i>📖</i>Words</button>
+  <button data-href="verbs.html"><i>🔤</i>Verbs</button>
   <button data-v="v-settings"><i>⚙️</i>Settings</button>
 </nav>
 <div id="toast"></div>
@@ -720,7 +721,7 @@ async function resetAll() {
   if (meta) st.meta = { ...st.meta, ...meta };
   if (set) st.set = { ...st.set, ...set };
 
-  $('nav').querySelectorAll('button').forEach((b) => (b.onclick = () => showView(b.dataset.v)));
+  $('nav').querySelectorAll('button').forEach((b) => (b.onclick = () => b.dataset.href ? (location.href = b.dataset.href) : showView(b.dataset.v)));
   $('btnStart').onclick = () => startSession();
   $('btnMore').onclick = () => startSession(5);
   $('btnHard').onclick = practiceHard;

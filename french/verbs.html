@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a3a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>動詞變化 French Verbs · 法文小學堂</title>
+<link rel="manifest" href="/JeffreysLab/french/manifest.json">
+<link rel="apple-touch-icon" href="/JeffreysLab/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#1a3a1a; --green2:#2b5a2b; --lime:#CCFF00; --mint:#4ECDC4;
+  --bg:#F4F1EB; --ink:#1c1f1a; --muted:#6c6f63; --line:#e2ddd2; --coral:#e8604c;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+button{font-family:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 8px}
+.hrow{display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;font-weight:700;line-height:1.1;flex:1}
+header h1 small{display:block;font-family:'Syne',sans-serif;font-size:11px;font-weight:600;color:var(--lime);letter-spacing:.5px}
+.back{color:var(--lime);text-decoration:none;font-size:13px;font-weight:700}
+.toggle{border:1.5px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:700}
+.toggle.on{background:var(--lime);color:var(--green);border-color:var(--lime)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;font-size:12px;color:#fff;background:rgba(255,255,255,.12);border-radius:20px;padding:5px 11px;text-decoration:none;white-space:nowrap}
+.chips a.on{background:var(--lime);color:var(--green);font-weight:700}
+
+main{max-width:640px;margin:0 auto;padding:14px 16px calc(40px + var(--safe-b))}
+section{background:#fff;border-radius:18px;padding:18px 16px;margin-bottom:14px;scroll-margin-top:110px}
+h2{font-family:'Syne','Noto Sans TC',sans-serif;font-size:20px;color:var(--green);line-height:1.25}
+h2 small{display:block;font-family:'Noto Sans TC',sans-serif;font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+h3{font-size:15px;margin:16px 0 6px;color:var(--green2)}
+p{font-size:14px;margin:8px 0}
+ul{font-size:14px;margin:6px 0 6px 20px}
+li{margin:3px 0}
+.lvl{display:inline-block;font-family:'Noto Sans TC',sans-serif;font-size:10px;font-weight:700;border-radius:10px;padding:1px 7px;vertical-align:middle;margin-left:6px;background:var(--lime);color:var(--green)}
+.lvl.b{background:var(--line);color:var(--muted)}
+.fr{font-weight:700;color:var(--green)}
+.say{border:none;background:none;padding:0;font:inherit;color:var(--green);font-weight:700;border-bottom:1.5px dotted var(--mint);cursor:pointer}
+.key{background:var(--green);color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;margin:10px 0}
+.key b{color:var(--lime)}
+.tip{background:#fffbe0;border-left:4px solid var(--lime);border-radius:8px;padding:9px 12px;font-size:13px;margin:10px 0}
+.warn{background:#fdeeea;border-left:4px solid var(--coral);border-radius:8px;padding:9px 12px;font-size:13px;margin:10px 0}
+
+/* 變化表 */
+.verbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:10px}
+.vt{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.vt .vh{background:var(--bg);padding:8px 12px;display:flex;align-items:baseline;gap:8px}
+.vt .vh b{font-size:17px;color:var(--green)}
+.vt .vh span{font-size:12px;color:var(--muted);flex:1}
+.vt table{width:100%;border-collapse:collapse;font-size:15px}
+.vt td{padding:6px 12px;border-top:1px solid var(--line)}
+.vt td.p{color:var(--muted);width:42%;font-size:13px}
+.vt tr.boot td{background:#fbffe6}
+.vt td.f{cursor:pointer}
+.vt .vf{padding:7px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.vt .vf b{color:var(--ink)}
+.end{color:#0f8b82;font-weight:700}
+.end.sil{color:#aaa49a;font-weight:500;text-decoration:underline dotted;text-underline-offset:3px}
+.chg{background:var(--lime);border-radius:4px;padding:0 2px}
+.hide .vt td.f .w{filter:blur(6px);opacity:.6}
+.hide .vt td.f.shown .w{filter:none;opacity:1}
+.legend{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* 一般表格 */
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.tbl th{background:var(--green);color:var(--lime);font-size:12px;text-align:left;padding:7px 10px}
+.tbl td{border-bottom:1px solid var(--line);padding:7px 10px;vertical-align:top}
+.tbl td:first-child{font-weight:700;color:var(--green)}
+.tbl.pp td{font-weight:500;color:var(--ink)}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px;margin:8px 0}
+.pairs div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.pairs small{display:block;color:var(--muted);font-size:12px}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:20px}
+#toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--green);color:#fff;
+  padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <a class="back" href="/JeffreysLab/french/">‹ Cards</a>
+    <h1>動詞變化<small>FRENCH VERBS</small></h1>
+    <button class="toggle" id="btnHide">🙈 Practice</button>
+  </div>
+  <nav class="chips" id="chips">
+    <a href="#start">Start here</a>
+    <a href="#er">-ER verbs</a>
+    <a href="#ir">-IR verbs</a>
+    <a href="#re">-RE verbs</a>
+    <a href="#boot">Spelling changes</a>
+    <a href="#irr">Irregular</a>
+    <a href="#neg">Negatives & questions</a>
+    <a href="#futur">Near future</a>
+    <a href="#pc">Past tense</a>
+    <a href="#imp">Commands</a>
+    <a href="#refl">Reflexive</a>
+    <a href="#ear">Listening tips</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section id="start">
+  <h2>Start here<small>主語代名詞與三種動詞</small></h2>
+  <p>A French verb changes its ending to match <b>who</b> is doing the action. English does this a little (<i>I speak / she speaks</i>); French does it for every person.</p>
+  <table class="tbl">
+    <tr><th>French</th><th>English</th><th>Notes</th></tr>
+    <tr><td>je (j')</td><td>I</td><td>Becomes <b>j'</b> before a vowel or silent h: j'aime, j'habite.</td></tr>
+    <tr><td>tu</td><td>you</td><td>One friend, family member, child.</td></tr>
+    <tr><td>il / elle</td><td>he / she / it</td><td>Things have gender too: <i>la table → elle</i>.</td></tr>
+    <tr><td>on</td><td>we / people</td><td>Very common in speech instead of <i>nous</i>. Uses the <b>il</b> form: <i>on parle</i>.</td></tr>
+    <tr><td>nous</td><td>we</td><td>More formal / written.</td></tr>
+    <tr><td>vous</td><td>you</td><td>Polite (one person you don't know well) <b>or</b> more than one person.</td></tr>
+    <tr><td>ils / elles</td><td>they</td><td><b>elles</b> = all female. One male in the group → <b>ils</b>.</td></tr>
+  </table>
+  <h3>The three verb families</h3>
+  <table class="tbl">
+    <tr><th>Family</th><th>Example</th><th>How common</th></tr>
+    <tr><td>-ER</td><td>parler, aimer, manger</td><td>About 90% of verbs. All regular except <i>aller</i>. Learn this first!</td></tr>
+    <tr><td>-IR (finir type)</td><td>finir, choisir</td><td>Regular group with <b>-iss-</b> in the plural.</td></tr>
+    <tr><td>-RE / others</td><td>vendre, prendre, être</td><td>Some regular (-re), but most everyday verbs here are irregular — just memorise them.</td></tr>
+  </table>
+  <div class="key">💡 Tap any <b>green form</b> to hear it. Turn on <b>🙈 Practice</b> (top right) to blur the tables and test yourself — tap a blurred form to reveal it.</div>
+</section>
+
+<section id="er">
+  <h2>-ER verbs · present tense <span class="lvl">A1 core</span><small>第一類動詞（現在式）</small></h2>
+  <p>Take off <b>-er</b> to get the stem (<i>parl-</i>), then add the ending.</p>
+  <div class="verbs" data-tables="parler,aimer"></div>
+  <p class="legend">Grey dotted endings are <b>silent</b>. Coloured endings are pronounced.</p>
+  <div class="key">🎧 <b>je parle, tu parles, il parle, ils parlent</b> all sound exactly the same: “parl”. Only <b>nous parlons</b> and <b>vous parlez</b> sound different. So when listening, the pronoun tells you who it is.</div>
+  <p>More -ER verbs from your cards: <span class="fr">habiter, travailler, regarder, écouter, manger, acheter, aimer</span>.</p>
+</section>
+
+<section id="ir">
+  <h2>-IR verbs (finir type)<small>第二類動詞</small></h2>
+  <p>Take off <b>-ir</b> → <i>fin-</i>. The plural adds <b>-iss-</b>.</p>
+  <div class="verbs" data-tables="finir"></div>
+  <p>Same pattern: <span class="fr">choisir</span> (to choose), <span class="fr">réussir</span> (to succeed), <span class="fr">grandir</span> (to grow up).</p>
+  <div class="warn">⚠️ Not every -ir verb works like this. <b>dormir, partir, sortir</b> drop the last consonant of the stem in the singular (<i>je dors, nous dormons</i>) — see Irregular. <b>venir</b> is irregular too.</div>
+</section>
+
+<section id="re">
+  <h2>-RE verbs (vendre type)<small>-re 規則動詞</small></h2>
+  <p>Take off <b>-re</b> → <i>vend-</i>. Note: <b>il vend</b> has no ending at all.</p>
+  <div class="verbs" data-tables="vendre"></div>
+  <p>Same pattern: <span class="fr">attendre</span> (to wait), <span class="fr">répondre</span> (to answer), <span class="fr">entendre</span> (to hear), <span class="fr">perdre</span> (to lose).</p>
+  <div class="tip">💡 Listen for the plural: <i>il vend</i> (“van”) vs <i>ils vendent</i> (“vahnd”) — the d is pronounced only in the plural.</div>
+</section>
+
+<section id="boot">
+  <h2>Spelling changes in -ER verbs<small>拼字小變化（靴子動詞）</small></h2>
+  <p>These are still regular -ER verbs, but the spelling shifts to keep the sound right.</p>
+  <h3>1. -ger / -cer → only the <i>nous</i> form changes</h3>
+  <div class="pairs">
+    <div><button class="say" data-s="nous mangeons">nous mangeons</button><small>keep the e so g stays soft (“zh”)</small></div>
+    <div><button class="say" data-s="nous commençons">nous commençons</button><small>ç keeps the soft “s” sound</small></div>
+  </div>
+  <h3>2. “Boot” verbs → change in je, tu, il, ils</h3>
+  <p>The highlighted rows form a boot shape 👢. <b>nous</b> and <b>vous</b> keep the infinitive spelling.</p>
+  <div class="verbs" data-tables="acheter,preferer,appeler"></div>
+</section>
+
+<section id="irr">
+  <h2>Irregular verbs<small>不規則動詞：最常用，要背</small></h2>
+  <p>The most-used French verbs are irregular. Start with the first four — they are in almost every sentence.</p>
+  <h3>The big four <span class="lvl">A1 core</span></h3>
+  <div class="verbs" data-tables="etre,avoir,aller,faire"></div>
+  <div class="tip">💡 French uses <b>avoir</b> for age and some feelings: <i>J'ai 30 ans</i> (I am 30), <i>j'ai faim</i> (I'm hungry), <i>j'ai froid</i> (I'm cold). And <b>faire</b> for weather: <i>il fait beau</i>.</div>
+  <h3>Very common <span class="lvl">A1</span></h3>
+  <div class="verbs" data-tables="prendre,venir,vouloir,pouvoir,devoir,savoir"></div>
+  <div class="tip">💡 <b>vouloir, pouvoir, devoir</b> + infinitive: <i>Je veux <u>manger</u>. Tu peux <u>venir</u> ? Je dois <u>travailler</u>.</i></div>
+  <h3>Also useful <span class="lvl b">A1–A2</span></h3>
+  <div class="verbs" data-tables="voir,boire,lire,ecrire,dire,mettre,dormir,partir"></div>
+</section>
+
+<section id="neg">
+  <h2>Negatives & questions<small>否定句與問句</small></h2>
+  <h3>Negative: ne + verb + pas</h3>
+  <div class="pairs">
+    <div><button class="say" data-s="Je parle français.">Je parle français.</button><small>I speak French.</small></div>
+    <div><button class="say" data-s="Je ne parle pas français.">Je <b>ne</b> parle <b>pas</b> français.</button><small>I don't speak French.</small></div>
+    <div><button class="say" data-s="J'aime le café.">J'aime le café.</button><small>I like coffee.</small></div>
+    <div><button class="say" data-s="Je n'aime pas le café.">Je <b>n'</b>aime <b>pas</b> le café.</button><small>ne → n' before a vowel</small></div>
+  </div>
+  <div class="tip">💡 In everyday speech people often drop <i>ne</i>: “Je sais pas” (I don't know). You'll hear it a lot; write the full form.</div>
+  <p>After a negative, <b>un / une / du / de la / des</b> become <b>de</b> (or <b>d'</b>): <i>J'ai un chat → Je n'ai pas <b>de</b> chat.</i></p>
+  <h3>Three ways to ask a yes/no question</h3>
+  <table class="tbl">
+    <tr><th>Style</th><th>Example</th></tr>
+    <tr><td>Rising voice ↗</td><td><button class="say" data-s="Tu parles français ?">Tu parles français ?</button> — most common when speaking</td></tr>
+    <tr><td>Est-ce que</td><td><button class="say" data-s="Est-ce que tu parles français ?">Est-ce que tu parles français ?</button> — safe, works everywhere</td></tr>
+    <tr><td>Inversion</td><td><button class="say" data-s="Parles-tu français ?">Parles-tu français ?</button> — formal / written. Adds -t- between vowels: <i>Parle-<b>t</b>-il ?</i></td></tr>
+  </table>
+  <p>Question words go at the start or the end: <i>Où tu habites ? / Tu habites où ? / Où est-ce que tu habites ?</i></p>
+</section>
+
+<section id="futur">
+  <h2>Near future: aller + infinitive <span class="lvl">A1 core</span><small>近未來式</small></h2>
+  <p>The easiest way to talk about the future — exactly like English <i>going to</i>. Conjugate <b>aller</b>, keep the second verb in the infinitive.</p>
+  <div class="pairs">
+    <div><button class="say" data-s="Je vais manger.">Je <b>vais</b> manger.</button><small>I'm going to eat.</small></div>
+    <div><button class="say" data-s="Nous allons partir demain.">Nous <b>allons</b> partir demain.</button><small>We're going to leave tomorrow.</small></div>
+    <div><button class="say" data-s="Il va pleuvoir.">Il <b>va</b> pleuvoir.</button><small>It's going to rain.</small></div>
+    <div><button class="say" data-s="Je ne vais pas travailler.">Je <b>ne vais pas</b> travailler.</button><small>ne…pas goes around <i>aller</i>.</small></div>
+  </div>
+</section>
+
+<section id="pc">
+  <h2>Past tense: passé composé <span class="lvl">A1–A2</span><small>複合過去式</small></h2>
+  <p>For finished actions (<i>I ate, I went</i>). Two parts: <b>avoir</b> or <b>être</b> in the present + the <b>past participle</b>.</p>
+  <div class="key"><b>J'ai</b> mangé. = I ate / I have eaten.<br><b>Je suis</b> allé. = I went.</div>
+  <h3>Step 1 · make the past participle</h3>
+  <table class="tbl">
+    <tr><th>Verb type</th><th>Rule</th><th>Example</th></tr>
+    <tr><td>-er</td><td>→ -é</td><td>parler → parl<b>é</b></td></tr>
+    <tr><td>-ir</td><td>→ -i</td><td>finir → fin<b>i</b>, dormir → dorm<b>i</b></td></tr>
+    <tr><td>-re</td><td>→ -u</td><td>vendre → vend<b>u</b></td></tr>
+  </table>
+  <p>Irregular participles to learn:</p>
+  <table class="tbl pp">
+    <tr><td>être → été</td><td>avoir → eu</td><td>faire → fait</td></tr>
+    <tr><td>prendre → pris</td><td>mettre → mis</td><td>dire → dit</td></tr>
+    <tr><td>écrire → écrit</td><td>voir → vu</td><td>boire → bu</td></tr>
+    <tr><td>lire → lu</td><td>vouloir → voulu</td><td>pouvoir → pu</td></tr>
+    <tr><td>devoir → dû</td><td>savoir → su</td><td>venir → venu</td></tr>
+  </table>
+  <h3>Step 2 · avoir or être?</h3>
+  <p><b>Most verbs use avoir.</b> About 16 verbs of movement / change of state use <b>être</b>, plus all reflexive verbs.</p>
+  <div class="tip">💡 être verbs (think “coming and going”): <b>aller, venir, arriver, partir, entrer, sortir, monter, descendre, rester, tomber, retourner, rentrer, naître, mourir, devenir, revenir</b>.</div>
+  <h3>Step 3 · with être, the participle agrees like an adjective</h3>
+  <div class="pairs">
+    <div><button class="say" data-s="Il est allé au parc.">Il est allé au parc.</button><small>he → allé</small></div>
+    <div><button class="say" data-s="Elle est allée au parc.">Elle est allé<b>e</b> au parc.</button><small>she → add -e</small></div>
+    <div><button class="say" data-s="Ils sont allés au parc.">Ils sont allé<b>s</b> au parc.</button><small>they (m) → add -s</small></div>
+    <div><button class="say" data-s="Elles sont allées au parc.">Elles sont allé<b>es</b> au parc.</button><small>they (f) → add -es</small></div>
+  </div>
+  <p>With <b>avoir</b>, no agreement (at this level): <i>Elle a mangé.</i> Negative: <i>Je <b>n'</b>ai <b>pas</b> mangé.</i></p>
+  <div class="tip">🎧 allé / allée / allés / allées all sound the same — the agreement is only visible in writing.</div>
+</section>
+
+<section id="imp">
+  <h2>Commands (imperative)<small>命令句</small></h2>
+  <p>Use the present-tense <b>tu, nous, vous</b> forms without the pronoun.</p>
+  <table class="tbl">
+    <tr><th></th><th>tu</th><th>nous (let's)</th><th>vous</th></tr>
+    <tr><td>parler</td><td><button class="say" data-s="Parle !">Parle !</button></td><td><button class="say" data-s="Parlons !">Parlons !</button></td><td><button class="say" data-s="Parlez !">Parlez !</button></td></tr>
+    <tr><td>finir</td><td><button class="say" data-s="Finis !">Finis !</button></td><td><button class="say" data-s="Finissons !">Finissons !</button></td><td><button class="say" data-s="Finissez !">Finissez !</button></td></tr>
+    <tr><td>venir</td><td><button class="say" data-s="Viens !">Viens !</button></td><td><button class="say" data-s="Venons !">Venons !</button></td><td><button class="say" data-s="Venez !">Venez !</button></td></tr>
+    <tr><td>aller</td><td><button class="say" data-s="Va !">Va !</button></td><td><button class="say" data-s="Allons !">Allons !</button></td><td><button class="say" data-s="Allez !">Allez !</button></td></tr>
+    <tr><td>être</td><td><button class="say" data-s="Sois sage !">Sois</button></td><td><button class="say" data-s="Soyons calmes !">Soyons</button></td><td><button class="say" data-s="Soyez gentils !">Soyez</button></td></tr>
+    <tr><td>avoir</td><td><button class="say" data-s="Aie">Aie</button></td><td><button class="say" data-s="Ayons">Ayons</button></td><td><button class="say" data-s="Ayez">Ayez</button></td></tr>
+  </table>
+  <div class="warn">⚠️ -ER verbs (and <i>aller</i>) drop the <b>s</b> in the tu command: <i>tu parles → <b>Parle !</b></i>, <i>tu vas → <b>Va !</b></i></div>
+</section>
+
+<section id="refl">
+  <h2>Reflexive verbs<small>反身動詞</small></h2>
+  <p>Some verbs come with an extra pronoun that refers back to the subject — like <i>je <b>m'</b>appelle</i> (literally “I call myself”). The pronoun changes with the person.</p>
+  <div class="verbs" data-tables="sappeler,selever"></div>
+  <p>Common ones: <span class="fr">se réveiller</span> (wake up), <span class="fr">se laver</span> (wash), <span class="fr">s'habiller</span> (get dressed), <span class="fr">se coucher</span> (go to bed), <span class="fr">se promener</span> (go for a walk).</p>
+  <p>Negative: the ne…pas goes around the pronoun + verb: <i>Je <b>ne</b> me lève <b>pas</b>.</i> Past tense always uses <b>être</b>: <i>Je me suis levé(e).</i></p>
+</section>
+
+<section id="ear">
+  <h2>Listening tips<small>聽力：動詞變化怎麼聽出來</small></h2>
+  <ul>
+    <li><b>Silent endings:</b> -e, -es, -ent on verbs are silent. <i>Ils parlent</i> = “eel parl”, never “parlent” with an “ent”.</li>
+    <li><b>il vs ils</b> sound the same before a consonant: <button class="say" data-s="il parle">il parle</button> / <button class="say" data-s="ils parlent">ils parlent</button>. Use the context.</li>
+    <li><b>Liaison:</b> before a vowel, the s of nous / vous / ils / elles becomes a <b>z</b> sound: <button class="say" data-s="ils aiment">ils‿aiment</button> (eel-zem), <button class="say" data-s="nous habitons">nous‿habitons</button>. So with vowel verbs you <i>can</i> hear the plural.</li>
+    <li><b>ils sont vs ils ont</b> — a classic trap: <button class="say" data-s="ils sont">ils sont</button> (s sound, “they are”) vs <button class="say" data-s="ils ont">ils‿ont</button> (z sound, “they have”).</li>
+    <li><b>Irregular plurals often sound different:</b> <button class="say" data-s="il prend">il prend</button> / <button class="say" data-s="ils prennent">ils prennent</button>, <button class="say" data-s="il boit">il boit</button> / <button class="say" data-s="ils boivent">ils boivent</button>.</li>
+    <li><b>vous êtes</b> → <button class="say" data-s="vous êtes">“voo-zet”</button>, <b>vous avez</b> → <button class="say" data-s="vous avez">“voo-za-vay”</button>.</li>
+  </ul>
+</section>
+
+<p class="foot">Jeffrey's Lab · 法文小學堂 · Phone voice (fr-FR)</p>
+</main>
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  變化表資料
+//  forms：六個人稱（je, tu, il, nous, vous, ils）；'|' 前面是字根、後面是字尾（字尾會上色）
+//  sil：字尾不發音的列（1＝不發音）；boot：拼字有變的列（黃底）
+// ═══════════════════════════════════════════════════════
+const V = {
+  parler:   { en: 'to speak', forms: ['parl|e','parl|es','parl|e','parl|ons','parl|ez','parl|ent'], sil: [1,1,1,0,0,1], pp: 'parlé', aux: 'avoir' },
+  aimer:    { en: 'to like / love', forms: ['aim|e','aim|es','aim|e','aim|ons','aim|ez','aim|ent'], sil: [1,1,1,0,0,1], pp: 'aimé', aux: 'avoir', note: "Vowel start: j'aime, and liaison ils‿aiment (z)." },
+  finir:    { en: 'to finish', forms: ['fin|is','fin|is','fin|it','fin|issons','fin|issez','fin|issent'], pp: 'fini', aux: 'avoir', note: 'Singular all sound like “fee-nee”.' },
+  vendre:   { en: 'to sell', forms: ['vend|s','vend|s','vend','vend|ons','vend|ez','vend|ent'], pp: 'vendu', aux: 'avoir' },
+  acheter:  { en: 'to buy', forms: ['ach<è>te','ach<è>tes','ach<è>te','achetons','achetez','ach<è>tent'], boot: [1,1,1,0,0,1], pp: 'acheté', aux: 'avoir', note: 'e → è. Same: se lever, se promener.' },
+  preferer: { inf: 'préférer', en: 'to prefer', forms: ['préf<è>re','préf<è>res','préf<è>re','préférons','préférez','préf<è>rent'], boot: [1,1,1,0,0,1], pp: 'préféré', aux: 'avoir', note: 'é → è.' },
+  appeler:  { en: 'to call', forms: ['appe<ll>e','appe<ll>es','appe<ll>e','appelons','appelez','appe<ll>ent'], boot: [1,1,1,0,0,1], pp: 'appelé', aux: 'avoir', note: 'l → ll. Same: s\'appeler.' },
+  etre:     { inf: 'être', en: 'to be', forms: ['suis','es','est','sommes','êtes','sont'], pp: 'été', aux: 'avoir', note: 'c\'est = it is / this is.' },
+  avoir:    { en: 'to have', forms: ['ai','as','a','avons','avez','ont'], pp: 'eu', aux: 'avoir', note: 'il y a = there is / are.' },
+  aller:    { en: 'to go', forms: ['vais','vas','va','allons','allez','vont'], pp: 'allé', aux: 'être', note: 'The only irregular -er verb.' },
+  faire:    { en: 'to do / make', forms: ['fais','fais','fait','faisons','faites','font'], pp: 'fait', aux: 'avoir', note: 'faisons sounds like “fuh-zon”.' },
+  prendre:  { en: 'to take', forms: ['prends','prends','prend','prenons','prenez','prennent'], pp: 'pris', aux: 'avoir', note: 'Same: comprendre, apprendre.' },
+  venir:    { en: 'to come', forms: ['viens','viens','vient','venons','venez','viennent'], pp: 'venu', aux: 'être', note: 'Same: revenir, devenir.' },
+  vouloir:  { en: 'to want', forms: ['veux','veux','veut','voulons','voulez','veulent'], pp: 'voulu', aux: 'avoir', note: 'Polite: je voudrais = I would like.' },
+  pouvoir:  { en: 'can / to be able', forms: ['peux','peux','peut','pouvons','pouvez','peuvent'], pp: 'pu', aux: 'avoir' },
+  devoir:   { en: 'must / to have to', forms: ['dois','dois','doit','devons','devez','doivent'], pp: 'dû', aux: 'avoir' },
+  savoir:   { en: 'to know (a fact)', forms: ['sais','sais','sait','savons','savez','savent'], pp: 'su', aux: 'avoir', note: 'Je ne sais pas = I don\'t know.' },
+  voir:     { en: 'to see', forms: ['vois','vois','voit','voyons','voyez','voient'], pp: 'vu', aux: 'avoir' },
+  boire:    { en: 'to drink', forms: ['bois','bois','boit','buvons','buvez','boivent'], pp: 'bu', aux: 'avoir' },
+  lire:     { en: 'to read', forms: ['lis','lis','lit','lisons','lisez','lisent'], pp: 'lu', aux: 'avoir' },
+  ecrire:   { inf: 'écrire', en: 'to write', forms: ['écris','écris','écrit','écrivons','écrivez','écrivent'], pp: 'écrit', aux: 'avoir' },
+  dire:     { en: 'to say / tell', forms: ['dis','dis','dit','disons','dites','disent'], pp: 'dit', aux: 'avoir' },
+  mettre:   { en: 'to put / put on', forms: ['mets','mets','met','mettons','mettez','mettent'], pp: 'mis', aux: 'avoir' },
+  dormir:   { en: 'to sleep', forms: ['dors','dors','dort','dormons','dormez','dorment'], pp: 'dormi', aux: 'avoir', note: 'Singular drops the m.' },
+  partir:   { en: 'to leave', forms: ['pars','pars','part','partons','partez','partent'], pp: 'parti', aux: 'être', note: 'Same: sortir (je sors).' },
+  sappeler: { inf: "s'appeler", en: 'to be called', forms: ["m'appe<ll>e","t'appe<ll>es","s'appe<ll>e",'nous appelons','vous appelez',"s'appe<ll>ent"], boot: [1,1,1,0,0,1], refl: true, pp: 'appelé', aux: 'être' },
+  selever:  { inf: 'se lever', en: 'to get up', forms: ['me l<è>ve','te l<è>ves','se l<è>ve','nous levons','vous levez','se l<è>vent'], boot: [1,1,1,0,0,1], refl: true, pp: 'levé', aux: 'être' },
+};
+const P = ['je', 'tu', 'il / elle / on', 'nous', 'vous', 'ils / elles'];
+const SAYP = ['je', 'tu', 'il', 'nous', 'vous', 'ils'];
+const vowel = (s) => /^[aeiouyéèêâh]/i.test(s);
+const plain = (f) => f.replace(/[|<>]/g, '');
+const pron = (i, form) => i === 0 && vowel(plain(form)) ? "j'" : (i === 0 ? 'je' : P[i]);
+const spoken = (i, form) => (i === 0 && vowel(plain(form)) ? "j'" : SAYP[i] + ' ') + plain(form);
+
+function formHTML(v, i) {
+  const f = v.forms[i];
+  let h = f.replace(/</g, '\u0001').replace(/>/g, '\u0002').replace(/&/g, '&amp;')
+           .replace(/\u0001/g, '<span class="chg">').replace(/\u0002/g, '</span>');
+  if (f.includes('|')) { const [stem, end] = h.split('|'); h = stem + `<span class="end ${v.sil && v.sil[i] ? 'sil' : ''}">${end}</span>`; }
+  return h;
+}
+function tableHTML(id) {
+  const v = V[id], inf = v.inf || id;
+  const rows = v.forms.map((f, i) => {
+    const p = v.refl ? P[i] : pron(i, f);            // 反身動詞：代名詞 me/te/se 已寫在變化形裡
+    const say = v.refl ? SAYP[i] + ' ' + plain(f) : spoken(i, f);
+    return `<tr class="${v.boot && v.boot[i] ? 'boot' : ''}"><td class="p">${p}</td><td class="f" data-s="${say.replace(/"/g, '&quot;')}"><span class="w">${formHTML(v, i)}</span></td></tr>`;
+  }).join('');
+  return `<div class="vt"><div class="vh"><b class="say-inf" data-s="${inf}">${inf}</b><span>${v.en}</span></div><table>${rows}</table>
+    <div class="vf">Past: <b>${v.aux === 'être' ? 'être' : 'avoir'} + ${v.pp}</b>${v.note ? ' · ' + v.note : ''}</div></div>`;
+}
+document.querySelectorAll('[data-tables]').forEach((el) => { el.innerHTML = el.dataset.tables.split(',').map(tableHTML).join(''); });
+
+// ═══════════════════════════════════════════════════════
+//  發音（手機內建法文語音）
+// ═══════════════════════════════════════════════════════
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2400); }
+function frVoice() {
+  const all = speechSynthesis.getVoices(), vs = all.filter((v) => /^fr[-_]FR/i.test(v.lang));
+  return vs.find((v) => /(Natural|Neural|Premium|Enhanced|Amélie|Thomas|Audrey|Google)/i.test(v.name)) || vs[0] || all.find((v) => /^fr/i.test(v.lang));
+}
+function speak(text) {
+  if (!('speechSynthesis' in window)) return toast('No built-in voice in this browser');
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/‿/g, ' '));
+  u.lang = 'fr-FR'; u.rate = 0.85;
+  const v = frVoice(); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+document.addEventListener('click', (e) => {
+  const cell = e.target.closest('td.f');
+  if (cell) {
+    if (document.body.classList.contains('hide') && !cell.classList.contains('shown')) cell.classList.add('shown');
+    return speak(cell.dataset.s);
+  }
+  const b = e.target.closest('.say, .say-inf');
+  if (b) speak(b.dataset.s || b.textContent);
+});
+
+// 練習模式：模糊所有變化形，點一下才顯示
+const btnHide = document.getElementById('btnHide');
+btnHide.onclick = () => {
+  const on = document.body.classList.toggle('hide');
+  btnHide.classList.toggle('on', on);
+  document.querySelectorAll('td.f.shown').forEach((c) => c.classList.remove('shown'));
+  toast(on ? 'Practice mode: say the form, then tap to check' : 'Practice mode off');
+};
+
+// 上方標籤跟著捲動位置亮起
+const links = [...document.querySelectorAll('#chips a')];
+const io = new IntersectionObserver((ents) => ents.forEach((en) => {
+  if (!en.isIntersecting) return;
+  links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+  const on = links.find((a) => a.classList.contains('on'));
+  on && on.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+}), { rootMargin: '-120px 0px -60% 0px' });
+document.querySelectorAll('main section').forEach((s) => io.observe(s));
+</script>
+</body>
+</html>
