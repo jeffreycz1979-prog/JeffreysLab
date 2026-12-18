@@ -322,12 +322,13 @@
   const mateTags = (m) => {
     const t = [];
     if (m.decl && headOn()) t.push({ text: '📜 ' + (m.decl.text.length > 12 ? m.decl.text.slice(0, 12) + '…' : m.decl.text), bg: '#ffffff', fg: '#1a3a1a', size: 26 });
-    t.push({ text: m.nick || L('同學', 'Classmate'), bg: '#1a3a1a', fg: '#CCFF00', size: 28 });
+    if (m.teacher) t.push({ text: '🍎 ' + L('老師', 'Teacher') + ' ' + (m.nick || ''), bg: '#CCFF00', fg: '#1a3a1a', size: 28 });   // 老師分身（2026/12/18）
+    else t.push({ text: m.nick || L('同學', 'Classmate'), bg: '#1a3a1a', fg: '#CCFF00', size: 28 });
     return t;
   };
   // 老師帳號：後台會回傳所有班的分身 → 只留這座島的班（看學號前兩碼）；學生本來就只拿到同班
   const MATE_PREFIX = { thp5: ['05'], 'ia-core': ['13', '14', '15', '16', '17', '18'], 'vocab-thp11': ['11'], thc6: ['61', '62'] }[typeof APP_ID !== 'undefined' ? APP_ID : ''];
-  const hereMate = (m) => !MATE_PREFIX || MATE_PREFIX.some((p) => String(m.key).startsWith(p));
+  const hereMate = (m) => m.teacher || !MATE_PREFIX || MATE_PREFIX.some((p) => String(m.key).startsWith(p));
   function mates() {
     if (!on()) return [];
     const open = allUnits();
@@ -339,7 +340,7 @@
       <h3 style="margin:10px 0 0">${esc(m.nick || L('同學', 'Classmate'))}</h3>
       ${m.decl ? `<div class="mitem" style="margin-top:12px;text-align:left"><div class="mt">📜 ${esc(m.decl.text)}</div>
         <div class="mm" style="justify-content:flex-end"><button class="mlike ${m.decl.liked ? 'on' : ''}" data-mlike="${esc(m.decl.id)}" ${m.decl.liked ? 'disabled' : ''}>${m.decl.liked ? '❤️' : '🤍'} ${m.decl.likes || 0}</button></div></div>`
-        : `<p class="note">${L('還沒有公開的宣言', 'No declaration yet')}</p>`}
+        : `<p class="note">${m.teacher ? L('🍎 老師也會常常上島，來看大家練習喔！', '🍎 Your teacher visits the island to see you practise!') : L('還沒有公開的宣言', 'No declaration yet')}</p>`}
       </div><div class="btnrow" style="margin-top:14px"><button class="btn ghost" data-close="1">${L('關閉', 'Close')}</button></div>`;
     $('modal').classList.add('show');
   }
