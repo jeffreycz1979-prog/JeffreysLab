@@ -58,6 +58,8 @@
       shop: typeof spentPts === 'function' ? spentPts() : 0,
       rdPts: typeof redeemSpent === 'function' ? redeemSpent() : 0,
       rd: typeof rdList === 'function' ? rdList().map((r) => ({ s: rdSerial(r), kind: r.kind, cost: r.cost || 0, cards: r.cards || 0, d: r.d, open: !r.slots || !!r.open, code: rdCode(r) })) : [],
+      // 給後台「商店購買」「熱銷排行」分頁（2026/12/18）：每一筆購買的品項代號、名稱、實付價格、時間
+      buy: (st.ledger.shop || []).map((b) => ({ k: b.k, n: typeof avKeyName === 'function' ? avKeyName(b.k) : b.k, p: b.p, t: b.t })),
     };
   }
   const round3 = (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v);
