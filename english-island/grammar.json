@@ -133,6 +133,203 @@
      "had 後面接過去分詞"
     ]
    ]
+  },
+  "U4": {
+   "title": "Passive Voice",
+   "zh": "被動語態：受詞比較重要、或不知道是誰做的，就把受詞放前面。公式 Be V. + p.p.",
+   "rules": [
+    [
+     "主動 S-V-O：誰做了什麼",
+     "Sarah's brother broke Sarah's new computer."
+    ],
+    [
+     "被動：受詞放前面，Be V. + p.p.",
+     "Sarah's new computer was broken."
+    ],
+    [
+     "現在式：am / is / are + p.p.",
+     "A crime is witnessed by the boy."
+    ],
+    [
+     "現在進行式：am / is / are + being + p.p.",
+     "A blurry photo of a monster is being looked at by me."
+    ],
+    [
+     "過去式：was / were + p.p.",
+     "Crop circles were seen by the pilot."
+    ],
+    [
+     "未來式：will be + p.p.／am / is / are going to be + p.p.",
+     "The criminal suspect will be talked to by the police."
+    ],
+    [
+     "現在完成式：has / have been + p.p.",
+     "An explanation for crop circles has not been given by anyone."
+    ]
+   ],
+   "phrases": [
+    [
+     "Be 動詞決定時態",
+     "is → was → will be → has been（後面都接 p.p.）"
+    ],
+    [
+     "想說是誰做的",
+     "加 by ＋ 做的人：was seen by the pilot"
+    ],
+    [
+     "片語動詞",
+     "介系詞留著：look at → is being looked at；talk to → will be talked to"
+    ]
+   ],
+   "mistakes": [
+    [
+     "The computer was break.",
+     "The computer was broken.",
+     "Be 動詞後面接過去分詞 p.p."
+    ],
+    [
+     "Crop circles was seen by the pilot.",
+     "Crop circles were seen by the pilot.",
+     "複數主詞用 were"
+    ],
+    [
+     "The photo is looked at being.",
+     "The photo is being looked at.",
+     "現在進行式被動：is + being + p.p."
+    ],
+    [
+     "The suspect will be talked by the police.",
+     "The suspect will be talked to by the police.",
+     "talk to 的 to 不能省略"
+    ]
+   ]
+  },
+  "U5": {
+   "title": "Noun Clauses",
+   "zh": "名詞子句：一整個句子當名詞用，常用 that、how 或 wh- 開頭",
+   "rules": [
+    [
+     "know + that 子句",
+     "We know that many strange calls are from scammers."
+    ],
+    [
+     "hate + when 子句",
+     "I hate when people call me while I'm eating."
+    ],
+    [
+     "remember + when 子句",
+     "Marla will always remember when she gave her credit card number to a criminal."
+    ],
+    [
+     "wonder + why 子句",
+     "Fred wonders why so many scammers call him."
+    ],
+    [
+     "know + who 子句",
+     "I know who broke the window of your car."
+    ],
+    [
+     "疑問詞開頭也用直述句語序：疑問詞 + 主詞 + 動詞",
+     "I forgot what my cousin's middle name is."
+    ]
+   ],
+   "phrases": [
+    [
+     "常搭配的動詞",
+     "know, think, believe, agree, see, tell, feel, say, wonder, forget, hope, like, understand, remember, doubt, hate"
+    ],
+    [
+     "開頭的字",
+     "that, how, what, who, when, where, why"
+    ],
+    [
+     "語序",
+     "問句 What is his name? → 名詞子句 what his name is"
+    ]
+   ],
+   "mistakes": [
+    [
+     "I forgot what is my cousin's middle name.",
+     "I forgot what my cousin's middle name is.",
+     "名詞子句用直述句語序，be 動詞放主詞後面"
+    ],
+    [
+     "Fred wonders why do so many scammers call him.",
+     "Fred wonders why so many scammers call him.",
+     "名詞子句裡不加 do／does／did"
+    ],
+    [
+     "I know who did break the window.",
+     "I know who broke the window.",
+     "直接用過去式 broke，不用 did"
+    ]
+   ]
+  },
+  "U6": {
+   "title": "Causative Verbs and Similar Verbs",
+   "zh": "使役動詞：一個人讓、叫、幫另一個人做某件事",
+   "rules": [
+    [
+     "make + 人 + 原形動詞（對方不想做，但一定要做）",
+     "Mom will make the kids clean their rooms."
+    ],
+    [
+     "have + 人 + 原形動詞（請對方做，對方答應）",
+     "Grandma had the doctor treat her infection."
+    ],
+    [
+     "let + 人 + 原形動詞（對方想做，你同意）",
+     "The nurse let the patient see his family."
+    ],
+    [
+     "help + 人 + 原形動詞（一起做）",
+     "Miss Lin helps her class do the experiment."
+    ],
+    [
+     "help + 人 + to + 原形動詞（意思一樣）",
+     "We help the scientists to clean the laboratory."
+    ],
+    [
+     "get + 人 + to + 原形動詞（＝ have + 人 + 原形動詞）",
+     "The doctor got Patty to cut down on eating candy."
+    ]
+   ],
+   "phrases": [
+    [
+     "S. + make / have / let / help + 人 + V.",
+     "不加 to"
+    ],
+    [
+     "S. + help / get + 人 + to V.",
+     "help 加不加 to 都可以；get 一定要加 to"
+    ],
+    [
+     "語氣比較",
+     "make 強迫 → have／get 請人做 → let 允許 → help 幫忙"
+    ]
+   ],
+   "mistakes": [
+    [
+     "Mom made the kids to clean their rooms.",
+     "Mom made the kids clean their rooms.",
+     "make 後面不加 to"
+    ],
+    [
+     "The doctor got Patty cut down on candy.",
+     "The doctor got Patty to cut down on candy.",
+     "get 後面一定要加 to"
+    ],
+    [
+     "The nurse let the patient sees his family.",
+     "The nurse let the patient see his family.",
+     "人後面接原形動詞"
+    ],
+    [
+     "Grandma had the doctor treated her infection.",
+     "Grandma had the doctor treat her infection.",
+     "have + 人 + 原形動詞"
+    ]
+   ]
   }
  },
  "everyday": {
