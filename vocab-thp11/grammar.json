@@ -1040,14 +1040,14 @@
    },
    {
     "type": "choice",
-    "q": "The aliens have ___ been found.",
+    "q": "The aliens ___ never been found.",
     "opts": [
-     "never",
-     "ever",
-     "not yet"
+     "have",
+     "has",
+     "are"
     ],
     "a": 0,
-    "tip": "has/have + never + been + p.p."
+    "tip": "複數主詞的現在完成式被動：have been + p.p."
    },
    {
     "type": "order",
@@ -1304,14 +1304,14 @@
    },
    {
     "type": "choice",
-    "q": "Miss Lin helps her class ___ the experiment.",
+    "q": "We help the scientists ___ the laboratory.",
     "opts": [
-     "do / to do 都可以",
-     "only do",
-     "only to do"
+     "to clean",
+     "cleaning",
+     "cleaned"
     ],
     "a": 0,
-    "tip": "help + 人 + V. 或 to V. 都可以"
+    "tip": "help + 人 + to V.（不加 to 也可以：help them clean）"
    },
    {
     "type": "choice",
