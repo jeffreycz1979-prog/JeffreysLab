@@ -926,6 +926,503 @@
     ],
     "tip": "had ordered 比 closed 更早"
    }
+  ],
+  "U4": [
+   {
+    "type": "choice",
+    "q": "Sarah's new computer ___ broken yesterday.",
+    "opts": [
+     "was",
+     "is",
+     "were"
+    ],
+    "a": 0,
+    "tip": "過去式被動：was + p.p."
+   },
+   {
+    "type": "choice",
+    "q": "Crop circles ___ seen by the pilot last night.",
+    "opts": [
+     "were",
+     "was",
+     "are being"
+    ],
+    "a": 0,
+    "tip": "複數主詞的過去式被動用 were"
+   },
+   {
+    "type": "choice",
+    "q": "A crime ___ witnessed by the boy.",
+    "opts": [
+     "is",
+     "are",
+     "be"
+    ],
+    "a": 0,
+    "tip": "現在式被動：is + p.p."
+   },
+   {
+    "type": "choice",
+    "q": "The photo is being ___ at by the scientists.",
+    "opts": [
+     "looked",
+     "look",
+     "looking"
+    ],
+    "a": 0,
+    "tip": "is being 後面接過去分詞 p.p."
+   },
+   {
+    "type": "choice",
+    "q": "The suspect will be ___ to by the police.",
+    "opts": [
+     "talked",
+     "talk",
+     "talking"
+    ],
+    "a": 0,
+    "tip": "未來式被動：will be + p.p."
+   },
+   {
+    "type": "choice",
+    "q": "An explanation has not ___ given by anyone.",
+    "opts": [
+     "been",
+     "be",
+     "being"
+    ],
+    "a": 0,
+    "tip": "現在完成式被動：has been + p.p."
+   },
+   {
+    "type": "choice",
+    "q": "The window ___ by a ball. It's broken now.",
+    "opts": [
+     "was broken",
+     "was break",
+     "broke by"
+    ],
+    "a": 0,
+    "tip": "Be V. + p.p.：break → broken"
+   },
+   {
+    "type": "choice",
+    "q": "Strange lights ___ by many people right now.",
+    "opts": [
+     "are being seen",
+     "are seeing",
+     "were seen"
+    ],
+    "a": 0,
+    "tip": "right now 用現在進行式被動：are being + p.p."
+   },
+   {
+    "type": "choice",
+    "q": "The UFO photos are going to ___ shown on TV.",
+    "opts": [
+     "be",
+     "being",
+     "been"
+    ],
+    "a": 0,
+    "tip": "am/is/are going to be + p.p."
+   },
+   {
+    "type": "choice",
+    "q": "Which sentence is passive?",
+    "opts": [
+     "The monster was seen by a girl.",
+     "A girl saw the monster.",
+     "A girl is seeing the monster."
+    ],
+    "a": 0,
+    "tip": "被動句：受詞在前，Be V. + p.p."
+   },
+   {
+    "type": "choice",
+    "q": "The aliens have ___ been found.",
+    "opts": [
+     "never",
+     "ever",
+     "not yet"
+    ],
+    "a": 0,
+    "tip": "has/have + never + been + p.p."
+   },
+   {
+    "type": "order",
+    "words": [
+     "Crop",
+     "circles",
+     "were",
+     "seen",
+     "by",
+     "the",
+     "pilot."
+    ],
+    "tip": "過去式被動：were + p.p. + by"
+   },
+   {
+    "type": "order",
+    "words": [
+     "The",
+     "computer",
+     "is",
+     "being",
+     "fixed",
+     "by",
+     "Dad."
+    ],
+    "tip": "現在進行式被動：is being + p.p."
+   },
+   {
+    "type": "order",
+    "words": [
+     "The",
+     "suspect",
+     "will",
+     "be",
+     "talked",
+     "to",
+     "by",
+     "the",
+     "police."
+    ],
+    "tip": "talk to 的 to 要留著"
+   }
+  ],
+  "U5": [
+   {
+    "type": "choice",
+    "q": "We know ___ many strange calls are from scammers.",
+    "opts": [
+     "that",
+     "what",
+     "who"
+    ],
+    "a": 0,
+    "tip": "know + that + 一個完整句子"
+   },
+   {
+    "type": "choice",
+    "q": "Fred wonders ___ so many scammers call him.",
+    "opts": [
+     "why",
+     "that",
+     "who"
+    ],
+    "a": 0,
+    "tip": "想知道「為什麼」用 why"
+   },
+   {
+    "type": "choice",
+    "q": "I forgot what my cousin's middle name ___.",
+    "opts": [
+     "is",
+     "does",
+     "be"
+    ],
+    "a": 0,
+    "tip": "名詞子句用直述句語序：主詞 + 動詞"
+   },
+   {
+    "type": "choice",
+    "q": "I know ___ broke the window of your car.",
+    "opts": [
+     "who",
+     "where",
+     "how"
+    ],
+    "a": 0,
+    "tip": "問「誰」用 who"
+   },
+   {
+    "type": "choice",
+    "q": "Marla will always remember ___ she gave her card number to a criminal.",
+    "opts": [
+     "when",
+     "who",
+     "what"
+    ],
+    "a": 0,
+    "tip": "記得「那個時候」用 when"
+   },
+   {
+    "type": "choice",
+    "q": "Do you know where ___?",
+    "opts": [
+     "the bank is",
+     "is the bank",
+     "does the bank"
+    ],
+    "a": 0,
+    "tip": "名詞子句：where + 主詞 + 動詞"
+   },
+   {
+    "type": "choice",
+    "q": "I wonder what ___ for dinner.",
+    "opts": [
+     "Mom is cooking",
+     "is Mom cooking",
+     "does Mom cook"
+    ],
+    "a": 0,
+    "tip": "名詞子句不能用問句語序"
+   },
+   {
+    "type": "choice",
+    "q": "Can you tell me how ___ this phone?",
+    "opts": [
+     "I can turn off",
+     "can I turn off",
+     "do I turn off"
+    ],
+    "a": 0,
+    "tip": "how + 主詞 + 動詞"
+   },
+   {
+    "type": "choice",
+    "q": "I don't understand why he ___ so angry yesterday.",
+    "opts": [
+     "was",
+     "did",
+     "is being"
+    ],
+    "a": 0,
+    "tip": "直述句語序，yesterday 用過去式"
+   },
+   {
+    "type": "choice",
+    "q": "I hate ___ people call me while I'm eating.",
+    "opts": [
+     "when",
+     "what",
+     "who"
+    ],
+    "a": 0,
+    "tip": "討厭「…的時候」用 when"
+   },
+   {
+    "type": "choice",
+    "q": "Which sentence is correct?",
+    "opts": [
+     "I don't know where he lives.",
+     "I don't know where does he live.",
+     "I don't know where lives he."
+    ],
+    "a": 0,
+    "tip": "名詞子句不加 do／does，主詞放動詞前面"
+   },
+   {
+    "type": "order",
+    "words": [
+     "I",
+     "forgot",
+     "what",
+     "my",
+     "cousin's",
+     "middle",
+     "name",
+     "is."
+    ],
+    "tip": "what + 主詞 + 動詞（is 放最後）"
+   },
+   {
+    "type": "order",
+    "words": [
+     "Fred",
+     "wonders",
+     "why",
+     "so",
+     "many",
+     "scammers",
+     "call",
+     "him."
+    ],
+    "tip": "why + 主詞 + 動詞"
+   },
+   {
+    "type": "order",
+    "words": [
+     "We",
+     "know",
+     "that",
+     "many",
+     "strange",
+     "calls",
+     "are",
+     "from",
+     "scammers."
+    ],
+    "tip": "know + that + 句子"
+   }
+  ],
+  "U6": [
+   {
+    "type": "choice",
+    "q": "Mom will make the kids ___ their rooms.",
+    "opts": [
+     "clean",
+     "to clean",
+     "cleaning"
+    ],
+    "a": 0,
+    "tip": "make + 人 + 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "The doctor got Patty ___ down on eating candy.",
+    "opts": [
+     "to cut",
+     "cut",
+     "cutting"
+    ],
+    "a": 0,
+    "tip": "get + 人 + to V."
+   },
+   {
+    "type": "choice",
+    "q": "The nurse let the patient ___ his family.",
+    "opts": [
+     "see",
+     "to see",
+     "sees"
+    ],
+    "a": 0,
+    "tip": "let + 人 + 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "Grandma had the doctor ___ her infection.",
+    "opts": [
+     "treat",
+     "to treat",
+     "treated"
+    ],
+    "a": 0,
+    "tip": "have + 人 + 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "Miss Lin helps her class ___ the experiment.",
+    "opts": [
+     "do / to do 都可以",
+     "only do",
+     "only to do"
+    ],
+    "a": 0,
+    "tip": "help + 人 + V. 或 to V. 都可以"
+   },
+   {
+    "type": "choice",
+    "q": "The kids don't want to, but Dad ___ them wash the dishes.",
+    "opts": [
+     "makes",
+     "lets",
+     "gets"
+    ],
+    "a": 0,
+    "tip": "對方不想做但一定要做 → make"
+   },
+   {
+    "type": "choice",
+    "q": "Tom wanted to go out, and his mom said OK. She ___ him go.",
+    "opts": [
+     "let",
+     "made",
+     "got"
+    ],
+    "a": 0,
+    "tip": "對方想做、你同意 → let"
+   },
+   {
+    "type": "choice",
+    "q": "I ___ my brother to carry the box.",
+    "opts": [
+     "got",
+     "made",
+     "let"
+    ],
+    "a": 0,
+    "tip": "後面有 to → get"
+   },
+   {
+    "type": "choice",
+    "q": "The teacher made us ___ the story again.",
+    "opts": [
+     "read",
+     "to read",
+     "reading"
+    ],
+    "a": 0,
+    "tip": "made + 人 + 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "My parents won't let me ___ my phone at dinner.",
+    "opts": [
+     "use",
+     "to use",
+     "using"
+    ],
+    "a": 0,
+    "tip": "let + 人 + 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "Which sentence is wrong?",
+    "opts": [
+     "Mom made me to eat vegetables.",
+     "Mom made me eat vegetables.",
+     "Mom got me to eat vegetables."
+    ],
+    "a": 0,
+    "tip": "make 後面不加 to"
+   },
+   {
+    "type": "order",
+    "words": [
+     "Mom",
+     "will",
+     "make",
+     "the",
+     "kids",
+     "clean",
+     "their",
+     "rooms."
+    ],
+    "tip": "make + 人 + 原形動詞"
+   },
+   {
+    "type": "order",
+    "words": [
+     "The",
+     "doctor",
+     "got",
+     "Patty",
+     "to",
+     "cut",
+     "down",
+     "on",
+     "eating",
+     "candy."
+    ],
+    "tip": "get + 人 + to V."
+   },
+   {
+    "type": "order",
+    "words": [
+     "The",
+     "nurse",
+     "let",
+     "the",
+     "patient",
+     "see",
+     "his",
+     "family."
+    ],
+    "tip": "let + 人 + 原形動詞"
+   }
   ]
  },
  "listening": {
