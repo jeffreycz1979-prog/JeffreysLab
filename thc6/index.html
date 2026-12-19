@@ -2103,6 +2103,32 @@ function avatarCanvas(look, pose, flip, tags, scale = 1) {
 // 頭上的宣言（msg.js 決定：有登入、有宣言、開關打開才有字）
 const heroDecl = () => (window.islandMsg && islandMsg.headDecl ? islandMsg.headDecl() : '');
 const shortDecl = (t) => '📜 ' + (t.length > 12 ? t.slice(0, 12) + '…' : t);
+// 多帶的寵物 → 畫布（3D 地圖上跟在角色後面的小紙偶）。回傳 {cv, h, fly}：h＝高度（角色 SVG 單位），fly＝小鳥飛在半空
+function petCanvas(kind) {
+  const vb = kind === 'bird' ? [58, 52, 40, 38] : ['dragon', 'trex', 'unicorn'].includes(kind) ? [74, 82, 56, 56] : [76, 86, 52, 52], S = 4;
+  const P = 6, svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${vb[2] * S}" height="${vb[3] * S}"><g class="pet">${petOf(kind)}</g></svg>`;   // P＝留白，給 3D 的貼紙白邊
+  return new Promise((res) => {
+    const img = new Image();
+    img.onload = () => { const c = document.createElement('canvas'); c.width = (vb[2] + P * 2) * S; c.height = (vb[3] + P) * S; c.getContext('2d').drawImage(img, P * S, 0); res({ cv: c, h: vb[3] + P, fly: kind === 'bird' }); };
+    img.onerror = () => res(null);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+// 捏人頁「寵物」分頁下面：第二、三隻寵物位
+function petSlots(opt) {
+  const w = walletPts();
+  const slot = (k, n) => owns('slot:' + k) ? opt(k, L(`第 ${n} 隻寵物`, `Pet #${n}`), 'pet', true)
+    : `<div class="flabel">${L(`第 ${n} 隻寵物`, `Pet #${n}`)}</div><button class="btn ${AV_PRICE['slot:' + k] > w ? 'ghost' : ''}" data-act="avslot" data-slot="${k}">💰 ${AV_PRICE['slot:' + k]} ${L(`買第 ${n} 個寵物位`, `Buy pet slot #${n}`)}</button>`;
+  return `<p class="avprog" style="margin-top:14px">${L('🐾 最多帶 3 隻寵物：第二、三隻會在 3D 地圖上跟在角色後面走（只能選已經買的寵物）', '🐾 Up to 3 pets: extra pets follow you on the 3D map (pets you own)')}</p>`
+    + slot('pet2', 2) + (owns('slot:pet2') ? slot('pet3', 3) : '');
+}
+async function buyPetSlot(k) {
+  const key = 'slot:' + k, pr = AV_PRICE[key], n = k === 'pet2' ? 2 : 3;
+  if (!pr || owns(key)) return;
+  if (walletPts() < pr) return toast(L(`還差 ${pr - walletPts()} 積分，多練習就買得到 💪`, `${pr - walletPts()} more points needed 💪`));
+  if (!confirm(L(`用 ${pr} 積分買第 ${n} 個寵物位？`, `Spend ${pr} points on pet slot #${n}?`))) return;
+  if (await buyItem(key)) { renderHeader(); renderAvCreator(); }
+}
 function heroCanvas(pose, flip) {   // 自己的角色（含寵物）＋頭上的泡泡
   const b = heroBubble(), d = heroDecl(), tags = [];
   if (d) tags.push({ text: shortDecl(d), bg: '#ffffff', fg: '#1a3a1a', size: 26 });
@@ -2141,6 +2167,8 @@ const island3dHost = {
   tileTap(code) { openUnit(code); },
   arrive(code) { st.meta.avatarAt = code; saveMeta(); openUnit(code); },
   heroTap() { openAvCreator(); },
+  pets: () => { const l = lookOf(); return [l.pet2, l.pet3].filter((p) => p && p !== 'none'); },   // 多帶的寵物：3D 地圖上跟在角色後面
+  petCanvas,
   mates: () => (window.islandMsg ? islandMsg.mates() : []),   // 同學分身 [{key, at, look, tags}]
   mateCanvas: (m, pose, flip) => avatarCanvas(m.look, pose, flip, m.tags, 0.66),
   mateTap: (key) => window.islandMsg && islandMsg.openMate(key),
@@ -2158,7 +2186,7 @@ function ensure3D() {
   i3dLoading = (async () => {
     try {
       // 六角群島版（各島共用 /JeffreysLab/island3d-hex.js）；?hex=0 看舊版
-      const mod = await import(/[?&]hex=0\b/.test(location.search) ? './island3d.js?v=6' : '/JeffreysLab/island3d-hex.js?v=12');
+      const mod = await import(/[?&]hex=0\b/.test(location.search) ? './island3d.js?v=6' : '/JeffreysLab/island3d-hex.js?v=13');
       i3d = await mod.createIsland3D($('island3d'), island3dHost);
       $('island3d').classList.add('ready');
     } catch (e) {
@@ -2303,7 +2331,10 @@ const AV_PRICE = { 'color:hair': PRICE_COLOR, 'color:top': PRICE_COLOR, 'color:b
 }));
 // 交通工具比衣服貴：積分換島會累加，要有值得存的東西
 Object.assign(AV_PRICE, { 'ride:jetski': 100, 'ride:glider': 120, 'ride:balloon': 150, 'ride:whale': 200, 'ride:plane': 250, 'ride:dragon': 350, 'ride:rocket': 500 });
-AV_PRICE['hold:bazooka'] = 100;   // 火箭筒比較大，定價跟交通工具一樣起跳
+AV_PRICE['hold:bazooka'] = 100;
+// 多帶寵物（2026/12/19）：最多帶 3 隻；第二隻寵物位 400、第三隻 600，寵物本身照原價另外買。多帶的寵物在 3D 地圖跟在角色後面
+Object.assign(AV_PRICE, { 'slot:pet2': 400, 'slot:pet3': 600 });
+AV_OPTS.pet2 = AV_OPTS.pet; AV_OPTS.pet3 = AV_OPTS.pet;   // 火箭筒比較大，定價跟交通工具一樣起跳
 // 聖誕限時特價（2026/12/08）：聖誕老人裝 12/31 前只要 5 積分；首頁顯示提示條。明年要再辦就改 until
 const XMAS_SALE = { key: 'top:santa', price: 5, was: PRICE_COOL, until: new Date(2027, 0, 1).getTime() };
 const xmasOn = () => Date.now() < XMAS_SALE.until;
@@ -2316,7 +2347,7 @@ const spentPts = () => (st.ledger.shop || []).reduce((a, b) => a + b.p, 0);
 const redeemSpent = () => (st.ledger.redeem || []).reduce((a, b) => a + (b.cost || 0), 0);
 const walletPts = () => Math.max(0, points().total - spentPts() - redeemSpent());
 const owns = (key) => (st.ledger.shop || []).some((b) => b.k === key);
-const avLock = (k, v) => { const key = k + ':' + v, pr = AV_PRICE[key]; return pr && !owns(key) ? pr : null; };   // 還沒買：回傳價格
+const avLock = (k, v) => { if (k === 'pet2' || k === 'pet3') { if (v !== 'none' && !owns('slot:' + k)) return AV_PRICE['slot:' + k]; k = 'pet'; } const key = k + ':' + v, pr = AV_PRICE[key]; return pr && !owns(key) ? pr : null; };   // 還沒買：回傳價格
 const COLOR_KEY = { hairC: 'hair', topC: 'top', botC: 'bot' };   // 膚色免費，不在這裡
 const colorLock = (k) => (COLOR_KEY[k] ? avLock('color', COLOR_KEY[k]) : null);
 async function buyItem(key) {
@@ -2480,10 +2511,12 @@ function showVoucher(n) {
   const tick = () => { const c = $('clock'); if (!c) return clearInterval(openProof._i); c.textContent = new Date().toLocaleString('zh-TW', { hour12: false }); };
   clearInterval(openProof._i); tick(); openProof._i = setInterval(tick, 1000);
 }
-const DEFAULT_LOOK = { skin: 1, eyes: 'dot', mouth: 'smile', hair: 'short', hairC: 0, top: 'tee', topC: 0, botC: 0, hat: 'none', deco: 'none', ear: 'none', acc: 'none', hold: 'none', pet: 'none', ride: 'boat' };
+const DEFAULT_LOOK = { skin: 1, eyes: 'dot', mouth: 'smile', hair: 'short', hairC: 0, top: 'tee', topC: 0, botC: 0, hat: 'none', deco: 'none', ear: 'none', acc: 'none', hold: 'none', pet: 'none', pet2: 'none', pet3: 'none', ride: 'boat' };
 function sanitizeLook(l) {   // 還沒解鎖的東西換回預設（例如解鎖規則改了）
   const out = { ...DEFAULT_LOOK, ...l };
-  ['top', 'hat', 'deco', 'ear', 'acc', 'hold', 'pet', 'ride'].forEach((k) => { if (!AV_OPTS[k].some((o) => o[0] === out[k]) || avLock(k, out[k])) out[k] = DEFAULT_LOOK[k]; });
+  ['top', 'hat', 'deco', 'ear', 'acc', 'hold', 'pet', 'pet2', 'pet3', 'ride'].forEach((k) => { if (!AV_OPTS[k].some((o) => o[0] === out[k]) || avLock(k, out[k])) out[k] = DEFAULT_LOOK[k]; });
+  if (out.pet3 !== 'none' && (out.pet3 === out.pet || out.pet3 === out.pet2 || !owns('slot:pet2'))) out.pet3 = 'none';   // 同一隻不能帶兩次
+  if (out.pet2 !== 'none' && out.pet2 === out.pet) out.pet2 = 'none';
   if (colorLock('hairC')) out.hairC = DEFAULT_LOOK.hairC;
   if (colorLock('topC')) out.topC = DEFAULT_LOOK.topC;
   if (colorLock('botC')) out.botC = DEFAULT_LOOK.botC;
@@ -2946,6 +2979,7 @@ const avaHTML = () => (st.profile && st.profile.look ? avatarSVG(lookOf(), '', '
 
 const avKeyName = (key) => {
   const [k, v] = key.split(':');
+  if (k === 'slot') return v === 'pet2' ? L('第二個寵物位', 'Pet slot #2') : L('第三個寵物位', 'Pet slot #3');
   if (k === 'color') return { hair: L('髮色', 'Hair colors'), top: L('上衣換色', 'Top colors'), bot: L('褲子換色', 'Pants colors') }[v];
   const o = (AV_OPTS[k] || []).find((x) => x[0] === v); return o ? o[1] : v;
 };
@@ -2989,10 +3023,10 @@ function renderAvCreator() {
   const tag = (pr, key) => (key === XMAS_SALE.key && xmasOn()
     ? `<small class="sale">💰 <s>${XMAS_SALE.was}</s> ${pr} 🎄</small>`
     : `<small class="${pr > w ? 'short' : ''}">💰 ${pr}${pr >= PRICE_COOL ? ' ✨' : ''}</small>`);
-  const opt = (k, label, vb = 'head') => `<div class="flabel">${label}</div><div class="avopts">${AV_OPTS[k].map(([v, name]) => {
+  const opt = (k, label, vb = 'head', ownedOnly) => `<div class="flabel">${label}</div><div class="avopts">${AV_OPTS[k].filter(([v]) => !ownedOnly || v === 'none' || owns('pet:' + v)).map(([v, name]) => {
     const pr = avLock(k, v), on = d[k] === v, soon = pr && soonOf(k + ':' + v);
     return `<button class="avopt ${on ? 'on' : ''} ${pr ? 'avlocked' : ''}" data-avopt="${k}:${v}" aria-label="${esc(name)}${pr ? L(`（${pr} 積分）`, ` (${pr} points)`) : ''}" aria-pressed="${on}">
-      ${k === 'pet' ? petThumb(v) : k === 'ride' ? rideThumb(v) : avatarSVG({ ...d, pet: 'none', [k]: v }, '', vb)}<span>${esc(name)}</span>${soon ? `<small class="soon">🔒 ${soon} ${L('開放', 'opens')}</small>` : pr ? tag(pr, k + ':' + v) : ''}${pr && !soon && AV_NEW.includes(k + ':' + v) ? '<i class="avnew">NEW</i>' : ''}</button>`;
+      ${k.startsWith('pet') ? petThumb(v) : k === 'ride' ? rideThumb(v) : avatarSVG({ ...d, pet: 'none', [k]: v }, '', vb)}<span>${esc(name)}</span>${soon ? `<small class="soon">🔒 ${soon} ${L('開放', 'opens')}</small>` : pr ? tag(pr, k + ':' + v) : ''}${pr && !soon && AV_NEW.includes(k + ':' + v) ? '<i class="avnew">NEW</i>' : ''}</button>`;
   }).join('')}</div>`;
   const col = (k, list, label) => {
     const pr = colorLock(k);
@@ -3013,7 +3047,7 @@ function renderAvCreator() {
     : tab === 'clothes' ? progLine + opt('top', L('服裝', 'Outfit'), 'body') + col('topC', AV_TOPC, L('上衣顏色', 'Top color')) + col('botC', AV_BOTC, L('褲子／裙子顏色', 'Pants / skirt color'))
     : tab === 'acc' ? progLine + opt('hat', L('帽子', 'Hat')) + opt('acc', L('配件', 'Extra'), 'body') + opt('hold', L('手拿', 'In hand'), 'body')
     : tab === 'ride' ? progLine + `<p class="avprog">${L('🗺️ 在 3D 地圖點遠方的島，角色就會搭上交通工具出海去看看', '🗺️ Tap a faraway island on the 3D map to ride out and see it')}</p>` + opt('ride', L('交通工具', 'Ride'))
-    : progLine + opt('pet', L('寵物', 'Pet'), 'pet');
+    : progLine + opt('pet', L('寵物', 'Pet'), 'pet') + petSlots(opt);
   $('sheet').innerHTML = `<div class="avc">
       <div class="avc-stage ${st.avWalk ? 'walking' : ''}">${avatarSVG(d, st.avWalk ? 'walk' : 'idle')}</div>
       <div class="avc-tools"><b>${L('我的角色', 'My character')}<small>MY CHARACTER</small></b>
@@ -4050,6 +4084,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.avopt) {
     const [k, v] = t.dataset.avopt.split(':');
     if (soonOf(k + ':' + v)) return toast(L(`🔒 ${AV_OPTS[k].find((o) => o[0] === v)[1]} ${soonOf(k + ':' + v)} 開放，敬請期待！`, `🔒 Opens ${soonOf(k + ':' + v)} — stay tuned!`));
+    if (v !== 'none' && ['pet', 'pet2', 'pet3'].includes(k) && ['pet', 'pet2', 'pet3'].some((x) => x !== k && st.avDraft[x] === v)) return toast(L('已經帶著這隻了，換一隻吧 🐾', 'Already with you — pick another 🐾'));
     if (avLock(k, v)) return tryOn(k, v, k + ':' + v);
     if (st.avBuy) cancelBuy(false);
     st.avDraft[k] = v; return renderAvCreator();
@@ -4062,6 +4097,7 @@ document.addEventListener('click', (e) => {
   }
   if (t.dataset.avtab) { if (st.avBuy) cancelBuy(false); st.avTab = t.dataset.avtab; return renderAvCreator(); }
   if (t.dataset.act === 'avbuy') return confirmBuy();
+  if (t.dataset.act === 'avslot') return buyPetSlot(t.dataset.slot);
   if (t.dataset.act === 'avbuyno') return cancelBuy();
   if (t.dataset.act === 'avwalk') { st.avWalk = !st.avWalk; return renderAvCreator(); }
   if (t.dataset.act === 'avrand') { st.avBuy = null; st.avDraft = { ...randomLook(), ride: st.avDraft.ride }; return renderAvCreator(); }

@@ -700,6 +700,58 @@ export async function createIsland3D(el, host) {
   }
   function placeHero(l) { const r = roadAt(l); hero.position.x = r.x; hero.position.z = r.z; }
 
+  // ── 多帶的寵物（2026/12/19）：第二、三隻做成小紙偶，沿著角色走過的路排成一列跟上；停下來就排在後面 ──
+  // host.pets() → ['cat', 'seal']；host.petCanvas(kind) → {cv, h, fly}。舊版 index.html 沒有這兩個就什麼都不做
+  const PET_K = HERO_H / 192 * 1.3, PET_GAP = 1.9;   // 角色畫布 384px＝SVG 192 單位高
+  let petKey = '', petList = [];
+  const trail = [];   // 角色走過的點（新的在前）
+  function seedTrail() { trail.length = 0; for (let j = 0; j < 12; j++) trail.push({ x: hero.position.x - j * 0.5, z: hero.position.z + j * 0.15 }); }
+  async function refreshPets() {
+    if (!host.pets || !host.petCanvas) return;
+    const kinds = host.pets().slice(0, 2), k = kinds.join(','); if (k === petKey) return; petKey = k;
+    petList.forEach((q) => { scene.remove(q.sp); scene.remove(q.sh); if (q.sp.material.map) q.sp.material.map.dispose(); q.sp.material.dispose(); q.sh.material.dispose(); });
+    petList = [];
+    const outs = await Promise.all(kinds.map((x) => host.petCanvas(x)));
+    if (k !== petKey) return;
+    if (!trail.length) seedTrail();
+    outs.forEach((o, i) => {
+      if (!o) return;
+      const h = o.h * PET_K, sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: toTex(o.cv), transparent: true, depthWrite: false }));
+      sp.renderOrder = 4; sp.scale.set(h * o.cv.width / o.cv.height, h, 1); sp.center.set(0.5, 0.03);
+      sp.position.set(hero.position.x - (i + 1) * PET_GAP, hero.position.y, hero.position.z); scene.add(sp);
+      petList.push({ sp, sh: makeShadow(o.fly ? 0.9 : 1.5), w0: sp.scale.x, fly: o.fly, i, flip: false, mv: 0 });
+    });
+  }
+  const petProj = new THREE.Vector3(), petRight = new THREE.Vector3();
+  function tickPets(dt, now) {
+    if (!petList.length) return;
+    const hp = hero.position;
+    if (!trail.length || Math.hypot(trail[0].x - hp.x, trail[0].z - hp.z) > 0.3) { trail.unshift({ x: hp.x, z: hp.z }); if (trail.length > 60) trail.pop(); }
+    petList.forEach((q) => {
+      q.sp.visible = q.sh.visible = !riding;
+      if (riding) return;
+      let need = (q.i + 1) * PET_GAP, px = hp.x, pz = hp.z, tx = null, tz = null;   // 沿著走過的路往回量
+      for (const r of trail) { const d = Math.hypot(r.x - px, r.z - pz); if (d >= need) { const f = need / d; tx = px + (r.x - px) * f; tz = pz + (r.z - pz) * f; break; } need -= d; px = r.x; pz = r.z; }
+      if (tx == null) { tx = px; tz = pz; }
+      if (!walking) {   // 停下來：站到角色身邊（原本那隻寵物的外側），才不會被角色和標籤擋住
+        petRight.setFromMatrixColumn(camera.matrixWorld, 0); petRight.y = 0; petRight.normalize();
+        const side = (heroFlip ? -1 : 1) * (2.6 + q.i * 2.1);
+        tx = hp.x + petRight.x * side; tz = hp.z + petRight.z * side;
+      }
+      const sp = q.sp, dx = tx - sp.position.x, dz = tz - sp.position.z, dist = Math.hypot(dx, dz);
+      const before = petProj.copy(sp.position).project(camera).x;
+      if (dist > 20) { sp.position.x = tx; sp.position.z = tz; }   // 角色瞬間換位置（剛打開、出海回來）
+      else { const k = 1 - Math.pow(walking ? 0.004 : 0.03, dt); sp.position.x += dx * k; sp.position.z += dz * k; }
+      q.mv = dist > 0.08 ? 1 : Math.max(0, q.mv - dt * 4);
+      const after = petProj.copy(sp.position).project(camera).x;
+      const flip = Math.abs(after - before) > 0.0004 ? after < before : (q.mv ? q.flip : heroFlip);
+      if (flip !== q.flip) { q.flip = flip; const t = sp.material.map; t.repeat.x = flip ? -1 : 1; t.offset.x = flip ? 1 : 0; }
+      const gy = groundAt(sp.position.x, sp.position.z), hop = host.reduce ? 0 : Math.abs(Math.sin(now / 85 + q.i * 1.7)) * 0.4 * q.mv;
+      sp.position.y = gy + hop + (q.fly ? 1.7 + (host.reduce ? 0 : Math.sin(now / 320 + q.i) * 0.25) : 0);
+      placeShadow(q.sh, sp, q.fly ? 0.9 : 1.5);
+    });
+  }
+
   // ── 同學分身：在他最後去的單元附近沿小路散步（走一段、停一下）；手腳一樣會擺 ──
   const MATE_STEPS = 4, MATE_H = HERO_H * 0.82;
   const matesG = new THREE.Group(); scene.add(matesG);
@@ -1136,6 +1188,7 @@ export async function createIsland3D(el, host) {
     if (at && !walking && !riding) { heroLen = standLen(at); placeHero(heroLen); hero.position.y = groundAt(hero.position.x, hero.position.z); }
     if (view === 'eye' && !walking && !follow) controls.target.copy(heroTarget());
     await refreshHero();
+    refreshPets();
     refreshMates();
     if (host.chests) buildChests(host.chests());
     if (host.ship) buildShip(host.ship());
@@ -1188,6 +1241,7 @@ export async function createIsland3D(el, host) {
     if (riding) tickRide(now, t); else hero.position.y += (gy - hero.position.y) * 0.35;
     hero.scale.x = HERO_H * 264 / 384 * flipScale(heroFlipT, now); if (heroFlipT && now - heroFlipT > FLIP_MS) heroFlipT = 0;
     heroShadow.visible = !riding; placeShadow(heroShadow, hero, 2.6);
+    tickPets(dt, now);
     mateList.forEach((w) => { w.sp.scale.x = MATE_H * 264 / 384 * flipScale(w.ft, now); if (w.ft && now - w.ft > FLIP_MS) w.ft = 0; w.sh.visible = !!w.sp.material.map; placeShadow(w.sh, w.sp, 2.1); });
     if (motion) {
       const a = seaGeo.attributes.position, arr = a.array;
