@@ -1911,6 +1911,309 @@
     ],
     "tip": "go past 經過"
    }
+  ],
+  "U4": [
+   {
+    "type": "lfill",
+    "say": "Sarah's new computer was broken.",
+    "q": "Sarah's new computer ___.",
+    "opts": [
+     "was broken",
+     "is broken",
+     "was breaking"
+    ],
+    "a": 0,
+    "tip": "過去式被動：was + p.p."
+   },
+   {
+    "type": "lfill",
+    "say": "A crime is witnessed by the boy.",
+    "q": "A crime is ___ by the boy.",
+    "opts": [
+     "witnessed",
+     "witness",
+     "witnessing"
+    ],
+    "a": 0,
+    "tip": "is + p.p."
+   },
+   {
+    "type": "lfill",
+    "say": "Crop circles were seen by the pilot.",
+    "q": "Crop circles ___ by the pilot.",
+    "opts": [
+     "were seen",
+     "was seen",
+     "are seen"
+    ],
+    "a": 0,
+    "tip": "複數主詞：were + p.p."
+   },
+   {
+    "type": "lfill",
+    "say": "The criminal suspect will be talked to by the police.",
+    "q": "The criminal suspect ___ to by the police.",
+    "opts": [
+     "will be talked",
+     "was talked",
+     "is being talked"
+    ],
+    "a": 0,
+    "tip": "未來式被動：will be + p.p."
+   },
+   {
+    "type": "lpick",
+    "say": "A blurry photo of a monster is being looked at.",
+    "opts": [
+     "A blurry photo of a monster is being looked at.",
+     "A blurry photo of a monster was looked at.",
+     "A blurry photo of a monster is looking at me."
+    ],
+    "a": 0,
+    "tip": "is being + p.p.＝正在被…"
+   },
+   {
+    "type": "lpick",
+    "say": "An explanation for crop circles has not been given.",
+    "opts": [
+     "An explanation for crop circles has not been given.",
+     "An explanation for crop circles was not given.",
+     "An explanation for crop circles will not be given."
+    ],
+    "a": 0,
+    "tip": "has not been + p.p."
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "Crop",
+     "circles",
+     "were",
+     "seen",
+     "by",
+     "the",
+     "pilot."
+    ],
+    "tip": "were + p.p. + by"
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "The",
+     "suspect",
+     "will",
+     "be",
+     "talked",
+     "to",
+     "by",
+     "the",
+     "police."
+    ],
+    "tip": "will be + p.p."
+   }
+  ],
+  "U5": [
+   {
+    "type": "lfill",
+    "say": "We know that many strange calls are from scammers.",
+    "q": "We know ___ many strange calls are from scammers.",
+    "opts": [
+     "that",
+     "what",
+     "why"
+    ],
+    "a": 0,
+    "tip": "know + that + 句子"
+   },
+   {
+    "type": "lfill",
+    "say": "I hate when people call me while I'm eating.",
+    "q": "I hate ___ people call me while I'm eating.",
+    "opts": [
+     "when",
+     "what",
+     "who"
+    ],
+    "a": 0,
+    "tip": "hate + when"
+   },
+   {
+    "type": "lfill",
+    "say": "Fred wonders why so many scammers call him.",
+    "q": "Fred wonders ___ so many scammers call him.",
+    "opts": [
+     "why",
+     "how",
+     "where"
+    ],
+    "a": 0,
+    "tip": "wonder + why"
+   },
+   {
+    "type": "lfill",
+    "say": "I know who broke the window of your car.",
+    "q": "I know ___ broke the window of your car.",
+    "opts": [
+     "who",
+     "what",
+     "when"
+    ],
+    "a": 0,
+    "tip": "誰做的 → who"
+   },
+   {
+    "type": "lpick",
+    "say": "I forgot what my cousin's middle name is.",
+    "opts": [
+     "I forgot what my cousin's middle name is.",
+     "I forgot what is my cousin's middle name.",
+     "I forgot my cousin's middle name."
+    ],
+    "a": 0,
+    "tip": "名詞子句用直述句語序"
+   },
+   {
+    "type": "lpick",
+    "say": "Marla will always remember when she gave her credit card number to a criminal.",
+    "opts": [
+     "Marla will always remember when she gave her credit card number to a criminal.",
+     "Marla will always remember what she gave to a criminal.",
+     "Marla will never forget the criminal's name."
+    ],
+    "a": 0,
+    "tip": "remember + when"
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "I",
+     "know",
+     "who",
+     "broke",
+     "the",
+     "window",
+     "of",
+     "your",
+     "car."
+    ],
+    "tip": "who + 動詞"
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "I",
+     "forgot",
+     "what",
+     "my",
+     "cousin's",
+     "middle",
+     "name",
+     "is."
+    ],
+    "tip": "what + 主詞 + 動詞"
+   }
+  ],
+  "U6": [
+   {
+    "type": "lfill",
+    "say": "Mom will make the kids clean their rooms.",
+    "q": "Mom will ___ the kids clean their rooms.",
+    "opts": [
+     "make",
+     "let",
+     "help"
+    ],
+    "a": 0,
+    "tip": "對方不想做也要做 → make"
+   },
+   {
+    "type": "lfill",
+    "say": "Grandma had the doctor treat her infection.",
+    "q": "Grandma ___ the doctor treat her infection.",
+    "opts": [
+     "had",
+     "got",
+     "let"
+    ],
+    "a": 0,
+    "tip": "have + 人 + 原形動詞"
+   },
+   {
+    "type": "lfill",
+    "say": "The nurse let the patient see his family.",
+    "q": "The nurse ___ the patient see his family.",
+    "opts": [
+     "let",
+     "made",
+     "got"
+    ],
+    "a": 0,
+    "tip": "允許 → let"
+   },
+   {
+    "type": "lfill",
+    "say": "The doctor got Patty to cut down on eating candy.",
+    "q": "The doctor ___ Patty to cut down on eating candy.",
+    "opts": [
+     "got",
+     "made",
+     "had"
+    ],
+    "a": 0,
+    "tip": "get + 人 + to V."
+   },
+   {
+    "type": "lpick",
+    "say": "Miss Lin helps her class do the experiment.",
+    "opts": [
+     "Miss Lin helps her class do the experiment.",
+     "Miss Lin makes her class do the experiment.",
+     "Miss Lin lets her class do the experiment."
+    ],
+    "a": 0,
+    "tip": "help＝一起做"
+   },
+   {
+    "type": "lpick",
+    "say": "We help the scientists to clean the laboratory.",
+    "opts": [
+     "We help the scientists to clean the laboratory.",
+     "We help the scientists clean the kitchen.",
+     "We get the scientists to clean the laboratory."
+    ],
+    "a": 0,
+    "tip": "help + 人 + to V."
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "The",
+     "nurse",
+     "let",
+     "the",
+     "patient",
+     "see",
+     "his",
+     "family."
+    ],
+    "tip": "let + 人 + 原形動詞"
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "The",
+     "doctor",
+     "got",
+     "Patty",
+     "to",
+     "cut",
+     "down",
+     "on",
+     "eating",
+     "candy."
+    ],
+    "tip": "get + 人 + to V."
+   }
   ]
  }
 }
