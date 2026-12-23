@@ -1,0 +1,507 @@
+{
+ "_說明": "THC10 長句題，由 src/thc10_grammar.py 產生",
+ "cards": {},
+ "everyday": {},
+ "questions": {
+  "U5": [
+   {
+    "type": "choice",
+    "q": "These priests are richer than ___ priests.",
+    "opts": [
+     "those",
+     "that",
+     "this"
+    ],
+    "a": 0,
+    "tip": "priests 是複數，用 those"
+   },
+   {
+    "type": "choice",
+    "q": "Those clerks are lazier than ___ clerks.",
+    "opts": [
+     "these",
+     "this",
+     "that"
+    ],
+    "a": 0,
+    "tip": "clerks 是複數，用 these"
+   },
+   {
+    "type": "choice",
+    "q": "___ plants are healthier than these plants.",
+    "opts": [
+     "Those",
+     "That",
+     "This"
+    ],
+    "a": 0,
+    "tip": "plants 是複數，用 Those"
+   },
+   {
+    "type": "choice",
+    "q": "The tour guide wishes he ___ a cook.",
+    "opts": [
+     "were",
+     "is",
+     "be"
+    ],
+    "a": 0,
+    "tip": "wish 後面跟現在事實相反 → were"
+   },
+   {
+    "type": "choice",
+    "q": "The woman in the wheelchair wishes that the nurse ___ slow down.",
+    "opts": [
+     "would",
+     "will",
+     "can"
+    ],
+    "a": 0,
+    "tip": "wish 希望別人改變 → would + 動詞原形"
+   },
+   {
+    "type": "choice",
+    "q": "Becky wishes she ___ her comic books.",
+    "opts": [
+     "had brought",
+     "has brought",
+     "brings"
+    ],
+    "a": 0,
+    "tip": "wish 跟過去事實相反 → had + p.p."
+   },
+   {
+    "type": "choice",
+    "q": "Who wishes that he ___ such a big lunch?",
+    "opts": [
+     "hadn't eaten",
+     "hasn't eaten",
+     "doesn't eat"
+    ],
+    "a": 0,
+    "tip": "wish 跟過去事實相反 → hadn't + p.p."
+   },
+   {
+    "type": "choice",
+    "q": "Do you know where ___?",
+    "opts": [
+     "my pencil is",
+     "is my pencil",
+     "does my pencil"
+    ],
+    "a": 0,
+    "tip": "嵌入問句用直述句語序：主詞 + 動詞"
+   },
+   {
+    "type": "choice",
+    "q": "Does she remember why ___ the trip?",
+    "opts": [
+     "he canceled",
+     "did he cancel",
+     "does he cancel"
+    ],
+    "a": 0,
+    "tip": "嵌入問句用直述句語序，不加 did"
+   },
+   {
+    "type": "choice",
+    "q": "The happy kid is wondering where ___.",
+    "opts": [
+     "the restroom is",
+     "is the restroom",
+     "does the restroom"
+    ],
+    "a": 0,
+    "tip": "嵌入問句用直述句語序：主詞 + 動詞"
+   },
+   {
+    "type": "choice",
+    "q": "Susie wanted to know ___ the woman is the owner.",
+    "opts": [
+     "whether",
+     "what",
+     "who"
+    ],
+    "a": 0,
+    "tip": "「是不是」用 whether 或 if"
+   },
+   {
+    "type": "choice",
+    "q": "The clerk can't remember ___ he knows the priests.",
+    "opts": [
+     "whether",
+     "what",
+     "who"
+    ],
+    "a": 0,
+    "tip": "「認不認識」用 whether 或 if"
+   },
+   {
+    "type": "choice",
+    "q": "Could you tell me what time ___?",
+    "opts": [
+     "it is",
+     "is it",
+     "does it"
+    ],
+    "a": 0,
+    "tip": "嵌入問句用直述句語序：主詞 + 動詞"
+   }
+  ],
+  "HOL": [
+   {
+    "type": "choice",
+    "q": "How can we reduce waste? We can reduce waste by ___ paper.",
+    "opts": [
+     "reusing",
+     "reuse",
+     "reused"
+    ],
+    "a": 0,
+    "tip": "by + V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "He can conserve water by ___ it off while he's brushing his teeth.",
+    "opts": [
+     "turning",
+     "turn",
+     "turns"
+    ],
+    "a": 0,
+    "tip": "by + V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "We can conserve energy by ___ clothes on a clothesline.",
+    "opts": [
+     "drying",
+     "dry",
+     "dries"
+    ],
+    "a": 0,
+    "tip": "by + V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "We can reduce waste by ___ with reusable chopsticks.",
+    "opts": [
+     "eating",
+     "eat",
+     "ate"
+    ],
+    "a": 0,
+    "tip": "by + V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "We can reduce pollution by ___ electric scooters.",
+    "opts": [
+     "riding",
+     "ride",
+     "rode"
+    ],
+    "a": 0,
+    "tip": "by + V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "Take your own bag ___ you don't have to buy one.",
+    "opts": [
+     "so that",
+     "in order to",
+     "by"
+    ],
+    "a": 0,
+    "tip": "so that + 完整句子（不用加逗號）"
+   },
+   {
+    "type": "choice",
+    "q": "Take your own bag ___ you don't have to buy one.",
+    "opts": [
+     "so",
+     "to",
+     "by"
+    ],
+    "a": 0,
+    "tip": "so that 可以簡寫成 so"
+   },
+   {
+    "type": "choice",
+    "q": "We should turn off lights when we aren't using them ___ we can conserve energy.",
+    "opts": [
+     "so that",
+     "in order to",
+     "by"
+    ],
+    "a": 0,
+    "tip": "so that + 完整句子"
+   },
+   {
+    "type": "choice",
+    "q": "Tim brought an extra bag ___ he can pick up litter.",
+    "opts": [
+     "so that",
+     "in order to",
+     "by"
+    ],
+    "a": 0,
+    "tip": "so that + 完整句子"
+   },
+   {
+    "type": "choice",
+    "q": "We should create less noise so that ___ the environment around us.",
+    "opts": [
+     "we can improve",
+     "can improve",
+     "improving"
+    ],
+    "a": 0,
+    "tip": "so that 後面要有主詞 + 動詞"
+   },
+   {
+    "type": "choice",
+    "q": "There isn't a recycling bin in the park, ___ people throw plastic bottles into the trash.",
+    "opts": [
+     "so",
+     "to",
+     "by"
+    ],
+    "a": 0,
+    "tip": "so 連接兩個句子，前面加逗號"
+   }
+  ]
+ },
+ "listening": {
+  "U5": [
+   {
+    "type": "lfill",
+    "say": "These priests are richer than those priests.",
+    "q": "These priests are ___ than those priests.",
+    "opts": [
+     "richer",
+     "kinder",
+     "busier"
+    ],
+    "a": 0,
+    "tip": "richer 比較有錢"
+   },
+   {
+    "type": "lfill",
+    "say": "The woman in the wheelchair wishes that the nurse would slow down.",
+    "q": "The woman in the ___ wishes that the nurse would slow down.",
+    "opts": [
+     "wheelchair",
+     "kitchen",
+     "waiting room"
+    ],
+    "a": 0,
+    "tip": "wheelchair 輪椅"
+   },
+   {
+    "type": "lfill",
+    "say": "Becky wishes she had brought her comic books.",
+    "q": "Becky wishes she had brought her ___.",
+    "opts": [
+     "comic books",
+     "cookbooks",
+     "notebooks"
+    ],
+    "a": 0,
+    "tip": "comic books 漫畫書"
+   },
+   {
+    "type": "lfill",
+    "say": "Do you know where my pencil is?",
+    "q": "Do you know where my ___ is?",
+    "opts": [
+     "pencil",
+     "parcel",
+     "pen"
+    ],
+    "a": 0,
+    "tip": "pencil 鉛筆"
+   },
+   {
+    "type": "lfill",
+    "say": "Does she remember why he canceled the trip?",
+    "q": "Does she remember why he ___ the trip?",
+    "opts": [
+     "canceled",
+     "planned",
+     "changed"
+    ],
+    "a": 0,
+    "tip": "canceled 取消"
+   },
+   {
+    "type": "lfill",
+    "say": "The happy kid is wondering where the restroom is.",
+    "q": "The happy kid is wondering where the ___ is.",
+    "opts": [
+     "restroom",
+     "restaurant",
+     "classroom"
+    ],
+    "a": 0,
+    "tip": "restroom 廁所"
+   },
+   {
+    "type": "lfill",
+    "say": "Susie wanted to know whether the woman is the owner.",
+    "q": "Susie wanted to know whether the woman is the ___.",
+    "opts": [
+     "owner",
+     "author",
+     "actor"
+    ],
+    "a": 0,
+    "tip": "owner 老闆；擁有者"
+   },
+   {
+    "type": "lfill",
+    "say": "Could you tell me what time it is?",
+    "q": "Could you tell me what ___ it is?",
+    "opts": [
+     "time",
+     "day",
+     "color"
+    ],
+    "a": 0,
+    "tip": "what time 幾點"
+   },
+   {
+    "type": "lpick",
+    "say": "The tour guide wishes he were a cook.",
+    "opts": [
+     "The tour guide wishes he were a cook.",
+     "The tour guide wishes she were a cook.",
+     "The tour guide wishes he had a book."
+    ],
+    "a": 0,
+    "tip": "注意聽 he were a cook"
+   },
+   {
+    "type": "lpick",
+    "say": "Those clerks are lazier than these clerks.",
+    "opts": [
+     "Those clerks are lazier than these clerks.",
+     "These clerks are lazier than those clerks.",
+     "Those clerks are crazier than these clerks."
+    ],
+    "a": 0,
+    "tip": "注意聽 Those ... lazier ... these"
+   }
+  ],
+  "HOL": [
+   {
+    "type": "lfill",
+    "say": "He can conserve water by turning it off while he's brushing his teeth.",
+    "q": "He can conserve water by turning it off while he's ___.",
+    "opts": [
+     "brushing his teeth",
+     "brushing his hair",
+     "washing his feet"
+    ],
+    "a": 0,
+    "tip": "brush his teeth 刷牙"
+   },
+   {
+    "type": "lfill",
+    "say": "We can conserve energy by drying clothes on a clothesline.",
+    "q": "We can conserve energy by ___ on a clothesline.",
+    "opts": [
+     "drying clothes",
+     "trying clothes",
+     "drawing clouds"
+    ],
+    "a": 0,
+    "tip": "dry clothes 晾衣服"
+   },
+   {
+    "type": "lfill",
+    "say": "We can reduce waste by eating with reusable chopsticks.",
+    "q": "We can reduce waste by eating with ___ chopsticks.",
+    "opts": [
+     "reusable",
+     "disposable",
+     "beautiful"
+    ],
+    "a": 0,
+    "tip": "reusable 可重複使用的"
+   },
+   {
+    "type": "lfill",
+    "say": "We can reduce pollution by riding electric scooters.",
+    "q": "We can reduce pollution by riding electric ___.",
+    "opts": [
+     "scooters",
+     "trains",
+     "bikes"
+    ],
+    "a": 0,
+    "tip": "electric scooters 電動機車"
+   },
+   {
+    "type": "lfill",
+    "say": "Take your own bag so that you don't have to buy one.",
+    "q": "Take your own ___ so that you don't have to buy one.",
+    "opts": [
+     "bag",
+     "cup",
+     "bottle"
+    ],
+    "a": 0,
+    "tip": "bag 袋子"
+   },
+   {
+    "type": "lfill",
+    "say": "We should turn off lights when we aren't using them so that we can conserve energy.",
+    "q": "We should turn off ___ when we aren't using them so that we can conserve energy.",
+    "opts": [
+     "lights",
+     "fans",
+     "faucets"
+    ],
+    "a": 0,
+    "tip": "lights 燈"
+   },
+   {
+    "type": "lfill",
+    "say": "Tim brought an extra bag so that he can pick up litter.",
+    "q": "Tim brought an extra bag so that he can pick up ___.",
+    "opts": [
+     "litter",
+     "leaves",
+     "letters"
+    ],
+    "a": 0,
+    "tip": "litter 垃圾"
+   },
+   {
+    "type": "lfill",
+    "say": "We should create less noise so that we can improve the environment around us.",
+    "q": "We should create less ___ so that we can improve the environment around us.",
+    "opts": [
+     "noise",
+     "waste",
+     "pollution"
+    ],
+    "a": 0,
+    "tip": "noise 噪音"
+   },
+   {
+    "type": "lfill",
+    "say": "There isn't a recycling bin in the park, so people throw plastic bottles into the trash.",
+    "q": "There isn't a recycling bin in the park, so people throw ___ into the trash.",
+    "opts": [
+     "plastic bottles",
+     "paper plates",
+     "glass bottles"
+    ],
+    "a": 0,
+    "tip": "plastic bottles 塑膠瓶"
+   }
+  ]
+ }
+}

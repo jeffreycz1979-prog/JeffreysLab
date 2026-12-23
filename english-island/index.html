@@ -1446,8 +1446,9 @@ function shouldSpot() {
   return false;
 }
 let spot = null;
-// 不要叫學生打出一整句（Jeffrey 2026/12/23）：挑戰的拼字題不抽句子；抽查遇到句子只填關鍵字
-const isSent = (w) => w.type === '句子';
+// 不要叫學生打出一整個長句（Jeffrey 2026/12/23）：長句（6 個字以上）只出配對、填空、聽力、選擇；抽查只填關鍵字。短句照樣可以拼
+const LONG_SENT = 6;
+const isSent = (w) => w.type === '句子' && w.word.trim().split(/\s+/).length >= LONG_SENT;
 function sentGap(w) {   // 句子 → { key, text（關鍵字挖空）}；沒有關鍵字回傳 null
   const m = w.key && new RegExp(`\\b${w.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').exec(w.word);
   return m ? { key: m[0], text: w.word.slice(0, m.index) + '\u0000' + w.word.slice(m.index + m[0].length) } : null;
@@ -3086,14 +3087,18 @@ function makeG(g) {   // 文法／聽力題資料 → 題目
   }
   return { type: g.type, g, opts: shuffle(g.opts.map((t, i) => ({ t, i }))) };
 }
+// 每份題庫用自己的文法／聽力檔：grammar.json 是 THP11 的，單元代碼（U5）會撞名，不能混用（Jeffrey 2026/12/23）
+const GRAM_FILES = { thp11: 'grammar.json', thc10: 'thc10-grammar.json' };
 async function loadGrammar() {
+  const bank = st.set.bank || TEST_BANK, file = GRAM_FILES[bank], key = bank === 'thp11' ? 'grammar' : 'grammar:' + bank;
+  const none = { cards: {}, everyday: {}, questions: {}, listening: {}, none: true };   // none＝這份題庫沒有文法小卡
+  if (!file) { GRAM = none; return; }
   try {
-    const res = await fetch('grammar.json', { cache: 'no-store' });
+    const res = await fetch(file, { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
-    GRAM = await res.json(); db.set('grammar', GRAM);
-  } catch (e) { const c = await db.get('grammar'); if (c) GRAM = c; }
-  // grammar.json 是 THP11 的內容；別班題庫的單元代碼（U5）會撞名 → 不用它，避免挑戰、小卡、寶箱出到 THP11 的題目（Jeffrey 2026/12/23）
-  if ((st.set.bank || TEST_BANK) !== 'thp11') GRAM = { cards: {}, everyday: {}, questions: {}, listening: {}, none: true };
+    GRAM = await res.json(); db.set(key, GRAM);
+  } catch (e) { const c = await db.get(key); GRAM = c || none; }
+  if (bank !== 'thp11') GRAM.none = true;
 }
 const qz = { unit: '', qs: [], i: 0, right: 0, combo: 0, pts: 0, wrong: [], answered: false, result: null };
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

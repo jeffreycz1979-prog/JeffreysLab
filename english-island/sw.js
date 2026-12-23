@@ -1,12 +1,13 @@
 // 英文順起來．探索英文島 - Service Worker（scope：/JeffreysLab/english-island/）
 // 頁面與程式改成網路優先；改了檔案仍建議把版本號 +1，舊快取會自動清除
-const CACHE_NAME = 'eisland-v105';
+const CACHE_NAME = 'eisland-v106';
 
 const PRECACHE_URLS = [
   '/JeffreysLab/english-island/',
   '/JeffreysLab/english-island/index.html',
   '/JeffreysLab/english-island/manifest.json',
   '/JeffreysLab/english-island/grammar.json',
+  '/JeffreysLab/english-island/thc10-grammar.json',
   '/JeffreysLab/english-island/island3d.js?v=5',
   '/JeffreysLab/island3d-hex.js?v=13',
   '/JeffreysLab/english-island/games/sfx.js?v=1.5',
