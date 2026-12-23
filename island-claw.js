@@ -7,7 +7,7 @@
 // 紀錄都在 st.ledger.shop（跟積分一起簽章）：{k:'claw:play', p:40, t, lu 機台內容, q 答了幾題, ok 答對幾題, r 結果}；獎品 {k, p:0, c:1}
 const ISLAND_CLAW = (() => {
   const COST = 40, WEEKLY = 5, PITY = 3, BACK = 20, QN = 3, RIDE_RATE = .15, NO = ['pet:oli', 'ride:dragon', 'ride:rocket', 'ride:boat'];
-  const W = 360, H = 400, R = 23.5, X0 = 98, GAP = 47.5, FLOOR = 338, TOP = 74, CHUTE = 34, TOL = { 1: 15, 2: 12, 3: 8 }, SWAY = { 0: 18, 1: 15, 2: 9, 3: 5 }, SEC = 20;
+  const W = 360, H = 400, R = 23.5, X0 = 98, GAP = 47.5, FLOOR = 338, TOP = 74, CHUTE = 34, TOL = { 1: 15, 2: 12, 3: 8 }, SWAY = { 0: 18, 1: 15, 2: 9, 3: 5 }, SEC = 15;
   const G = '#1a3a1a', COL = ['#FF6B57', '#4ECDC4', '#FFB547', '#8A5CF0', '#6FB8FF', '#FF9AC1'];
   let root = null, g = null, raf = 0, trial = false, tlu = null;   // trial：老師試玩（?try=claw），不扣分、不記錄、拿不到獎品
   const save = () => (trial ? Promise.resolve() : saveLedger());
@@ -54,13 +54,14 @@ const ISLAND_CLAW = (() => {
   const loadImg = (k) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgOf(k)); });
 
   // ── 畫面 ──
-  const CSS = `.clw{position:fixed;inset:0;z-index:115;background:#0a0a14;color:#eef2e6;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));touch-action:manipulation;user-select:none;-webkit-user-select:none}
-  .clw-h{width:100%;max-width:420px;display:flex;align-items:center;gap:8px;margin-bottom:8px}.clw-h b{flex:1;font-size:19px}.clw-h b small{display:block;font:700 10px Syne,sans-serif;color:#4ECDC4;letter-spacing:.08em}
+  const CSS = `.clw{position:fixed;inset:0;z-index:115;background:#0a0a14;color:#eef2e6;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .clw-h{position:sticky;top:0;z-index:3;background:#0a0a14;width:100%;max-width:420px;flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px}.clw-h b{flex:1;font-size:19px;white-space:nowrap}.clw-h b small{display:block;font:700 10px Syne,sans-serif;color:#4ECDC4;letter-spacing:.08em}
   .clw-p{background:#171d2d;border:1px solid #262d40;border-radius:12px;padding:6px 10px;font-size:14px;font-weight:700;white-space:nowrap}
   .clw-x{width:44px;height:44px;border-radius:14px;background:#171d2d;border:1px solid #262d40;color:#eef2e6;font-size:18px}
   .clw-m{width:100%;max-width:400px;background:#1a3a1a;border:4px solid #CCFF00;border-radius:26px 26px 16px 16px;padding:8px}
   .clw canvas{display:block;width:100%;height:auto;border-radius:14px;touch-action:none}
   .clw-b{width:100%;max-width:400px;margin-top:10px}.clw-b p{font-size:15px;line-height:1.55;margin:8px 0;color:#eef2e6}.clw-b p.s{font-size:13px;color:#a9b2c4}
+  @media(max-width:360px){.clw-h{gap:6px}.clw-h b{font-size:16px}.clw-h b small{display:none}.clw-p{padding:6px 8px;font-size:13px}.clw-b{margin-top:6px}.clw-b p{font-size:14px;margin:6px 0}.clw-b p.s{font-size:12px}}
   .clw button.g{width:100%;min-height:54px;border-radius:18px;border:0;background:#CCFF00;color:#1a3a1a;font-size:19px;font-weight:800}.clw button.g:disabled{opacity:.45}
   .clw button.o{width:100%;min-height:48px;border-radius:16px;border:1.5px solid #3a4460;background:none;color:#eef2e6;font-size:16px;font-weight:700;margin-top:8px}
   .clw-k{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px}.clw-k button{min-height:72px;border-radius:20px;border:3px solid #1a3a1a;font-size:26px;font-weight:800;background:#4ECDC4;color:#06201e;touch-action:none}.clw-k .d{background:#FF6B57;color:#1b0703;font-size:21px}.clw-k button:active{transform:translateY(3px)}
@@ -102,7 +103,7 @@ const ISLAND_CLAW = (() => {
     root.innerHTML = head() + `<div class="clw-m"><canvas width="${W * 2}" height="${H * 2}"></canvas></div><div class="clw-b">
       <p>${L('先答 3 題英文，答對越多，爪子越有力、越穩。再自己對準放爪！', 'Answer 3 questions first. More right answers make a stronger, steadier claw. Then aim and drop!')}</p>
       <p class="s">${L('⚠️ 至少要答對 1 題，不然爪子沒力氣，一定抓不到！<br>球下面的 ● 是重量，也就是要答對幾題才夾得住。', '⚠️ Get at least 1 right, or the claw has no grip at all!<br>Dots show how many right answers each prize needs.')}</p>
-      <button class="g" data-c="pay" ${why ? 'disabled' : ''}>${why || trial ? L('試玩開始（不扣分、不拿獎品）', 'Free trial (no prizes)') : L(`投 ${COST} 積分，開始`, `Play for ${COST} points`)}</button></div>`;
+      <button class="g" data-c="pay" ${why ? 'disabled' : ''}>${why ? why : trial ? L('試玩開始（不扣分、不拿獎品）', 'Free trial (no prizes)') : L(`投 ${COST} 積分，開始`, `Play for ${COST} points`)}</button></div>`;
     root.scrollTop = 0; if (await stage(null)) loop();
   }
   async function pay() {

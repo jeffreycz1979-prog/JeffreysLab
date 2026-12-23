@@ -1,6 +1,6 @@
 // THP11 英文島（正式版）- Service Worker（scope：/JeffreysLab/vocab-thp11/）
 // 頁面與程式改成網路優先；改了檔案仍建議把版本號 +1，舊快取會自動清除
-const CACHE_NAME = 'thp11-v88';
+const CACHE_NAME = 'thp11-v89';
 
 const PRECACHE_URLS = [
   '/JeffreysLab/vocab-thp11/',
@@ -11,7 +11,7 @@ const PRECACHE_URLS = [
   '/JeffreysLab/island3d-hex.js?v=13',
   '/JeffreysLab/island-pets.js?v=3',
   '/JeffreysLab/island-news.js?v=4',
-  '/JeffreysLab/island-claw.js?v=4',
+  '/JeffreysLab/island-claw.js?v=6',
   '/JeffreysLab/vocab-thp11/games/sfx.js?v=1.5',
   '/JeffreysLab/vocab-thp11/games/jump.js?v=1.8',
   '/JeffreysLab/vocab-thp11/games/blaster.js?v=1.8',
