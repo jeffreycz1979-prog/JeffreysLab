@@ -1009,7 +1009,7 @@ const TEST_ALL_OPEN = true;
 const GAME_ALL_WORDS = true;
 const GAME_ALL_UNITS = true;   // 測試島（Jeffrey 2026/11/18：臨時給別的班上課用）：九款遊戲不分單元，全部題目混合出題；其他島沒有這行＝照單元
 // 遊戲鎖（Jeffrey 2026/12/23）：這份題庫要先把指定單元的挑戰過關（單元精熟），九款遊戲才一起開放；不要鎖就把那一筆拿掉
-const GAME_LOCK = { thc10: 'HOL' };
+const GAME_LOCK = {};   // 要再鎖：{ thc10: 'HOL' }（Jeffrey 2026/12/23 晚上全部打開）
 const GAME_LOCK_NAME = { HOL: 'Holiday（HOL）' };
 const gameLockUnit = () => GAME_LOCK[st.set.bank || TEST_BANK] || '';
 const gameLocked = () => { const u = gameLockUnit(); return !!u && !st.ledger.bonus.some((b) => b.k === 'master:' + u); };
