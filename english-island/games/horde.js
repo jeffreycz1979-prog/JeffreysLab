@@ -38,7 +38,7 @@ const WH6 = (() => {
     { id: 'meteor', ic: '☄️', name: ['流星雨', 'Meteor rain'], desc: ['全畫面落下流星，大王也打得到', 'Meteors rain on the whole screen, boss included'] },
   ];
   let cv, cx, root, S = 1, LW = 360, LH = 640, dpr = 1;
-  let game = null, raf = 0, trial = false, joy = null, heroImg = null, petImg = null, look = null, lastW = 0, lastH = 0;
+  let game = null, raf = 0, trial = false, joy = null, heroImg = null, petImg = null, petBig = false, look = null, lastW = 0, lastH = 0;
   const keys = {};
 
   // 題目範圍（Jeffrey 2026/11/10）：第 N 款遊戲只出第 N 單元的字，對齊「精熟 N 個單元解鎖」；第 7～9 款另外處理。
@@ -85,8 +85,11 @@ const WH6 = (() => {
     const toImg = (svg, cb) => { const img = new Image(); img.onload = () => cb(img); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); };
     toImg(avatarSVG({ ...look, pet: 'none' }, '', 'body').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="304" '), (i) => (heroImg = i));
     if (look.pet && look.pet !== 'none' && typeof petOf === 'function') {
+      const pk = typeof petKey === 'function' ? petKey(look) : look.pet;   // 進化造型：dog@3
+      petBig = pk.includes('@');
+      if (petBig) toImg(`<svg xmlns="http://www.w3.org/2000/svg" width="228" height="260" viewBox="-7 -14 114 130">${PET_EVO.art(...pk.split('@'))}</svg>`, (i) => (petImg = i));
       const vb = look.pet === 'bird' ? '58 52 40 38' : ['dragon', 'trex', 'unicorn'].includes(look.pet) ? '74 82 56 56' : '76 86 52 52';
-      toImg(`<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="${vb}"><g>${petOf(look.pet)}</g></svg>`, (i) => (petImg = i));
+      if (!petBig) toImg(`<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="${vb}"><g>${petOf(look.pet)}</g></svg>`, (i) => (petImg = i));
     }
   }
   const hasPet = () => !!(look && look.pet && look.pet !== 'none');
@@ -683,7 +686,7 @@ const WH6 = (() => {
       cx.restore();
     }
     // 寵物＋角色
-    if (hasPet()) drawImg(petImg, g.pet.x, g.pet.y, 30, 30, h.face, 0);
+    if (hasPet()) drawImg(petImg, g.pet.x, g.pet.y - (petBig ? 8 : 0), petBig ? 42 : 30, petBig ? 48 : 30, h.face, 0);
     if (!(h.inv > 0 && h.inv < 1.5 && g.whirl <= 0 && Math.floor(h.inv * 12) % 2)) {
       cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(h.x, h.y + 24, 15, 4, 0, 0, 7); cx.fill();
       if (g.buff.boots > 0) { cx.fillStyle = 'rgba(78,205,196,.35)'; cx.beginPath(); cx.ellipse(h.x, h.y + 22, 20, 6, 0, 0, 7); cx.fill(); }
