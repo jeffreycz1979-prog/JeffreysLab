@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xiaozi Shan pop-up book</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Xiaozi Shan pop-up book"><meta property="og:image" content="https://jeffreycz1979-prog.github.io/JeffreysLab/xiaozi/thumb.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#7fa074}
+canvas{display:block;touch-action:none;cursor:pointer}
+body{font-family:Georgia,"Times New Roman","PingFang TC","Microsoft JhengHei","Noto Serif CJK TC",serif;color:#33302a}
+[hidden]{display:none!important}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#7fa074;color:#fffaf0;font-size:18px;z-index:9;transition:opacity .6s}
+.ready #load{opacity:0;pointer-events:none}
+#says{position:fixed;inset:0;pointer-events:none;z-index:2}
+.say{position:absolute;left:0;top:0;max-width:210px;width:max-content;background:#fffaf0;border-radius:5px;padding:5px 11px 7px;font-size:16px;line-height:1.35;box-shadow:0 0 0 1px #5a4a38,0 4px 6px rgba(40,50,30,.35)}
+.say b{display:block;font-size:13px}.say.j b{color:#a85a10}.say.p b{color:#2a5f9c}
+form,.b button,#tally,#hint{background:#fbf3df;border:0;border-radius:4px;box-shadow:0 0 0 1px #6b5a44,0 4px 7px rgba(40,50,30,.38)}
+#tally{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top));padding:8px 12px;font-size:15px;z-index:3}
+#tally b{color:#a8402c;font-size:18px}
+#bar{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px;justify-items:center;padding:0 14px;z-index:3;pointer-events:none}
+#bar>*{pointer-events:auto}
+#hint{margin:0;padding:7px 13px;font-size:15px;pointer-events:none}
+form{position:relative;display:flex;gap:4px;width:100%;box-sizing:border-box;padding:5px}
+input{flex:1;min-width:0;border:0;background:none;font:16px inherit;font-family:inherit;color:inherit;padding:8px}
+input::placeholder{color:#76664f}input:focus{outline:2px solid #2f6fb0;border-radius:2px}
+button{font-family:inherit;font-size:16px;font-weight:600;color:#33302a;min-height:44px;padding:0 15px;border:0;border-radius:3px;cursor:pointer;white-space:nowrap}
+button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #2f6fb0;outline-offset:2px}
+#talk{width:min(420px,100%)}#tabs{display:flex;gap:4px;padding-left:8px}
+#tabs button{min-height:44px;min-width:96px;border-radius:7px 7px 0 0;background:#d9cba9;color:#5f5140;box-shadow:0 0 0 1px #6b5a44;transform:none}
+#tabs button::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box;margin-right:7px;vertical-align:-1px}
+#tabs [aria-pressed=true]::before{background:currentColor}#wj[aria-pressed=true]{background:#e9b92f;color:#33302a}#wp[aria-pressed=true]{background:#2a62ae;color:#fff}
+#sayit{background:#e8d9b4}.b{display:flex;gap:8px}.b button{padding:0 13px}#go{background:#a8402c;color:#fff8e6}
+#card{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:16px;background:rgba(40,52,36,.72)}
+#card img{width:min(82vw,56vh);transform:rotate(-2deg);box-shadow:0 12px 28px rgba(0,0,0,.45)}
+#close{background:#fbf3df}#save{background:#a8402c;color:#fff8e6}#save:disabled{opacity:.6}
+#hud{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.air #hud{display:block}.air #bar,.air #tally,.air #says{display:none}
+#hud i{position:absolute;width:34px;height:34px;border:2px solid #fff;opacity:.9}
+#hud i:nth-child(1){left:18px;top:calc(18px + env(safe-area-inset-top));border-right:0;border-bottom:0}#hud i:nth-child(2){right:18px;top:calc(18px + env(safe-area-inset-top));border-left:0;border-bottom:0}
+#hud i:nth-child(3){left:18px;bottom:18px;border-right:0;border-top:0}#hud i:nth-child(4){right:18px;bottom:18px;border-left:0;border-top:0}
+#alt{position:absolute;left:34px;top:calc(30px + env(safe-area-inset-top));font-size:16px;font-variant-numeric:tabular-nums}
+#hud p{position:absolute;left:0;right:0;bottom:92px;margin:0;text-align:center;font-size:15px}
+#land{position:absolute;left:50%;bottom:calc(32px + env(safe-area-inset-bottom));transform:translateX(-50%);pointer-events:auto;background:#fbf3df}
+#mem{position:fixed;inset:0;z-index:7;display:grid;place-content:center;background:rgba(40,52,36,.72)}
+#mem>div{width:min(340px,86vw);box-sizing:border-box;background:#fbf5e6;border-radius:4px;padding:16px;display:grid;gap:12px;box-shadow:0 12px 28px rgba(0,0,0,.45)}
+#mem h2{margin:0;font-size:21px}#mp{width:100%;max-height:46vh;object-fit:contain;background:#e9dfc6}
+#mn{border:1px solid #8c7a60;border-radius:3px;background:#fffdf6;padding:10px;flex:none}#ms{margin:0;font-size:14px;color:#5f5140;min-height:1.3em}
+#mem .b button{flex:1}#pick{background:#a8402c;color:#fff8e6}
+@media(max-width:389px){.b{gap:6px}.b button{padding:0 9px;font-size:15px}}
+#mem>div{max-height:min(86vh,720px);width:min(380px,92vw);display:flex;flex-direction:column;gap:10px}
+#top{display:flex;justify-content:space-between;align-items:center;gap:10px}#mc{background:#ece0c3}#empty{margin:0;font-size:16px;line-height:1.4;color:#5f5140}
+#log{overflow-y:auto;min-height:0;display:grid;gap:12px;overscroll-behavior:contain}
+#log article{background:#fffdf6;border-radius:3px;padding:10px;box-shadow:0 0 0 1px #d8c8a4}#log header{display:flex;align-items:center;gap:8px;font-size:14px}#log .j b{color:#8a5a00}#log .p b{color:#2a5f9c}#log time{color:#6d5f4b}
+#log header button{margin-left:auto;min-height:36px;padding:0 8px;font-size:14px;font-weight:400;background:none;color:#8a3324;text-decoration:underline}
+#log img{display:block;width:100%;max-height:300px;object-fit:contain;background:#efe6cf;margin-top:6px}#log p{margin:6px 0 0;font-size:16px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}#log .gone{color:#6d5f4b}
+#write{all:unset;display:grid;gap:8px;flex:none}#write[hidden]{display:none}#mn{font-family:inherit;font-size:16px;line-height:1.4;color:inherit;resize:none;width:100%;box-sizing:border-box}#mp{max-height:130px}
+#pick{background:#ece0c3;color:#33302a}#post{background:#a8402c;color:#fff8e6}#post:disabled{opacity:.55}
+#door{all:unset;display:grid;gap:10px}#door[hidden]{display:none}#pass{border:1px solid #8c7a60;border-radius:3px;background:#fffdf6;font-size:16px;min-height:44px;box-sizing:border-box}#enter{background:#a8402c;color:#fff8e6}#enter:disabled{opacity:.55}
+#door [aria-pressed]{background:#ece0c3;color:#5f5140}#dj[aria-pressed=true]{background:#e9b92f;color:#33302a}#dp[aria-pressed=true]{background:#2a62ae;color:#fff}
+#foot{display:flex;align-items:center;gap:10px;min-height:36px}#ms{flex:1}#leave{min-height:36px;padding:0 6px;font-size:14px;font-weight:400;background:none;color:#5f5140;text-decoration:underline}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","papercraft/":"./"}}</script>
+</head><body>
+<div id="load">Folding the mountain…</div>
+<div id="says"></div>
+<div id="tally">Monkeys <b id="n">0</b> / 3</div>
+<div id="bar"><p id="hint">Tap the trail, shaking bushes or red flags</p>
+<div id="talk"><div id="tabs" role="group" aria-label="Who is talking"><button type="button" id="wj" aria-pressed="true">Jeffrey</button><button type="button" id="wp" aria-pressed="false">Pawel</button></div><form id="form"><input id="line" maxlength="40" autocomplete="off" aria-label="What to say" placeholder="Make Jeffrey say something"><button id="sayit">Say</button></form></div>
+<div class="b"><button id="go">Go up</button><button id="snap">Photo</button><button id="drone">Drone</button><button id="far">Wide</button><button id="fold">Fold</button></div></div>
+<div id="card" hidden><img id="photo" alt="Jeffrey and Pawel on Xiaozi Shan, in paper"><div class="b"><button id="save">Save photo</button><button id="close">Keep walking</button></div></div>
+<div id="hud"><i></i><i></i><i></i><i></i><span id="alt">Drone view</span><p>Swipe left or right to turn the camera</p><button id="land">Land</button></div>
+<div id="mem" hidden><div role="dialog" aria-modal="true" aria-labelledby="mt"><div id="top"><h2 id="mt"></h2><button type="button" id="mc">Close</button></div><p id="empty"></p><div id="log"></div>
+<form id="door" hidden><div class="b" role="group" aria-label="Who are you"><button type="button" id="dj" aria-pressed="false">I'm Jeffrey</button><button type="button" id="dp" aria-pressed="true">I'm Pawel</button></div><input id="pass" type="password" autocomplete="off" maxlength="60" aria-label="Passphrase" placeholder="Passphrase"><button id="enter">Open the log</button></form>
+<form id="write" hidden><img id="mp" alt="Photo you are about to post" hidden><textarea id="mn" rows="2" maxlength="280" aria-label="A line about this spot" placeholder="Write a line about this spot"></textarea><input id="file" type="file" accept="image/*" hidden><div class="b"><button type="button" id="pick">Add photo</button><button id="post">Post</button></div></form><div id="foot"><p id="ms" role="status"></p><button type="button" id="leave" hidden>Sign out</button></div></div></div>
+<script type="module" src="./scene.js?v=1"></script>
+</body></html>
