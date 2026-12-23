@@ -891,7 +891,7 @@ nav button.on{color:var(--lime);font-weight:700}
 <div class="coach" id="coach"><div class="ce" id="coachAva">🦊</div><div><b id="coachEn"></b><small id="coachZh"></small></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="../island-pets.js?v=3"></script>
+<script src="../island-pets.js?v=4"></script>
 <script>
 // ═══════════════════════════════════════════════════════
 //  設定常數
@@ -2053,12 +2053,12 @@ const heroDecl = () => (window.islandMsg && islandMsg.headDecl ? islandMsg.headD
 const shortDecl = (t) => '📜 ' + (t.length > 12 ? t.slice(0, 12) + '…' : t);
 // 多帶的寵物 → 畫布（3D 地圖上跟在角色後面的小紙偶）。回傳 {cv, h, fly}：h＝高度（角色 SVG 單位），fly＝小鳥飛在半空
 function petCanvas(kind) {
-  if (kind.includes('@')) {   // 進化造型：畫布 114×130（腳底 y=112），換算成角色單位要 ×.55
-    const [k, lv] = kind.split('@'), S2 = 2.6;
+  if (kind.includes('@') || isPerson(kind)) {   // 進化造型：畫布 114×130（腳底 y=112），換算成角色單位要 ×.55
+    const [k, lv = 1] = kind.split('@'), big = isPerson(k), S2 = big ? 3 : 2.6;
     const sv = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7 -14 114 130" width="${114 * S2}" height="${130 * S2}">${PET_EVO.art(k, lv)}</svg>`;
     return new Promise((res) => {
       const img = new Image();
-      img.onload = () => { const c = document.createElement('canvas'); c.width = Math.round(114 * S2); c.height = Math.round(130 * S2); c.getContext('2d').drawImage(img, 0, 0); res({ cv: c, h: 130 * .55, fly: k === 'bird' }); };
+      img.onload = () => { const c = document.createElement('canvas'); c.width = Math.round(114 * S2); c.height = Math.round(130 * S2); c.getContext('2d').drawImage(img, 0, 0); res({ cv: c, h: big ? 109 : 130 * .55, big, fly: k === 'bird' }); /* 109＝跟角色一樣高 */ };
       img.onerror = () => res(null);
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv);
     });
@@ -2087,11 +2087,12 @@ async function buyPetSlot(k) {
   if (!confirm(L(`用 ${pr} 積分買第 ${n} 個寵物位？`, `Spend ${pr} points on pet slot #${n}?`))) return;
   if (await buyItem(key)) { renderHeader(); renderAvCreator(); }
 }
+const hero3dLook = () => { const l = lookOf(); return isPerson(l.pet) ? { ...l, pet: 'none' } : l; };   // 人形夥伴自己站，不縮在角色旁邊
 function heroCanvas(pose, flip) {   // 自己的角色（含寵物）＋頭上的泡泡
   const b = heroBubble(), d = heroDecl(), tags = [];
   if (d) tags.push({ text: shortDecl(d), bg: '#ffffff', fg: '#1a3a1a', size: 26 });
   if (b) tags.push({ text: b === 'edit' ? L('捏我！', 'Edit me!') : L('🛍 去購物！', '🛍 Shop!'), bg: '#1a3a1a', fg: '#CCFF00' });
-  return avatarCanvas(lookOf(), pose, flip, tags);
+  return avatarCanvas(hero3dLook(), pose, flip, tags);
 }
 const island3dHost = {
   ride: () => lookOf().ride,   // 出海用的交通工具（商店買的）
@@ -2113,7 +2114,7 @@ const island3dHost = {
   tileTap(code) { openUnit(code); },
   arrive(code) { st.meta.avatarAt = code; saveMeta(); openUnit(code); },
   heroTap() { openAvCreator(); },
-  pets: () => { const l = lookOf(); return ['pet2', 'pet3'].map((k) => petKey(l, k)).filter((p) => p && p !== 'none'); },   // 多帶的寵物：3D 地圖上跟在角色後面
+  pets: () => { const l = lookOf(); return [isPerson(l.pet) ? 'pet' : '', 'pet2', 'pet3'].filter(Boolean).map((k) => petKey(l, k)).filter((p) => p && p !== 'none'); },   // 多帶的寵物：3D 地圖上跟在角色後面
   petCanvas,
   mates: () => (window.islandMsg ? islandMsg.mates() : []),   // 同學分身 [{key, at, look, tags}]
   mateCanvas: (m, pose, flip) => avatarCanvas(m.look, pose, flip, m.tags, 0.66),
@@ -2132,7 +2133,7 @@ function ensure3D() {
   i3dLoading = (async () => {
     try {
       // 六角群島版（各島共用 /JeffreysLab/island3d-hex.js）；?hex=0 看舊版
-      const mod = await import(/[?&]hex=0\b/.test(location.search) ? './island3d.js?v=4' : '/JeffreysLab/island3d-hex.js?v=13');
+      const mod = await import(/[?&]hex=0\b/.test(location.search) ? './island3d.js?v=4' : '/JeffreysLab/island3d-hex.js?v=14');
       i3d = await mod.createIsland3D($('island3d'), island3dHost);
       $('island3d').classList.add('ready');
     } catch (e) {
@@ -2248,7 +2249,7 @@ const AV_OPTS = {
           ['pistol', '手槍'], ['rifle', '步槍'], ['bazooka', '火箭筒'], ['glove', '棒球手套'], ['soccer', '足球'], ['basketball', '籃球']],
   hat:   [['none', '不戴'], ['cap', '棒球帽'], ['flower', '小花'], ['beanie', '毛帽'], ['headphones', '耳機'], ['wizard', '魔法帽'], ['crown', '皇冠'], ['straw', '草帽'], ['propeller', '螺旋槳帽'], ['capsule', '扭蛋帽']],
   acc:   [['none', '不戴'], ['glasses', '眼鏡'], ['scarf', '圍巾'], ['backpack', '背包'], ['star', '星星貼紙'], ['cape', '披風']],
-  pet:   [['none', '不帶'], ['dog', '小狗'], ['cat', '小貓'], ['bird', '小鳥'], ['rabbit', '兔子'], ['turtle', '烏龜'], ['snake', '小蛇'],
+  pet:   [['none', '不帶'], ['oli', 'Oli'], ['dog', '小狗'], ['cat', '小貓'], ['bird', '小鳥'], ['rabbit', '兔子'], ['turtle', '烏龜'], ['snake', '小蛇'],
           ['capybara', '卡皮巴拉'], ['seal', '海豹'], ['trex', '暴龍'], ['dragon', '西方龍'], ['unicorn', '獨角獸']],
   // 交通工具（2026/11/15）：在 3D 地圖點遠方的島就會搭它出海；小舟免費
   ride:  [['boat', '小舟'], ['jetski', '水上摩托車'], ['glider', '飛行傘'], ['balloon', '熱氣球'], ['whale', '鯨魚'], ['plane', '飛機'], ['dragon', '飛龍'], ['rocket', '火箭太空梭']],
@@ -2281,6 +2282,7 @@ const AV_PRICE = { 'color:hair': PRICE_COLOR, 'color:top': PRICE_COLOR, 'color:b
 // 交通工具比衣服貴：積分換島會累加，要有值得存的東西
 Object.assign(AV_PRICE, { 'ride:jetski': 100, 'ride:glider': 120, 'ride:balloon': 150, 'ride:whale': 200, 'ride:plane': 250, 'ride:dragon': 350, 'ride:rocket': 500 });
 AV_PRICE['hold:bazooka'] = 100;
+AV_PRICE['pet:oli'] = 1000;   // 學生許願造型，只有 THP5 有；升級一次 100（PET_EVO.UP）
 // 多帶寵物（2026/12/19）：最多帶 3 隻；第二隻寵物位 400、第三隻 600，寵物本身照原價另外買。多帶的寵物在 3D 地圖跟在角色後面
 Object.assign(AV_PRICE, { 'slot:pet2': 400, 'slot:pet3': 600 });
 AV_OPTS.pet2 = AV_OPTS.pet; AV_OPTS.pet3 = AV_OPTS.pet;   // 火箭筒比較大，定價跟交通工具一樣起跳
@@ -2298,11 +2300,13 @@ const walletPts = () => Math.max(0, points().total - spentPts() - redeemSpent())
 const owns = (key) => (st.ledger.shop || []).some((b) => b.k === key);
 const avLock = (k, v) => { if (k === 'pet2' || k === 'pet3') { if (v !== 'none' && !owns('slot:' + k)) return AV_PRICE['slot:' + k]; k = 'pet'; } const key = k + ':' + v, pr = AV_PRICE[key]; return pr && !owns(key) ? pr : null; };   // 還沒買：回傳價格
 // 寵物進化（2026/12/23 學生許願）：同一隻重複買＝升一級，每次都是原價，最多升 3 次（Lv4）。等級＝買過幾次，記在 ledger.shop，跟著簽章和轉移碼走
+const petUpPr = (v) => PET_EVO.UP[v] || AV_PRICE['pet:' + v];   // 進化一次的價錢
+const isPerson = (v) => !!PET_EVO.PERSON[String(v || '').split('@')[0]];
 const petMax = (v) => Math.min(PET_EVO.MAX, (st.ledger.shop || []).filter((b) => b.k === 'pet:' + v).length);
 const petKey = (look, slot = 'pet') => { const v = look[slot], lv = (look.petLv || {})[v] || 1; return v && v !== 'none' && lv > 1 ? v + '@' + lv : v; };   // 畫圖用的代號：dog 或 dog@3
 const petName = (v, lv) => (EN() ? PET_EVO.NAMES_EN : PET_EVO.NAMES)[v][lv - 1];
 async function buyPetUp(v) {
-  const pr = AV_PRICE['pet:' + v], lv = petMax(v);
+  const pr = petUpPr(v), lv = petMax(v);
   if (!pr || lv < 1 || lv >= PET_EVO.MAX) return 0;
   if (walletPts() < pr) { toast(L(`還差 ${pr - walletPts()} 積分，多練習就能進化 💪`, `${pr - walletPts()} more points to evolve 💪`)); return 0; }
   st.ledger.shop = [...st.ledger.shop, { k: 'pet:' + v, p: pr, t: Date.now() }];
@@ -2744,6 +2748,7 @@ function outfitOf(lk, S, T, B, st2) {
 
 // ── 寵物：站在角色右邊（小鳥停在肩膀上）──
 function petOf(kind, st2) {
+  if (isPerson(kind) && !kind.includes('@')) return PET_EVO.inAvatar(kind, 1);
   if (kind && kind.includes('@')) { const [k, lv] = kind.split('@'); return PET_EVO.inAvatar(k, +lv); }   // 進化造型（pets.js），例：dog@3
   const s2 = `stroke="${INK}" stroke-width="2" stroke-linejoin="round"`;
   const eye = (x, y) => `<circle cx="${x}" cy="${y}" r="1.7" fill="${INK}"/>`;
@@ -2945,7 +2950,7 @@ const RIDE_THUMB = {
 const rideThumb = (v) => `<svg viewBox="0 0 60 60" aria-hidden="true">${RIDE_THUMB[v] || ''}</svg>`;
 const petThumb = (v) => (v === 'none'
   ? `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="11" fill="none" stroke="#1a3a1a" stroke-width="2.5" stroke-dasharray="4 4"/></svg>`
-  : v.includes('@') ? `<svg class="av idle" viewBox="-7 -13 114 134" aria-hidden="true"><g class="pet">${PET_EVO.art(...v.split('@'))}</g></svg>`
+  : v.includes('@') || isPerson(v) ? `<svg class="av idle" viewBox="-7 -13 114 134" aria-hidden="true"><g class="pet">${PET_EVO.art(v.split('@')[0], +(v.split('@')[1] || 1))}</g></svg>`
   : `<svg class="av idle" viewBox="${v === 'bird' ? '58 52 40 38' : ['dragon', 'trex', 'unicorn'].includes(v) ? '74 82 56 56' : '76 86 52 52'}" aria-hidden="true"><g class="pet">${petOf(v)}</g></svg>`);
 const avatarSVG = (lk, cls = '', vb = 'full') => `<svg class="av ${cls}" viewBox="${AV_VB[vb]}" aria-hidden="true">${avatarParts(lk)}</svg>`;
 const avaHTML = () => (st.profile && st.profile.look ? avatarSVG(lookOf(), '', 'head') : esc(st.profile ? st.profile.avatar : '🦊'));
@@ -3001,7 +3006,7 @@ async function confirmBuy() {
 function petEvoRow(d) {
   const v = [st.avPet, d.pet, d.pet2, d.pet3].find((x) => x && x !== 'none' && owns('pet:' + x));
   if (!v) return `<p class="avprog">${L('✨ 買了寵物之後可以進化 3 次，每次都會換新造型！', '✨ Pets you own can evolve 3 times — a new look each time!')}</p>`;
-  const m = petMax(v), cur = (d.petLv || {})[v] || 1, pr = AV_PRICE['pet:' + v], w = walletPts();
+  const m = petMax(v), cur = (d.petLv || {})[v] || 1, pr = petUpPr(v), w = walletPts();
   return `<div class="flabel">${L(`✨ ${petName(v, 1)}的進化`, `✨ ${petName(v, 1)} evolution`)}</div><div class="evorow">${[1, 2, 3, 4].map((lv) => {
     const have = lv <= m, next = lv === m + 1;
     return `<div class="evoc"><button class="evoi" data-evoflip="1" aria-label="${L(`看 Lv${lv} 能力`, `Lv${lv} power`)}">⟳</button><button class="evoback" data-evoflip="1"><b>Lv${lv} ${PET_EVO.ABIL[lv][0]}</b><span>${PET_EVO.abil(lv)}</span></button><button class="avopt evo ${lv === cur ? 'on' : ''} ${have || next ? '' : 'evohide'} ${st.avEvo === v && lv === cur ? 'evonew' : ''}" data-petlv="${v}:${lv}" aria-pressed="${lv === cur}">
@@ -3028,9 +3033,9 @@ function renderAvCreator() {
   const tab = st.avTab;
   const prog = TAB_KEYS[tab] ? tabProgress(tab) : null;
   const progLine = prog ? `<p class="avprog">${L(`已擁有 ${prog[0]} / ${prog[1]} 樣・點一下可以先試穿・買東西不會扣總積分和等級`, `Own ${prog[0]} / ${prog[1]} · tap to try on · shopping never lowers your total or rank`)}</p>` : '';
-  const b = st.avBuy;
-  const buyBar = b ? `<div class="avbuy"><div>${L(`試穿中：<b>${esc(b.up ? petName(b.up, petMax(b.up) + 1) : avKeyName(b.key))}</b>`, `Trying on: <b>${esc(b.up ? petName(b.up, petMax(b.up) + 1) : avKeyName(b.key))}</b>`)}<small>${L(`要 ${AV_PRICE[b.key]} 積分・你有 ${w}`, `${AV_PRICE[b.key]} points · you have ${w}`)}${b.up ? `<br>${PET_EVO.ABIL[petMax(b.up) + 1][0]} ${PET_EVO.abil(petMax(b.up) + 1)}` : ''}</small></div>
-      <button class="btn" data-act="avbuy" ${AV_PRICE[b.key] > w ? 'disabled' : ''}>${AV_PRICE[b.key] > w ? L(`還差 ${AV_PRICE[b.key] - w}`, `Need ${AV_PRICE[b.key] - w}`) : b.up ? L('✨ 進化', '✨ Evolve') : L('買下', 'Buy')}</button>
+  const b = st.avBuy, bp = b ? (b.up ? petUpPr(b.up) : AV_PRICE[b.key]) : 0;
+  const buyBar = b ? `<div class="avbuy"><div>${L(`試穿中：<b>${esc(b.up ? petName(b.up, petMax(b.up) + 1) : avKeyName(b.key))}</b>`, `Trying on: <b>${esc(b.up ? petName(b.up, petMax(b.up) + 1) : avKeyName(b.key))}</b>`)}<small>${L(`要 ${bp} 積分・你有 ${w}`, `${bp} points · you have ${w}`)}${b.up ? `<br>${PET_EVO.ABIL[petMax(b.up) + 1][0]} ${PET_EVO.abil(petMax(b.up) + 1)}` : ''}</small></div>
+      <button class="btn" data-act="avbuy" ${bp > w ? 'disabled' : ''}>${bp > w ? L(`還差 ${bp - w}`, `Need ${bp - w}`) : b.up ? L('✨ 進化', '✨ Evolve') : L('買下', 'Buy')}</button>
       <button class="btn ghost" data-act="avbuyno">${L('不要', 'No')}</button></div>` : '';
   const body = tab === 'face' ? col('skin', AV_SKIN, L('膚色', 'Skin')) + opt('eyes', L('眼睛', 'Eyes')) + opt('mouth', L('嘴巴', 'Mouth')) + opt('ear', L('耳環', 'Earrings'))
     : tab === 'hair' ? opt('hair', L('髮型', 'Style')) + col('hairC', AV_HAIRC, L('髮色', 'Color')) + opt('deco', L('髮飾', 'Hair accessory'))
@@ -4372,7 +4377,7 @@ document.addEventListener('keydown', (e) => {
 <script src="games/run.js?v=1.4"></script>
 <script src="games/shoot.js?v=0.9.2"></script>
 <script src="games/dino.js?v=0.8.3"></script>
-<script src="games/horde.js?v=0.5.5"></script>
+<script src="games/horde.js?v=0.5.6"></script>
 <script src="games/orbs.js?v=0.6"></script>
 <script src="games/slice.js?v=0.3"></script>
 <script src="games/beat.js?v=0.2"></script>
@@ -4380,7 +4385,7 @@ document.addEventListener('keydown', (e) => {
 <script src="msg.js?v=9"></script>
 <script src="grant.js?v=1"></script>
 <script src="../island-news.js?v=4"></script>
-<script src="../island-claw.js?v=4"></script>
+<script src="../island-claw.js?v=5"></script>
 <script src="/JeffreysLab/archipelago.js?v=6"></script>
 </body>
 </html>

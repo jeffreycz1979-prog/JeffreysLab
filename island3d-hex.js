@@ -708,7 +708,7 @@ export async function createIsland3D(el, host) {
   function seedTrail() { trail.length = 0; for (let j = 0; j < 12; j++) trail.push({ x: hero.position.x - j * 0.5, z: hero.position.z + j * 0.15 }); }
   async function refreshPets() {
     if (!host.pets || !host.petCanvas) return;
-    const kinds = host.pets().slice(0, 2), k = kinds.join(','); if (k === petKey) return; petKey = k;
+    const kinds = host.pets().slice(0, 3), k = kinds.join(','); if (k === petKey) return; petKey = k;
     petList.forEach((q) => { scene.remove(q.sp); scene.remove(q.sh); if (q.sp.material.map) q.sp.material.map.dispose(); q.sp.material.dispose(); q.sh.material.dispose(); });
     petList = [];
     const outs = await Promise.all(kinds.map((x) => host.petCanvas(x)));
@@ -719,7 +719,7 @@ export async function createIsland3D(el, host) {
       const h = o.h * PET_K, sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: toTex(o.cv), transparent: true, depthWrite: false }));
       sp.renderOrder = 4; sp.scale.set(h * o.cv.width / o.cv.height, h, 1); sp.center.set(0.5, 0.03);
       sp.position.set(hero.position.x - (i + 1) * PET_GAP, hero.position.y, hero.position.z); scene.add(sp);
-      petList.push({ sp, sh: makeShadow(o.fly ? 0.9 : 1.5), w0: sp.scale.x, fly: o.fly, i, flip: false, mv: 0 });
+      petList.push({ sp, sh: makeShadow(o.fly ? 0.9 : o.big ? 2.6 : 1.5), ss: o.fly ? 0.9 : o.big ? 2.6 : 1.5, w0: sp.scale.x, fly: o.fly, i, flip: false, mv: 0 });
     });
   }
   const petProj = new THREE.Vector3(), petRight = new THREE.Vector3();
@@ -748,7 +748,7 @@ export async function createIsland3D(el, host) {
       if (flip !== q.flip) { q.flip = flip; const t = sp.material.map; t.repeat.x = flip ? -1 : 1; t.offset.x = flip ? 1 : 0; }
       const gy = groundAt(sp.position.x, sp.position.z), hop = host.reduce ? 0 : Math.abs(Math.sin(now / 85 + q.i * 1.7)) * 0.4 * q.mv;
       sp.position.y = gy + hop + (q.fly ? 1.7 + (host.reduce ? 0 : Math.sin(now / 320 + q.i) * 0.25) : 0);
-      placeShadow(q.sh, sp, q.fly ? 0.9 : 1.5);
+      placeShadow(q.sh, sp, q.ss);
     });
   }
 

@@ -6,7 +6,7 @@
 //   抓到有的寵物＝進化一級；其他重複的退 20 積分。飛龍、火箭不放進機台，留給存積分的人
 // 紀錄都在 st.ledger.shop（跟積分一起簽章）：{k:'claw:play', p:40, t, lu 機台內容, q 答了幾題, ok 答對幾題, r 結果}；獎品 {k, p:0, c:1}
 const ISLAND_CLAW = (() => {
-  const COST = 40, WEEKLY = 5, PITY = 3, BACK = 20, QN = 3, RIDE_RATE = .15, NO = ['ride:dragon', 'ride:rocket', 'ride:boat'];
+  const COST = 40, WEEKLY = 5, PITY = 3, BACK = 20, QN = 3, RIDE_RATE = .15, NO = ['pet:oli', 'ride:dragon', 'ride:rocket', 'ride:boat'];
   const W = 360, H = 400, R = 23.5, X0 = 98, GAP = 47.5, FLOOR = 338, TOP = 74, CHUTE = 34, TOL = { 1: 15, 2: 12, 3: 8 }, SWAY = { 0: 18, 1: 15, 2: 9, 3: 5 }, SEC = 20;
   const G = '#1a3a1a', COL = ['#FF6B57', '#4ECDC4', '#FFB547', '#8A5CF0', '#6FB8FF', '#FF9AC1'];
   let root = null, g = null, raf = 0, trial = false, tlu = null;   // trial：老師試玩（?try=claw），不扣分、不記錄、拿不到獎品

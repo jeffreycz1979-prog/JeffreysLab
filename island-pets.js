@@ -47,7 +47,39 @@ const PET_EVO = (() => {
   const BIRD = (c, m, w, tail) => ({ tail, body: flip(p('M42 107 v6 m-5 0 h9', 'none', `stroke="${K}" stroke-width="3" stroke-linecap="round"`)) + e(50, 76, 30, 32, c) + e(50, 86, 19, 20, m, ''), head: '', wing: flip(p('M24 66 Q8 78 14 98 Q24 98 31 86 Z', w) + line('M19 86 L24 80', K, 2)) });
   const beak = p('M43 65 L57 65 L50 75 Z', ORG, t);
 
+  // 許願造型（THP5，2026/12/23）：人形夥伴的頭髮、眼睛、大嘴巴
+  const OLI = {
+    hair: () => p('M20 47 Q15 34 21 25 L14 21 L26 18 L24 8 L36 13 L42 2 L50 11 L62 3 L64 13 L77 9 L75 19 L87 23 L79 28 Q84 37 80 47 Q77 38 71 36 L66 41 L60 34 L53 41 L46 34 L39 41 L33 35 Q24 38 20 47 Z', '#23232E') + line('M34 20 Q40 15 46 17 M56 16 Q62 14 67 18', '#5C5C78', 2.6),
+    wide: (y, cool) => [38, 62].map((x, i) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="${cool ? 6 : 8}" fill="#fff" ${t}/><circle cx="${x + (cool ? 0 : i ? -2.5 : 2.5)}" cy="${y + 1}" r="3.4" fill="${K}"/><circle cx="${x + 1.5}" cy="${y - 1.5}" r="1.1" fill="#fff"/>`).join('') + (cool ? line(`M29 ${y - 10} L45 ${y - 5} M71 ${y - 10} L55 ${y - 5}`, K, 3.4) : ''),
+    // 大嘴巴：mode 0 咧嘴露齒、1 吐舌歪嘴、2 扮鬼臉大吐舌、3 哈哈大笑
+    mouth: (y, w, h, mode) => {
+      const x = 50, a = x - w, b = x + w, m = `M${a} ${y - 1} Q${x} ${y + 4} ${b} ${y - 1} Q${b - 1} ${y + h} ${x} ${y + h} Q${a + 1} ${y + h} ${a} ${y - 1} Z`;
+      const teeth = `<path d="M${a + 2} ${y + .5} Q${x} ${y + 5} ${b - 2} ${y + .5} L${b - 4} ${y + 5} Q${x} ${y + 9.500} ${a + 4} ${y + 5} Z" fill="#fff"/>`;
+      if (mode === 0) return p(m, '#fff') + line(`M${a + 2} ${y + 5} Q${x} ${y + 10} ${b - 2} ${y + 5} M${x - 12} ${y + 1.500} L${x - 11} ${y + h - 3} M${x - 4} ${y + 2} V${y + h} M${x + 4} ${y + 2} V${y + h} M${x + 12} ${y + 1.500} L${x + 11} ${y + h - 3}`, K, 1.700) + line(`M${a - 3} ${y - 4} Q${a - 1} ${y} ${a + 2} ${y} M${b + 3} ${y - 4} Q${b + 1} ${y} ${b - 2} ${y}`, K, 3);
+      const tg = mode === 3 ? `<path d="M${x - 13} ${y + h - 3} Q${x} ${y + h - 13} ${x + 13} ${y + h - 3} Q${x} ${y + h + 1} ${x - 13} ${y + h - 3} Z" fill="#FF7F9E"/>` : '';
+      const out = mode === 1 ? p(`M${x + 1} ${y + 8} L${x + 14} ${y + 6} Q${x + 18} ${y + 21} ${x + 10} ${y + 22} Q${x + 2} ${y + 22} ${x + 1} ${y + 8} Z`, '#FF7F9E', t) + line(`M${x + 8} ${y + 10} L${x + 10} ${y + 17}`, '#D9506F', 2) : mode === 2 ? p(`M${x - 10} ${y + 7} Q${x} ${y + 10} ${x + 10} ${y + 7} Q${x + 13} ${y + 27} ${x} ${y + 28} Q${x - 13} ${y + 27} ${x - 10} ${y + 7} Z`, '#FF7F9E', t) + line(`M${x} ${y + 12} V${y + 21}`, '#D9506F', 2.200) : '';
+      return p(m, '#6B1F3A') + teeth + tg + out + line(`M${a - 3} ${y - 4} Q${a - 1} ${y} ${a + 2} ${y} M${b + 3} ${y - 4} Q${b + 1} ${y} ${b - 2} ${y}`, K, 3);
+    },
+  };
+
+  // 人形夥伴：大頭小身體
+  const BOY = {
+    sk: '#F0BE92',
+    legs: (c, shoe = '#3B4256') => flip(p('M34 96 h14 v12 h-14 Z', c) + p('M27 112 Q26 104 36 104 H48 V112 Z', shoe)),
+    torso: (c) => p('M31 82 Q50 74 69 82 L72 102 Q50 107 28 102 Z', c),
+    arm: (c, d, hx, hy) => tube(d, c, 8) + e(hx, hy, 5.500, 5.500, '#F0BE92'),
+    head: () => flip(e(18, 56, 6, 8, '#F0BE92') + line('M17 53 Q14 56 17 60', '#C98B5A', 1.800)) + p('M20 50 Q20 22 50 22 Q80 22 80 50 Q82 84 50 84 Q18 84 20 50 Z', '#F0BE92') + p('M47.500 57 Q50 60 52.500 57', 'none', `stroke="#B87545" stroke-width="2.400" stroke-linecap="round"`),
+    ghost: (x, y, k) => at(x, y, k, p('M-9 9 V-1 Q-9 -11 0 -11 Q9 -11 9 -1 V9 L5 6 L2 9 L0 7 L-2 9 L-5 6 Z', '#B9A2F2', `stroke="${K}" stroke-width="1.600" stroke-linejoin="round"`) + `<circle cx="-3" cy="-3" r="1.500" fill="${K}"/><circle cx="4" cy="-3" r="1.500" fill="${K}"/><path d="M-4 1 Q0 6 5 1 Z" fill="#FF7F9E" stroke="${K}" stroke-width="1"/>`),
+  };
   const A = {
+    // 🧒 許願造型：每級一種鬼臉，招牌是大嘴巴。大小跟自己的角色一樣（PERSON）
+    oli1: () => BOY.legs('#7A8194') + BOY.arm('#23232E', 'M32 86 Q22 90 20 96', 19, 101) + BOY.arm('#23232E', 'M68 86 Q82 86 84 78', 85, 73) + BOY.torso('#23232E') + BOY.ghost(50, 94, .85) + BOY.head() + OLI.hair() + OLI.wide(52, 1) + blush(63, 25) + OLI.mouth(67, 21, 11, 0),
+    oli2: () => BOY.legs('#7A8194', '#CCFF00') + BOY.arm('#23232E', 'M68 86 Q78 92 82 90', 85, 88) + BOY.torso('#23232E') + BOY.ghost(50, 95, .85) + BOY.head() + OLI.hair() + tube('M15 50 Q14 14 50 14 Q86 14 85 50', LIME, 3.600) + flip(p('M22 44 Q9 44 10 56 Q10 68 22 68 Z', LIME)) + OLI.wide(51) + line('M29 38 L45 42 M71 38 L55 42', K, 3) + blush(65, 25)
+      + tube('M84 98 L89 72', W, 3) + e(90, 64, 10, 10, PINK) + line('M90 64 q3 -4 5 0 q0 6 -6 5 q-6 -2 -4 -8 q4 -6 9 -2', W, 2.200) + e(85, 88, 5.500, 5.500, BOY.sk) + OLI.mouth(69, 18, 12, 2) + e(38, 61, 5, 2.400, '#FF9AA8', t) + tube('M31 88 Q15 88 20 74', '#23232E', 8) + p('M15 74 Q16 64 27 64 L36 61 Q40 63 37 67 L30 71 Q28 79 19 79 Z', BOY.sk),
+    oli3: () => p('M64 78 Q92 68 99 84 Q90 84 93 95 Q79 88 62 90 Z', RED) + tube('M82 60 L20 106', '#C9D3DE', 4) + BOY.legs('#2E3350', '#2E3350') + BOY.arm('#2E3350', 'M32 86 Q20 88 16 82', 14, 78) + BOY.arm('#2E3350', 'M68 86 Q80 92 84 98', 86, 102) + BOY.torso('#2E3350') + p('M29 95 Q50 100 71 95 L72 101 Q50 106 28 101 Z', RED) + line('M40 80 L52 94 M60 80 L48 94', '#8C93B8', 2.800)
+      + BOY.head() + p('M27 78 Q50 92 73 78 L74 85 Q50 99 26 85 Z', RED) + OLI.hair() + p('M20 45 Q50 35 80 45 L80 36 Q50 26 20 36 Z', '#3D4470') + p('M40 30 h20 v10 h-20 Z', '#C9D3DE', t) + star(50, 35, 4, '#2E3350') + OLI.wide(53, 1) + OLI.mouth(68, 21, 11, 0) + at(12, 70, 1, star(0, 0, 9, '#C9D3DE', t), 15) + spark(94, 30, 5, GOLD),
+    oli4: () => glow('#A67CFF', '#EFE4FF') + p('M30 78 Q4 94 6 113 Q28 106 50 112 Q72 106 94 113 Q96 94 70 78 Z', '#2B2560') + [[16, 101], [25, 92], [84, 101], [75, 92]].map(([x, y], i) => star(x, y, i % 2 ? 2.600 : 3.600, GOLD)).join('') + BOY.legs('#4A3F9A', GOLD) + BOY.arm('#6B4CE6', 'M32 88 Q16 86 11 74', 9, 68) + BOY.arm('#6B4CE6', 'M68 88 Q84 86 89 74', 91, 68) + BOY.torso('#6B4CE6') + star(50, 96, 6.500, GOLD, t)
+      + p('M28 80 Q50 92 72 80 L73 86 Q50 99 27 86 Z', GOLD) + BOY.head() + OLI.hair() + crown(24, GOLD, RED) + [39, 61].map((x) => star(x, 50, 8, GOLD, t)).join('') + blush(63, 25) + OLI.mouth(66, 22, 15, 3) + BOY.ghost(90, 40, .95) + spark(8, 40, 7, GOLD) + spark(14, 16, 5) + spark(84, 14, 5, GOLD),
     // 🐶 小狗：偵探 → 飛行員 → 星光神犬
     dog2: () => { const d = DOG('#C98B5A', '#8B5A2B', '#F3DCC0'); return d.tail + d.body + scarf('#3B6BFF', W) + d.head + eyes() + blush()
       + p('M24 36 Q26 12 50 12 Q74 12 76 36 Q50 28 24 36 Z', '#B98A4E') + line('M37 32 V16 M50 30 V12 M63 32 V16 M27 26 H73', '#7A5524', 2) + p('M18 38 Q50 24 82 38 Q74 43 50 37 Q26 43 18 38 Z', '#A97B40')
@@ -122,13 +154,17 @@ const PET_EVO = (() => {
     unicorn3: () => { const d = UNI(W, ['#6FB8FF', PINK], GOLD, MINT); const R = [RED, ORG, GOLD, '#7CC46A', '#6FB8FF', '#B7A6FF']; return R.map((c, i) => `<path d="M${4 + i * 4} 84 A${46 - i * 4} ${66 - i * 5} 0 0 1 ${96 - i * 4} 84" fill="none" stroke="${c}" stroke-width="5"/>`).join('') + feather(W, '#6FB8FF') + p('M68 100 Q80 82 92 88 Q86 96 94 104 Q84 112 70 108 Z', RED) + line('M71 103 Q82 90 89 92', GOLD, 3.6) + line('M72 107 Q82 104 90 104', '#6FB8FF', 3) + d.body + d.head + line('M22 40 Q16 52 21 64', GOLD, 4) + line('M78 40 Q84 52 79 64', '#7CC46A', 4) + eyes(53, 12, 'dot', '#6FB8FF') + blush(61, 20) + p('M37 77 Q50 84 63 77 L63 83 Q50 90 37 83 Z', GOLD, t) + star(50, 87, 6.5, RED, t); },
     unicorn4: () => { const d = UNI('#3A3478', ['#FF7AD9', '#9BE4FF'], GOLD, GOLD); const S = [[38, 88, 1.6], [60, 84, 1.9], [56, 98, 1.5], [45, 101, 1.3], [33, 60, 1.4], [67, 62, 1.6], [35, 46, 1.2]]; return glow('#B78CFF', '#E6D9FF') + `<ellipse cx="50" cy="66" rx="50" ry="13" fill="none" stroke="${K}" stroke-width="7" transform="rotate(-14 50 66)"/><ellipse cx="50" cy="66" rx="50" ry="13" fill="none" stroke="${GOLD}" stroke-width="3.2" transform="rotate(-14 50 66)"/>` + feather('#8A7BFF', '#E6D9FF') + d.tail + spark(88, 96, 5) + d.body + d.head + S.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('') + eyes(53, 12, 'dot', '#9BE4FF') + blush(61, 20) + p('M34 76 Q50 86 66 76 L64 85 Q50 95 36 85 Z', GOLD) + star(50, 88, 8, '#9BE4FF', t) + spark(10, 18, 7, GOLD) + spark(90, 14, 7) + spark(72, 8, 4, GOLD) + star(8, 92, 6, GOLD, t); },
   };
+  const PERSON = { oli: 1 };   // 人形：3D 島上跟角色一樣高，Lv1 也畫在這裡
+  const UP = { oli: 100 };      // 升級價另外定的（其他寵物＝原價）
   const NAMES = {
+    oli: ['Oli', '鬼臉 Oli', '忍者 Oli', '星夜大王 Oli'],
     dog: ['小狗', '偵探小狗', '飛行員小狗', '星光神犬'], cat: ['小貓', '鈴鐺貓', '魔法師貓', '月光貓神'], bird: ['小鳥', '花環小鳥', '彩虹鳥', '火鳳凰'],
     rabbit: ['兔子', '紅蘿蔔兔', '忍者兔', '月宮玉兔'], turtle: ['烏龜', '花園龜', '城堡龜', '水晶神龜'], snake: ['小蛇', '圍巾小蛇', '眼鏡蛇王', '翡翠龍蛇'],
     capybara: ['水豚', '溫泉水豚', '武士水豚', '金橘大王'], seal: ['海豹', '皮球海豹', '海盜船長', '極光海豹王'], trex: ['暴龍', '搖滾暴龍', '鋼甲暴龍', '熔岩暴龍王'],
     dragon: ['小龍', '寶石小龍', '烈焰飛龍', '黃金龍王'], unicorn: ['獨角獸', '花冠獨角獸', '彩虹天馬', '銀河天馬'],
   };
   const NAMES_EN = {
+    oli: ['Oli', 'Funny-face Oli', 'Ninja Oli', 'Star King Oli'],
     dog: ['Puppy', 'Detective Pup', 'Pilot Pup', 'Starlight Hound'], cat: ['Kitty', 'Bell Cat', 'Wizard Cat', 'Moon Cat'], bird: ['Birdie', 'Flower Bird', 'Rainbow Bird', 'Phoenix'],
     rabbit: ['Bunny', 'Carrot Bunny', 'Ninja Bunny', 'Moon Rabbit'], turtle: ['Turtle', 'Garden Turtle', 'Castle Turtle', 'Crystal Turtle'], snake: ['Snake', 'Scarf Snake', 'Cobra King', 'Jade Serpent'],
     capybara: ['Capybara', 'Hot Spring Capy', 'Samurai Capy', 'Tangerine King'], seal: ['Seal', 'Circus Seal', 'Captain Seal', 'Aurora King'], trex: ['T-Rex', 'Rock-star Rex', 'Armored Rex', 'Lava Rex'],
@@ -151,9 +187,9 @@ const PET_EVO = (() => {
   }
   const SIZE = { 2: .84, 3: .92, 4: 1 };   // 每級的大小（以腳底為準）
   return {
-    MAX: 4, NAMES, NAMES_EN, POWER, ABIL, abil, celebrate,
+    MAX: 4, PERSON, UP, NAMES, NAMES_EN, POWER, ABIL, abil, celebrate,
     has: (k) => !!NAMES[k],
-    art: (k, lv) => (A[k + lv] ? `<g transform="translate(50 112) scale(${SIZE[lv]}) translate(-50 -112)">${A[k + lv]()}</g>` : ''),
+    art: (k, lv) => (A[k + lv] ? `<g transform="translate(50 112) scale(${PERSON[k] ? 1 : SIZE[lv]}) translate(-50 -112)">${A[k + lv]()}</g>` : ''),
     // 放進角色圖：右邊寬 52、腳底 y=136；鳥浮在半空
     inAvatar(k, lv) { return `<g transform="translate(${k === 'bird' ? 74 : 73.5} ${k === 'bird' ? 62 : 76.5}) scale(.53)">${this.art(k, lv)}</g>`; },
     box: '-3 -3 106 124',

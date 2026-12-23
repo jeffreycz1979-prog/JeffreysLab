@@ -12,7 +12,7 @@
 //        avatarSVG, lookOf, petOf, AV_TOPC
 // ═══════════════════════════════════════════════════════
 const WH6 = (() => {
-  const ID = 'horde', NEED = 6, VER = '0.5.5';
+  const ID = 'horde', NEED = 6, VER = '0.5.6';
   const TIME = 180, CAP = 20, S_PER_PT = 300;   // 每 300 分 1 ⭐ — 分數主要來自拼字，打小怪只有一點點
   const P = { kill: 1, brute: 10, letter: 15, word: 250, boss: 400 };   // v0.4：分數以拼字為主；無雙、炸彈打倒的怪不給分
   const G_GAIN = { kill: 1, brute: 6, letter: 4, word: 35 }, G_MAX = 100;   // 無雙集氣
@@ -38,7 +38,7 @@ const WH6 = (() => {
     { id: 'meteor', ic: '☄️', name: ['流星雨', 'Meteor rain'], desc: ['全畫面落下流星，大王也打得到', 'Meteors rain on the whole screen, boss included'] },
   ];
   let cv, cx, root, S = 1, LW = 360, LH = 640, dpr = 1;
-  let game = null, raf = 0, trial = false, joy = null, heroImg = null, petImg = null, petBig = false, look = null, lastW = 0, lastH = 0;
+  let game = null, raf = 0, trial = false, joy = null, heroImg = null, petImg = null, petBig = false, petMan = false, look = null, lastW = 0, lastH = 0;
   const keys = {};
 
   // 題目範圍（Jeffrey 2026/11/10）：第 N 款遊戲只出第 N 單元的字，對齊「精熟 N 個單元解鎖」；第 7～9 款另外處理。
@@ -86,8 +86,8 @@ const WH6 = (() => {
     toImg(avatarSVG({ ...look, pet: 'none' }, '', 'body').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="304" '), (i) => (heroImg = i));
     if (look.pet && look.pet !== 'none' && typeof petOf === 'function') {
       const pk = typeof petKey === 'function' ? petKey(look) : look.pet;   // 進化造型：dog@3
-      petBig = pk.includes('@');
-      if (petBig) toImg(`<svg xmlns="http://www.w3.org/2000/svg" width="228" height="260" viewBox="-7 -14 114 130">${PET_EVO.art(...pk.split('@'))}</svg>`, (i) => (petImg = i));
+      petMan = typeof isPerson === 'function' && isPerson(pk); petBig = petMan || pk.includes('@');   // 人形夥伴跟主角一樣大
+      if (petBig) toImg(`<svg xmlns="http://www.w3.org/2000/svg" width="228" height="260" viewBox="-7 -14 114 130">${PET_EVO.art(pk.split('@')[0], +(pk.split('@')[1] || 1))}</svg>`, (i) => (petImg = i));
       const vb = look.pet === 'bird' ? '58 52 40 38' : ['dragon', 'trex', 'unicorn'].includes(look.pet) ? '74 82 56 56' : '76 86 52 52';
       if (!petBig) toImg(`<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="${vb}"><g>${petOf(look.pet)}</g></svg>`, (i) => (petImg = i));
     }
@@ -343,7 +343,7 @@ const WH6 = (() => {
     });
     // 寵物：跟在後面，每 1 秒丟一顆小球
     if (hasPet()) {
-      const pt = g.pet, tx = h.x - h.face * 30, tyy = h.y + 6;
+      const pt = g.pet, tx = h.x - h.face * (petMan ? 46 : 30), tyy = h.y + 6;
       pt.x += (tx - pt.x) * Math.min(1, dt * 5); pt.y += (tyy - pt.y) * Math.min(1, dt * 5);
       if ((pt.t -= dt) <= 0) {
         const t = nearest(pt.x, pt.y, 200);
@@ -695,7 +695,7 @@ const WH6 = (() => {
       cx.restore();
     }
     // 寵物＋角色
-    if (hasPet()) drawImg(petImg, g.pet.x, g.pet.y - (petBig ? 8 : 0), petBig ? 42 : 30, petBig ? 48 : 30, h.face, 0);
+    if (hasPet()) drawImg(petImg, g.pet.x, g.pet.y - (petMan ? 4 : petBig ? 8 : 0), petMan ? 60 : petBig ? 42 : 30, petMan ? 68 : petBig ? 48 : 30, h.face, 0);
     if (!(h.inv > 0 && h.inv < 1.5 && g.whirl <= 0 && Math.floor(h.inv * 12) % 2)) {
       cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(h.x, h.y + 24, 15, 4, 0, 0, 7); cx.fill();
       if (g.buff.boots > 0) { cx.fillStyle = 'rgba(78,205,196,.35)'; cx.beginPath(); cx.ellipse(h.x, h.y + 22, 20, 6, 0, 0, 7); cx.fill(); }
