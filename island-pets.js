@@ -134,9 +134,24 @@ const PET_EVO = (() => {
     capybara: ['Capybara', 'Hot Spring Capy', 'Samurai Capy', 'Tangerine King'], seal: ['Seal', 'Circus Seal', 'Captain Seal', 'Aurora King'], trex: ['T-Rex', 'Rock-star Rex', 'Armored Rex', 'Lava Rex'],
     dragon: ['Dragon', 'Gem Dragon', 'Flame Dragon', 'Golden Dragon'], unicorn: ['Unicorn', 'Flower Unicorn', 'Rainbow Pegasus', 'Galaxy Pegasus'],
   };
+  // 能力（Jeffrey 2026/12/23）：Word Brawl 開場 1 分鐘有效，高等級保留前面的能力；看升到幾級，不看穿哪個造型。數字在 POWER，games/horde.js 讀這裡
+  const POWER = { sec: 60, rate: 1.5, area: 1.35, score: 2 };
+  const ABIL = { 1: ['🐾', '跟在旁邊，每秒丟球幫忙打怪', 'Throws a ball every second'], 2: ['⚡', '開場 1 分鐘，攻擊速度 +50%', 'Attack speed +50% for the first minute'],
+    3: ['🗡️', '開場 1 分鐘，攻擊範圍 +35%', 'Attack range +35% for the first minute'], 4: ['✖️2', '開場 1 分鐘，遊戲得分加倍', 'Double score for the first minute'] };
+  const abil = (lv) => ABIL[lv][EN() ? 2 : 1];
+  // 進化成功：大圖＋新能力
+  function celebrate(v, lv) {
+    const el = document.createElement('div'); el.setAttribute('role', 'dialog'); el.style.cssText = 'position:fixed;inset:0;z-index:125;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px';
+    const row = (n) => `<div style="display:flex;gap:10px;align-items:center;text-align:left;font-size:16px;line-height:1.4;padding:9px 12px;border-radius:14px;margin-top:8px;${n === lv ? 'background:#CCFF00;font-weight:800' : 'background:#fff'}"><span style="font-size:20px;min-width:32px;text-align:center">${ABIL[n][0]}</span><span>${n === lv ? (EN() ? 'NEW: ' : '新能力：') : ''}${abil(n)}</span></div>`;
+    el.innerHTML = `<div style="width:100%;max-width:360px;background:#F4F1EB;color:#1a3a1a;border-radius:26px;border:3px solid #CCFF00;padding:18px;text-align:center"><div style="font-size:14px;font-weight:800">✨ Lv${lv} ✨</div>
+      <div style="font-size:24px;font-weight:800;margin:2px 0 6px">${(EN() ? NAMES_EN : NAMES)[v][lv - 1]}</div><div class="evonew" style="background:#C9EEEA;border-radius:22px;padding:6px"><svg viewBox="-7 -13 114 134" style="height:170px;width:100%;display:block">${A[v + lv]()}</svg></div>
+      ${[2, 3, 4].filter((n) => n <= lv).reverse().map(row).join('')}<p style="font-size:13px;line-height:1.5;margin:10px 0 12px;color:#3d4a3d">${EN() ? 'Works in Word Brawl when this is your main pet.' : '帶牠當主寵物，在 Word Brawl 單字無雙裡就會發動。'}</p>
+      <button style="width:100%;min-height:50px;border-radius:16px;border:2px solid #1a3a1a;background:#CCFF00;color:#1a3a1a;font-size:18px;font-weight:800">${EN() ? 'Got it' : '太棒了！'}</button></div>`;
+    document.body.appendChild(el); el.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('button')) el.remove(); });
+  }
   const SIZE = { 2: .84, 3: .92, 4: 1 };   // 每級的大小（以腳底為準）
   return {
-    MAX: 4, NAMES, NAMES_EN,
+    MAX: 4, NAMES, NAMES_EN, POWER, ABIL, abil, celebrate,
     has: (k) => !!NAMES[k],
     art: (k, lv) => (A[k + lv] ? `<g transform="translate(50 112) scale(${SIZE[lv]}) translate(-50 -112)">${A[k + lv]()}</g>` : ''),
     // 放進角色圖：右邊寬 52、腳底 y=136；鳥浮在半空

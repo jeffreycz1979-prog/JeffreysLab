@@ -1,6 +1,6 @@
 // 英文島 IA Core 課文導讀 - Service Worker（scope：/JeffreysLab/ia-core/）
 // 頁面與程式改成網路優先；改了檔案仍建議把版本號 +1，舊快取會自動清除
-const CACHE_NAME = 'iacore-v18';
+const CACHE_NAME = 'iacore-v19';
 
 const PRECACHE_URLS = [
   '/JeffreysLab/ia-core/',
@@ -10,15 +10,15 @@ const PRECACHE_URLS = [
   '/JeffreysLab/ia-core/words.csv',
   '/JeffreysLab/ia-core/island3d.js?v=4',
   '/JeffreysLab/island3d-hex.js?v=13',
-  '/JeffreysLab/island-pets.js?v=1',
-  '/JeffreysLab/island-news.js?v=2',
+  '/JeffreysLab/island-pets.js?v=2',
+  '/JeffreysLab/island-news.js?v=3',
   '/JeffreysLab/ia-core/games/sfx.js?v=1.5',
   '/JeffreysLab/ia-core/games/jump.js?v=1.8',
   '/JeffreysLab/ia-core/games/blaster.js?v=1.8',
   '/JeffreysLab/ia-core/games/run.js?v=1.4',
   '/JeffreysLab/ia-core/games/shoot.js?v=0.9.2',
   '/JeffreysLab/ia-core/games/dino.js?v=0.8.3',
-  '/JeffreysLab/ia-core/games/horde.js?v=0.5.3',
+  '/JeffreysLab/ia-core/games/horde.js?v=0.5.4',
   '/JeffreysLab/ia-core/cloud.js?v=15',
   '/JeffreysLab/ia-core/msg.js?v=8',
   '/JeffreysLab/ia-core/grant.js?v=2',

@@ -12,7 +12,7 @@
 //        avatarSVG, lookOf, petOf, AV_TOPC
 // ═══════════════════════════════════════════════════════
 const WH6 = (() => {
-  const ID = 'horde', NEED = 6, VER = '0.5.2';
+  const ID = 'horde', NEED = 6, VER = '0.5.4';
   const TIME = 180, CAP = 20, S_PER_PT = 300;   // 每 300 分 1 ⭐ — 分數主要來自拼字，打小怪只有一點點
   const P = { kill: 1, brute: 10, letter: 15, word: 250, boss: 400 };   // v0.4：分數以拼字為主；無雙、炸彈打倒的怪不給分
   const G_GAIN = { kill: 1, brute: 6, letter: 4, word: 35 }, G_MAX = 100;   // 無雙集氣
@@ -93,6 +93,11 @@ const WH6 = (() => {
     }
   }
   const hasPet = () => !!(look && look.pet && look.pet !== 'none');
+  // 寵物能力（island-pets.js 的 POWER）：開場 60 秒，Lv2 攻速、Lv3 範圍、Lv4 得分加倍；看主寵物升到幾級，不看造型
+  const petLvl = () => (hasPet() && typeof petMax === 'function' && typeof PET_EVO !== 'undefined' && PET_EVO.POWER ? Math.max(1, petMax(look.pet)) : 1);
+  const petOn = (n) => !!(game && game.pl >= n && game.elapsed < PET_EVO.POWER.sec);
+  const petRate = () => (petOn(2) ? PET_EVO.POWER.rate : 1), petArea = () => (petOn(3) ? PET_EVO.POWER.area : 1), petX = () => (petOn(4) ? PET_EVO.POWER.score : 1);
+  const addScore = (n) => { const v = n * petX(); game.score += v; return v; };
 
   // ── 畫面 ──
   function mount() {
@@ -192,7 +197,7 @@ const WH6 = (() => {
       <div class="wj-ic">⚔️</div>
       <h2>Word Brawl 單字無雙</h2>
       <div class="wj-rules">
-        <div>🧍 ${L('用你自己捏的角色上場！帶了寵物的話，寵物也會一起幫忙打', 'Fight as your own avatar! Your pet fights too')}</div>
+        <div>🧍 ${L('用你自己捏的角色上場！帶了寵物的話，寵物也會一起幫忙打；進化過的寵物，開場 1 分鐘有能力加成', 'Fight as your own avatar! Your pet fights too — evolved pets give a power boost for the first minute')}</div>
         <div>🕹️ ${L('左下角搖桿移動（左半邊按下都算），角色自動攻擊；小怪一刀就倒，大塊頭會蓄力衝撞，要閃', 'Joystick bottom-left (anywhere on the left half) — attacks are automatic. Small fry fall in one hit; dodge the big ones when they charge')}</div>
         <div>🔤 ${L('上面是一個字的中文：怪物會掉字母球，走過去照順序撿齊就拼好這個字', 'Monsters drop letter balls — walk over them in order to spell the word')}</div>
         <div>⬆️ ${L(`拼好一個字 +${P.word}，升級三選一技能，還能打破墨水大王的護盾`, `Spell it: +${P.word}, pick a skill, and break the Ink King's shield`)}</div>
@@ -223,10 +228,12 @@ const WH6 = (() => {
       foes: [], orbs: [], items: [], shots: [], hazards: [], fx: [], spawnT: 0.6, bruteT: 18, bossIdx: 0, boss: null, shieldOff: 0,
       buff: { boots: 0, ice: 0 }, gauge: 0, slow: 0, shake: 0, whirl: 0, whirlT: 0, meteors: [],
       w: null, idx: 0, miss: 0, used: new Set(), sinceNeed: 0,
-      score: 0, kills: 0, words: 0, bosses: 0, deaths: 0, musous: 0, menu: false, moveMenu: false, spell: null, over: false,
+      score: 0, pl: petLvl(), kills: 0, words: 0, bosses: 0, deaths: 0, musous: 0, menu: false, moveMenu: false, spell: null, over: false,
     };
     pane(''); nextWord(); musouBtn(); loop();
+    if (game.pl > 1) banner('🐾', petName(look.pet, game.pl), [2, 3, 4].filter((n) => n <= game.pl).map((n) => PET_EVO.ABIL[n][0] + ' ' + PET_NOTE(n)).join('　') + L('（1 分鐘）', ' (1 min)'), '#CCFF00');
   }
+  const PET_NOTE = (n) => ({ 2: L('攻速加快', 'Speed up'), 3: L('範圍加大', 'Range up'), 4: L('得分加倍', 'Double score') })[n];
   function nextWord() {
     const g = game, pool = spellPool(), fresh = pool.filter((w) => !g.used.has(w.id));
     g.w = shuffle(fresh.length ? fresh : pool)[0]; g.used.add(g.w.id); g.idx = 0; g.miss = 0;
@@ -300,9 +307,9 @@ const WH6 = (() => {
     if (g.bossIdx < BOSS_AT.length && el >= BOSS_AT[g.bossIdx] && !g.boss) { g.bossIdx++; spawnBoss(); }
     // 自動攻擊：揮向最近的怪（大範圍扇形）
     if ((h.atkT -= dt) <= 0) {
-      const R = 74 * m.area, t = nearest(h.x, h.y, R);
+      const R = 74 * m.area * petArea(), t = nearest(h.x, h.y, R);
       if (t) {
-        h.atkT = 0.32 / m.rate;
+        h.atkT = 0.32 / (m.rate * petRate());
         const ang = Math.atan2(t.y - h.y, t.x - h.x); h.face = Math.cos(ang) >= 0 ? 1 : -1;
         g.fx.push({ t: 0.16, slash: 1, x: h.x, y: h.y, a: ang, r: R }); GameSfx.play('swing');
         g.foes.slice().forEach((f) => {
@@ -338,7 +345,7 @@ const WH6 = (() => {
       pt.x += (tx - pt.x) * Math.min(1, dt * 5); pt.y += (tyy - pt.y) * Math.min(1, dt * 5);
       if ((pt.t -= dt) <= 0) {
         const t = nearest(pt.x, pt.y, 200);
-        if (t) { pt.t = 1; const a = Math.atan2(t.y - pt.y, t.x - pt.x); g.shots.push({ x: pt.x, y: pt.y, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, t: 0.8, dmg: 14 * m.pet }); }
+        if (t) { pt.t = 1 / petRate(); const a = Math.atan2(t.y - pt.y, t.x - pt.x); g.shots.push({ x: pt.x, y: pt.y, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, t: 0.8, dmg: 14 * m.pet }); }
         else pt.t = 0.2;
       }
     }
@@ -452,16 +459,16 @@ const WH6 = (() => {
     const g = game, i = g.foes.indexOf(f); if (i < 0) return;
     g.foes.splice(i, 1);
     if (f.type === 'boss') {
-      g.boss = null; g.bosses++; g.score += P.boss; g.shake = 0.6;
+      g.boss = null; g.bosses++; const got = addScore(P.boss); g.shake = 0.6;
       burst(f.x, f.y, '#b48cff', 40); GameSfx.play('bomb'); GameSfx.play('wave');
       g.items.push({ k: 'meat', x: f.x, y: f.y, t: 12 });
-      banner('👑', L(`打倒墨水大王！+${P.boss}`, `Ink King defeated! +${P.boss}`), '', '#CCFF00');
+      banner('👑', L(`打倒墨水大王！+${got}`, `Ink King defeated! +${got}`), '', '#CCFF00');
       return;
     }
     const big = f.type === 'brute';
     const now = performance.now(); g.chain = now - (g.chainT || 0) < 700 ? (g.chain || 0) + 1 : 0; g.chainT = now;   // 連續打倒：音越來越高
     GameSfx.play('smack', g.chain);
-    g.kills++; if (!musou) { g.score += big ? P.brute : P.kill; addGauge(big ? G_GAIN.brute : G_GAIN.kill); }
+    g.kills++; if (!musou) { addScore(big ? P.brute : P.kill); addGauge(big ? G_GAIN.brute : G_GAIN.kill); }
     burst(f.x, f.y, big ? '#ff9a3c' : f.type === 'bat' ? '#b48cff' : '#4ECDC4', big ? 16 : 6);
     if (g.orbs.length < MAX_ORBS && Math.random() < (big ? 1 : 0.2)) drop(f.x, f.y);
     if (Math.random() < (big ? 0.4 : 0.02) && g.items.length < 3) g.items.push({ k: ['boots', 'ice', 'meat', 'bomb'][Math.floor(Math.random() * 4)], x: f.x + rnd(-10, 10), y: f.y, t: 10 });
@@ -482,7 +489,7 @@ const WH6 = (() => {
     const g = game, a = keyOf(g.w).toLowerCase();
     if (c === a[g.idx]) {
       GameSfx.play('pop');
-      g.idx++; g.miss = 0; g.score += P.letter; addGauge(G_GAIN.letter); g.popSlot = g.idx - 1;
+      g.idx++; g.miss = 0; addScore(P.letter); addGauge(G_GAIN.letter); g.popSlot = g.idx - 1;
       if (g.idx < a.length) speak(c.toUpperCase());   // 唸字母
       g.fx.push({ t: 0.7, txt: c.toUpperCase(), x: o ? o.x : g.hero.x, y: (o ? o.y : g.hero.y) - 20, c: '#CCFF00', big: 1 });
       if (g.idx >= a.length) { showWord(); return wordDone(); }
@@ -501,12 +508,12 @@ const WH6 = (() => {
   }
   // 拼好一個字：加分＋集氣＋打破大王護盾，然後升級三選一
   function wordDone() {
-    const g = game; g.words++; g.score += P.word; addGauge(G_GAIN.word); GameSfx.play('wave');
+    const g = game; g.words++; const got = addScore(P.word); addGauge(G_GAIN.word); GameSfx.play('wave');
     speak(g.w.word);
     if (g.boss) g.shieldOff = 7;
     g.orbs = []; g.hero.inv = 1;
     g.fx.push({ t: 0.5, flash: 1 }, { t: 1.3, bigword: g.w.word });
-    banner('🔤', L(`拼出來了！${g.w.word} +${P.word}`, `Spelled! ${g.w.word} +${P.word}`), g.boss ? L('墨水大王的護盾破了！', "Ink King's shield is down!") : short(g.w), '#CCFF00');
+    banner('🔤', L(`拼出來了！${g.w.word} +${got}`, `Spelled! ${g.w.word} +${got}`), g.boss ? L('墨水大王的護盾破了！', "Ink King's shield is down!") : short(g.w), '#CCFF00');
     g.lvAt = performance.now() + 600;   // 0.6 秒後升級（如果那時正在選招式或拼字，就等結束後再跳）
   }
   function levelUp() {
@@ -745,6 +752,11 @@ const WH6 = (() => {
       cx.fillStyle = '#fff'; cx.font = '700 14px Syne, sans-serif'; cx.textAlign = 'left'; cx.fillText(`${ITEMS[k].ic} ${Math.ceil(g.buff[k])}`, x + 8, y + 2);
     });
     if (g.buff.ice > 0) { cx.fillStyle = 'rgba(120,200,255,.08)'; cx.fillRect(0, 0, LW, LH); }
+    if (petOn(2)) {   // 寵物能力剩幾秒
+      const tx = [2, 3, 4].filter((n) => n <= g.pl).map((n) => PET_EVO.ABIL[n][0]).join(' ') + '  ' + Math.ceil(PET_EVO.POWER.sec - g.elapsed) + 's';
+      cx.save(); cx.font = '800 13px system-ui,sans-serif'; const w = cx.measureText(tx).width + 20, y = topY() + 4; cx.fillStyle = 'rgba(10,20,14,.82)'; cx.beginPath(); cx.roundRect(8, y, w, 24, 12); cx.fill(); cx.strokeStyle = '#CCFF00'; cx.lineWidth = 1.5; cx.stroke();
+      cx.fillStyle = '#CCFF00'; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillText(tx, 18, y + 13); cx.restore();
+    }
     // 大王血條
     if (g.boss) {
       const b = g.boss, w = Math.min(240, LW - 60), x = (LW - w) / 2, y = topY() + 18;   // 題目框下方

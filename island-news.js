@@ -5,7 +5,7 @@
     { id: 'petevo', on: () => typeof PET_EVO !== 'undefined' && typeof petThumb === 'function',
       title: ['寵物可以進化了！', 'Pets can evolve!'],
       art: () => ['dog', 'dog@2', 'dog@3', 'dog@4'].map((k) => `<div>${petThumb(k)}</div>`).join('<i>›</i>'),
-      body: ['同一隻寵物再買一次，就會變成全新的造型。每隻可以進化 3 次，11 隻都不一樣！', 'Buy the same pet again and it gets a brand-new look. Each of the 11 pets can evolve 3 times!'],
+      body: ['同一隻寵物再買一次，就會變成全新的造型。每隻可以進化 3 次，在 Word Brawl 裡還會變強！', 'Buy the same pet again and it gets a brand-new look. Each pet can evolve 3 times — and gets stronger in Word Brawl!'],
       go: ['去看看', 'Show me'], act: () => { st.avTab = 'pet'; openAvCreator(); } },
   ];
   const CSS = `.nws{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.66);display:flex;align-items:center;justify-content:center;padding:20px}
