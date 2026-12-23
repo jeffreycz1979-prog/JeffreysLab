@@ -2,6 +2,11 @@
 // 加新公告：NEWS 最前面加一筆（id 不能重複）；一次只跳一則。on() 回傳 false 的島不顯示
 (() => {
   const NEWS = [
+    { id: 'claw', on: () => typeof ISLAND_CLAW !== 'undefined',
+      title: ['抓娃娃機來了！', 'The claw machine is here!'],
+      art: () => [['hold', 'teddy', '-7 38 56 92'], ['hold', 'lolly', '-7 38 56 92'], ['hat', 'propeller', '6 -14 88 70'], ['hat', 'capsule', '6 -14 88 70']].map(([k, v, b]) => `<div>${avatarSVG({ ...DEFAULT_LOOK, [k]: v }, '', 'head').replace(/viewBox="[^"]*"/, `viewBox="${b}"`).replace('<svg ', '<svg style="overflow:hidden" ')}</div>`).join(''),
+      body: ['先答英文題，答對越多，爪子越有力，再自己對準去抓！上面這 4 樣是限定款，商店買不到。', 'Answer English questions to power up the claw, then aim and grab! These 4 prizes are claw-only.'],
+      go: ['去抓！', 'Play'], act: () => ISLAND_CLAW.open() },
     { id: 'petevo', on: () => typeof PET_EVO !== 'undefined' && typeof petThumb === 'function',
       title: ['寵物可以進化了！', 'Pets can evolve!'],
       art: () => ['dog', 'dog@2', 'dog@3', 'dog@4'].map((k) => `<div>${petThumb(k)}</div>`).join('<i>›</i>'),
@@ -19,7 +24,7 @@
   @media (prefers-reduced-motion:reduce){.nws-c{animation:none}}`;
   const seen = (id) => !!(st.meta.news || {})[id];
   const busy = () => document.hidden || !document.getElementById('v-home').classList.contains('active')
-    || document.querySelector('#modal.show,#onb.show,#lock.show,#spot.show,.nws') || st.walking;
+    || document.querySelector('#modal.show,#onb.show,#lock.show,#spot.show,.nws,.clw,.wj.show,[role=dialog]') || st.walking;
   let n = 0;
   const timer = setInterval(() => {
     if (++n > 900) return clearInterval(timer);

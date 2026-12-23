@@ -2244,9 +2244,9 @@ const AV_OPTS = {
           ['lion', '小獅子裝'], ['tiger', '老虎裝'], ['fox', '狐狸裝'], ['sheep', '小羊裝']],
   deco:  [['none', '不戴'], ['bow', '蝴蝶結'], ['clip', '髮夾'], ['headband', '髮箍'], ['flowercrown', '花圈'], ['tiara', '小皇冠']],
   ear:   [['none', '不戴'], ['pearl', '珍珠'], ['heart', '愛心'], ['star', '星星'], ['hoop', '圓圈']],
-  hold:  [['none', '空手'], ['bouquet', '花束'], ['wand', '魔法棒'], ['balloon', '氣球'], ['icecream', '冰淇淋'], ['sword', '寶劍'], ['katana', '武士刀'], ['bow', '弓箭'],
+  hold:  [['none', '空手'], ['teddy', '抱抱熊'], ['lolly', '巨無霸棒棒糖'], ['bouquet', '花束'], ['wand', '魔法棒'], ['balloon', '氣球'], ['icecream', '冰淇淋'], ['sword', '寶劍'], ['katana', '武士刀'], ['bow', '弓箭'],
           ['pistol', '手槍'], ['rifle', '步槍'], ['bazooka', '火箭筒'], ['glove', '棒球手套'], ['soccer', '足球'], ['basketball', '籃球']],
-  hat:   [['none', '不戴'], ['cap', '棒球帽'], ['flower', '小花'], ['beanie', '毛帽'], ['headphones', '耳機'], ['wizard', '魔法帽'], ['crown', '皇冠'], ['straw', '草帽']],
+  hat:   [['none', '不戴'], ['cap', '棒球帽'], ['flower', '小花'], ['beanie', '毛帽'], ['headphones', '耳機'], ['wizard', '魔法帽'], ['crown', '皇冠'], ['straw', '草帽'], ['propeller', '螺旋槳帽'], ['capsule', '扭蛋帽']],
   acc:   [['none', '不戴'], ['glasses', '眼鏡'], ['scarf', '圍巾'], ['backpack', '背包'], ['star', '星星貼紙'], ['cape', '披風']],
   pet:   [['none', '不帶'], ['dog', '小狗'], ['cat', '小貓'], ['bird', '小鳥'], ['rabbit', '兔子'], ['turtle', '烏龜'], ['snake', '小蛇'],
           ['capybara', '卡皮巴拉'], ['seal', '海豹'], ['trex', '暴龍'], ['dragon', '西方龍'], ['unicorn', '獨角獸']],
@@ -2271,6 +2271,9 @@ const AV_NEW = ['top:elf', 'top:commando', 'top:police', 'top:santa', 'hat:straw
   'hold:pistol', 'hold:rifle', 'hold:bazooka', 'hold:glove', 'hold:soccer', 'hold:basketball',
   // 2026/12/15 動物連身裝（還沒開放的顯示 🔒 日期，開放後才出現 NEW）
   'top:cow', 'top:deer', 'top:panda', 'top:bunny', 'top:penguin', 'top:frog', 'top:lion', 'top:tiger', 'top:fox', 'top:sheep'];
+// 抓娃娃機限定款（island-claw.js）：商店看得到、買不到
+const AV_CLAW = ['hold:teddy', 'hold:lolly', 'hat:propeller', 'hat:capsule'];
+const clawOnly = (key) => AV_CLAW.includes(key) && !owns(key);
 const AV_PRICE = { 'color:hair': PRICE_COLOR, 'color:top': PRICE_COLOR, 'color:bot': PRICE_COLOR };
 ['top', 'hat', 'deco', 'ear', 'acc', 'hold', 'pet'].forEach((k) => AV_OPTS[k].forEach(([v]) => {
   if (v !== 'tee' && v !== 'none') AV_PRICE[k + ':' + v] = AV_COOL.includes(k + ':' + v) ? PRICE_COOL : PRICE_BASIC;
@@ -2313,6 +2316,7 @@ const colorLock = (k) => (COLOR_KEY[k] ? avLock('color', COLOR_KEY[k]) : null);
 async function buyItem(key) {
   const pr = AV_PRICE[key];
   if (!pr || owns(key)) return true;
+  if (clawOnly(key)) { toast(L('🕹️ 這是抓娃娃機限定款，要用抓的！', '🕹️ Claw machine exclusive!')); return false; }
   if (soonOf(key)) { toast(L(`${soonOf(key)} 開放，敬請期待！`, `Opens ${soonOf(key)} — stay tuned!`)); return false; }
   if (walletPts() < pr) { toast(L(`還差 ${pr - walletPts()} 積分，多練習就買得到 💪`, `${pr - walletPts()} more points needed 💪`)); return false; }
   st.ledger.shop = [...(st.ledger.shop || []), { k: key, p: pr, t: Date.now() }];   // 記在 ledger 裡，一起簽章、跟著轉移碼走
@@ -2816,6 +2820,8 @@ function avatarParts(look) {
   const legs = `<g class="legL"><rect x="37" y="100" width="11" height="30" rx="5.5" fill="${O.legC}" ${st2}/>${footSVG(O, 41, st2)}</g>
     <g class="legR"><rect x="52" y="100" width="11" height="30" rx="5.5" fill="${O.legC}" ${st2}/>${footSVG(O, 59, st2)}</g>`;
   const HOLD = {
+    teddy: `<g transform="translate(16 104)"><circle cx="-8" cy="-19" r="4" fill="#B97A45" ${st2}/><circle cx="8" cy="-19" r="4" fill="#B97A45" ${st2}/><ellipse cx="-9" cy="13" rx="5" ry="4" fill="#B97A45" ${st2}/><ellipse cx="9" cy="13" rx="5" ry="4" fill="#B97A45" ${st2}/><ellipse cx="0" cy="5" rx="11" ry="11" fill="#C98B5A" ${st2}/><ellipse cx="0" cy="6" rx="6" ry="7" fill="#F3DCC0"/><circle cx="0" cy="-12" r="11.500" fill="#C98B5A" ${st2}/><ellipse cx="0" cy="-8.500" rx="5" ry="4" fill="#F3DCC0"/><circle cx="-4" cy="-14" r="1.600" fill="${INK}"/><circle cx="4" cy="-14" r="1.600" fill="${INK}"/><ellipse cx="0" cy="-10" rx="1.800" ry="1.300" fill="${INK}"/><path d="M-7 -1.500 L0 1 L7 -1.500 L7 4 L0 1.500 L-7 4 Z" fill="#FF6B57" stroke="${INK}" stroke-width="1.600" stroke-linejoin="round"/></g>`,
+    lolly: `<path d="M27 116 L15 78" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M27 116 L15 78" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="66" r="15" fill="#FF9AC1" ${st2}/><path d="M12 66 q3 -5 6 0 q0 7 -7 7 q-9 -1 -8 -9 q2 -9 11 -8 q9 2 9 11" fill="none" stroke="#ffffff" stroke-width="3.200" stroke-linecap="round"/><path d="M18 90 l-9 -3 l1 7 z M20 90 l9 -5 l1 7 z" fill="#4ECDC4" stroke="${INK}" stroke-width="1.600" stroke-linejoin="round"/>`,
     bouquet: `<path d="M17 97 L36 97 L27 116 Z" fill="#FF9AC1" ${st2}/><path d="M20 96 l-4 -6 M33 96 l4 -6" stroke="#3F8F43" stroke-width="2.4" stroke-linecap="round"/>
       <circle cx="21" cy="92" r="4.6" fill="#FF6B57" stroke="${INK}" stroke-width="1.8"/><circle cx="28" cy="88" r="4.6" fill="#FFD84D" stroke="${INK}" stroke-width="1.8"/><circle cx="34" cy="93" r="4.6" fill="#ffffff" stroke="${INK}" stroke-width="1.8"/>
       <circle cx="21" cy="92" r="1.4" fill="#FFD84D"/><circle cx="28" cy="88" r="1.4" fill="#FF6B57"/><circle cx="34" cy="93" r="1.4" fill="#FF9AC1"/>`,
@@ -2913,6 +2919,8 @@ function avatarParts(look) {
     beanie: `<path d="M22 40 Q22 11 50 11 Q78 11 78 40 Z" fill="#FF6B57" ${st2}/><rect x="20" y="34" width="60" height="9" rx="4.5" fill="#ffffff" ${st2}/><circle cx="50" cy="9" r="6" fill="#ffffff" ${st2}/>`,
     flower: `<g transform="translate(70 27)">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(Math.cos(a * Math.PI / 180) * 5).toFixed(1)}" cy="${(Math.sin(a * Math.PI / 180) * 5).toFixed(1)}" r="4.2" fill="#FF9AC1" stroke="${INK}" stroke-width="1.6"/>`).join('')}<circle r="3.2" fill="#CCFF00" stroke="${INK}" stroke-width="1.6"/></g>`,
     headphones: `<path d="M22 47 Q22 13 50 13 Q78 13 78 47" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/><rect x="14" y="40" width="10" height="18" rx="5" fill="#4ECDC4" ${st2}/><rect x="76" y="40" width="10" height="18" rx="5" fill="#4ECDC4" ${st2}/>`,
+    propeller: `<path d="M22 38 Q22 11 50 11 Q78 11 78 38 Z" fill="#6FB8FF" ${st2}/><path d="M38 37 Q36 15 50 11 Q64 15 62 37 Z" fill="#FFD84D" ${st2}/><path d="M20 38 Q50 30 80 38 L80 43 Q50 35 20 43 Z" fill="#FF6B57" ${st2}/><path d="M50 11 V3" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M50 2 Q38 -7 29 0 Q36 7 50 2 Q62 -7 71 0 Q64 7 50 2 Z" fill="#CCFF00" ${st2}/><circle cx="50" cy="2" r="3" fill="#FF6B57" ${st2}/>`,
+    capsule: `<path d="M20 32 Q20 -7 50 -7 Q80 -7 80 32 Z" fill="#DDF6FF" fill-opacity=".72" ${st2}/><path d="M17 31 Q50 24 83 31 L82 41 Q50 33 18 41 Z" fill="#FF6B57" ${st2}/><rect x="44" y="28" width="12" height="9" rx="3" fill="#ffffff" ${st2}/><path d="M50 2 l3 6.2 6.800 1 -4.900 4.800 1.200 6.800 -6.100 -3.200 -6.100 3.200 1.200 -6.800 -4.900 -4.800 6.800 -1 z" fill="#FFD84D" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M28 18 Q30 4 40 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>`,
     wizard: `<path d="M25 33 L54 -8 L75 33 Z" fill="#6B4CE6" ${st2}/><ellipse cx="50" cy="34" rx="33" ry="6" fill="#6B4CE6" ${st2}/><path d="M50 13 l1.6 3.4 3.7 .5 -2.7 2.6 .7 3.7 -3.3 -1.8 -3.3 1.8 .7 -3.7 -2.7 -2.6 3.7 -.5 z" fill="#CCFF00"/>`,
     crown: `<path d="M29 31 L31 11 L41 21 L50 6 L59 21 L69 11 L71 31 Z" fill="#CCFF00" ${st2}/><circle cx="50" cy="23" r="3" fill="#FF6B57" ${st2}/>`,
     straw: `<ellipse cx="50" cy="32" rx="40" ry="8.5" fill="#F2C94C" ${st2}/><path d="M18 31 l5 2 M30 37 l4 1 M66 37 l4 -1 M78 33 l5 -2" stroke="#C9A227" stroke-width="1.6" stroke-linecap="round"/>
@@ -2944,6 +2952,7 @@ const avaHTML = () => (st.profile && st.profile.look ? avatarSVG(lookOf(), '', '
 
 const avKeyName = (key) => {
   const [k, v] = key.split(':');
+  if (k === 'claw') return v === 'back' ? L('抓娃娃機退分', 'Claw refund') : L('抓娃娃機一次', 'Claw machine play');
   if (k === 'slot') return v === 'pet2' ? L('第二個寵物位', 'Pet slot #2') : L('第三個寵物位', 'Pet slot #3');
   if (k === 'color') return { hair: L('髮色', 'Hair colors'), top: L('上衣換色', 'Top colors'), bot: L('褲子換色', 'Pants colors') }[v];
   const o = (AV_OPTS[k] || []).find((x) => x[0] === v); return o ? o[1] : v;
@@ -2951,7 +2960,7 @@ const avKeyName = (key) => {
 // ── 逛街提醒：可用積分夠買還沒有的東西時，每週提醒一次 ──
 function checkAvUnlocks() {
   if (!st.profile) return;
-  const w = walletPts(), can = Object.keys(AV_PRICE).some((k) => !owns(k) && !soonOf(k) && AV_PRICE[k] <= w), wk = thisWeek();
+  const w = walletPts(), can = Object.keys(AV_PRICE).some((k) => !owns(k) && !soonOf(k) && !clawOnly(k) && AV_PRICE[k] <= w), wk = thisWeek();
   if (!can || st.meta.shopNudge === wk) return;
   st.meta.shopNudge = wk; st.meta.avNew = ['shop']; saveMeta();
   setTimeout(() => toast(L(`🛍 你有 ${w} 積分可以用，點島上的角色去買新造型！`, `🛍 You have ${w} points — tap your character to shop!`)), 600);
@@ -2961,7 +2970,7 @@ function checkAvUnlocks() {
 const AV_TABS = [['face', '臉', 'Face'], ['hair', '頭髮', 'Hair'], ['clothes', '衣服', 'Clothes'], ['acc', '配件', 'Extras'], ['pet', '寵物', 'Pets'], ['ride', '交通', 'Rides']];
 const TAB_KEYS = { face: ['ear'], hair: ['deco', 'color:hair'], clothes: ['top', 'color:top', 'color:bot'], acc: ['hat', 'acc', 'hold'], pet: ['pet'], ride: ['ride'] };
 function tabProgress(tab) {   // 這一頁擁有幾樣
-  const keys = Object.keys(AV_PRICE).filter((k) => TAB_KEYS[tab].some((pp) => pp.includes(':') ? k === pp : k.startsWith(pp + ':')) && !soonOf(k));
+  const keys = Object.keys(AV_PRICE).filter((k) => TAB_KEYS[tab].some((pp) => pp.includes(':') ? k === pp : k.startsWith(pp + ':')) && !soonOf(k) && !clawOnly(k));
   return [keys.filter(owns).length, keys.length];
 }
 function openAvCreator() {
@@ -3007,7 +3016,7 @@ function renderAvCreator() {
   const opt = (k, label, vb = 'head', ownedOnly) => `<div class="flabel">${label}</div><div class="avopts">${AV_OPTS[k].filter(([v]) => !ownedOnly || v === 'none' || owns('pet:' + v)).map(([v, name]) => {
     const pr = avLock(k, v), on = d[k] === v, soon = pr && soonOf(k + ':' + v);
     return `<button class="avopt ${on ? 'on' : ''} ${pr ? 'avlocked' : ''}" data-avopt="${k}:${v}" aria-label="${esc(name)}${pr ? L(`（${pr} 積分）`, ` (${pr} points)`) : ''}" aria-pressed="${on}">
-      ${k.startsWith('pet') ? petThumb(petKey({ p: v, petLv: d.petLv }, 'p')) : k === 'ride' ? rideThumb(v) : avatarSVG({ ...d, pet: 'none', [k]: v }, '', vb)}<span>${esc(name)}</span>${soon ? `<small class="soon">🔒 ${soon} ${L('開放', 'opens')}</small>` : pr ? tag(pr, k + ':' + v) : ''}${pr && !soon && AV_NEW.includes(k + ':' + v) ? '<i class="avnew">NEW</i>' : ''}</button>`;
+      ${k.startsWith('pet') ? petThumb(petKey({ p: v, petLv: d.petLv }, 'p')) : k === 'ride' ? rideThumb(v) : avatarSVG({ ...d, pet: 'none', [k]: v }, '', vb)}<span>${esc(name)}</span>${soon ? `<small class="soon">🔒 ${soon} ${L('開放', 'opens')}</small>` : pr && clawOnly(k + ':' + v) ? `<small class="soon">🕹️ ${L('抓娃娃機限定', 'Claw only')}</small>` : pr ? tag(pr, k + ':' + v) : ''}${pr && !soon && AV_NEW.includes(k + ':' + v) ? '<i class="avnew">NEW</i>' : ''}</button>`;
   }).join('')}</div>`;
   const col = (k, list, label) => {
     const pr = colorLock(k);
@@ -4093,6 +4102,7 @@ document.addEventListener('click', (e) => {
     if (k.startsWith('pet')) st.avPet = v;
     if (soonOf(k + ':' + v)) return toast(L(`🔒 ${AV_OPTS[k].find((o) => o[0] === v)[1]} ${soonOf(k + ':' + v)} 開放，敬請期待！`, `🔒 Opens ${soonOf(k + ':' + v)} — stay tuned!`));
     if (v !== 'none' && ['pet', 'pet2', 'pet3'].includes(k) && ['pet', 'pet2', 'pet3'].some((x) => x !== k && st.avDraft[x] === v)) return toast(L('已經帶著這隻了，換一隻吧 🐾', 'Already with you — pick another 🐾'));
+    if (clawOnly(k + ':' + v)) return toast(L('🕹️ 這是抓娃娃機限定款，到首頁的抓娃娃機抓抓看！', '🕹️ Claw machine exclusive — try the claw machine on the home page!'));
     if (avLock(k, v)) return tryOn(k, v, k + ':' + v);
     if (st.avBuy) cancelBuy(false);
     st.avDraft[k] = v; return renderAvCreator();
@@ -4367,7 +4377,8 @@ document.addEventListener('keydown', (e) => {
 <script src="cloud.js?v=16"></script>
 <script src="msg.js?v=10"></script>
 <script src="grant.js?v=2"></script>
-<script src="../island-news.js?v=3"></script>
+<script src="../island-news.js?v=4"></script>
+<script src="../island-claw.js?v=4"></script>
 <script src="/JeffreysLab/starship/ship.js?v=1"></script>
 <script src="/JeffreysLab/archipelago.js?v=6"></script>
 </body>
