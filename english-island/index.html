@@ -1759,7 +1759,7 @@ function unitStations(u) {
   const studied = n - k.new, best = (st.meta.quizBest || {})[u];
   const hasPh = !!(GRAM.phonics || {})[u], hasCard = !!((GRAM.cards || {})[u] || (GRAM.everyday || {})[u]) || hasPh;
   const seen = !!(st.meta.gseen || {})[u];
-  const gramReady = Object.keys(GRAM.cards || {}).length > 0;   // grammar.json 還沒載入時，沒有小卡的單元先不算完成
+  const gramReady = !!GRAM.none || Object.keys(GRAM.cards || {}).length > 0;   // grammar.json 還沒載入時，沒有小卡的單元先不算完成
   const need = Math.ceil(n * RECALL_SHARE);
   const S = [
     { key: 'words', ic: '🃏', zh: '字彙', en: 'Words', done: n > 0 && studied >= n, pct: n ? studied / n : 0,
@@ -3083,6 +3083,8 @@ async function loadGrammar() {
     if (!res.ok) throw new Error(res.status);
     GRAM = await res.json(); db.set('grammar', GRAM);
   } catch (e) { const c = await db.get('grammar'); if (c) GRAM = c; }
+  // grammar.json 是 THP11 的內容；別班題庫的單元代碼（U5）會撞名 → 不用它，避免挑戰、小卡、寶箱出到 THP11 的題目（Jeffrey 2026/12/23）
+  if ((st.set.bank || TEST_BANK) !== 'thp11') GRAM = { cards: {}, everyday: {}, questions: {}, listening: {}, none: true };
 }
 const qz = { unit: '', qs: [], i: 0, right: 0, combo: 0, pts: 0, wrong: [], answered: false, result: null };
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
