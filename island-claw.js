@@ -1,12 +1,13 @@
 // 英文島：抓娃娃機（2026/12/23 學生許願）。五座島共用；index.html 要有 AV_CLAW（限定款清單）
 // 規則：一次 40 積分、每週 5 次。先答 3 題英文 → 答對越多，爪子越有力、越穩 → 自己對準放爪。抓不抓得到只看答題和對準，沒有機率
-//   重量 1（30 分的東西）：隨時夾得住；重量 2（60 分、寵物、限定款）：要答對 2 題；重量 3（交通工具）：要 3 題全對
-//   連續 3 次沒抓到，第 4 次保底：一定夾得到最近的那個（保底那台沒有交通工具）
+//   一題都沒答對＝爪子沒力氣，什麼都夾不住；重量 1（30 分的東西）：要答對 1 題；重量 2（60 分、寵物、限定款）：要答對 2 題；重量 3（交通工具）：要 3 題全對
+//   保底（Jeffrey 2026/12/23：這是秘密，畫面上不能提）：連續 3 次沒抓到，下一次只要答對至少 1 題，就一定夾得到最近的、沒上鎖的那個；
+//   全錯，或硬要抓上鎖的，保底留到下一次。保底那台沒有交通工具
 //   抓到有的寵物＝進化一級；其他重複的退 20 積分。飛龍、火箭不放進機台，留給存積分的人
 // 紀錄都在 st.ledger.shop（跟積分一起簽章）：{k:'claw:play', p:40, t, lu 機台內容, q 答了幾題, ok 答對幾題, r 結果}；獎品 {k, p:0, c:1}
 const ISLAND_CLAW = (() => {
   const COST = 40, WEEKLY = 5, PITY = 3, BACK = 20, QN = 3, RIDE_RATE = .15, NO = ['ride:dragon', 'ride:rocket', 'ride:boat'];
-  const W = 360, H = 400, R = 23.5, X0 = 98, GAP = 47.5, FLOOR = 338, TOP = 74, CHUTE = 34, TOL = { 1: 15, 2: 12, 3: 8 }, SWAY = { 1: 15, 2: 9, 3: 5 }, SEC = 20;
+  const W = 360, H = 400, R = 23.5, X0 = 98, GAP = 47.5, FLOOR = 338, TOP = 74, CHUTE = 34, TOL = { 1: 15, 2: 12, 3: 8 }, SWAY = { 0: 18, 1: 15, 2: 9, 3: 5 }, SEC = 20;
   const G = '#1a3a1a', COL = ['#FF6B57', '#4ECDC4', '#FFB547', '#8A5CF0', '#6FB8FF', '#FF9AC1'];
   let root = null, g = null, raf = 0;
   const shop = () => st.ledger.shop || (st.ledger.shop = []);
@@ -95,10 +96,10 @@ const ISLAND_CLAW = (() => {
   }
   async function home() {
     cancelAnimationFrame(raf);
-    const left = WEEKLY - weekN(), w = walletPts(), m = misses(), why = left <= 0 ? L('這週抓完了，下週一再來！', 'All done this week — back on Monday!') : w < COST ? L(`還差 ${COST - w} 積分`, `${COST - w} more points needed`) : '';
+    const left = WEEKLY - weekN(), w = walletPts(), why = left <= 0 ? L('這週抓完了，下週一再來！', 'All done this week — back on Monday!') : w < COST ? L(`還差 ${COST - w} 積分`, `${COST - w} more points needed`) : '';
     root.innerHTML = head() + `<div class="clw-m"><canvas width="${W * 2}" height="${H * 2}"></canvas></div><div class="clw-b">
       <p>${L('先答 3 題英文，答對越多，爪子越有力、越穩。再自己對準放爪！', 'Answer 3 questions first. More right answers make a stronger, steadier claw. Then aim and drop!')}</p>
-      <p class="s">${L('球下面的 ● 是重量：●● 要答對 2 題、●●● 要 3 題全對才夾得住。', 'Dots show weight: ●● needs 2 right answers, ●●● needs all 3.')}${m ? '<br>' + (m >= PITY ? L('🎁 保底：這次一定抓得到！', '🎁 Guaranteed catch this time!') : L(`連續 ${m} 次沒抓到，滿 ${PITY} 次下一次一定抓得到。`, `${m} miss${m > 1 ? 'es' : ''} in a row — after ${PITY}, the next one is guaranteed.`)) : ''}</p>
+      <p class="s">${L('⚠️ 至少要答對 1 題，不然爪子沒力氣，一定抓不到！<br>球下面的 ● 是重量，也就是要答對幾題才夾得住。', '⚠️ Get at least 1 right, or the claw has no grip at all!<br>Dots show how many right answers each prize needs.')}</p>
       <button class="g" data-c="pay" ${why ? 'disabled' : ''}>${why || L(`投 ${COST} 積分，開始`, `Play for ${COST} points`)}</button></div>`;
     root.scrollTop = 0; if (await stage(null)) loop();
   }
@@ -113,7 +114,7 @@ const ISLAND_CLAW = (() => {
     cancelAnimationFrame(raf); g = null;
     const ws = st.words.filter((w) => w.zh && w.word && w.word.split(/\s+/).length <= 4 && w.type !== '句子'), w = ws.find((x) => x.id === p.wid) || ws[rnd(ws.length)], type = ['en2zh', 'zh2en', 'listen'][(p.q || 0) % 3];
     const short = distract(w, 12).filter((x) => x.word.split(/\s+/).length <= 5).slice(0, 3), opts = shuffle([w, ...short]);
-    root.innerHTML = head() + `<div class="clw-b">${power(p)}<div class="clw-q"><h4>${L(`第 ${p.q + 1} / ${QN} 題`, `Question ${p.q + 1} / ${QN}`)}</h4>
+    root.innerHTML = head() + `<div class="clw-b">${power(p)}${p.ok ? '' : `<p style="text-align:center;color:#FFD84D;font-weight:700">${L('⚠️ 至少要答對 1 題，不然一定抓不到！', '⚠️ Get at least 1 right, or you can’t catch anything!')}</p>`}<div class="clw-q"><h4>${L(`第 ${p.q + 1} / ${QN} 題`, `Question ${p.q + 1} / ${QN}`)}</h4>
       <div class="w">${type === 'en2zh' ? esc(w.word) : type === 'zh2en' ? esc(meaning(w)) : `<button class="clw-x" style="width:72px;height:72px;font-size:32px;border-radius:50%;background:#CCFF00" data-c="say" aria-label="${L('再聽一次', 'Listen again')}">🔊</button>`}</div>
       <div class="o2">${opts.map((o) => `<button data-a="${esc(o.id)}">${esc(type === 'en2zh' ? meaning(o) : o.word)}</button>`).join('')}</div></div></div>`;
     if (p.wid !== w.id) { p.wid = w.id; saveLedger(); }   // 記住這一題：關掉重開不能換題
@@ -128,10 +129,10 @@ const ISLAND_CLAW = (() => {
     setTimeout(() => { if (root && root._q === q) (q.p.q >= QN ? play(q.p) : quiz(q.p)); }, ok ? 900 : 2200);
   }
   // ── 抓 ──
-  const strong = (p) => (p.pity ? 3 : Math.max(1, p.ok || 0));
+  const strong = (p) => p.ok || 0, locked = (b) => !!(g && g.p && b.w > strong(g.p));
   async function play(p) {
     root._q = null; cancelAnimationFrame(raf);
-    root.innerHTML = head() + `<div class="clw-m"><canvas width="${W * 2}" height="${H * 2}"></canvas></div><div class="clw-b">${p.pity ? `<div class="clw-pw">🎁 ${L('保底：放爪會自動夾最近的', 'Guaranteed: grabs the nearest prize')}</div>` : power(p)}
+    root.innerHTML = head() + `<div class="clw-m"><canvas width="${W * 2}" height="${H * 2}"></canvas></div><div class="clw-b">${power(p)}<p class="s" style="text-align:center;margin:0 0 8px">${(p.ok || 0) >= QN ? L('全部都夾得動，對準再放！', 'You can lift anything — aim well!') : p.ok ? L('🔒 的太重，夾不動，換抓別的！', '🔒 is too heavy — go for another one!') : L('一題都沒答對，爪子沒力氣了…下次先複習再來！', 'No right answers, no grip… review first next time!')}</p>
       <div class="clw-k"><button data-mv="-1" aria-label="${L('左', 'Left')}">◀</button><button class="d" data-c="drop">${L('放爪！', 'Drop!')}</button><button data-mv="1" aria-label="${L('右', 'Right')}">▶</button></div></div>`;
     root.scrollTop = 0; if (!(await stage(p))) return; g.ph = 'aim'; g.cx = CHUTE + 30; loop();
   }
@@ -139,7 +140,10 @@ const ISLAND_CLAW = (() => {
     if (!g || g.ph !== 'aim') return;
     const p = g.p, x = g.cx + g.off, pw = strong(p); g.dir = 0; g.ph = 'down'; g.px = x; sfx('go');
     let b = g.balls.reduce((a, c) => (Math.abs(c.x - x) < Math.abs(a.x - x) ? c : a)); const d = Math.abs(b.x - x);
-    if (p.pity) { g.px = b.x; g.res = 'win'; } else g.res = d > TOL[b.w] ? 'miss' : b.w > pw ? 'slip' : 'win';
+    g.res = d > TOL[b.w] ? 'miss' : b.w > pw ? 'slip' : 'win';
+    if (p.pity && pw && g.res === 'miss') {   // 保底：沒對準也夾最近的、沒上鎖的
+      const c = g.balls.filter((q) => q.w <= pw).sort((a, q) => Math.abs(a.x - x) - Math.abs(q.x - x))[0]; if (c) { b = c; g.px = c.x; g.res = 'win'; }
+    }
     g.b = b; g.near = d <= TOL[b.w] + 8 && g.res === 'miss';
     // 結果在放爪這一刻就決定並存檔，動畫中關掉也不會重來
     p.r = g.res === 'win' ? b.k : 'm'; delete p.lu; st.meta.claw = []; saveMeta();
@@ -154,11 +158,11 @@ const ISLAND_CLAW = (() => {
     return { nm, art, lv: k.startsWith('pet:') ? petMax(v) : 0 };
   }
   function result() {
-    const r = g.res, o = g.got, b = g.b, left = WEEKLY - weekN(), m = misses(); cancelAnimationFrame(raf); raf = 0; g = null;
+    const r = g.res, o = g.got, b = g.b, g0 = g.p, left = WEEKLY - weekN(); cancelAnimationFrame(raf); raf = 0; g = null;
     if (r === 'win') { confetti(120); sfx('victory'); } else sfx('wrong');
     root.innerHTML = head() + `<div class="clw-b clw-r">${r === 'win'
       ? `<div class="im">${o.art}</div><h3>${o.lv > 1 ? L(`✨ 進化成 ${esc(o.nm)}！`, `✨ Evolved: ${esc(o.nm)}!`) : L(`抓到了：${esc(o.nm)}！`, `Got it: ${esc(o.nm)}!`)}</h3><p>${o.dup ? L(`這個已經有了，退你 ${BACK} 積分。`, `You already own it — ${BACK} points back.`) : AV_CLAW.includes(b.k) ? L('🕹️ 這是抓娃娃機限定款，商店買不到！', '🕹️ Claw machine exclusive!') : o.lv > 1 ? L(`新能力 ${PET_EVO.ABIL[o.lv][0]}：${PET_EVO.abil(o.lv)}（Word Brawl）`, `New power ${PET_EVO.ABIL[o.lv][0]}: ${PET_EVO.abil(o.lv)} (Word Brawl)`) : L('已經放進你的角色衣櫃了。', 'Added to your wardrobe.')}</p>${o.dup ? '' : `<button class="g" data-c="wear" data-k="${b.k}">${L('馬上用', 'Use it now')}</button>`}`
-      : `<div style="font-size:74px;margin:14px 0 4px">${r === 'slip' ? '😱' : '😮'}</div><h3>${r === 'slip' ? L('太重，滑掉了！', 'Too heavy — it slipped!') : L('沒夾到，差一點！', 'Missed it!')}</h3><p>${r === 'slip' ? L(`這個要答對 ${b.w} 題才夾得住。先去複習單字，力氣就會變大。`, `This one needs ${b.w} right answers. Review your words to get stronger.`) : L('等爪子晃到正中間再放。答對越多題，爪子晃得越小。', 'Wait until the claw swings to the center. More right answers mean less swinging.')}</p>${m >= PITY ? `<p>🎁 ${L('下一次保底，一定抓得到！', 'Next one is guaranteed!')}</p>` : ''}`}
+      : `<div style="font-size:74px;margin:14px 0 4px">${r === 'slip' ? '😱' : '😮'}</div><h3>${r === 'slip' ? L('太重，滑掉了！', 'Too heavy — it slipped!') : L('沒夾到，差一點！', 'Missed it!')}</h3><p>${r === 'slip' ? !(g0 && g0.ok) ? L('一題都沒答對，爪子沒有力氣。先去複習單字再來！', 'No right answers means no grip. Review your words first!') : L(`這個要答對 ${b.w} 題才夾得住。先去複習單字，力氣就會變大。`, `This one needs ${b.w} right answers. Review your words to get stronger.`) : L('等爪子晃到正中間再放。答對越多題，爪子晃得越小。', 'Wait until the claw swings to the center. More right answers mean less swinging.')}</p>`}
       <button class="${r === 'win' ? 'o' : 'g'}" data-c="home">${left > 0 ? L(`再抓一次（本週剩 ${left} 次）`, `Play again (${left} left)`) : L('看看機台', 'Back to the machine')}</button><button class="o" data-c="x">${L('回島上', 'Back to island')}</button></div>`;
     root.scrollTop = 0;
   }
@@ -206,7 +210,7 @@ const ISLAND_CLAW = (() => {
     if (g.ph === 'aim' || g.ph === 'show') {   // 爪子下面最近的獎品：顯示名字
       const x = g.cx + g.off, b = g.balls.reduce((a, q) => (Math.abs(q.x - x) < Math.abs(a.x - x) ? q : a));
       if (Math.abs(b.x - x) < GAP * .7) {
-        const t = b.nm || (b.nm = nameOf(b.k)); c.font = '800 15px "Noto Sans TC",system-ui,sans-serif'; const w = c.measureText(t).width + 24, bx = Math.max(6, Math.min(W - 6 - w, b.x - w / 2)), by = FLOOR - R * 2 - 40;
+        const t = (b.nm || (b.nm = nameOf(b.k))) + (locked(b) ? L(` 🔒 要答對 ${b.w} 題`, ` 🔒 needs ${b.w} right`) : ''); c.font = '800 15px "Noto Sans TC",system-ui,sans-serif'; const w = c.measureText(t).width + 24, bx = Math.max(6, Math.min(W - 6 - w, b.x - w / 2)), by = FLOOR - R * 2 - 40;
         c.fillStyle = G; c.beginPath(); c.roundRect(bx, by, w, 28, 12); c.fill(); c.beginPath(); c.moveTo(b.x - 6, by + 27); c.lineTo(b.x, by + 35); c.lineTo(b.x + 6, by + 27); c.fill(); c.fillStyle = '#CCFF00'; c.fillText(t, bx + w / 2, by + 15);
       }
     }
@@ -216,7 +220,9 @@ const ISLAND_CLAW = (() => {
   function ball(c, b) {
     c.save(); c.translate(b.x, b.y); c.beginPath(); c.arc(0, 0, R, 0, 7); c.fillStyle = '#ffffff'; c.fill();
     c.save(); c.clip(); if (b.img) c.drawImage(b.img, -R + 3, -R + 1, R * 2 - 6, R * 2 - 6); c.globalAlpha = .9; c.fillStyle = b.c; c.fillRect(-R, R * .52, R * 2, R); c.restore();
-    c.beginPath(); c.arc(0, 0, R, 0, 7); c.strokeStyle = G; c.lineWidth = 2.6; c.stroke(); c.beginPath(); c.arc(-2, -2, R - 6, 3.5, 4.4); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 3; c.lineCap = 'round'; c.stroke(); c.restore();
+    c.beginPath(); c.arc(0, 0, R, 0, 7); if (locked(b)) { c.fillStyle = 'rgba(70,78,92,.72)'; c.fill(); }
+    c.strokeStyle = G; c.lineWidth = 2.6; c.stroke(); if (locked(b)) { c.font = '20px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🔒', 0, 1); c.restore(); return; }
+    c.beginPath(); c.arc(-2, -2, R - 6, 3.5, 4.4); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 3; c.lineCap = 'round'; c.stroke(); c.restore();
   }
   function claw(c) {
     const x = g.cx + g.off, y = g.y, o = g.open; c.lineCap = 'round'; c.lineJoin = 'round';
