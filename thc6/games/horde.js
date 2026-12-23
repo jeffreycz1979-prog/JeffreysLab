@@ -12,7 +12,7 @@
 //        avatarSVG, lookOf, petOf, AV_TOPC
 // ═══════════════════════════════════════════════════════
 const WH6 = (() => {
-  const ID = 'horde', NEED = 6, VER = '0.5.4';
+  const ID = 'horde', NEED = 6, VER = '0.5.5';
   const TIME = 180, CAP = 20, S_PER_PT = 300;   // 每 300 分 1 ⭐ — 分數主要來自拼字，打小怪只有一點點
   const P = { kill: 1, brute: 10, letter: 15, word: 250, boss: 400 };   // v0.4：分數以拼字為主；無雙、炸彈打倒的怪不給分
   const G_GAIN = { kill: 1, brute: 6, letter: 4, word: 35 }, G_MAX = 100;   // 無雙集氣
@@ -93,9 +93,9 @@ const WH6 = (() => {
     }
   }
   const hasPet = () => !!(look && look.pet && look.pet !== 'none');
-  // 寵物能力（island-pets.js 的 POWER）：開場 60 秒，Lv2 攻速、Lv3 範圍、Lv4 得分加倍；看主寵物升到幾級，不看造型
+  // 寵物能力（island-pets.js 的 POWER）：Lv2 攻速、Lv3 範圍開場 60 秒，Lv4 得分加倍整場；看主寵物升到幾級，不看造型
   const petLvl = () => (hasPet() && typeof petMax === 'function' && typeof PET_EVO !== 'undefined' && PET_EVO.POWER ? Math.max(1, petMax(look.pet)) : 1);
-  const petOn = (n) => !!(game && game.pl >= n && game.elapsed < PET_EVO.POWER.sec);
+  const petOn = (n) => !!(game && game.pl >= n && game.elapsed < PET_EVO.POWER.sec[n]);
   const petRate = () => (petOn(2) ? PET_EVO.POWER.rate : 1), petArea = () => (petOn(3) ? PET_EVO.POWER.area : 1), petX = () => (petOn(4) ? PET_EVO.POWER.score : 1);
   const addScore = (n) => { const v = n * petX(); game.score += v; return v; };
 
@@ -116,7 +116,9 @@ const WH6 = (() => {
     if (!document.getElementById('whCss')) {
       const s = document.createElement('style'); s.id = 'whCss';
       s.textContent = `.wj.wh6{left:0;right:0;width:auto;transform:none;box-shadow:none}
-        .wh6 .wj-hud{gap:6px}.wh6 .wj-hud span{white-space:nowrap;flex:none}.wh6 .wj-hud .sfx-btn{padding:5px 7px}.wh6 .wh-hp{flex:1 1 40px!important;max-width:84px}
+        .wh6 .wj-hud{gap:6px}.wh6 .wj-hud span{white-space:nowrap;flex:none}.wh6 .wj-hud .sfx-btn{padding:5px 7px}.wh6 .wh-hp{flex:1 1 40px!important;max-width:84px;min-width:40px}.wh6 .wj-x,.wh6 .wj-hud .sfx-btn{flex:none}
+        @media (max-width:400px) and (orientation:portrait){.wh6 .wj-hud{gap:4px;padding-left:8px;padding-right:8px}.wh6 .wj-hud span{font:800 13px system-ui,sans-serif;padding:5px 7px}.wh6 .wj-x{width:32px}}
+        @media (max-width:350px) and (orientation:portrait){.wh6 #whLv{display:none}}
         .wh-hp{width:84px;height:14px;padding:0!important;border-radius:8px!important;overflow:hidden;background:rgba(0,0,0,.5)!important;position:relative}
         .wh-hp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff6b57,#ffb547);border-radius:8px;transition:width .15s}
         .wh-word{position:absolute;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:3;display:flex;justify-content:center;pointer-events:none}
@@ -231,9 +233,9 @@ const WH6 = (() => {
       score: 0, pl: petLvl(), kills: 0, words: 0, bosses: 0, deaths: 0, musous: 0, menu: false, moveMenu: false, spell: null, over: false,
     };
     pane(''); nextWord(); musouBtn(); loop();
-    if (game.pl > 1) banner('🐾', petName(look.pet, game.pl), [2, 3, 4].filter((n) => n <= game.pl).map((n) => PET_EVO.ABIL[n][0] + ' ' + PET_NOTE(n)).join('　') + L('（1 分鐘）', ' (1 min)'), '#CCFF00');
+    if (game.pl > 1) banner('🐾', petName(look.pet, game.pl), [2, 3, 4].filter((n) => n <= game.pl).map((n) => PET_EVO.ABIL[n][0] + ' ' + PET_NOTE(n)).join('　'), '#CCFF00');
   }
-  const PET_NOTE = (n) => ({ 2: L('攻速加快', 'Speed up'), 3: L('範圍加大', 'Range up'), 4: L('得分加倍', 'Double score') })[n];
+  const PET_NOTE = (n) => ({ 2: L('攻速加倍 1 分鐘', 'Speed ×2, 1 min'), 3: L('範圍加大 1 分鐘', 'Range up, 1 min'), 4: L('全場得分加倍', 'Double score all game') })[n];
   function nextWord() {
     const g = game, pool = spellPool(), fresh = pool.filter((w) => !g.used.has(w.id));
     g.w = shuffle(fresh.length ? fresh : pool)[0]; g.used.add(g.w.id); g.idx = 0; g.miss = 0;
@@ -752,8 +754,8 @@ const WH6 = (() => {
       cx.fillStyle = '#fff'; cx.font = '700 14px Syne, sans-serif'; cx.textAlign = 'left'; cx.fillText(`${ITEMS[k].ic} ${Math.ceil(g.buff[k])}`, x + 8, y + 2);
     });
     if (g.buff.ice > 0) { cx.fillStyle = 'rgba(120,200,255,.08)'; cx.fillRect(0, 0, LW, LH); }
-    if (petOn(2)) {   // 寵物能力剩幾秒
-      const tx = [2, 3, 4].filter((n) => n <= g.pl).map((n) => PET_EVO.ABIL[n][0]).join(' ') + '  ' + Math.ceil(PET_EVO.POWER.sec - g.elapsed) + 's';
+    if (petOn(2) || petOn(4)) {   // 寵物能力：攻速、範圍剩幾秒；得分加倍整場顯示
+      const tx = [petOn(2) ? [2, 3].filter((n) => petOn(n)).map((n) => PET_EVO.ABIL[n][0]).join(' ') + ' ' + Math.ceil(PET_EVO.POWER.sec[2] - g.elapsed) + 's' : '', petOn(4) ? PET_EVO.ABIL[4][0] : ''].filter(Boolean).join('   ');
       cx.save(); cx.font = '800 13px system-ui,sans-serif'; const w = cx.measureText(tx).width + 20, y = topY() + 4; cx.fillStyle = 'rgba(10,20,14,.82)'; cx.beginPath(); cx.roundRect(8, y, w, 24, 12); cx.fill(); cx.strokeStyle = '#CCFF00'; cx.lineWidth = 1.5; cx.stroke();
       cx.fillStyle = '#CCFF00'; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillText(tx, 18, y + 13); cx.restore();
     }

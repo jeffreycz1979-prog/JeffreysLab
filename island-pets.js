@@ -134,10 +134,10 @@ const PET_EVO = (() => {
     capybara: ['Capybara', 'Hot Spring Capy', 'Samurai Capy', 'Tangerine King'], seal: ['Seal', 'Circus Seal', 'Captain Seal', 'Aurora King'], trex: ['T-Rex', 'Rock-star Rex', 'Armored Rex', 'Lava Rex'],
     dragon: ['Dragon', 'Gem Dragon', 'Flame Dragon', 'Golden Dragon'], unicorn: ['Unicorn', 'Flower Unicorn', 'Rainbow Pegasus', 'Galaxy Pegasus'],
   };
-  // 能力（Jeffrey 2026/12/23）：Word Brawl 開場 1 分鐘有效，高等級保留前面的能力；看升到幾級，不看穿哪個造型。數字在 POWER，games/horde.js 讀這裡
-  const POWER = { sec: 60, rate: 1.5, area: 1.35, score: 2 };
-  const ABIL = { 1: ['🐾', '跟在旁邊，每秒丟球幫忙打怪', 'Throws a ball every second'], 2: ['⚡', '開場 1 分鐘，攻擊速度 +50%', 'Attack speed +50% for the first minute'],
-    3: ['🗡️', '開場 1 分鐘，攻擊範圍 +35%', 'Attack range +35% for the first minute'], 4: ['✖️2', '開場 1 分鐘，遊戲得分加倍', 'Double score for the first minute'] };
+  // 能力（Jeffrey 2026/12/23）：Word Brawl 裡 Lv2、Lv3 開場 1 分鐘有效，Lv4 得分加倍全場有效；高等級保留前面的能力；看升到幾級，不看穿哪個造型。數字在 POWER，games/horde.js 讀這裡
+  const POWER = { sec: { 2: 60, 3: 60, 4: 999 }, rate: 2, area: 1.6, score: 2 };
+  const ABIL = { 1: ['🐾', '跟在旁邊，每秒丟球幫忙打怪', 'Throws a ball every second'], 2: ['⚡', '開場 1 分鐘，攻擊速度加倍', 'Double attack speed for the first minute'],
+    3: ['🗡️', '開場 1 分鐘，攻擊範圍 +60%', 'Attack range +60% for the first minute'], 4: ['✖️2', '整場 3 分鐘，遊戲得分都加倍', 'Double score for the whole game'] };
   const abil = (lv) => ABIL[lv][EN() ? 2 : 1];
   // 進化成功：大圖＋新能力
   function celebrate(v, lv) {
