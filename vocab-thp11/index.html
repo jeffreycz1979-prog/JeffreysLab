@@ -3654,18 +3654,22 @@ function renderQuizResult() {
 function renderQuizHome() {
   const qb = (weeks()[thisWeek()] || { qb: {} }).qb;
   const best = st.meta.quizBest || {};
+  const units = allUnits(), done = units.filter((u) => qb[u]).length;   // 挑戰放上面、遊戲放下面（Jeffrey 2026/12/24）
   $('quizBox').innerHTML = `<div class="hero" style="display:block">
       <h2>Unit Challenge 🎯<small>${L('每次 10 題：單字、聽力、文法、拼字', '10 questions: words, listening, grammar, spelling')}</small></h2>
       <div class="sub" style="margin-top:8px">${L(`答對 +${Q_PTS}、拼字 +${SPELL_PTS}、連對加成、全對 +${PERFECT_PTS}<br>第一次拿到 ${MASTER_PCT}% 以上：單元精熟 +${MASTER_PTS}`, `Correct +${Q_PTS} · spelling +${SPELL_PTS} · combo bonus · perfect +${PERFECT_PTS}<br>First ${MASTER_PCT}%+: unit mastery +${MASTER_PTS}`)}</div>
     </div>
-    ${GAMES.filter(gameShown).sort((a, b) => a.need - b.need).map((g) => g.card()).join('')}
-    <div class="qlist">${allUnits().map((u) => {
+    <h3>${L('🎯 每週單元挑戰', '🎯 Weekly challenges')} <small>${L(`本週完成 ${done} / ${units.length}`, `${done} / ${units.length} this week`)}</small></h3>
+    <p class="note" style="margin:0">${L(`過關的單元每週都能再挑戰拿分，每個單元最多 +${QUIZ_MAX_PTS} ⭐！遊戲全部加起來，一週最多 ${GAME_CAP} ⭐`, `Every unit gives points again each week — up to +${QUIZ_MAX_PTS} ⭐ each! All games together: max ${GAME_CAP} ⭐ a week`)}</p>
+    <div class="qlist">${units.map((u) => {
       const n = st.words.filter((w) => w.unit === u).length;
       const mastered = st.ledger.bonus.some((b) => b.k === 'master:' + u);
       return `<div class="qunit"><span class="u">${esc(u)}</span>
-        <span class="m"><b>${mastered ? (faded(u) ? `<span style="color:var(--muted)">🏅 ${L('需要複習', 'Review me')}</span>` : L('🏅 已精熟', '🏅 Mastered')) : n + L(' 個字', ' words')}</b><br>${L('最佳', 'Best')} ${best[u] != null ? best[u] + '%' : '—'}・${L('本週', 'This week')} ${qb[u] ? '+' + qb[u] + ' ⭐' : L('還沒挑戰', 'not yet')}</span>
+        <span class="m"><b>${mastered ? (faded(u) ? `<span style="color:var(--muted)">🏅 ${L('需要複習', 'Review me')}</span>` : L('🏅 已精熟', '🏅 Mastered')) : n + L(' 個字', ' words')}</b><br>${L('最佳', 'Best')} ${best[u] != null ? best[u] + '%' : '—'}・${L('本週', 'This week')} ${qb[u] ? '+' + qb[u] + ' ⭐' : `<b style="color:var(--lime);font-size:12px">${L(`可拿 +${QUIZ_MAX_PTS} ⭐`, `up to +${QUIZ_MAX_PTS} ⭐`)}</b>`}</span>
         <span class="acts">${(GRAM.cards || {})[u] ? `<button class="gbtn" data-gcard="${esc(u)}">📘</button>` : ''}<button class="go" data-qunit="${esc(u)}">${L('挑戰 ▶', 'Go ▶')}</button></span></div>`;
-    }).join('') + lockedRows('qunitl') || `<p class="hint">${L('載入中…', 'Loading…')}</p>`}</div>`;
+    }).join('') + lockedRows('qunitl') || `<p class="hint">${L('載入中…', 'Loading…')}</p>`}</div>
+    <h3>${L('🎮 獎勵遊戲', '🎮 Bonus games')}</h3>
+    ${GAMES.filter(gameShown).sort((a, b) => a.need - b.need).map((g) => g.card()).join('')}`;
 }
 
 // ═══════════════════════════════════════════════════════
