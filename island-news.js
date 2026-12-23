@@ -12,7 +12,7 @@
   .nws-c{width:100%;max-width:380px;background:#F4F1EB;color:#1a3a1a;border-radius:26px;padding:22px 18px 18px;text-align:center;border:3px solid #CCFF00;animation:nwsin .35s cubic-bezier(.2,1.4,.5,1)}
   @keyframes nwsin{from{transform:scale(.85);opacity:0}}
   .nws-k{display:inline-block;background:#FF6B57;color:#fff;font-size:12px;font-weight:800;border-radius:10px;padding:2px 10px}
-  .nws h3{margin:8px 0 12px;font-size:24px;color:#1a3a1a}
+  .nws h3{display:block;text-align:center;margin:8px 0 12px;font-size:24px;color:#1a3a1a}
   .nws-a{display:flex;align-items:center;gap:3px}.nws-a div{flex:1;min-width:0;background:#C9EEEA;border-radius:14px;padding:6px 2px}.nws-a svg{width:100%;height:84px;display:block}.nws-a i{font-style:normal;font-weight:800}
   .nws p{font-size:16px;line-height:1.6;margin:14px 2px 16px;color:#1a3a1a}
   .nws-b{display:flex;gap:10px}.nws-b button{flex:1;min-height:48px;border-radius:16px;border:2px solid #1a3a1a;font-size:17px;font-weight:800;background:#fff;color:#1a3a1a}.nws-b .y{background:#CCFF00}
