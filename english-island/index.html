@@ -1008,14 +1008,20 @@ const TEST_ALL_OPEN = true;
 // 測試島（Jeffrey 2026/11/18：臨時給別的班上課用，例：THC10）→ 九款遊戲不分單元，全部題目一起出；其他島沒有這個變數＝照單元
 const GAME_ALL_WORDS = true;
 const GAME_ALL_UNITS = true;   // 測試島（Jeffrey 2026/11/18：臨時給別的班上課用）：九款遊戲不分單元，全部題目混合出題；其他島沒有這行＝照單元
-const masteredCount = () => TEST_ALL_OPEN ? 99 : new Set(st.ledger.bonus.filter((b) => b.k.startsWith('master:')).map((b) => b.k.slice(7))).size;
+// 遊戲鎖（Jeffrey 2026/12/23）：這份題庫要先把指定單元的挑戰過關（單元精熟），九款遊戲才一起開放；不要鎖就把那一筆拿掉
+const GAME_LOCK = { thc10: 'HOL' };
+const GAME_LOCK_NAME = { HOL: 'Holiday（HOL）' };
+const gameLockUnit = () => GAME_LOCK[st.set.bank || TEST_BANK] || '';
+const gameLocked = () => { const u = gameLockUnit(); return !!u && !st.ledger.bonus.some((b) => b.k === 'master:' + u); };
+const gameLockText = () => { const u = gameLockUnit(), n = GAME_LOCK_NAME[u] || u; return L(`${n} 挑戰拿到 ${MASTER_PCT}% 就開放`, `Score ${MASTER_PCT}% on the ${n} challenge to unlock`); };
+const masteredCount = () => gameLocked() ? 0 : TEST_ALL_OPEN ? 99 : new Set(st.ledger.bonus.filter((b) => b.k.startsWith('master:')).map((b) => b.k.slice(7))).size;
 function gameCard(g) {
   const ok = masteredCount() >= g.need, best = gameWeekBestAll();
   return `<div class="gamecard ${ok ? '' : 'off'}">
     <div class="gc-ic">${g.icon}</div>
     <div class="gc-m"><b>${g.name}</b><small>${ok
       ? L(`獎勵遊戲・本週遊戲最佳 ${best} / ${GAME_CAP} ⭐`, `Bonus game · best this week ${best} / ${GAME_CAP} ⭐`)
-      : L(`精熟 ${g.need} 個單元後解鎖（目前 ${masteredCount()} 個）`, `Master ${g.need} unit${g.need > 1 ? 's' : ''} to unlock (now ${masteredCount()})`)}</small></div>
+      : gameLocked() ? gameLockText() : L(`精熟 ${g.need} 個單元後解鎖（目前 ${masteredCount()} 個）`, `Master ${g.need} unit${g.need > 1 ? 's' : ''} to unlock (now ${masteredCount()})`)}</small></div>
     <button class="go" data-act="game" data-gid="${g.id}" ${ok ? '' : 'disabled'}>${ok ? L('玩 ▶', 'Play ▶') : '🔒'}</button></div>`;
 }
 function points() {
@@ -1917,7 +1923,7 @@ function renderIsland() {
   const wl = wchLeft();
   $('islandSum').textContent = L(`蓋好 ${fullCount} / ${units.length} 座`, `${fullCount} / ${units.length} built`) + (wl ? L(`・寶箱 ${wl}`, ` · ${wl} chest${wl > 1 ? 's' : ''}`) : '');
   const unlocked = GAMES.filter((g) => masteredCount() >= g.need).length;
-  $('islandPort').innerHTML = `<i>🎮</i><span>${L('遊戲港口', 'Game Harbor')}<small>${L('挑戰過關的單元越多，開放越多獎勵遊戲', 'Pass more unit challenges to unlock more games')}</small></span><b>${unlocked} / ${GAMES.length}</b>`;
+  $('islandPort').innerHTML = `<i>🎮</i><span>${L('遊戲港口', 'Game Harbor')}<small>${gameLocked() ? '🔒 ' + gameLockText() : L('挑戰過關的單元越多，開放越多獎勵遊戲', 'Pass more unit challenges to unlock more games')}</small></span><b>${unlocked} / ${GAMES.length}</b>`;
 }
 // ── 3D 地圖：選 3D 時才下載 Three.js 與 island3d.js；失敗自動改回 2D ──
 const webglOK = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
@@ -3512,6 +3518,8 @@ function renderQuizResult() {
         : `<div class="gain zero">${L(`本週 ${esc(qz.unit)} 已經拿過 ${r.prevBest} 分，超過才會再加分`, `You already have ${r.prevBest} for ${esc(qz.unit)} this week — beat it to earn more`)}</div>`}
       ${r.gain && r.prevBest ? `<div class="note" style="margin-top:6px">${L(`打破本週紀錄（${r.prevBest} → ${qz.pts}），補上差額`, `New weekly best (${r.prevBest} → ${qz.pts})`)}</div>` : ''}
       ${r.master ? `<div class="banner">🏅 ${esc(qz.unit)} ${L('單元精熟！', 'mastered!')} +${MASTER_PTS} ⭐</div>` : ''}
+      ${r.master && qz.unit === gameLockUnit() ? `<div class="banner">🎮 ${L(`${GAMES.length} 款遊戲全部開放了！`, `All ${GAMES.length} games unlocked!`)}</div>` : ''}
+      ${qz.unit === gameLockUnit() && gameLocked() ? `<div class="note" style="margin-top:6px">🔒 ${gameLockText()}</div>` : ''}
     </div>
     ${wrong.length ? `<h3>${L('答錯的字 <small>已加入複習</small>', 'Words to review <small>added to Review</small>')}</h3><div class="list">${wrong.map(rowHTML).join('')}</div>` : ''}
     <div class="btnrow" style="margin-top:16px">
