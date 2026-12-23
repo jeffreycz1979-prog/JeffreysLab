@@ -1446,6 +1446,12 @@ function shouldSpot() {
   return false;
 }
 let spot = null;
+// 不要叫學生打出一整句（Jeffrey 2026/12/23）：挑戰的拼字題不抽句子；抽查遇到句子只填關鍵字
+const isSent = (w) => w.type === '句子';
+function sentGap(w) {   // 句子 → { key, text（關鍵字挖空）}；沒有關鍵字回傳 null
+  const m = w.key && new RegExp(`\\b${w.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').exec(w.word);
+  return m ? { key: m[0], text: w.word.slice(0, m.index) + '\u0000' + w.word.slice(m.index + m[0].length) } : null;
+}
 function openSpot(w, g) {
   spot = { w, g, opts: shuffle([w, ...distract(w)]) };
   $('spotBox').innerHTML = `<div class="spot-card">
@@ -1464,11 +1470,14 @@ function spotPick(btn) {
   setTimeout(spotSpell, 450);
 }
 function spotSpell() {   // 第 2 題：看意思拼字（不顯示英文）
-  const w = spot.w, a = answersOf(w)[0];
+  const w = spot.w, gap = isSent(w) ? sentGap(w) : null;
+  if (isSent(w) && !gap) { spot.done = true; return spotFinish(true); }   // 沒有關鍵字的句子：意思答對就算通過
+  const a = gap ? gap.key : answersOf(w)[0];
   $('spotBox').innerHTML = `<div class="spot-card">
       <div class="spot-kick">🔍 ${L('抽查！', 'Quick check!')}</div>
-      <div class="spot-step">2 / 2　${L('拼出這個字', 'Spell the word')}</div>
+      <div class="spot-step">2 / 2　${gap ? L('填入空格的字', 'Fill in the blank') : L('拼出這個字', 'Spell the word')}</div>
       <div class="qzh" ${EN() ? 'style="font-size:18px;color:var(--ink)"' : ''}>${esc(meaning(w))}</div>
+      ${gap ? `<div class="qsent">${esc(gap.text).replace('\u0000', '<u>______</u>')}</div>` : ''}
       <div class="hintw">${blanks(a)}</div>
       <input class="spellin" id="spotIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type here">
       <button class="btn wide" style="margin-top:10px" data-act="spotcheck">${L('確認 Check', 'Check')}</button>
@@ -1480,7 +1489,7 @@ function spotCheck() {
   if (!spot || spot.done) return;
   const inp = $('spotIn'), v = norm(inp.value || '');
   if (!v) return inp.focus();
-  const ok = spellOk(spot.w, v);
+  const gap = isSent(spot.w) ? sentGap(spot.w) : null, ok = gap ? v === norm(gap.key) : spellOk(spot.w, v);
   inp.classList.add(ok ? 'ok' : 'bad'); inp.disabled = true;
   const btn = document.querySelector('[data-act="spotcheck"]'); if (btn) btn.remove();
   if (!ok) return spotFail(`${L('正確拼法', 'Correct spelling')}：<b>${esc(spot.w.word)}</b>`);
@@ -3155,7 +3164,7 @@ function startQuiz(unit) {
       if (ws.length === 4) q = { type, ws, left: shuffle(ws), right: shuffle(ws), done: [], miss: 0 };
       else ws.forEach((w) => used.delete(w.id));
     } else if (type === 'spell') {
-      const w = take((x) => /[a-z]/i.test(x.word)); if (w) q = { type, w };   // 2026/11/10 起片語、句子也考，要完整打出來（遊戲才只拼關鍵字）
+      const w = take((x) => !isSent(x) && /[a-z]/i.test(x.word)); if (w) q = { type, w };   // 2026/11/10 起片語、句子也考，要完整打出來（遊戲才只拼關鍵字）
     } else if (type === 'cloze') {
       const w = take((x) => clozeOf(x)); if (w) q = { ...choice(type, w), text: clozeOf(w) };
     } else if (type === 'gram') {
