@@ -1,6 +1,6 @@
 // 英文島 THP5 班級版 - Service Worker（scope：/JeffreysLab/thp5/）
 // 頁面與程式改成網路優先；改了檔案仍建議把版本號 +1，舊快取會自動清除
-const CACHE_NAME = 'thp5-v67';
+const CACHE_NAME = 'thp5-v68';
 
 const PRECACHE_URLS = [
   '/JeffreysLab/thp5/',
@@ -12,6 +12,7 @@ const PRECACHE_URLS = [
   '/JeffreysLab/island3d-hex.js?v=14',
   '/JeffreysLab/island-pets.js?v=4',
   '/JeffreysLab/island-news.js?v=4',
+  '/JeffreysLab/island-gate.js?v=1',
   '/JeffreysLab/island-claw.js?v=6',
   '/JeffreysLab/thp5/games/sfx.js?v=1.5',
   '/JeffreysLab/thp5/games/jump.js?v=1.8',
@@ -23,10 +24,10 @@ const PRECACHE_URLS = [
   '/JeffreysLab/thp5/games/orbs.js?v=0.6',
   '/JeffreysLab/thp5/games/slice.js?v=0.3',
   '/JeffreysLab/thp5/games/beat.js?v=0.2',
-  '/JeffreysLab/thp5/cloud.js?v=14',
-  '/JeffreysLab/thp5/msg.js?v=8',
+  '/JeffreysLab/thp5/cloud.js?v=17',
+  '/JeffreysLab/thp5/msg.js?v=11',
   '/JeffreysLab/thp5/grant.js?v=1',
-  '/JeffreysLab/archipelago.js?v=6',
+  '/JeffreysLab/archipelago.js?v=7',
   '/JeffreysLab/icons/icon-192.png',
   '/JeffreysLab/icons/icon-512.png',
 ];

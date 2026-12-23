@@ -43,7 +43,7 @@
   function canGo(is) {
     if (is.id === HERE) return true;
     if (ISLAND_ACCESS === 'all' || isTeacher()) return true;
-    const a = me(); return !!(a && is.cls.includes(a.cls));
+    const a = me(), h = a && window.islandGate && islandGate.homeOf(a.cls); return !!(a && (is.cls.includes(a.cls) || (h && h.id === is.id)));   // 看班級的級數（THP6、G2/THC6 都是六級島）
   }
   const here = () => ISLANDS.find((x) => x.id === HERE);
   let inside = false, busy = false;   // inside＝放大在自己的島裡（看單元地圖）

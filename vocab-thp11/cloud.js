@@ -59,7 +59,7 @@
       rdPts: typeof redeemSpent === 'function' ? redeemSpent() : 0,
       rd: typeof rdList === 'function' ? rdList().map((r) => ({ s: rdSerial(r), kind: r.kind, cost: r.cost || 0, cards: r.cards || 0, d: r.d, open: !r.slots || !!r.open, code: rdCode(r) })) : [],
       // 給後台「商店購買」「熱銷排行」分頁（2026/12/18）：每一筆購買的品項代號、名稱、實付價格、時間
-      buy: (st.ledger.shop || []).map((b) => ({ k: b.k, n: typeof avKeyName === 'function' ? avKeyName(b.k) : b.k, p: b.p, t: b.t })),
+      buy: (st.ledger.shop || []).filter((b) => !b.mv).map((b) => ({ k: b.k, n: typeof avKeyName === 'function' ? avKeyName(b.k) : b.k, p: b.p, t: b.t })),
     };
   }
   const round3 = (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v);
@@ -122,7 +122,9 @@
     return afterAuth();
   }
   // 登入之後：下載這座島的雲端進度，和手機上的比對（登入、老師搭船帶過來的帳號都走這裡）
+  const gate = window.islandGate;   // 島的門禁與升級搬家（../island-gate.js）
   async function afterAuth() {
+    if (gate && await gate.enter()) return;   // 走錯島：擋下來帶回自己的島
     const pull = await api('pullProgress', { app: APP_ID });
     const cloud = pull.data ? (typeof pull.data === 'string' ? JSON.parse(pull.data) : pull.data) : null;
     if (cloud && !st.profile) {
@@ -134,6 +136,8 @@
       else { pending = cloud; return openChoice(here, there, cloud); }
     } else if (!cloud && st.profile) {
       await push(true); toast('登入成功，進度已備份到雲端 ☁️');
+    } else if (gate && await gate.bring().catch(() => false)) {   // 升級來的：暱稱、造型、積分從舊島搬過來
+      $('modal').classList.remove('show'); render(); renderMe(); return;
     } else {
       toast('登入成功！先取一個暱稱吧');
       $('modal').classList.remove('show');
@@ -141,6 +145,7 @@
       render(); return;
     }
     $('modal').classList.remove('show'); render(); renderMe();
+    if (gate && !pending) gate.bring().catch(() => {});
   }
 
   function openLogin() {
@@ -323,6 +328,7 @@
 
   window.cloud.api = api;
   window.cloud.auth = () => auth;
+  window.cloud.drop = dropAuth; window.cloud.save = saveAuth;   // island-gate.js 用
   window.cloud.push = push;   // grant.js：收下老師加分後馬上備份
 
   // ── 啟動：等主程式讀完進度，再讀登入狀態；網址帶 ?k= 就用小卡代碼自動登入 ──
@@ -339,7 +345,7 @@
         else if (auth) toast('已經登入了');
         else {
           auth = { token: sh.t, sid: sh.s, nick: sh.n || '', cls: sh.c || '', syncedAt: 0, syncedPts: null };
-          await saveAuth(); render();
+          await saveAuth();   // 先過門禁（afterAuth）再 render：render 會觸發自動備份
           try { await afterAuth(); } catch (e) { toast('登入失敗：' + e.message); }
         }
         return;
@@ -363,6 +369,8 @@
     // 這座島存的老師登入是舊的（同一個帳號、不同 token）：換成剛帶過來的，不然會被當成「登入已失效」
     if (hand && auth && auth.sid === hand.s && auth.token !== hand.t) { auth.token = hand.t; await saveAuth(); }
     if (auth && auth.cls === '老師') ringSet(auth);
+    if (auth && gate && await gate.enter()) return;
+    if (auth && gate && st.profile) gate.bring().catch(() => {});   // 上次搬家沒搬完（沒網路）：再試
     render();
     const k = qs.get('k');
     if (k) {

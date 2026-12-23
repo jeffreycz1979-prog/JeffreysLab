@@ -50,6 +50,7 @@
       try {
         const d = await C().api('inbox', { since: pulledAt });
         served = true;
+        if (d.cls && window.islandGate) { await islandGate.cls(d.cls); if (!authed()) return; }   // 升級了：班級跟著後台更新
         box = { mine: d.mine || [], drops: d.drops || [], board: d.board || [], mates: d.mates || [], used: d.used || 0, max: d.max || 3 };
         [...box.board, ...box.mates.map((m) => m.decl).filter(Boolean)].forEach((b) => { if (likedHere[b.id]) { b.liked = true; b.likes = Math.max(b.likes || 0, likedHere[b.id]); } });
         pulledAt = Date.now();
@@ -328,7 +329,8 @@
   };
   // 老師帳號：後台會回傳所有班的分身 → 只留這座島的班（看學號前兩碼）；學生本來就只拿到同班
   const MATE_PREFIX = { thp5: ['05'], 'vocab-thp11': ['11'], thc6: ['61', '62'] }[typeof APP_ID !== 'undefined' ? APP_ID : ''];
-  const hereMate = (m) => m.teacher || !MATE_PREFIX || MATE_PREFIX.some((p) => String(m.key).startsWith(p));
+  // 後台只給同班的；有帶班級就看班級分島（升級後學號不變，不能只看學號開頭），老師看全部學生時才需要分
+  const hereMate = (m) => { const h = m.cls && window.islandGate && islandGate.homeOf(m.cls); return m.teacher || !MATE_PREFIX || !isT() || (h ? h.id === APP_ID : MATE_PREFIX.some((p) => String(m.key).startsWith(p))); };
   function mates() {
     if (!on()) return [];
     const open = allUnits();
