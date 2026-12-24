@@ -129,8 +129,8 @@
       p[0].onclick = function () { wrap.remove(); p[1](); };
     });
     document.body.appendChild(wrap);
-    // 學生結束前還在狂點，稍等一下才能按，避免誤觸
-    setTimeout(function () { again.disabled = edit.disabled = false; again.focus(); }, 700);
+    // 學生結束前還在狂點，稍等一下才能按，避免誤觸；用空白鍵玩的遊戲不自動選取按鈕，免得一按就重來
+    setTimeout(function () { again.disabled = edit.disabled = false; if (!opt.spaceKeyGame) again.focus(); }, 700);
   }
 
   var css = document.createElement('style');

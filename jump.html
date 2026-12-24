@@ -12,6 +12,8 @@
             --mountain: #4ade80;
             --ground-1: #65a30d; --ground-2: #84cc16;
             --text-color: #1e293b;
+            /* 遊戲尺寸單位：恐龍、字塊、跳躍、速度都用它，螢幕大小不同也一樣好跳（JS 的 unit() 要一致） */
+            --u: min(1vh, 0.55vw);
         }
         body, html { height: 100vh; overflow: hidden; margin: 0; touch-action: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .no-scroll { height: 100vh; display: flex; flex-direction: column; }
@@ -23,7 +25,7 @@
         
         /* 恐龍與字塊尺寸設定 */
         #dino { 
-            height: 30vh; width: 30vh; 
+            height: calc(30 * var(--u)); width: calc(30 * var(--u)); 
             background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="80" x="10" font-size="80" transform="scale(-1, 1) translate(-100, 0)">🦖</text></svg>');
             background-size: contain; background-repeat: no-repeat; background-position: center;
             filter: drop-shadow(5px 10px 5px rgba(0,0,0,0.2));
@@ -32,17 +34,17 @@
         
         /* 優化2：字塊呈現加大且更清晰 */
         .obstacle { 
-            height: 20vh; min-width: 20vw; padding: 0 30px;
+            height: calc(16 * var(--u)); min-width: calc(18 * var(--u)); max-width: calc(36 * var(--u)); padding: 0 calc(1.5 * var(--u)); box-sizing: border-box; width: max-content;
             background: white; color: var(--text-color);
             display: flex; align-items: center; justify-content: center;
             border-radius: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            font-size: 8vh; font-weight: 900; letter-spacing: 2px;
+            font-size: calc(8 * var(--u)); line-height: 1.05; text-align: center; text-wrap: balance; font-weight: 900; letter-spacing: 1px;
             z-index: 40; border: 5px solid #1e293b;
         }
 
         /* 愛心道具樣式 */
         .heart-item {
-            position: absolute; font-size: 6vh; z-index: 45;
+            position: absolute; font-size: calc(7 * var(--u)); z-index: 45;
             filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
         }
 
@@ -72,7 +74,7 @@
         </div>
         <div class="flex gap-4 text-xs font-bold">
             <button onclick="switchMode('edit')" class="hover:text-blue-400">👨‍🏫 老師編輯</button>
-            <button onclick="switchMode('game')" class="hover:text-blue-400">🎓 學生挑戰</button>
+            <button onclick="saveAndStart()" class="hover:text-blue-400">🎓 學生挑戰</button>
         </div>
     </header>
 
@@ -81,6 +83,13 @@
         <section id="pane-edit" class="w-1/3 p-4 bg-white flex flex-col gap-2 z-[100]">
             <h2 class="font-bold border-l-4 border-blue-500 pl-2 text-lg">單字題庫 (單字,中文,自訂錯字)</h2>
             <textarea id="word-input" class="flex-1 p-3 border-2 border-slate-200 rounded-xl font-mono text-base bg-slate-50 focus:outline-none focus:border-blue-400 transition" placeholder="banana,香蕉,banan&#10;apple,蘋果,aple"></textarea>
+            <label class="flex items-center gap-2 font-bold">速度
+                <select id="dino-speed" class="flex-1 p-2 border-2 border-slate-200 rounded-xl text-base bg-white">
+                    <option value="0.7">慢 Slow</option>
+                    <option value="1" selected>中 Normal</option>
+                    <option value="1.3">快 Fast</option>
+                </select>
+            </label>
             <button onclick="saveAndStart()" class="bg-blue-600 text-white py-4 rounded-xl font-black text-xl hover:bg-blue-700 shadow-lg active:scale-95 transition">儲存並開始</button>
         </section>
 
@@ -109,19 +118,26 @@
         </section>
     </main>
 
+    <script src="lab-memory.js" data-fields="word-input=nc_dino_words,dino-speed"></script>
     <script>
         // 核心狀態
         let wordList = [];
         let score = 0, hearts = 3, level = 1;
         let isPlaying = false;
         let gameLoop = null;
-        let speed = 9;
+        let pace = 1;          // 老師選的速度：慢 0.7、中 1、快 1.3
+        let lastTime = 0;      // 上一格的時間，用來算實際經過多久
+        let spawnTimer = null, heartTimer = null;
+
+        // 以下數字的單位是 u（見 CSS 的 --u），速度以 60Hz 的一格為準
+        const LEVEL_SPEED = [0, 1.4, 1.85, 2.45];
+        const unit = () => Math.min(window.innerHeight * 0.01, window.innerWidth * 0.0055);
         
         // 物理與位置狀態
         let currentObstacle = null;
         let activeHearts = []; // 優化1：管理畫面上的愛心
-        let dino = { x: 80, y: 0, vy: 0, w: 0, h: 0 };
-        const gravity = 1.2, jumpForce = 24; // 稍微增強跳躍力以適應高空愛心
+        let dino = { x: 12, y: 0, vy: 0 };   // 單位 u
+        const gravity = 0.12, jumpForce = 3.2;
         let keys = { 'ArrowLeft': false, 'ArrowRight': false, 'Space': false };
 
         window.onload = () => {
@@ -156,8 +172,12 @@
         }
 
         function startGame() {
-            isPlaying = true; score = 0; hearts = 3; level = 1; speed = 9;
-            dino.x = 80; dino.y = 0;
+            isPlaying = true; score = 0; hearts = 3; level = 1;
+            pace = parseFloat(document.getElementById('dino-speed').value) || 1;
+            lastTime = 0;
+            clearTimeout(spawnTimer); clearTimeout(heartTimer);
+            dino.x = 12; dino.y = 0; dino.vy = 0;
+            keys.ArrowLeft = keys.ArrowRight = false;
             activeHearts.forEach(h => h.el.remove());
             activeHearts = [];
             updateUI(); updateTheme();
@@ -167,10 +187,10 @@
             
             if (gameLoop) cancelAnimationFrame(gameLoop);
             gameLoop = requestAnimationFrame(frame);
-            setTimeout(spawnObstacle, 500);
+            spawnTimer = setTimeout(spawnObstacle, 500);
         }
 
-        function stopGame() { isPlaying = false; }
+        function stopGame() { isPlaying = false; clearTimeout(spawnTimer); clearTimeout(heartTimer); }
 
         function spawnObstacle() {
             if (!isPlaying) return;
@@ -186,13 +206,24 @@
             el.style.left = startX + 'px';
             el.style.bottom = '10vh';
             document.getElementById('game-area').appendChild(el);
+            fitText(el);
 
             currentObstacle = { el, x: startX, isCorrect, targetObj: target, checked: false };
             speak(target.w);
 
             // 優化1：25% 機率生成愛心補給，稍微延後生成錯開重疊
             if(Math.random() < 0.25) {
-                setTimeout(spawnHeartItem, 400);
+                heartTimer = setTimeout(spawnHeartItem, 400 / pace);
+            }
+        }
+
+        // 長片語自動折成兩行並縮小字級，字塊不會寬到跳不過
+        function fitText(el) {
+            for (let size = 8; size >= 3; size -= 0.25) {
+                el.style.fontSize = `calc(${size} * var(--u))`;
+                const text = document.createRange(); text.selectNodeContents(el);
+                const t = text.getBoundingClientRect();
+                if (t.width <= 32 * unit() && t.height <= 13.5 * unit()) break;
             }
         }
 
@@ -203,41 +234,46 @@
             el.className = 'heart-item absolute';
             el.innerText = '❤️';
             
-            // 隨機高空或低空 (40vh 需要跳躍，12vh 走過去就能吃)
+            // 隨機高空或低空 (高的需要跳躍，低的走過去就能吃)
             const isHigh = Math.random() > 0.5;
-            el.style.bottom = isHigh ? '40vh' : '12vh';
+            el.style.bottom = isHigh ? 'calc(10vh + 34 * var(--u))' : 'calc(10vh + 2 * var(--u))';
             el.style.left = containerW + 'px';
             
             document.getElementById('game-area').appendChild(el);
             activeHearts.push({ el, x: containerW, checked: false });
         }
 
-        function frame() {
+        function frame(now) {
             if (!isPlaying) return;
+            // 照實際經過的時間移動，60Hz、144Hz 螢幕速度才會一樣（上限避免切換視窗後暴衝）
+            const step = lastTime ? Math.min((now - lastTime) / (1000 / 60), 3) * pace : 0;
+            lastTime = now;
+            const u = unit();
+            const move = LEVEL_SPEED[level] * u * step;
             const containerW = document.getElementById('game-area').offsetWidth;
             
             // 1. 恐龍左右移動
-            if (keys['ArrowLeft']) dino.x = Math.max(0, dino.x - 10);
-            if (keys['ArrowRight']) dino.x = Math.min(containerW / 2, dino.x + 10);
+            if (keys['ArrowLeft']) dino.x = Math.max(0, dino.x - 1.5 * step);
+            if (keys['ArrowRight']) dino.x = Math.min(containerW / 2 / u, dino.x + 1.5 * step);
 
             // 2. 恐龍跳躍物理
-            dino.y += dino.vy;
-            if (dino.y > 0) dino.vy -= gravity;
-            else { dino.y = 0; dino.vy = 0; }
+            dino.y += dino.vy * step - 0.5 * gravity * step * step;
+            dino.vy -= gravity * step;
+            if (dino.y <= 0) { dino.y = 0; dino.vy = 0; }
 
             const dinoEl = document.getElementById('dino');
-            dinoEl.style.left = dino.x + 'px';
-            dinoEl.style.bottom = `calc(10vh + ${dino.y}px)`;
+            dinoEl.style.left = dino.x * u + 'px';
+            dinoEl.style.bottom = `calc(10vh + ${dino.y * u}px)`;
             const dRect = dinoEl.getBoundingClientRect();
 
             // 3. 處理字塊
             if (currentObstacle) {
-                currentObstacle.x -= speed;
+                currentObstacle.x -= move;
                 currentObstacle.el.style.left = currentObstacle.x + 'px';
                 const oRect = currentObstacle.el.getBoundingClientRect();
 
                 // 稍微縮小碰撞判定框 (讓玩家感覺比較公平)
-                const isHit = !(dRect.right - 30 < oRect.left || dRect.left + 30 > oRect.right || dRect.bottom - 30 < oRect.top || dRect.top + 30 > oRect.bottom);
+                const isHit = !(dRect.right - 9 * u < oRect.left || dRect.left + 9 * u > oRect.right || dRect.bottom - 5 * u < oRect.top || dRect.top + 5 * u > oRect.bottom);
 
                 if (!currentObstacle.checked && isHit) {
                     currentObstacle.checked = true;
@@ -254,7 +290,7 @@
                     }
                     setTimeout(() => removeObstacle(), 150);
                 } 
-                else if (!currentObstacle.checked && currentObstacle.x < -300) {
+                else if (!currentObstacle.checked && currentObstacle.x < -oRect.width) {
                     currentObstacle.checked = true;
                     if (currentObstacle.isCorrect) takeDamage();
                     else score += 10;
@@ -265,11 +301,11 @@
             // 4. 處理愛心道具
             for (let i = activeHearts.length - 1; i >= 0; i--) {
                 let h = activeHearts[i];
-                h.x -= speed;
+                h.x -= move;
                 h.el.style.left = h.x + 'px';
                 const hRect = h.el.getBoundingClientRect();
                 
-                const isHitHeart = !(dRect.right - 20 < hRect.left || dRect.left + 20 > hRect.right || dRect.bottom - 20 < hRect.top || dRect.top + 20 > hRect.bottom);
+                const isHitHeart = !(dRect.right - 3 * u < hRect.left || dRect.left + 3 * u > hRect.right || dRect.bottom - 3 * u < hRect.top || dRect.top + 3 * u > hRect.bottom);
 
                 if (!h.checked && isHitHeart) {
                     h.checked = true;
@@ -294,7 +330,7 @@
         function removeObstacle() {
             if (currentObstacle) currentObstacle.el.remove();
             currentObstacle = null;
-            if (hearts > 0) setTimeout(spawnObstacle, 500 + Math.random() * 600);
+            if (hearts > 0) spawnTimer = setTimeout(spawnObstacle, (500 + Math.random() * 600) / pace);
         }
 
         function takeDamage() {
@@ -323,8 +359,8 @@
         }
 
         function checkLevelUp() {
-            if (score > 150 && level === 1) { level = 2; speed = 12; updateTheme(); }
-            if (score > 350 && level === 2) { level = 3; speed = 16; updateTheme(); }
+            if (score > 150 && level === 1) { level = 2; updateTheme(); }
+            if (score > 350 && level === 2) { level = 3; updateTheme(); }
         }
 
         function updateTheme() {
@@ -351,10 +387,14 @@
         function gameOver() {
             isPlaying = false;
             updateUI(); // 確保顯示 0 顆愛心
-            setTimeout(() => {
-                alert(`Game Over! 🦖\n你的最終分數：${score}`);
-                switchMode('edit');
-            }, 500);
+            stopGame();
+            setTimeout(() => LabMemory.endScreen({
+                title: 'Game Over! 🦖',
+                score: score,
+                spaceKeyGame: true,
+                onAgain: () => switchMode('game'),
+                onEdit: () => switchMode('edit')
+            }), 500);
         }
 
         function handleJump() {
