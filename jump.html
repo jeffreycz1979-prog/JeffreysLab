@@ -85,9 +85,9 @@
             <textarea id="word-input" class="flex-1 p-3 border-2 border-slate-200 rounded-xl font-mono text-base bg-slate-50 focus:outline-none focus:border-blue-400 transition" placeholder="banana,香蕉,banan&#10;apple,蘋果,aple"></textarea>
             <label class="flex items-center gap-2 font-bold">速度
                 <select id="dino-speed" class="flex-1 p-2 border-2 border-slate-200 rounded-xl text-base bg-white">
-                    <option value="0.7">慢 Slow</option>
-                    <option value="1" selected>中 Normal</option>
-                    <option value="1.3">快 Fast</option>
+                    <option value="slow">慢 Slow</option>
+                    <option value="normal" selected>中 Normal</option>
+                    <option value="fast">快 Fast</option>
                 </select>
             </label>
             <button onclick="saveAndStart()" class="bg-blue-600 text-white py-4 rounded-xl font-black text-xl hover:bg-blue-700 shadow-lg active:scale-95 transition">儲存並開始</button>
@@ -125,12 +125,18 @@
         let score = 0, hearts = 3, level = 1;
         let isPlaying = false;
         let gameLoop = null;
-        let pace = 1;          // 老師選的速度：慢 0.7、中 1、快 1.3
+        // 想調速度改這裡：pace 是快慢倍數，read 是字塊進場後先停幾毫秒讓學生看字
+        const SPEEDS = {
+            slow:   { pace: 0.6, read: 2000 },
+            normal: { pace: 0.8, read: 1200 },
+            fast:   { pace: 1.1, read: 400 }
+        };
+        let pace = 0.8, readTime = 1200;
         let lastTime = 0;      // 上一格的時間，用來算實際經過多久
         let spawnTimer = null, heartTimer = null;
 
         // 以下數字的單位是 u（見 CSS 的 --u），速度以 60Hz 的一格為準
-        const LEVEL_SPEED = [0, 1.4, 1.85, 2.45];
+        const LEVEL_SPEED = [0, 1.4, 1.65, 1.95];
         const unit = () => Math.min(window.innerHeight * 0.01, window.innerWidth * 0.0055);
         
         // 物理與位置狀態
@@ -173,7 +179,7 @@
 
         function startGame() {
             isPlaying = true; score = 0; hearts = 3; level = 1;
-            pace = parseFloat(document.getElementById('dino-speed').value) || 1;
+            ({ pace, read: readTime } = SPEEDS[document.getElementById('dino-speed').value] || SPEEDS.normal);
             lastTime = 0;
             clearTimeout(spawnTimer); clearTimeout(heartTimer);
             dino.x = 12; dino.y = 0; dino.vy = 0;
@@ -208,7 +214,7 @@
             document.getElementById('game-area').appendChild(el);
             fitText(el);
 
-            currentObstacle = { el, x: startX, isCorrect, targetObj: target, checked: false };
+            currentObstacle = { el, x: startX, wait: readTime, isCorrect, targetObj: target, checked: false };
             speak(target.w);
 
             // 優化1：25% 機率生成愛心補給，稍微延後生成錯開重疊
@@ -246,7 +252,8 @@
         function frame(now) {
             if (!isPlaying) return;
             // 照實際經過的時間移動，60Hz、144Hz 螢幕速度才會一樣（上限避免切換視窗後暴衝）
-            const step = lastTime ? Math.min((now - lastTime) / (1000 / 60), 3) * pace : 0;
+            const elapsed = lastTime ? Math.min(now - lastTime, 50) : 0;
+            const step = elapsed / (1000 / 60) * pace;
             lastTime = now;
             const u = unit();
             const move = LEVEL_SPEED[level] * u * step;
@@ -268,7 +275,10 @@
 
             // 3. 處理字塊
             if (currentObstacle) {
-                currentObstacle.x -= move;
+                // 字塊整個進到畫面後先停住，看清楚了再衝過來
+                const stopX = containerW - currentObstacle.el.offsetWidth - 2 * u;
+                if (currentObstacle.wait > 0 && currentObstacle.x <= stopX) currentObstacle.wait -= elapsed;
+                else currentObstacle.x -= move;
                 currentObstacle.el.style.left = currentObstacle.x + 'px';
                 const oRect = currentObstacle.el.getBoundingClientRect();
 
