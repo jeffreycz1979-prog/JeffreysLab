@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeffrey's Lab｜教學工具總覽</title>
+<meta name="description" content="28 個英語教學工具：課堂互動、練單字、小遊戲、出題列印。">
+<meta name="theme-color" content="#1B2340">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' aria-hidden='true' width='64' height='64' viewBox='0 0 64 64' fill='none'><rect x='2' y='8' width='60' height='54' rx='15' fill='%23D69A00'/><rect x='2' y='2' width='60' height='54' rx='15' fill='%23FFC93C'/><path d='M18 43V17L27 29.500' stroke='%231B2340' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/><path d='M27 29.500L36 42L49 14' stroke='%232459C9' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="apple-touch-icon" href="icons/newcore-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --sky:#E6F1FF; --ink:#1B2340; --blue:#2459C9; --blue-deep:#173F94; --yellow:#FFC93C; --yellow-edge:#D69A00; --coral:#FF9A85; --mint:#8FE0AE; --pale:#A9C8FF; --soft:#CFE0FF; --grey:#59627A;
+    --head:'Huninn',sans-serif; --head-w:400; }
+  html.en { --head:'Quicksand','Huninn',sans-serif; --head-w:700; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--sky); color:var(--ink); font-family:'Noto Sans TC',sans-serif; font-size:17px; line-height:1.65; }
+  h1,h2,h3,p,ul,ol { margin:0; }
+  h1,h2,h3 { font-family:var(--head); font-weight:var(--head-w); line-height:1.3; }
+  h2 { font-size:clamp(32px,4vw,44px); }
+  a { color:inherit; } button { font-family:inherit; cursor:pointer; border:0; }
+  a:focus-visible, button:focus-visible { outline:3px solid #6F9BFF; outline-offset:3px; }
+  .wrap { max-width:1160px; margin:0 auto; padding:0 24px; }
+  /* 表頭 */
+  .top { background:var(--ink); color:#fff; }
+  .top .wrap { display:flex; flex-wrap:wrap; align-items:center; gap:4px 24px; padding-top:12px; padding-bottom:12px; }
+  .logo { display:flex; align-items:center; gap:12px; min-height:48px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:25px; text-decoration:none; }
+  .links { margin-left:auto; display:flex; flex-wrap:wrap; align-items:center; gap:6px 20px; }
+  .links a { display:flex; align-items:center; min-height:44px; text-decoration:none; }
+  .links a:hover { text-decoration:underline; text-underline-offset:5px; }
+  .links .enter { padding:0 18px; border-radius:12px; background:#fff; color:var(--ink); font-weight:500; }
+  .lang { display:flex; padding:3px; border-radius:12px; background:#34406B; }
+  .lang button { min-width:44px; height:40px; border-radius:9px; background:transparent; color:#fff; font-size:16px; font-weight:500; }
+  .lang button.active { background:#fff; color:var(--ink); }
+  /* 共用 */
+  .hero { display:flex; flex-wrap:wrap; gap:44px 56px; align-items:center; padding-top:64px; }
+  .hero > .say { flex:1 1 400px; min-width:0; } .hero > .play { flex:1 1 480px; min-width:0; }
+  .lead { font-size:19px; margin:20px 0 32px; max-width:24em; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:56px; padding:0 30px; border-radius:16px; font-weight:700; font-size:18px; text-decoration:none; }
+  .btn.main { background:var(--yellow); box-shadow:0 6px 0 var(--yellow-edge); } .btn.main:active { transform:translateY(4px); box-shadow:0 2px 0 var(--yellow-edge); }
+  .btn.dark { background:var(--ink); color:#fff; } .btn.white { background:#fff; }
+  .play { background:var(--blue); color:#fff; border-radius:28px; padding:32px; }
+  .play h2 { font-size:24px; }
+  section { margin-top:104px; }
+  footer { margin-top:48px; padding-bottom:40px; font-size:15px; }
+  footer .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 32px; }
+  footer nav { display:flex; flex-wrap:wrap; gap:0 22px; } footer nav a { display:flex; align-items:center; min-height:44px; }
+  @media (max-width:760px) { .links { order:2; width:100%; } .lang { margin-left:auto; } section { margin-top:80px; } .hero { padding-top:44px; } }
+  @media (max-width:420px) { .play { padding:24px 20px; } }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  /* 工具頁 */
+  h1 { font-size:clamp(46px,6vw,76px); line-height:1.15; } html.en h1 { font-size:clamp(34px,3.6vw,46px); }
+  .ghead { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+  .ghead button { min-height:44px; padding:0 16px; border-radius:12px; background:var(--blue-deep); color:#fff; font-size:16px; }
+  .slot { min-height:86px; padding:16px; border-radius:18px; background:var(--blue-deep); margin-bottom:20px; } .slot, .pool { display:flex; flex-wrap:wrap; gap:10px 8px; align-items:flex-start; } .pool { min-height:54px; }
+  .w { min-height:48px; padding:0 14px; border-radius:12px; background:#fff; box-shadow:0 4px 0 #B9C9E8; color:var(--ink); font:700 22px/1 'Quicksand',sans-serif; } .slot .w { background:var(--yellow); box-shadow:0 4px 0 var(--yellow-edge); }
+  .gap { flex:1 1 56px; height:50px; border:2px dashed #7FA0E6; border-radius:12px; } .verdict { font-family:var(--head); font-weight:var(--head-w); font-size:22px; line-height:48px; }
+  .how { margin:8px 0 28px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:20px; } .grid.two { grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); margin-top:20px; }
+  .card { border-radius:28px; padding:26px 16px 14px 24px; min-width:0; } .card h3 { font-size:28px; } .alt { font-size:15px; margin-bottom:12px; }
+  .tool { display:flex; flex-wrap:wrap; align-items:center; gap:0 4px; border-top:2px solid rgba(27,35,64,.16); }
+  .tool a { flex:1 1 0; min-width:0; min-height:48px; padding:7px 0; display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; text-decoration:none; font-weight:500; line-height:1.35; } .tool a:hover span:first-child { text-decoration:underline; text-underline-offset:4px; }
+  .tag { font-size:13px; line-height:20px; padding:0 7px; border:1.5px solid currentColor; border-radius:7px; white-space:nowrap; }
+  .q { flex:none; width:44px; height:44px; padding:0; background:transparent; color:var(--ink); display:flex; align-items:center; justify-content:center; } .q i { width:26px; height:26px; border:2px solid var(--ink); border-radius:50%; font:700 16px/22px 'Quicksand',sans-serif; text-align:center; } .q[aria-expanded=true] i { background:var(--ink); color:#fff; }
+  .tool p { flex:0 0 100%; padding:0 8px 14px 0; font-size:15px; line-height:1.6; }
+  /* 授權驗證 */
+  #authGate { position:fixed; inset:0; z-index:9999; background:var(--ink); display:flex; align-items:center; justify-content:center; padding:24px; } #authGate.hidden { display:none; }
+  .gate-box { background:#fff; border-radius:28px; padding:40px 32px; max-width:480px; width:100%; text-align:center; } .gate-logo { display:flex; align-items:center; justify-content:center; gap:12px; font:700 28px/1.2 'Quicksand',sans-serif; } .gate-sub { color:var(--grey); margin:8px 0 24px; }
+  .gate-spinner { width:40px; height:40px; margin:16px auto; border:4px solid var(--soft); border-top-color:var(--blue); border-radius:50%; animation:spin .8s linear infinite; } @keyframes spin { to { transform:rotate(360deg); } }
+  .gate-msg { margin-bottom:20px; } .gate-msg.error { color:#B3261E; font-weight:500; } .gate-msg.success { font-weight:500; }
+  .gate-btn { display:inline-flex; align-items:center; min-height:48px; padding:0 22px; margin:5px; border-radius:14px; font-weight:700; text-decoration:none; background:var(--soft); } .gate-btn-primary { background:var(--yellow); }
+  .gate-name-badge { display:inline-block; background:var(--soft); padding:4px 18px; border-radius:12px; font-weight:500; } .gate-expiry { font-size:15px; color:var(--grey); margin-top:10px; } .gate-help { margin-top:16px; font-size:15px; color:var(--grey); }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:9998; width:min(340px,calc(100% - 32px)); background:var(--ink); color:#fff; padding:14px 20px; border-radius:14px; font-size:15px; text-align:center; }
+</style>
+</head>
+<body>
+<div id="authGate">
+  <div class="gate-box">
+    <div class="gate-logo"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 64 64" fill="none"><rect x="2" y="8" width="60" height="54" rx="15" fill="#D69A00"/><rect x="2" y="2" width="60" height="54" rx="15" fill="#FFC93C"/><path d="M18 43V17L27 29.500" stroke="#1B2340" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 29.500L36 42L49 14" stroke="#2459C9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>Jeffrey's Lab</div>
+    <div class="gate-sub" data-zh="教學工具 · 授權驗證" data-en="Teaching tools · License check">教學工具 · 授權驗證</div>
+    <div class="gate-spinner" id="gateSpinner"></div>
+    <div class="gate-msg" id="gateMsg"><span data-zh="驗證授權中，請稍候…" data-en="Checking your license…">驗證授權中，請稍候…</span></div>
+    <div id="gateActions"></div>
+    <div class="gate-expiry" id="gateExpiry"></div>
+  </div>
+</div>
+
+<header class="top"><div class="wrap">
+  <a href="#top" class="logo"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 64 64" fill="none"><rect x="2" y="8" width="60" height="54" rx="15" fill="#D69A00"/><rect x="2" y="2" width="60" height="54" rx="15" fill="#FFC93C"/><path d="M18 43V17L27 29.500" stroke="#1B2340" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 29.500L36 42L49 14" stroke="#2459C9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>Jeffrey's Lab</a>
+  <nav class="links"><a data-page href="index.html" data-zh="回官網" data-en="Home">回官網</a></nav>
+  <div class="lang"><button type="button" class="active" id="btnZH" aria-label="中文" onclick="setLang('zh')">中</button><button type="button" id="btnEN" aria-label="English" onclick="setLang('en')">EN</button></div>
+</div></header>
+
+<main class="wrap" id="top">
+  <div class="hero">
+    <div class="say">
+      <h1><span data-zh="讓每堂課" data-en="Make every lesson">讓每堂課</span><br><span data-zh="都變得不一樣" data-en="unforgettable">都變得不一樣</span></h1>
+      <p class="lead" data-zh="點名、暖身、練單字到出考卷，打開瀏覽器就能用。" data-en="From roll call and warm-ups to vocabulary and tests, right in your browser.">點名、暖身、練單字到出考卷，打開瀏覽器就能用。</p>
+      <a class="btn main" href="#tools" data-zh="挑一個工具" data-en="Pick a tool">挑一個工具</a>
+    </div>
+    <div class="play">
+      <div class="ghead"><h2 data-zh="把句子排對" data-en="Fix the sentence">把句子排對</h2><button type="button" id="gReset" data-zh="重來" data-en="Reset">重來</button></div>
+      <div class="slot" id="gSlot"></div>
+      <div class="pool" id="gPool" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <section id="tools">
+    <h2 data-zh="這堂課想做什麼？" data-en="What’s the plan today?">這堂課想做什麼？</h2>
+    <p class="how" data-zh="點名稱直接開啟，點「?」看說明。" data-en="Tap a name to open it. Tap “?” to see what it does.">點名稱直接開啟，點「?」看說明。</p>
+    <div class="grid">
+      <div class="card" style="background:#FFC93C">
+        <h3 data-zh="帶動課堂" data-en="Classroom">帶動課堂</h3>
+        <p class="alt" data-zh="Classroom" data-en="帶動課堂">Classroom</p>
+        <div class="tool">
+          <a href="tool_package.html" target="_blank" rel="noopener"><span data-zh="獎勵樂透大富翁" data-en="Reward Lottery">獎勵樂透大富翁</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-lottery" aria-label="獎勵樂透大富翁的說明" data-zh-label="獎勵樂透大富翁的說明" data-en-label="About Reward Lottery"><i>?</i></button>
+          <p id="d-lottery" hidden data-zh="擲骰子或隨機選格抽獎勵，可以加分、扣分，也有神秘獎勵。" data-en="Roll the dice for bonus points, deductions or a mystery reward.">擲骰子或隨機選格抽獎勵，可以加分、扣分，也有神秘獎勵。</p>
+        </div>
+        <div class="tool">
+          <a href="tool_package.html" target="_blank" rel="noopener"><span data-zh="分數紀錄器" data-en="Score Tracker">分數紀錄器</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-score" aria-label="分數紀錄器的說明" data-zh-label="分數紀錄器的說明" data-en-label="About Score Tracker"><i>?</i></button>
+          <p id="d-score" hidden data-zh="個人或分組計分，點學生名字就能加減分，排行榜即時更新。" data-en="Tap a name to add or take away points. The leaderboard updates live.">個人或分組計分，點學生名字就能加減分，排行榜即時更新。</p>
+        </div>
+        <div class="tool">
+          <a href="timer.html" target="_blank" rel="noopener"><span data-zh="多組計時器" data-en="Multi-Group Timer">多組計時器</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-timer" aria-label="多組計時器的說明" data-zh-label="多組計時器的說明" data-en-label="About Multi-Group Timer"><i>?</i></button>
+          <p id="d-timer" hidden data-zh="倒數和正數都有，最多十組同時計時，可以全螢幕投影。" data-en="Count down or up, with up to ten groups at once. Works full screen.">倒數和正數都有，最多十組同時計時，可以全螢幕投影。</p>
+        </div>
+        <div class="tool">
+          <a href="bouncy_classroom.html" target="_blank" rel="noopener"><span data-zh="課室安靜挑戰" data-en="Quiet Challenge">課室安靜挑戰</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-quiet" aria-label="課室安靜挑戰的說明" data-zh-label="課室安靜挑戰的說明" data-en-label="About Quiet Challenge"><i>?</i></button>
+          <p id="d-quiet" hidden data-zh="麥克風偵測音量，越吵球越多，填滿畫面就失敗。" data-en="The louder the class, the more balls appear. Fill the screen and you lose.">麥克風偵測音量，越吵球越多，填滿畫面就失敗。</p>
+        </div>
+        <div class="tool">
+          <a href="random_picker.html" target="_blank" rel="noopener"><span data-zh="隨機點名工具" data-en="Random Picker">隨機點名工具</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-picker" aria-label="隨機點名工具的說明" data-zh-label="隨機點名工具的說明" data-en-label="About Random Picker"><i>?</i></button>
+          <p id="d-picker" hidden data-zh="轉盤或數字滾動，可以設定不重複抽，名單會自動記住。" data-en="Spin a wheel or roll numbers, without repeats. Your list is remembered.">轉盤或數字滾動，可以設定不重複抽，名單會自動記住。</p>
+        </div>
+      </div>
+      <div class="card" style="background:#FF9A85">
+        <h3 data-zh="練單字" data-en="Vocabulary">練單字</h3>
+        <p class="alt" data-zh="Vocabulary" data-en="練單字">Vocabulary</p>
+        <div class="tool">
+          <a href="flashcard_match.html" target="_blank" rel="noopener"><span data-zh="閃示卡＋配對" data-en="Flashcards">閃示卡＋配對</span><span class="tag" data-zh="AI" data-en="AI">AI</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-flash" aria-label="閃示卡＋配對的說明" data-zh-label="閃示卡＋配對的說明" data-en-label="About Flashcards"><i>?</i></button>
+          <p id="d-flash" hidden data-zh="AI 幫單字配圖，點卡片聽發音，也能玩翻牌配對。" data-en="AI draws a picture for each word. Tap to hear it, or play memory match.">AI 幫單字配圖，點卡片聽發音，也能玩翻牌配對。</p>
+        </div>
+        <div class="tool">
+          <a href="tool_package.html" target="_blank" rel="noopener"><span data-zh="重組單字" data-en="Word Unscramble">重組單字</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-word" aria-label="重組單字的說明" data-zh-label="重組單字的說明" data-en-label="About Word Unscramble"><i>?</i></button>
+          <p id="d-word" hidden data-zh="打亂字母讓學生重組，答對馬上有回饋。" data-en="Put scrambled letters back in order, with instant feedback.">打亂字母讓學生重組，答對馬上有回饋。</p>
+        </div>
+        <div class="tool">
+          <a href="tool_package.html" target="_blank" rel="noopener"><span data-zh="重組句子" data-en="Sentence Unscramble">重組句子</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-sent" aria-label="重組句子的說明" data-zh-label="重組句子的說明" data-en-label="About Sentence Unscramble"><i>?</i></button>
+          <p id="d-sent" hidden data-zh="把句子打散成字卡，排回正確的語序。" data-en="Put word cards back in the right order.">把句子打散成字卡，排回正確的語序。</p>
+        </div>
+        <div class="tool">
+          <a href="word-defense.html" target="_blank" rel="noopener"><span data-zh="單字防禦戰 Classic" data-en="Word Defense Classic">單字防禦戰 Classic</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-d1" aria-label="單字防禦戰 Classic的說明" data-zh-label="單字防禦戰 Classic的說明" data-en-label="About Word Defense Classic"><i>?</i></button>
+          <p id="d-d1" hidden data-zh="限時選出正確拼法，擊退敵人。" data-en="Pick the right spelling in time to beat the enemy.">限時選出正確拼法，擊退敵人。</p>
+        </div>
+        <div class="tool">
+          <a href="word-defense2.html" target="_blank" rel="noopener"><span data-zh="單字防禦戰 Stack" data-en="Word Defense Stack">單字防禦戰 Stack</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-d2" aria-label="單字防禦戰 Stack的說明" data-zh-label="單字防禦戰 Stack的說明" data-en-label="About Word Defense Stack"><i>?</i></button>
+          <p id="d-d2" hidden data-zh="看中文提示，打字拼出英文，可以設定 30、60 或 120 秒。" data-en="See the Chinese, type the English. Set 30, 60 or 120 seconds.">看中文提示，打字拼出英文，可以設定 30、60 或 120 秒。</p>
+        </div>
+        <div class="tool">
+          <a href="word-defense3.html" target="_blank" rel="noopener"><span data-zh="單字防禦戰 Rhythm" data-en="Word Defense Rhythm">單字防禦戰 Rhythm</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-d3" aria-label="單字防禦戰 Rhythm的說明" data-zh-label="單字防禦戰 Rhythm的說明" data-en-label="About Word Defense Rhythm"><i>?</i></button>
+          <p id="d-d3" hidden data-zh="字母從畫面落下，跟著節奏點出單字。" data-en="Letters fall. Tap the right ones in rhythm to spell the word.">字母從畫面落下，跟著節奏點出單字。</p>
+        </div>
+      </div>
+      <div class="card" style="background:#8FE0AE">
+        <h3 data-zh="玩遊戲" data-en="Mini-games">玩遊戲</h3>
+        <p class="alt" data-zh="Mini-games" data-en="玩遊戲">Mini-games</p>
+        <div class="tool">
+          <a href="spaceshuttle.html" target="_blank" rel="noopener"><span data-zh="SpaceShuttle" data-en="SpaceShuttle">SpaceShuttle</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-shuttle" aria-label="SpaceShuttle的說明" data-zh-label="SpaceShuttle的說明" data-en-label="About SpaceShuttle"><i>?</i></button>
+          <p id="d-shuttle" hidden data-zh="開太空梭收集正確答案，閃開障礙，適合暖身。" data-en="Fly the shuttle, collect right answers and dodge obstacles.">開太空梭收集正確答案，閃開障礙，適合暖身。</p>
+        </div>
+        <div class="tool">
+          <a href="jump.html" target="_blank" rel="noopener"><span data-zh="Dino Dash" data-en="Dino Dash">Dino Dash</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-dino" aria-label="Dino Dash的說明" data-zh-label="Dino Dash的說明" data-en-label="About Dino Dash"><i>?</i></button>
+          <p id="d-dino" hidden data-zh="單字彈出時選對中文意思，恐龍才跳得過去。" data-en="Choose the right meaning to make the dino jump.">單字彈出時選對中文意思，恐龍才跳得過去。</p>
+        </div>
+        <div class="tool">
+          <a href="dragonslayer.html" target="_blank" rel="noopener"><span data-zh="文法鬥士" data-en="Grammar Fighter">文法鬥士</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-dragon" aria-label="文法鬥士的說明" data-zh-label="文法鬥士的說明" data-en-label="About Grammar Fighter"><i>?</i></button>
+          <p id="d-dragon" hidden data-zh="答對文法題，對惡龍施放魔法，答錯會被反擊。" data-en="Answer grammar questions to cast spells at the dragon.">答對文法題，對惡龍施放魔法，答錯會被反擊。</p>
+        </div>
+        <div class="tool">
+          <a href="bounceball.html" target="_blank" rel="noopener"><span data-zh="單字捕手" data-en="Word Catcher">單字捕手</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-catch" aria-label="單字捕手的說明" data-zh-label="單字捕手的說明" data-en-label="About Word Catcher"><i>?</i></button>
+          <p id="d-catch" hidden data-zh="單字從天而降，用彈板接住正確答案。" data-en="Words fall from above. Catch the right one with your paddle.">單字從天而降，用彈板接住正確答案。</p>
+        </div>
+        <div class="tool">
+          <a href="spaceshooter.html" target="_blank" rel="noopener"><span data-zh="太空射手" data-en="Space Shooter">太空射手</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-shoot" aria-label="太空射手的說明" data-zh-label="太空射手的說明" data-en-label="About Space Shooter"><i>?</i></button>
+          <p id="d-shoot" hidden data-zh="擊落帶有正確答案的敵人，關卡越來越難。" data-en="Shoot the alien that carries the right answer.">擊落帶有正確答案的敵人，關卡越來越難。</p>
+        </div>
+        <div class="tool">
+          <a href="hangman2.html" target="_blank" rel="noopener"><span data-zh="解碼拼字" data-en="Cyber-Bomb Decoder">解碼拼字</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-bomb" aria-label="解碼拼字的說明" data-zh-label="解碼拼字的說明" data-en-label="About Cyber-Bomb Decoder"><i>?</i></button>
+          <p id="d-bomb" hidden data-zh="看中文提示猜字母，猜錯太多次炸彈會爆炸。" data-en="Guess the letters. Too many mistakes and the bomb goes off.">看中文提示猜字母，猜錯太多次炸彈會爆炸。</p>
+        </div>
+        <div class="tool">
+          <a href="melting_iceberg.html" target="_blank" rel="noopener"><span data-zh="拯救北極熊" data-en="Save the Polar Bear">拯救北極熊</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-bear" aria-label="拯救北極熊的說明" data-zh-label="拯救北極熊的說明" data-en-label="About Save the Polar Bear"><i>?</i></button>
+          <p id="d-bear" hidden data-zh="限時打出正確單字，答錯一題，冰山就融化一點。" data-en="Type the right word before the iceberg melts.">限時打出正確單字，答錯一題，冰山就融化一點。</p>
+        </div>
+      </div>
+      <div class="card" style="background:#A9C8FF">
+        <h3 data-zh="出題列印" data-en="Worksheets">出題列印</h3>
+        <p class="alt" data-zh="Worksheets" data-en="出題列印">Worksheets</p>
+        <div class="tool">
+          <a href="quiz.html" target="_blank" rel="noopener"><span data-zh="智慧出題系統" data-en="Smart Quiz">智慧出題系統</span><span class="tag" data-zh="AI" data-en="AI">AI</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-quiz" aria-label="智慧出題系統的說明" data-zh-label="智慧出題系統的說明" data-en-label="About Smart Quiz"><i>?</i></button>
+          <p id="d-quiz" hidden data-zh="拍課本或輸入指令，自動出選擇、書寫和配合題，可以列印。" data-en="Photograph a textbook page or type a prompt to get a printable quiz.">拍課本或輸入指令，自動出選擇、書寫和配合題，可以列印。</p>
+        </div>
+        <div class="tool">
+          <a href="connect.html" target="_blank" rel="noopener"><span data-zh="定義配對挑戰" data-en="Definition Match">定義配對挑戰</span><span class="tag" data-zh="AI" data-en="AI">AI</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-def" aria-label="定義配對挑戰的說明" data-zh-label="定義配對挑戰的說明" data-en-label="About Definition Match"><i>?</i></button>
+          <p id="d-def" hidden data-zh="輸入單字，依難度寫出英文定義，可以列印。" data-en="Turn your word list into definitions at the level you choose.">輸入單字，依難度寫出英文定義，可以列印。</p>
+        </div>
+        <div class="tool">
+          <a href="connect.html" target="_blank" rel="noopener"><span data-zh="克漏字挑戰" data-en="Cloze Test">克漏字挑戰</span><span class="tag" data-zh="AI" data-en="AI">AI</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-cloze" aria-label="克漏字挑戰的說明" data-zh-label="克漏字挑戰的說明" data-en-label="About Cloze Test"><i>?</i></button>
+          <p id="d-cloze" hidden data-zh="用單字造出情境例句，學生填空。開啟後切換到克漏字模式。" data-en="Get sentences with blanks to fill. Switch to cloze mode once it opens.">用單字造出情境例句，學生填空。開啟後切換到克漏字模式。</p>
+        </div>
+        <div class="tool">
+          <a href="grammar.html" target="_blank" rel="noopener"><span data-zh="文法改錯訓練" data-en="Error Correction">文法改錯訓練</span><span class="tag" data-zh="AI" data-en="AI">AI</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-gram" aria-label="文法改錯訓練的說明" data-zh-label="文法改錯訓練的說明" data-en-label="About Error Correction"><i>?</i></button>
+          <p id="d-gram" hidden data-zh="自動出有錯誤的句子，學生找出來改正。" data-en="Students find and fix the mistakes in each sentence.">自動出有錯誤的句子，學生找出來改正。</p>
+        </div>
+        <div class="tool">
+          <a href="wordsearch.html" target="_blank" rel="noopener"><span data-zh="找字遊戲" data-en="Word Search">找字遊戲</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-search" aria-label="找字遊戲的說明" data-zh-label="找字遊戲的說明" data-en-label="About Word Search"><i>?</i></button>
+          <p id="d-search" hidden data-zh="輸入單字，自動排成找字方格考卷。" data-en="Turn your word list into a printable word search.">輸入單字，自動排成找字方格考卷。</p>
+        </div>
+        <div class="tool">
+          <a href="crossword.html" target="_blank" rel="noopener"><span data-zh="填字遊戲" data-en="Crossword">填字遊戲</span><span class="tag" data-zh="AI" data-en="AI">AI</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-cross" aria-label="填字遊戲的說明" data-zh-label="填字遊戲的說明" data-en-label="About Crossword"><i>?</i></button>
+          <p id="d-cross" hidden data-zh="單字自動交叉排版，提示語可以自己寫或交給 AI。" data-en="Build a crossword. Write the clues yourself or let AI do it.">單字自動交叉排版，提示語可以自己寫或交給 AI。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid two">
+      <div class="card" style="background:#FFFFFF">
+        <h3 data-zh="看圖搶答" data-en="Picture games">看圖搶答</h3>
+        <p class="alt" data-zh="Picture games" data-en="看圖搶答">Picture games</p>
+        <div class="tool">
+          <a href="vision-detective.html" target="_blank" rel="noopener"><span data-zh="圖卡偵探：拼圖" data-en="Visual Detective: Jigsaw">圖卡偵探：拼圖</span><span class="tag" data-zh="AI" data-en="AI">AI</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-jig" aria-label="圖卡偵探：拼圖的說明" data-zh-label="圖卡偵探：拼圖的說明" data-en-label="About Visual Detective: Jigsaw"><i>?</i></button>
+          <p id="d-jig" hidden data-zh="圖片切成小塊，逐塊揭開讓學生搶答。" data-en="A picture is revealed piece by piece. First to guess wins.">圖片切成小塊，逐塊揭開讓學生搶答。</p>
+        </div>
+        <div class="tool">
+          <a href="vision-detective.html" target="_blank" rel="noopener"><span data-zh="圖卡偵探：馬賽克" data-en="Visual Detective: Mosaic">圖卡偵探：馬賽克</span><span class="tag" data-zh="AI" data-en="AI">AI</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-mos" aria-label="圖卡偵探：馬賽克的說明" data-zh-label="圖卡偵探：馬賽克的說明" data-en-label="About Visual Detective: Mosaic"><i>?</i></button>
+          <p id="d-mos" hidden data-zh="圖片從模糊慢慢變清楚，越早答對分數越高。開啟後切換到馬賽克模式。" data-en="A blurry picture slowly sharpens. Switch to mosaic mode once it opens.">圖片從模糊慢慢變清楚，越早答對分數越高。開啟後切換到馬賽克模式。</p>
+        </div>
+      </div>
+      <div class="card" style="background:#FFFFFF">
+        <h3 data-zh="教務管理" data-en="School admin">教務管理</h3>
+        <p class="alt" data-zh="School admin" data-en="教務管理">School admin</p>
+        <div class="tool">
+          <a href="https://jeffreycz1979-prog.github.io/newcore-attendance/" target="_blank" rel="noopener"><span data-zh="NewCore 教務系統" data-en="NewCore Admin">NewCore 教務系統</span><span class="tag" data-zh="需授權" data-en="License">需授權</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-nc" aria-label="NewCore 教務系統的說明" data-zh-label="NewCore 教務系統的說明" data-en-label="About NewCore Admin"><i>?</i></button>
+          <p id="d-nc" hidden data-zh="語音點名、出缺席總表和成績單，都在同一套系統。" data-en="Voice attendance, attendance records and report cards in one system.">語音點名、出缺席總表和成績單，都在同一套系統。</p>
+        </div>
+        <div class="tool">
+          <a href="https://jeffreycz1979-prog.github.io/newcore-pro/admin.html" target="_blank" rel="noopener"><span data-zh="NewCore 建班系統" data-en="NewCore Class Builder">NewCore 建班系統</span><span class="tag" data-zh="Standard／Pro" data-en="Standard / Pro">Standard／Pro</span></a>
+          <button type="button" class="q" aria-expanded="false" aria-controls="d-ncb" aria-label="NewCore 建班系統的說明" data-zh-label="NewCore 建班系統的說明" data-en-label="About NewCore Class Builder"><i>?</i></button>
+          <p id="d-ncb" hidden data-zh="設定班級、上課日和老師，自動算出完整課程表。" data-en="Set the class, days and teacher to get a full timetable.">設定班級、上課日和老師，自動算出完整課程表。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 NewCore · Jeffrey's Lab</span>
+  <nav><a data-page href="index.html" data-zh="官網首頁" data-en="Home">官網首頁</a><a href="https://jeffreycz1979-prog.github.io/newcore-pro/" target="_blank" rel="noopener" data-zh="教務系統" data-en="School admin">教務系統</a><a href="https://line.me/ti/p/~@593fbons" target="_blank" rel="noopener">LINE @593fbons</a></nav>
+</div></footer>
+
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/JeffreysLab/sw.js');
+
+// ── 中英切換：和其他頁面共用 jlab_lang，切一次全站記住 ──
+function curLang() { return localStorage.getItem('jlab_lang') === 'en' ? 'en' : 'zh'; }
+function setLang(lang) {
+  localStorage.setItem('jlab_lang', lang);
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant-TW';
+  document.documentElement.classList.toggle('en', lang === 'en');
+  document.getElementById('btnZH').classList.toggle('active', lang === 'zh');
+  document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+  document.getElementById('btnZH').setAttribute('aria-pressed', lang === 'zh');
+  document.getElementById('btnEN').setAttribute('aria-pressed', lang === 'en');
+  document.querySelectorAll('[data-zh]').forEach(el => { el.innerHTML = el.dataset[lang]; });
+  document.querySelectorAll('[data-zh-label]').forEach(el => { el.setAttribute('aria-label', el.dataset[lang + 'Label']); });
+}
+
+// 測試期間（檔名是 _new）：兩頁互相連到新版。改回正式檔名後這段自動失效，不用刪
+if (location.pathname.endsWith('_new.html')) {
+  document.querySelectorAll('a[data-page]').forEach(a => { a.href = a.getAttribute('href').replace('.html', '_new.html'); });
+}
+
+const L = (zh, en) => curLang() === 'en' ? en : zh;
+
+// ── 授權驗證（邏輯和舊版 tools.html 相同，只改文字和樣式）──
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyF9mEn3_pijcuQaZgGI1gug1Pxrrh3c7WhBHMHLvMdLk00dkpPfKc0bvsLUlDfRhF8/exec';
+const STORAGE_KEY = 'newcore_tools_token';
+const STORAGE_INFO = 'newcore_tools_info';
+
+function showGate(type, msg, extra) {
+  document.getElementById('gateSpinner').style.display = 'none';
+  document.getElementById('gateMsg').className = 'gate-msg ' + (type || '');
+  document.getElementById('gateMsg').textContent = msg;
+  document.getElementById('gateActions').innerHTML = extra || '';
+  document.getElementById('gateExpiry').textContent = '';
+}
+
+function showSuccess(name, plan, expiry) {
+  localStorage.setItem('newcore_tools_plan', plan || 'Free'); // 各工具用這個判斷方案，不要刪
+  document.getElementById('gateSpinner').style.display = 'none';
+  document.getElementById('gateMsg').className = 'gate-msg success';
+  document.getElementById('gateMsg').textContent = L('驗證成功，正在載入工具…', 'You’re in. Loading your tools…');
+  document.getElementById('gateActions').innerHTML = '<div class="gate-name-badge">' + L('歡迎回來，', 'Welcome back, ') + name + '</div>';
+  document.getElementById('gateExpiry').textContent = L('方案：', 'Plan: ') + plan + L(' · 試用到期：', ' · Trial ends: ') + expiry;
+  if (!localStorage.getItem('newcore_bookmark_hint')) {
+    localStorage.setItem('newcore_bookmark_hint', '1');
+    setTimeout(() => {
+      const hint = document.createElement('div');
+      hint.className = 'toast';
+      hint.textContent = L('小提示：把這一頁加入書籤，下次就能直接開啟。', 'Tip: bookmark this page to open it quickly next time.');
+      document.body.appendChild(hint);
+      setTimeout(() => hint.remove(), 6000);
+    }, 1500);
+  }
+  setTimeout(() => { document.getElementById('authGate').classList.add('hidden'); }, 1200);
+}
+
+function checkToken(token, saveToStorage) {
+  fetch(GAS_URL + '?action=checkToolsToken&token=' + encodeURIComponent(token) + '&callback=cb', {
+    redirect: 'follow',
+    mode: 'cors'
+  })
+  .then(function(r){ return r.text(); })
+  .then(function(text){
+    var json = text.trim().replace(/^[^(]+\(/, '').replace(/\)\s*;?\s*$/, '');
+    var data = JSON.parse(json);
+    if (data.valid) {
+      if (saveToStorage) {
+        localStorage.setItem(STORAGE_KEY, token);
+        localStorage.setItem(STORAGE_INFO, JSON.stringify({ name: data.name, plan: data.plan, expiry: data.expiry }));
+      }
+      showSuccess(data.name, data.plan || 'Free', data.expiry);
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_INFO);
+      showGate('error', data.message || L('授權無效', 'This license isn’t valid'), `
+        <a href="index.html#apply" class="gate-btn gate-btn-primary">${L('申請試用', 'Apply for a trial')}</a>
+        <a href="https://line.me/ti/p/~@593fbons" target="_blank" class="gate-btn gate-btn-line">${L('LINE 聯繫', 'Message us on LINE')}</a>
+      `);
+    }
+  })
+  .catch(function(e){
+    console.error('checkToken error:', e);
+    showGate('error', L('連不上網路，請稍後再試', 'Can’t connect. Please try again later'), '');
+  });
+}
+
+(function() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlToken = urlParams.get('token');
+  if (urlToken) {
+    checkToken(urlToken, true);
+    history.replaceState({}, '', window.location.pathname);
+    return;
+  }
+  const savedToken = localStorage.getItem(STORAGE_KEY);
+  const savedInfo = localStorage.getItem(STORAGE_INFO);
+  if (savedToken) {
+    if (savedInfo) {
+      try {
+        const info = JSON.parse(savedInfo);
+        document.getElementById('gateMsg').textContent = L('歡迎回來，' + info.name + '！驗證授權中…', 'Welcome back, ' + info.name + '. Checking your license…');
+      } catch(e) {}
+    }
+    checkToken(savedToken, true);
+    return;
+  }
+  showGate('', L('您尚未取得試用授權，或連結已過期。', 'You don’t have a trial license yet, or your link has expired.'), `
+    <a href="index.html#apply" class="gate-btn gate-btn-primary">${L('申請免費試用', 'Apply for a free trial')}</a>
+    <a href="https://line.me/ti/p/~@593fbons" target="_blank" class="gate-btn gate-btn-line">LINE @593fbons</a>
+    <div class="gate-help">${L('已有帳號？請點 Email 中的連結，或聯繫 Jeffrey 重新寄送。', 'Already registered? Use the link in your email, or ask Jeffrey to send it again.')}</div>
+  `);
+})();
+
+// ── 「?」說明：一次只開一個 ──
+document.querySelectorAll('.q').forEach(btn => btn.addEventListener('click', () => {
+  const open = btn.getAttribute('aria-expanded') !== 'true';
+  document.querySelectorAll('.q').forEach(b => {
+    const on = b === btn && open;
+    b.setAttribute('aria-expanded', on);
+    document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+  });
+}));
+
+// ── 排句子 ──
+const ANSWER = 'We play games in class.';
+const WORDS = ['games', 'We', 'class.', 'play', 'in'];
+let order = [1, 3];
+function drawGame() {
+  const slot = document.getElementById('gSlot'), pool = document.getElementById('gPool');
+  const card = (i, click) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'w'; b.textContent = WORDS[i]; b.onclick = () => { click(); drawGame(); }; return b; };
+  slot.replaceChildren(...order.map(i => card(i, () => { order = order.filter(x => x !== i); })));
+  for (let n = order.length; n < WORDS.length; n++) { const g = document.createElement('span'); g.className = 'gap'; slot.append(g); }
+  pool.replaceChildren(...WORDS.map((w, i) => i).filter(i => !order.includes(i)).map(i => card(i, () => { order.push(i); })));
+  if (order.length === WORDS.length) {
+    const p = document.createElement('p'); p.className = 'verdict';
+    p.textContent = order.map(i => WORDS[i]).join(' ') === ANSWER ? L('答對了！Great job!', 'That’s right! Great job!') : L('差一點，點字卡放回來再試。', 'Almost. Tap a card to put it back.');
+    pool.append(p);
+  }
+}
+document.getElementById('gReset').addEventListener('click', () => { order = []; drawGame(); });
+['btnZH', 'btnEN'].forEach(id => document.getElementById(id).addEventListener('click', drawGame));
+
+setLang(curLang());
+drawGame();
+</script>
+</body>
+</html>
