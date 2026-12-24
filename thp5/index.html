@@ -600,6 +600,7 @@ nav button.on{color:var(--lime);font-weight:700}
 .times button{flex:1;border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:10px;font-weight:700}
 .hintw{font-family:monospace;font-size:20px;letter-spacing:2px;color:var(--muted);margin-top:12px;line-height:1.7}
 .hintw .hw{display:inline-block;white-space:nowrap;margin:0 .55em}   /* 一個字一組，不會從字中間斷行 */
+.slashtip{font-size:14px;color:var(--mint,#4ECDC4);margin-top:8px}
 .spellin{width:100%;margin-top:14px;border:2px solid var(--line);border-radius:14px;padding:13px;font-size:20px;text-align:center;
   background:var(--panel);color:var(--ink);font-family:'Syne',sans-serif;font-weight:700}
 .spellin:focus{outline:none;border-color:var(--lime)}
@@ -1539,7 +1540,7 @@ function spotSpell() {   // 第 2 題：看意思拼字（不顯示英文）
       <div class="spot-kick">🔍 ${L('抽查！', 'Quick check!')}</div>
       <div class="spot-step">2 / 2　${L('拼出這個字', 'Spell the word')}</div>
       <div class="qzh" ${EN() ? 'style="font-size:18px;color:var(--ink)"' : ''}>${esc(meaning(w))}</div>
-      <div class="hintw">${blanks(a)}</div>
+      <div class="hintw">${blanks(a)}</div>${slashTip(w)}
       <input class="spellin" id="spotIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type here">
       <button class="btn wide" style="margin-top:10px" data-act="spotcheck">${L('確認 Check', 'Check')}</button>
       <div id="spotFb"></div></div>`;
@@ -3252,7 +3253,18 @@ const phForms = (a, from = 0) => {   // 每個代稱各自換，組合全部列�
     return r === m[0] ? phForms(b, nx) : [b, ...phForms(b, nx)];
   });
 };
-const spellOk = (w, v) => answersOf(w).flatMap((a) => [a, ...phForms(a)]).some((a) => a === v || looseA(a) === looseA(v) || looseB(a) === looseB(v));
+const spellOne = (w, v) => answersOf(w).flatMap((a) => [a, ...phForms(a)]).some((a) => a === v || looseA(a) === looseA(v) || looseB(a) === looseB(v));
+// 斜線＝兩種說法，打其中一種就對；兩種都打也算對（in style / in fashion、in fashion, in style、照著 a/the 打）——Jeffrey 2026/12/24
+const isSlash = (w) => /\//.test(w.word);
+const spellOk = (w, v) => {
+  if (spellOne(w, v)) return true;
+  if (!isSlash(w)) return false;
+  const flat = (s) => looseA(s.replace(/[()]/g, '').replace(/\//g, ' '));
+  if (flat(v) === flat(w.word)) return true;
+  const parts = v.split(/\s*[\/,、]\s*|\s+or\s+/).filter(Boolean);
+  return parts.length > 1 && parts.every((x) => spellOne(w, x));
+};
+const slashTip = (w) => (isSlash(w) ? `<div class="slashtip">${L('有兩種說法，打其中一種就對', 'Two ways to say it. Type either one.')}</div>` : '');
 function clozeOf(w) {
   if (!w.ex || /[()/]/.test(w.word)) return null;
   const base = w.word.length > 4 && !w.word.includes(' ') ? w.word.replace(/(e|y)$/i, '') : w.word;
@@ -3360,7 +3372,7 @@ function renderQuiz() {
   else if (q.type === 'spell') {
     const a = answersOf(q.w)[0];
     body = `<div class="qzh" ${EN() ? 'style="font-size:18px;color:var(--ink)"' : ''}>${esc(meaning(q.w))}</div><div class="qmid"><span class="pos">${esc(q.w.pos)}</span>${spk(q.w.word)}</div>
-      <div class="hintw">${blanks(a)}</div>
+      <div class="hintw">${blanks(a)}</div>${slashTip(q.w)}
       <input class="spellin" id="spellIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type here">
       <button class="btn wide" style="margin-top:10px" data-act="qspell">${L('確認 Check', 'Check')}</button>`;
   }
