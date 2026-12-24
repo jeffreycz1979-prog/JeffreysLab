@@ -96,6 +96,7 @@
         </div>
     </div>
 
+    <script src="lab-memory.js" data-fields="word-input,difficulty,game-timer"></script>
     <script>
         let score = 0;
         let life = 3;
@@ -106,7 +107,8 @@
         let currentIdx = 0;
         let activeBubbles = [];
         let baseSpeed = 2;
-        let spawnTimer, gameTimer, loopId;
+        let spawnTimer, gameTimer, loopId, nextWordTimer;
+        const recentWords = LabMemory.recent('word-input');
 
         // 語音合成實例
         const synth = window.speechSynthesis;
@@ -138,6 +140,8 @@
             }).filter(obj => obj.eng.length > 0);
 
             if (words.length === 0) { alert("請輸入單字清單！"); return; }
+
+            recentWords.add(input);
 
             baseSpeed = parseFloat(document.getElementById('difficulty').value);
             timeLeft = parseInt(document.getElementById('game-timer').value);
@@ -244,7 +248,7 @@
                 
                 if (currentIdx === currentWordData.eng.length) {
                     score += 50;
-                    setTimeout(nextWord, 300);
+                    nextWordTimer = setTimeout(nextWord, 300);
                 } else {
                     updateSlots();
                 }
@@ -307,10 +311,17 @@
             clearInterval(spawnTimer);
             clearInterval(gameTimer);
             cancelAnimationFrame(loopId);
-            alert(`${msg}\n最終得分: ${score}`);
+            clearTimeout(nextWordTimer);
+            activeBubbles.forEach(b => b.el.remove());
+            activeBubbles = [];
             // 清除可能還在隊列中的語音
             synth.cancel();
-            location.reload();
+            LabMemory.endScreen({
+                title: msg,
+                score: score,
+                onAgain: startGame,
+                onEdit: () => { document.getElementById('setup').style.display = 'flex'; }
+            });
         }
     </script>
 </body>
