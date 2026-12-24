@@ -1,12 +1,13 @@
 // Jeffrey's Lab - Service Worker
 // 更新快取版本號時，舊快取會自動清除
-const CACHE_NAME = 'jeffreyslab-v5';
+const CACHE_NAME = 'jeffreyslab-v6';
 
 // 預先快取的檔案清單（根目錄為 /JeffreysLab/）
 const PRECACHE_URLS = [
   '/JeffreysLab/tools.html',
   '/JeffreysLab/tools_admin.html', 
   '/JeffreysLab/index.html',
+  '/JeffreysLab/lab-memory.js',   // 共用：記住輸入內容、遊戲結束畫面
 
   // 課堂互動
   '/JeffreysLab/tool_package.html',   // 獎勵樂透、分數紀錄器、重組單字、重組句子

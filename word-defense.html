@@ -147,6 +147,7 @@
         <div id="deadline"></div>
     </div>
 
+    <script src="lab-memory.js" data-fields="word-input,difficulty,trap-mode"></script>
     <script>
        // ==========================================
 // NewCore Turbo 遊戲引擎核心
@@ -160,6 +161,8 @@ let gameActive = false;
 let words = [];
 let activeBubbles = [];
 let gameSpeed = 2; // 基礎下墜速度
+let spawnInterval, bonusInterval, bonusEndTimer;
+const recentWords = LabMemory.recent('word-input');
 
 // 1. AI 拼字陷阱演算法：把正確單字變成「看起來很像」的錯誤字
 function generateTrap(word) {
@@ -178,13 +181,17 @@ function startGame() {
     const input = document.getElementById('word-input').value;
     if (!input.trim()) { alert("老師，請先輸入必考單字喔！"); return; }
     
-    words = input.split(',').map(w => w.trim().toUpperCase()).filter(w => w.length > 0);
+    // 也接受「單字:中文」格式，這款只取英文
+    words = input.split(',').map(w => w.split(':')[0].trim().toUpperCase()).filter(w => w.length > 0);
+    if (words.length === 0) { alert("老師，請先輸入必考單字喔！"); return; }
+    recentWords.add(input);
     gameSpeed = parseInt(document.getElementById('difficulty').value);
     
     document.getElementById('setup-screen').style.display = 'none';
     gameActive = true;
     score = 0;
     hp = 3;
+    combo = 0;
     updateHUD();
     
     // 啟動主循環
@@ -277,12 +284,14 @@ function triggerBonusTime() {
     
     // 瘋狂噴發泡泡
     let bonusCount = 0;
-    const interval = setInterval(() => {
+    clearInterval(bonusInterval);
+    clearTimeout(bonusEndTimer);
+    bonusInterval = setInterval(() => {
         createBubble(true);
         bonusCount++;
         if (bonusCount > 15) {
-            clearInterval(interval);
-            setTimeout(() => {
+            clearInterval(bonusInterval);
+            bonusEndTimer = setTimeout(() => {
                 isBonusTime = false;
                 document.body.classList.remove('bonus-active');
             }, 3000);
@@ -340,8 +349,19 @@ function triggerVibration() {
 
 function gameOver() {
     gameActive = false;
-    alert(`Game Over! 您的得分是：${score}\n加油！下次會更棒！`);
-    location.reload(); // 重新開始
+    clearInterval(spawnInterval);
+    clearInterval(bonusInterval);
+    clearTimeout(bonusEndTimer);
+    isBonusTime = false;
+    document.body.classList.remove('bonus-active');
+    activeBubbles.forEach(b => b.element.remove());
+    activeBubbles = [];
+    LabMemory.endScreen({
+        title: '遊戲結束 Game Over',
+        score: score,
+        onAgain: startGame,
+        onEdit: () => { document.getElementById('setup-screen').style.display = 'flex'; }
+    });
 }
     </script>
 </body>
