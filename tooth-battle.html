@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>蛀牙大作戰</title>
+<meta name="claude:search" content="蛀牙大作戰 Tooth Trouble：課堂用的分組計分遊戲，牙齒數就是分數。2 到 4 隊翻格子，牙刷、漱口水、牙籤、牛奶會長牙齒，糖果、可樂、餅乾會掉牙齒，遇到生氣的媽媽或牙醫就掉光光。A classroom team score game where each team is a cartoon child whose teeth are the points.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1B2340;--sky:#E6F1FF;--sea:#A9E5D6;--deep:#17756A;--gold:#FFC93C;--goldE:#D69A00;--hf:Huninn,Quicksand,'Noto Sans TC',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.5 'Noto Sans TC',sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:12px;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #6F9BFF;outline-offset:2px}
+h1,h2,h3{font-family:var(--hf);font-weight:400;margin:0;line-height:1.25}
+.big{background:var(--gold);box-shadow:0 5px 0 var(--goldE);padding:0 24px;min-height:52px;font-weight:700;font-size:18px;border-radius:16px}
+.soft{background:#CFE0FF;padding:0 18px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 20px}
+header h1{font-size:26px;margin-right:auto}
+header h1 small{font:700 15px Quicksand,sans-serif;margin-left:8px}
+header button{background:#34406B;color:#fff;padding:0 16px;font-weight:500}
+header button:disabled{opacity:.45}
+#bEnd{background:var(--gold);color:var(--ink);font-weight:700}
+</style>
+<header>
+  <h1><span data-t="title"></span><small data-t="sub"></small></h1>
+  <button id="bUndo" data-t="undo"></button>
+  <button id="bMap" data-t="newmap"></button>
+  <button id="bSet" data-t="settings"></button>
+  <button id="bSnd"></button>
+  <button id="bLang"></button>
+  <button id="bEnd" data-t="finish"></button>
+</header>
+
+<style>
+/* 整頁就是海面 */
+html{overflow-x:clip}body{min-height:100dvh;background:conic-gradient(from 90deg at 5px 5px,#A9E5D6 25%,#fff 0) 0 0/84px 84px}
+main{--b:min(calc(100dvh - 88px),52vw,860px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,2vw,32px);max-width:1700px;min-height:calc(100dvh - 60px);margin:0 auto;padding:12px 20px;align-items:center}
+.side{display:grid;gap:8px}
+.team{position:relative;text-align:center;transition:transform .3s;transform:scale(.8)}
+.team.on,.team.aim{transform:none}
+.team.on::before{content:"";position:absolute;inset:-14% -8%;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.75}
+.team>*{position:relative}
+.pill{display:inline-block;min-height:38px;padding:3px 18px;border-radius:19px;font:400 clamp(17px,1.7vw,24px)/32px var(--hf);background:var(--c);color:var(--ink);border:3px solid #fff;visibility:hidden}
+.on .pill,.aim .pill{visibility:visible}.aim .pill{background:#fff;border-color:var(--c)}
+.pickme{display:block;width:100%;background:none;padding:0;border-radius:24px}
+.ship{width:min(100%,52dvh,440px);display:block;margin:0 auto;overflow:visible}
+.many .ship{width:min(100%,25dvh)}
+.on .ship{animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-1.5deg)}}
+.under{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:4px}
+.under svg{width:40px;height:40px}
+.bag{display:flex;align-items:center;color:#fff;font:700 20px Quicksand,sans-serif}
+.under button{width:50px;background:var(--deep);color:#fff;font:700 18px Quicksand,sans-serif}
+.pop{position:absolute;left:0;right:0;top:20%;font:700 64px/1 Quicksand,sans-serif;pointer-events:none;animation:pop 1.5s ease-out forwards;text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 6px #fff}
+@keyframes pop{0%{transform:scale(.4);opacity:0}20%{transform:scale(1.2);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#mid{display:flex;align-items:center;gap:10px}
+/* 外框顏色＝現在輪到的隊伍；字級用 cqw 跟著地圖縮放 */
+#sea{position:relative;width:var(--b);aspect-ratio:1;border-radius:calc(var(--b)*.06);background:var(--deep);border:calc(var(--b)*.018) solid var(--who);transition:border-color .3s;container-type:inline-size}
+#grid{display:grid;height:100%;gap:1.6cqw;padding:0 3cqw 3cqw 0}
+.ax{color:#fff;font:700 5cqw/1 Quicksand,sans-serif;display:grid;place-items:center}
+.cell{min-height:0;padding:0;border-radius:2.6cqw;display:grid;place-items:center;overflow:hidden}
+button.cell{background:#D8F7EE;box-shadow:0 1cqw 0 #7CC4B3}
+button.cell:hover{background:#fff}
+.cell svg{width:94%;height:94%}
+.cell.open{background:#fff;border:1.5cqw solid var(--c)}
+.cell.open svg{width:84%;height:84%}
+.cell.flip{animation:flip .55s ease-out}
+@keyframes flip{0%{transform:rotateY(90deg) scale(1.1)}60%{transform:rotateY(-12deg) scale(1.12)}100%{transform:none}}
+#left{display:grid;gap:clamp(4px,1.4dvh,14px);color:#fff;font:700 18px/1 Quicksand,sans-serif}
+#left span{display:grid;justify-items:center;gap:2px}#left svg{width:36px;height:36px}#left .none{opacity:.35}
+#card{position:absolute;inset:3cqw;border-radius:4cqw;background:var(--b2,#fff);display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.5cqw;padding:2cqw;text-align:center;box-shadow:0 0 0 1.4cqw #fff,0 14px 40px #0b1c4a99;z-index:3;overflow:auto}
+#card.show{display:flex;animation:in .3s cubic-bezier(.3,1.6,.6,1)}
+#card.trap{color:#fff}
+@keyframes in{from{transform:scale(.5);opacity:0}}
+#card svg.ic{width:32cqw;flex:none}
+#card h3{font-size:9cqw}
+#card p{margin:0;font-size:max(15px,4cqw);font-weight:500}
+#card .row{display:flex;flex-wrap:wrap;justify-content:center;gap:2cqw}
+#card .row button svg{width:24px;height:24px;vertical-align:-5px;margin-left:4px}
+#card .row button{min-height:44px;padding:0 16px;font-weight:700;font-size:max(16px,4cqw);color:var(--ink);background:var(--c,#fff);border:3px solid #fff}
+.fly{position:fixed;z-index:9;width:84px;height:84px;margin:-42px 0 0 -42px;left:0;top:0;pointer-events:none}
+.fly svg{width:100%;height:100%}
+.guard{position:fixed;z-index:8;pointer-events:none;border-radius:50%;border:8px solid #fff;background:#A9C8FF99}
+@media(max-height:600px){header{padding:4px 20px!important}header h1{font-size:22px!important}main{min-height:calc(100dvh - 52px);--b:min(calc(100dvh - 72px),52vw);padding:8px 20px}
+ .many .pill{position:absolute;left:50%;translate:-50% -17px;top:0;z-index:2;white-space:nowrap}#card:has(.row) svg.ic{width:24cqw}#card:has(.row) p{display:none}.side{gap:16px}.many .team{display:flex;justify-content:center;align-items:center;gap:6px}.many .pickme{width:auto;flex:0 1 32dvh}.many .ship{width:100%}.many .under{flex-direction:column;gap:5px;width:58px;margin:0}.many .under button{min-height:38px}.many .bag{order:-1}.many .under svg{width:30px;height:30px}.many .pill{font-size:16px;line-height:24px;min-height:30px;padding:0 12px;left:36%}}
+@media(max-width:820px){
+ header{padding:8px 12px!important}header h1{font-size:22px;width:100%}header button{padding:0 11px;font-size:15px}
+ main{--b:calc(100vw - 24px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 12px;align-items:start;align-content:start}
+ #mid{grid-column:1/-1;order:3;flex-direction:column}.side{gap:4px}
+ .ship,.many .ship{width:min(100%,130px)}.pill{font-size:16px;padding:0 10px;min-height:32px;line-height:26px}
+ #left{display:flex;gap:18px}#left span{display:flex;align-items:center}.under svg{width:28px}
+}
+</style>
+<main id="main">
+  <div class="side" id="L"></div>
+  <div id="mid">
+    <p id="say" aria-live="polite"></p>
+    <div id="sea"><div id="grid"></div><div id="card" aria-live="polite"></div></div>
+    <div id="left"></div>
+  </div>
+  <div class="side" id="R"></div>
+</main>
+
+<style>
+dialog{border:0;border-radius:28px;padding:24px;width:min(760px,calc(100vw - 24px));max-height:92dvh;color:var(--ink);background:#fff}
+dialog::backdrop{background:#1B2340B0}
+dialog h2{font-size:30px;margin-bottom:12px}dialog h3{font-size:21px;margin:18px 0 8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{background:var(--sky);min-width:64px;padding:0 16px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}
+#names{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+#names input{width:100%;min-height:46px;border:0;border-radius:12px;padding:0 14px;font-weight:700;font-size:17px}
+.st{display:grid;grid-template-columns:36px 1fr 44px 34px 44px;align-items:center;gap:6px;padding:4px 0}
+.st svg{width:34px;height:34px}.st small{display:block;font-size:14px;color:#4d5670;line-height:1.3}
+.st button{background:var(--sky);font:700 22px Quicksand,sans-serif}.st output{text-align:center;font:700 20px Quicksand,sans-serif}
+#sum{font-weight:700;margin:12px 0;padding:10px 14px;border-radius:12px;background:var(--sky)}
+#sum.bad{background:#FFD9D0}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+#dSet{padding-bottom:0}#dSet .foot{position:sticky;bottom:0;background:#fff;padding:12px 0 18px;margin-top:8px}
+#names input::placeholder{color:var(--ink);opacity:.8}
+.rank{display:grid;gap:12px;margin:16px 0 22px}
+.rank div{border-radius:16px;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font:400 26px var(--hf);min-width:190px}
+.rank b{font:700 40px/1 Quicksand,sans-serif}
+#win{font-size:clamp(30px,5vw,46px)}
+</style>
+<style>
+/* 蛀牙版 */
+.kid{width:min(100%,46dvh,350px);display:block;margin:0 auto;overflow:visible}.many .kid{width:min(100%,21dvh)}
+.mouth{transform-origin:120px 144px;transition:transform .3s cubic-bezier(.3,1.6,.6,1)}
+.grin .mouth{transform:scale(.8,.34)}.shut .mouth{transform:scale(.62,.08)}
+.t{transform-box:fill-box;transform-origin:center}.t.off,.dizzy,.dizzyon .eyes{opacity:0}.dizzyon .dizzy{opacity:1}
+.on .kid{animation:bob 1.8s ease-in-out infinite}
+.under b{font:400 clamp(17px,1.7vw,24px)/1.2 var(--hf);overflow-wrap:anywhere;background:#fff;border-radius:12px;padding:6px 12px}
+.pill{border-color:var(--ink)}
+.cell.boss{background:#FFD3CB}
+#left{background:var(--deep);border-radius:18px;padding:10px 8px}#left svg{width:42px;height:42px}
+#card{inset:0;border-radius:calc(var(--b)*.04);box-shadow:none;gap:1cqw;overflow:hidden;background:#fff}
+#card.play{cursor:pointer;justify-content:flex-start}
+#card.good{background:#D9F3FF}#card.bad{background:#FFE3EC}#card.danger{background:#FFB9A8}
+#card h3{font-size:8cqw}#card.play p{font:400 6.5cqw/1.2 var(--hf)}
+#card .row button{background:var(--c,var(--gold))}#card.ask{background:#D8F7EE}#card .row button{border-color:var(--ink)}#card .back{background:none;text-decoration:underline;text-underline-offset:4px;font-size:max(16px,3.6cqw)}
+.stage{position:relative;width:100%;flex:1;min-height:0;display:grid;place-items:end center}
+#card .stage .kid{width:auto;height:74cqw;max-width:none}
+.item{position:absolute;right:3cqw;top:3cqw;width:25cqw;z-index:2}.item svg{width:100%;display:block}
+.bossy{z-index:5;width:33cqw;right:0;top:0}.bossy b{display:block;background:#fff;border-radius:3cqw;padding:1cqw 2cqw;font:400 max(14px,4.4cqw)/1.2 var(--hf);margin-top:1cqw}
+.danger .stage .kid{margin-right:24cqw}
+.hand{position:absolute;right:-6cqw;top:26cqw;width:38cqw;z-index:3;opacity:0}.hand svg{width:100%}
+.bang{position:absolute;left:4cqw;top:6cqw;z-index:4;font:400 17cqw/1 var(--hf);color:#E23B3B;-webkit-text-stroke:1.6cqw #fff;paint-order:stroke fill;transform:rotate(-10deg);animation:in .25s}
+.bit{position:fixed;z-index:20;border-radius:38%;border:1.5px solid #6D7F98;pointer-events:none}
+.rank .mini{width:52px;height:52px;overflow:hidden}.rank .mini .kid{width:52px}.rank div span:nth-child(2){margin-right:auto}
+@media(max-height:600px){.many .under{width:74px}.many .under b{order:-1;font-size:14px;padding:2px 6px}}
+@media(max-width:820px){.kid,.many .kid{width:min(100%,104px)}.under{gap:4px}.under button{width:42px}.under b{padding:4px 6px;font-size:15px}#left{padding:6px 16px}}
+</style>
+<dialog id="dSet">
+  <h2 data-t="settings"></h2>
+  <div class="two">
+    <div><h3 data-t="teams"></h3><div class="seg" id="sTeams"></div></div>
+    <div><h3 data-t="size"></h3><div class="seg" id="sSize"></div></div>
+  </div>
+  <div id="names"></div><h3 data-t="mode"></h3><div class="seg" id="sMode"></div><p style="margin:6px 0 0" data-t="modeTip"></p>
+  <div class="two"><div><h3 data-t="startScore"></h3><div class="seg" id="sStart"></div></div><div><h3 data-t="boss"></h3><div class="seg" id="sBoss"></div></div></div>
+  <h3 data-t="tiles"></h3>
+  <div id="sum" role="status"></div>
+  <div class="two" id="counts"></div>
+  <div class="foot">
+    <button class="big" id="go" data-t="start"></button>
+    <button class="soft" id="keep" data-t="applyNext"></button>
+    <button class="soft" id="reset" data-t="preset"></button>
+    <button class="soft" id="shut" data-t="cancel"></button>
+  </div>
+</dialog>
+<dialog id="dEnd">
+  <h2 id="win"></h2><div class="rank" id="rank"></div>
+  <div class="foot"><button class="big" id="again" data-t="again"></button><button class="soft" id="cont" data-t="cont"></button></div>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='lab_tooth_battle';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* 點一下動畫就快轉 */
+let fast=false,wake=null;
+const wait=ms=>new Promise(r=>{if(fast)return setTimeout(r,20);const t=setTimeout(r,ms);wake=()=>{clearTimeout(t);r()}});
+const move=(e,k,ms,o={})=>e.animate(k,{duration:fast||calm?1:ms,fill:'forwards',easing:'ease-in-out',...o}).finished;
+
+/* ---------- 文字 ---------- */
+const T={
+zh:{title:'蛀牙大作戰',sub:'Tooth Trouble',undo:'復原',newmap:'換新地圖',settings:'設定',finish:'結算',snd1:'音效：開',snd0:'音效：關',lang:'EN',
+ teams:'隊伍數',size:'地圖大小',startScore:'一開始有幾顆牙',mode:'玩法',mode1:'Give or Take',mode0:'都算自己的',modeTip:'Give or Take：翻開之前，先決定要留給自己還是送給別隊',gt:id=>`${id}：Give or Take？`,gtTip:'先決定，再翻開！',take:'Take 留給自己',give:n=>`Give 給${n}`,other:'換一格',boss:'大魔王的動作',boss0:'巴掌',boss1:'大吼',tiles:'每種格子放幾個',start:'重新開始',applyNext:'只改下一張地圖',preset:'用建議配置',cancel:'取消',again:'再玩一場',cont:'繼續玩',
+ names:['黃隊','紅隊','綠隊','紫隊'],turn:n=>`${n}答對了嗎？選一格`,yours:'啊～選一格',done:'這張地圖翻完了',nextmap:'換新地圖，牙齒保留',
+ sum:(a,b)=>a>b?`多了 ${a-b} 格，請減少一些`:a<b?`已放 ${a}／${b} 格，剩下 ${b-a} 格會補上「牙籤 +1」`:`剛好 ${b} 格`,
+ win:n=>`${n}的牙齒最多！`,tie:'平手！',plus:n=>`長出 ${n} 顆牙！`,minus:n=>`掉了 ${n} 顆牙！`,none:'已經沒有牙齒可以掉了',all:'牙齒掉光光！',hit:['啪！','吼～！'],say:{mom:'又偷吃糖！',doc:'沒有刷牙！'},
+ k:{brush:['牙刷','長 3 顆牙'],wash:['漱口水','長 2 顆牙'],milk:['牛奶','長 2 顆牙'],pick:['牙籤','長 1 顆牙'],cookie:['餅乾','掉 1 顆牙'],candy:['糖果','掉 2 顆牙'],cola:['可樂','掉 3 顆牙'],mom:['生氣的媽媽','大魔王，牙齒掉光光'],doc:['生氣的牙醫','大魔王，牙齒掉光光']}},
+en:{title:'Tooth Trouble',sub:'蛀牙大作戰',undo:'Undo',newmap:'New map',settings:'Settings',finish:'Finish',snd1:'Sound: on',snd0:'Sound: off',lang:'中',
+ teams:'Teams',size:'Map size',startScore:'Teeth to start with',mode:'How to play',mode1:'Give or Take',mode0:'Always keep it',modeTip:'Give or Take: before the tile opens, choose to keep it or give it away',gt:id=>`${id}: Give or Take?`,gtTip:'Decide first, then open it!',take:'Take it',give:n=>`Give to ${n}`,other:'Pick another',boss:'What the boss does',boss0:'Slap',boss1:'Shout',tiles:'How many of each tile',start:'Start over',applyNext:'Use on next map only',preset:'Suggested mix',cancel:'Cancel',again:'Play again',cont:'Keep playing',
+ names:['Yellow Team','Red Team','Green Team','Purple Team'],turn:n=>`${n}: correct? Pick a tile`,yours:'Say “Ahh!” Pick one',done:'Every tile is open',nextmap:'New map, keep teeth',
+ sum:(a,b)=>a>b?`${a-b} too many. Take some out`:a<b?`${a} of ${b} placed. The other ${b-a} will be Toothpick +1`:`All ${b} tiles placed`,
+ win:n=>`${n} has the most teeth!`,tie:'It’s a tie!',plus:n=>`${n} new ${n>1?'teeth':'tooth'}!`,minus:n=>`Lost ${n} ${n>1?'teeth':'tooth'}!`,none:'No teeth left to lose',all:'Every tooth is gone!',hit:['SMACK!','ROAR!'],say:{mom:'Candy again?!',doc:'You didn’t brush!'},
+ k:{brush:['Toothbrush','Grow 3 teeth'],wash:['Mouthwash','Grow 2 teeth'],milk:['Milk','Grow 2 teeth'],pick:['Toothpick','Grow 1 tooth'],cookie:['Cookie','Lose 1 tooth'],candy:['Candy','Lose 2 teeth'],cola:['Cola','Lose 3 teeth'],mom:['Angry mom','Boss! Lose every tooth'],doc:['Angry dentist','Boss! Lose every tooth']}}};
+const VAL={brush:3,wash:2,milk:2,pick:1,cookie:-1,candy:-2,cola:-3,mom:0,doc:0}, KINDS=Object.keys(VAL), BOSS=k=>k==='mom'||k==='doc';
+const PRE={3:{brush:1,wash:1,milk:2,pick:1,cookie:1,candy:1,cola:1,mom:1,doc:0},4:{brush:3,wash:2,milk:3,pick:2,cookie:1,candy:2,cola:1,mom:1,doc:1},5:{brush:4,wash:4,milk:4,pick:4,cookie:2,candy:2,cola:2,mom:2,doc:1}};
+const COL=['#FFC93C','#FF8A73','#7FD8A2','#BFA6FF'];
+
+/* ---------- 圖案 ---------- */
+const I='#1B2340', L=`stroke="${I}" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"`;
+const angry=(extra,hair)=>`${hair}<path d="M14 30q0-18 18-18t18 18v8q0 16-18 16T14 38z" fill="#FF9F86" ${L}/><path d="M19 25l10 5M45 25l-10 5" stroke="${I}" stroke-width="4" stroke-linecap="round"/><circle cx="25" cy="33" r="2.800" fill="${I}"/><circle cx="39" cy="33" r="2.800" fill="${I}"/>${extra}`;
+const ICON={
+ box:`<path d="M32 13c-6-5-22-6-22 11 0 11 5 14 7 24 2 9 8 9 9 1 1-8 2-10 6-10s5 2 6 10c1 8 7 8 9-1 2-10 7-13 7-24 0-17-16-16-22-11z" fill="#fff" ${L}/><circle cx="24" cy="25" r="2.600" fill="${I}"/><circle cx="40" cy="25" r="2.600" fill="${I}"/><path d="M27 30q5 5 10 0" fill="none" ${L}/><circle cx="19" cy="30" r="3" fill="#FFB7AE"/><circle cx="45" cy="30" r="3" fill="#FFB7AE"/>`,
+ brush:`<g transform="rotate(-38 32 32)"><rect x="2" y="29" width="60" height="9" rx="4.500" fill="#2F7DE1" ${L}/><path d="M5 29v-11h20v11z" fill="#fff" ${L}/><path d="M10 19v9M15 19v9M20 19v9" stroke="#7CC4FF" stroke-width="2.500"/><path d="M4 18q3-9 9-5 5-6 12 1 3 4-1 5z" fill="#8FE6D4" ${L}/></g>`,
+ wash:`<rect x="24" y="4" width="16" height="11" rx="3" fill="#1B8F7E" ${L}/><path d="M22 15h20q8 6 8 16v23q0 6-6 6H20q-6 0-6-6V31q0-10 8-16z" fill="#7FE3D0" ${L}/><path d="M20 33h24v16H20z" fill="#fff" ${L}/><path d="M32 36c-3-2-8 0-6 5l2 5 4-3 4 3 2-5c2-5-3-7-6-5z" fill="#7CC4FF"/>`,
+ milk:`<path d="M16 22l7-13h18l7 13v34q0 4-4 4H20q-4 0-4-4z" fill="#fff" ${L}/><path d="M16 22h32M23 9v-5h18v5" fill="#fff" ${L}/><path d="M16 30h32v18H16z" fill="#7CB8FF"/><text x="32" y="43.500" text-anchor="middle" font-family="Quicksand,sans-serif" font-weight="700" font-size="11.500" fill="#fff">MILK</text><path d="M16 22v34M48 22v34" ${L}/>`,
+ pick:`<g ${L}><path d="M22 34L15 6M32 34V4M42 34l7-28" stroke="#C98A3C" stroke-width="5"/><path d="M12 30h40l-4 26q-1 4-5 4H21q-4 0-5-4z" fill="#FFB3C7"/></g><path d="M32 38c-3-2-9 0-7 6l3 8 4-4 4 4 3-8c2-6-4-8-7-6z" fill="#fff"/>`,
+ cookie:`<path d="M32 6a26 26 0 1 0 26 28q-7 2-10-4-8 1-8-8-8-4-8-16z" fill="#D99A4E" ${L}/><g fill="#6B3A17"><circle cx="22" cy="24" r="4"/><circle cx="20" cy="40" r="4.500"/><circle cx="34" cy="34" r="4"/><circle cx="36" cy="49" r="4"/><circle cx="48" cy="42" r="3.500"/></g>`,
+ candy:`<path d="M16 32L3 20q-3 12 0 24zM48 32l13-12q3 12 0 24z" fill="#FF7FA8" ${L}/><circle cx="32" cy="32" r="18" fill="#FF5C8D" ${L}/><path d="M21 21q14 6 9 28M36 15q12 12 8 30" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ cola:`<path d="M36 18l5-14h9" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M36 18l5-14h9" fill="none" stroke="#E23B3B" stroke-width="4" stroke-linecap="round"/><path d="M14 18h36l-5 38q0 4-4 4H23q-4 0-4-4z" fill="#5A2A1C" ${L}/><path d="M15.500 28h33l-2 16h-29z" fill="#E23B3B"/><rect x="11" y="14" width="42" height="8" rx="4" fill="#fff" ${L}/><circle cx="27" cy="36" r="3" fill="#fff"/><circle cx="36" cy="33" r="2" fill="#fff"/><circle cx="37" cy="40" r="2.500" fill="#fff"/>`,
+ mom:angry(`<path d="M23 46q9-9 18 0v3H23z" fill="#7A1F2E" ${L}/><path d="M6 14q-4-5 1-8M58 14q4-5-1-8" fill="none" stroke="#E23B3B" stroke-width="4" stroke-linecap="round"/>`,`<circle cx="32" cy="9" r="8" fill="#5B2E1A" ${L}/><path d="M9 42q-6-32 23-32t23 32q-4 8-9 7H18q-5 1-9-7z" fill="#5B2E1A" ${L}/>`)+`<path d="M15 26q3-12 17-12t17 12q-10 1-17-6-7 7-17 6z" fill="#5B2E1A"/>`,
+ doc:angry(`<path d="M15 38h34q0 17-17 17T15 38z" fill="#CFF3FF" ${L}/><path d="M24 45h16" ${L}/>`,`<path d="M12 32q-2-24 20-24t20 24z" fill="#3A3F55" ${L}/>`)+`<path d="M13 22q19-9 38 0" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="14" r="9" fill="#E9F4FF" ${L}/><circle cx="32" cy="14" r="3" fill="#7CB8FF"/>`,
+ hand:`<path d="M20 60V44Q8 40 5 30q0-6 6-4l9 7V12q0-5 5-5t5 5V8q0-5 5-5t5 5v5q0-4 5-4t5 5v6q1-4 5-3t4 6v18q0 13-9 19z" fill="#FFC9A3" ${L}/><path d="M30 12v16M40 13v15M50 19v10" fill="none" ${L}/>`,
+ roar:`<g fill="none" stroke="#E23B3B" stroke-width="7" stroke-linecap="round"><path d="M50 20q-12 12 0 24M34 12q-20 20 0 40M18 4q-28 28 0 56"/></g>`};
+const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 64 64" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* ---------- 小朋友：20 顆牙，超過 20 顆就一顆一顆變金牙 ---------- */
+const RANK=[4,14,0,10,18,8,12,1,16,5,6,13,2,17,9,19,11,3,15,7]; /* 第 i 顆牙的長出順序，打散才會有缺牙的可愛感 */
+const SKIN=['#FFDCBF','#F9CFA9','#FFE3CC','#EDBB91'],HAIR=['#3A2418','#5B2E1A','#23202B','#7A4522'];
+let uid=0;
+function teeth(n){let h='';for(let i=0;i<20;i++){const up=i<10,j=i%10,a=(up?207+j*14:153-j*14)*Math.PI/180,x=120+59*Math.cos(a),y=144+43*Math.sin(a),r=(up?1:-1)*(j-4.5)*6+(up?0:180),k=RANK[i];
+  h+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})"><rect class="t${k<n?'':' off'}" data-r="${k}" x="-6.800" y="-3" width="13.600" height="21" rx="5.500" fill="${k<n-20?'#FFC93C':'#fff'}" stroke="#9FB2C8" stroke-width="1.500"/></g>`}return h}
+function kid(i,n,cls=''){const c=COL[i],s=SKIN[i],h=HAIR[i],id='m'+(++uid),M='M120 97C168 97 188 112 188 140C188 172 158 192 120 192C82 192 52 172 52 140C52 112 72 97 120 97z';
+  const back=[``,`<g fill="${h}" stroke="${I}" stroke-width="4"><path d="M36 78Q-6 60 6 124q8 30 30 10zM204 78q42-18 30 46-8 30-30 10z"/></g><circle cx="33" cy="82" r="10" fill="${c}" stroke="${I}" stroke-width="4"/><circle cx="207" cy="82" r="10" fill="${c}" stroke="${I}" stroke-width="4"/>`,``,`<path d="M22 110Q18 10 120 10t98 100v78q-20 22-44 14H66q-24 8-44-14z" fill="${h}" stroke="${I}" stroke-width="4"/>`][i];
+  const top=[`<path d="M30 92Q26 12 112 14q16-14 26-2-2 6-6 6 82 4 78 74-26-8-36-38-20 18-58 14 4-8 4-12-34 14-48 10-24 6-42 26z"/>`,`<path d="M31 84Q32 14 120 14t89 70q-20-6-34-28-34 2-55-22-21 24-55 22-14 22-34 28z"/>`,`<path d="M28 88q-14-22 8-36-4-26 24-28 8-22 34-14 20-16 40 0 26-6 34 14 28 4 22 30 24 14 8 36-10-22-34-22-10-14-28-8-14-14-30 0-20-8-30 8-32-2-48 20z"/>`,`<path d="M30 92Q28 14 120 14t90 78q-14-34-34-38H64Q44 58 30 92z"/><path d="M32 64Q120 4 208 64" fill="none" stroke="${c}" stroke-width="13"/>`][i];
+  return `<svg class="kid ${cls}" viewBox="0 0 240 300" aria-hidden="true"><path d="M22 300q2-84 98-86 96 2 98 86z" fill="${c}" stroke="${I}" stroke-width="4"/>${back}<circle cx="28" cy="118" r="15" fill="${s}" stroke="${I}" stroke-width="4"/><circle cx="212" cy="118" r="15" fill="${s}" stroke="${I}" stroke-width="4"/><ellipse cx="120" cy="116" rx="92" ry="100" fill="${s}" stroke="${I}" stroke-width="4"/><g fill="${h}" stroke="${I}" stroke-width="4" stroke-linejoin="round">${top}</g><g class="eyes"><circle cx="84" cy="78" r="9.500" fill="${I}"/><circle cx="156" cy="78" r="9.500" fill="${I}"/><circle cx="87" cy="75" r="3.500" fill="#fff"/><circle cx="159" cy="75" r="3.500" fill="#fff"/></g><g class="dizzy" stroke="${I}" stroke-width="6" stroke-linecap="round"><path d="M76 70l16 16M92 70L76 86M148 70l16 16M164 70l-16 16"/></g><circle cx="46" cy="106" r="11" fill="#FFA99C" opacity=".8"/><circle cx="194" cy="106" r="11" fill="#FFA99C" opacity=".8"/>
+<g class="mouth"><clipPath id="${id}"><path d="${M}"/></clipPath><path d="${M}" fill="#8E2437"/><g clip-path="url(#${id})"><ellipse cx="120" cy="176" rx="36" ry="24" fill="#FF7F8E"/><path d="${M}" fill="none" stroke="#FF9DA6" stroke-width="16"/>${teeth(n)}</g><path d="${M}" fill="none" stroke="${I}" stroke-width="4"/></g><text class="num" x="120" y="284" text-anchor="middle" font-family="Quicksand,sans-serif" font-weight="700" font-size="62" fill="${I}">${n}</text></svg>`}
+
+/* ---------- 狀態 ---------- */
+let sel=-1,cfg={n:2,size:4,start:10,boss:0,mode:1,names:['','','',''],counts:{...PRE[4]}},S=null,hist=[],lang='zh',snd=true,busy=false,prev=[];
+const t=()=>T[lang],nm=i=>S.names[i]||t().names[i],kk=k=>t().k[k],sg=v=>(v>0?'+':'−')+Math.abs(v);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg,S,hist,snd}));localStorage.setItem('jlab_lang',lang)}catch(e){}};
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const total=c=>KINDS.reduce((s,k)=>s+c.counts[k],0),opened=()=>S.cells.filter(c=>c.by>=0).length;
+function deal(){const a=KINDS.flatMap(k=>Array(cfg.counts[k]).fill(k));while(a.length<cfg.size**2)a.push('pick');S.size=cfg.size;S.cells=mix(a).map(k=>({k,by:-1}))}
+function fresh(){S={names:cfg.names.slice(),teams:[...Array(cfg.n)].map(()=>({s:cfg.start})),turn:0};deal();hist=[];prev=[];save();draw()}
+const push=()=>{hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()};
+
+/* ---------- 畫面 ---------- */
+function draw(){
+  document.documentElement.lang=lang==='zh'?'zh-Hant-TW':'en';document.title=t().title;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);
+  $('bSnd').textContent=snd?t().snd1:t().snd0;$('bLang').textContent=t().lang;$('bUndo').disabled=!hist.length;
+  const end=opened()===S.cells.length,m=t();$('main').classList.toggle('many',S.teams.length>2);$('sea').style.setProperty('--who',end?'#fff':COL[S.turn]);
+  const h=S.teams.map((x,i)=>{const d=prev[i]===undefined?0:x.s-prev[i],on=S.turn===i&&!end;
+    return `<section class="team${on?' on':''}" data-i="${i}" style="--c:${COL[i]}"><span class="pill">${m.yours}</span><button class="pickme" data-turn="${i}" aria-pressed="${on}" aria-label="${esc(nm(i))} ${x.s}">${kid(i,x.s,on?'':'grin')}</button><div class="under"><button data-adj="-1" data-i="${i}" aria-label="${esc(nm(i))} −1">−1</button><b>${esc(nm(i))}</b><button data-adj="1" data-i="${i}" aria-label="${esc(nm(i))} +1">+1</button></div>${d?`<span class="pop" style="color:${d>0?'#0E6B3A':'#B3261E'}">${sg(d)}</span>`:''}</section>`});
+  prev=S.teams.map(x=>x.s);$('L').innerHTML=h.filter((_,i)=>i%2===0).join('');$('R').innerHTML=h.filter((_,i)=>i%2).join('');
+  grid();
+  if(end){$('say').textContent=m.done;$('card').className='show end';$('card').innerHTML=`${ic('box','ic')}<h3>${m.done}</h3><div class="row"><button data-new="1">${m.nextmap}</button><button data-fin="1">${m.finish}</button></div>`}
+  else{$('say').textContent=m.turn(nm(S.turn));$('card').className=''}
+}
+function grid(flip=-1){
+  const z=S.size,g=$('grid');g.style.gridTemplate=`9cqw repeat(${z},minmax(0,1fr)) / 9cqw repeat(${z},minmax(0,1fr))`;
+  let h='<span></span>'+[...Array(z)].map((_,c)=>`<span class="ax">${'ABCDE'[c]}</span>`).join('');
+  S.cells.forEach((c,i)=>{if(i%z===0)h+=`<span class="ax">${i/z+1}</span>`;const id='ABCDE'[i%z]+((i/z|0)+1);
+    h+=c.by<0?`<button class="cell" data-c="${i}" aria-label="${id}">${ic('box')}</button>`:`<div class="cell open${BOSS(c.k)?' boss':''}${flip===i?' flip':''}" style="--c:${COL[c.by]}" role="img" aria-label="${id} ${kk(c.k)[0]}" title="${kk(c.k)[0]}">${ic(c.k)}</div>`});
+  g.innerHTML=h;
+  $('left').innerHTML=[['brush','brush','wash','milk','pick'],['candy','cookie','candy','cola'],['mom','mom','doc']].map(([k,...a])=>{const n=S.cells.filter(c=>c.by<0&&a.includes(c.k)).length;return `<span class="${n?'':'none'}" title="${a.map(x=>kk(x)[0]).join('、')}">${ic(k)}${n}</span>`}).join('');
+}
+
+/* ---------- 音效 ---------- */
+let ac;
+const AC=()=>{ac=ac||new AudioContext();ac.resume();return ac};
+function tone(f,d=.15,at=0,type='triangle',to=f,v=.18){if(!snd)return;try{const a=AC(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(a.destination);o.start(s);o.stop(s+d)}catch(e){}}
+function noise(d,f,v=.3){if(!snd)return;try{const a=AC(),n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n)**2;const s=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain();q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.value=v;s.buffer=b;s.connect(q).connect(g).connect(a.destination);s.start()}catch(e){}}
+const SFX={flip:()=>tone(420,.12,0,'sine',760),ahh:()=>tone(300,.45,0,'sawtooth',420,.06),grow:i=>tone(520*1.12**i,.18,0,'triangle',700*1.12**i),fall:i=>tone(520/1.12**i,.28,0,'sine',160),crunch:()=>noise(.13,1400,.5),scrub:()=>noise(.11,4200,.3),slap:()=>{noise(.16,1900,1);tone(180,.25,0,'square',60,.2)},roar:()=>tone(150,.9,0,'sawtooth',70,.3),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,i*.09))};
+
+/* ---------- 檢查牙齒的小劇場 ---------- */
+const box=e=>e.getBoundingClientRect();
+function drop(r,far){ /* 把牙齒變成會飛的碎片 */
+  const b=box(r),e=document.createElement('i');e.className='bit';const w=Math.max(b.width,9);e.style.cssText=`left:${b.left}px;top:${b.top}px;width:${w}px;height:${w*1.4}px;background:${r.getAttribute('fill')}`;document.body.append(e);r.classList.add('off');
+  const x=far?-(Math.random()*innerWidth*.55)+innerWidth*.08:(Math.random()-.5)*70,y=far?-innerHeight*(.1+Math.random()*.35):-20,g=innerHeight*(far?.6:.4),q=(far?900:200)*(Math.random()-.3);
+  move(e,[{transform:'none'},{transform:`translate(${x*.6}px,${y}px) rotate(${q*.5}deg)`,offset:.4,easing:'ease-in'},{transform:`translate(${x}px,${g}px) rotate(${q}deg)`,opacity:.2}],far?1200:800).then(()=>e.remove())}
+async function show(who,k,from,to){
+  fast=calm;const c=$('card'),m=t(),v=VAL[k],boss=BOSS(k);
+  c.innerHTML=`<h3>${kk(k)[0]}${v?' '+sg(v):''}</h3><div class="stage">${kid(who,from,'shut')}<div class="item${boss?' bossy':''}">${ic(k)}${boss?`<b>${m.say[k]}</b>`:''}</div></div><p>&nbsp;</p>`;
+  c.className='show play'+(boss?' danger':v>0?' good':' bad');
+  const K=c.querySelector('.kid'),it=c.querySelector('.item'),num=c.querySelector('.num'),msg=c.querySelector('p');
+  const at=r=>[...c.querySelectorAll('.t')].find(e=>+e.dataset.r===r);
+  await wait(650);K.classList.remove('shut');SFX.ahh();await wait(500);
+  const a=box(it),b=box(K.querySelector('.mouth')),dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2,P=(x,y,s='')=>({transform:`translate(${dx+x}px,${dy+y}px) ${s}`});
+  if(boss){
+    const roar=cfg.boss===1,h=document.createElement('div');h.className='hand';h.innerHTML=ic(roar?'roar':'hand');c.querySelector('.stage').append(h);
+    await move(it,[{transform:'none'},{transform:'scale(1.12) rotate(5deg)'},{transform:'none'}],450);
+    const hb=box(h),w=b.left+b.width*(roar?.95:.8)-hb.left;
+    if(roar)SFX.roar();
+    await move(h,[{transform:'translate(40px,-20px) rotate(35deg)',opacity:1},{transform:`translate(${w}px,0) rotate(${roar?0:-25}deg)`,opacity:1}],roar?420:260,{easing:'ease-in'});
+    if(!roar)SFX.slap();
+    const bang=document.createElement('strong');bang.className='bang';bang.textContent=m.hit[cfg.boss?1:0];c.querySelector('.stage').append(bang);
+    K.classList.add('dizzyon');for(let r=0;r<Math.min(from,20);r++)drop(at(r),true);num.textContent=0;
+    move(h,[{opacity:1},{opacity:0}],500);if(!calm&&!fast){$('sea').animate([0,-16,13,-9,6,0].map(x=>({transform:`translateX(${x}px)`})),{duration:450});K.animate([0,-14,10,-6,0].map(r=>({transform:`rotate(${r}deg)`})),{duration:800})}
+    msg.textContent=from?m.all:m.none;await wait(1900);return}
+  if(v>0){
+    if(k==='brush'||k==='pick'){await move(it,[{transform:'none'},P(30,0)],350);for(let i=0;i<4;i++){SFX.scrub();await move(it,[P(30,0),P(-34,-8),P(30,8)],210)}}
+    else{await move(it,[{transform:'none'},P(46,-46,'rotate(-70deg)')],450);for(let i=0;i<3;i++){tone(300+i*60,.12,0,'sine',500);await move(it,[P(46,-46,'rotate(-70deg)'),P(46,-52,'rotate(-82deg)'),P(46,-46,'rotate(-70deg)')],230)}}
+    move(it,[{opacity:1},{opacity:0}],200);
+    for(let n=from;n<to;n++){SFX.grow(n-from);const e=n<20?at(n):at(n%20);e.classList.remove('off');if(n>=20)e.setAttribute('fill','#FFC93C');move(e,[{transform:'scale(0)'},{transform:'scale(1.7)'},{transform:'none'}],260);num.textContent=n+1;await wait(260)}
+    msg.textContent=m.plus(to-from);SFX.win()
+  }else{
+    await move(it,[{transform:'none'},P(0,0,'scale(.35)')],420,{easing:'ease-in'});it.style.opacity=0;
+    for(let i=0;i<3;i++){K.classList.add('shut');await wait(150);SFX.crunch();K.classList.remove('shut');await wait(170)}
+    await wait(150);
+    for(let n=from;n>to;n--){SFX.fall(from-n);const g=n>20,e=at(g?(n-1)%20:n-1);if(g){drop(e,false);e.classList.remove('off');e.setAttribute('fill','#fff')}else drop(e,false);num.textContent=n-1;await wait(330)}
+    msg.textContent=from===to?m.none:m.minus(from-to)
+  }
+  await wait(1100)}
+
+/* ---------- 規則 ---------- */
+function pick(i){
+  if(busy||S.cells[i].by>=0)return;if(!cfg.mode)return open(i,S.turn);
+  const m=t(),z=S.size;sel=i;$('say').textContent=m.gtTip;$('card').className='show ask';
+  $('card').innerHTML=`${ic('box','ic')}<h3>${m.gt('ABCDE'[i%z]+((i/z|0)+1))}</h3><p>${m.gtTip}</p><div class="row"><button data-to="${S.turn}" style="--c:${COL[S.turn]}">${m.take}</button>${S.teams.map((x,j)=>j===S.turn?'':`<button data-to="${j}" style="--c:${COL[j]}">${esc(m.give(nm(j)))}</button>`).join('')}</div><button class="back" data-back="1">${m.other}</button>`}
+/* i＝哪一格，to＝效果算在哪一隊 */
+async function open(i,to){
+  if(busy)return;busy=true;sel=-1;
+  try{push();const c=S.cells[i],who=S.turn,me=S.teams[to],from=me.s;c.by=who;me.s=BOSS(c.k)?0:Math.max(0,from+VAL[c.k]);S.turn=(who+1)%S.teams.length;save();
+    fast=false;SFX.flip();grid(i);await wait(700);await show(to,c.k,from,me.s)}
+  finally{busy=false;fast=false;draw()}}
+function newMap(){if(busy)return;push();deal();save();draw()}
+function undo(){if(busy||!hist.length)return;const was=opened();S=JSON.parse(hist.pop());
+  /* 誤翻的格子已被看到，所以把還沒開的格子重新洗牌 */
+  if(opened()<was){const u=S.cells.filter(c=>c.by<0),ks=mix(u.map(c=>c.k));u.forEach((c,i)=>c.k=ks[i])}prev=[];save();draw()}
+function finish(){if(busy)return;const r=S.teams.map((m,i)=>[i,m.s]).sort((a,b)=>b[1]-a[1]),top=r[0][1],tie=r[1][1]===top;
+  $('win').textContent=tie?t().tie:t().win(nm(r[0][0]));
+  $('rank').innerHTML=r.map(([i,s])=>`<div style="background:${COL[i]};width:${top?Math.max(45,s/top*100):100}%"><span class="mini">${kid(i,s)}</span><span>${esc(nm(i))}</span><b>${s}</b></div>`).join('');$('dEnd').showModal();SFX.win()}
+
+/* ---------- 設定 ---------- */
+let D;
+function openSet(){if(busy)return;D=JSON.parse(JSON.stringify(cfg));drawSet();$('dSet').showModal()}
+function drawSet(){
+  const seg=(id,vals,cur,f)=>$(id).innerHTML=vals.map(v=>`<button data-v="${v}" aria-pressed="${v===cur}">${f(v)}</button>`).join('');
+  seg('sTeams',[2,3,4],D.n,v=>v);seg('sSize',[3,4,5],D.size,v=>`${v}×${v}`);seg('sStart',[5,10,20],D.start,v=>v);seg('sBoss',[0,1],D.boss,v=>t()['boss'+v]);seg('sMode',[1,0],D.mode,v=>t()['mode'+v]);
+  $('names').innerHTML=[...Array(D.n)].map((_,i)=>`<input id="nm${i}" maxlength="14" value="${esc(D.names[i])}" placeholder="${t().names[i]}" aria-label="${t().names[i]}" style="background:${COL[i]}">`).join('');
+  $('counts').innerHTML=KINDS.map(k=>`<div class="st">${ic(k)}<span><b>${kk(k)[0]}</b><small>${kk(k)[1]}</small></span><button data-k="${k}" data-d="-1" aria-label="${kk(k)[0]} −">−</button><output id="o${k}"></output><button data-k="${k}" data-d="1" aria-label="${kk(k)[0]} +">+</button></div>`).join('');sums()}
+function sums(){KINDS.forEach(k=>$('o'+k).textContent=D.counts[k]);const a=total(D),b=D.size**2;$('sum').textContent=t().sum(a,b);$('sum').className=a>b?'bad':'';$('go').disabled=$('keep').disabled=a>b;$('go').style.opacity=$('keep').style.opacity=a>b?.4:1}
+$('names').oninput=e=>D.names[+e.target.id.slice(2)]=e.target.value.trim();
+const seg=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(b){f(+b.dataset.v);drawSet()}};
+seg('sTeams',v=>D.n=v);seg('sStart',v=>D.start=v);seg('sBoss',v=>D.boss=v);seg('sMode',v=>D.mode=v);seg('sSize',v=>{D.size=v;D.counts={...PRE[v]}});
+$('counts').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;D.counts[k]=Math.max(0,Math.min(25,D.counts[k]+ +b.dataset.d));sums()};
+$('reset').onclick=()=>{D.counts={...PRE[D.size]};sums()};
+$('shut').onclick=()=>$('dSet').close();
+$('go').onclick=()=>{cfg=D;$('dSet').close();fresh()};
+/* 不動目前牙齒與隊伍數，只更新隊名、大魔王動作與下一張地圖 */
+$('keep').onclick=()=>{cfg=D;S.names=cfg.names.slice();save();$('dSet').close();draw()};
+
+/* ---------- 事件 ---------- */
+$('grid').onclick=e=>{const b=e.target.closest('[data-c]');if(b)pick(+b.dataset.c)};
+$('card').onclick=e=>{if(busy){fast=true;wake&&wake();$('card').getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch(x){}});return}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;d.to?open(sel,+d.to):d.back?draw():d.new?newMap():d.fin&&finish()};
+$('main').addEventListener('click',e=>{if(busy)return;const a=e.target.closest('[data-adj]'),u=e.target.closest('[data-turn]');
+  if(a){push();const m=S.teams[+a.dataset.i];m.s=Math.max(0,m.s+ +a.dataset.adj);save();draw()}else if(u){S.turn=+u.dataset.turn;save();draw()}});
+$('bUndo').onclick=undo;$('bMap').onclick=newMap;$('bSet').onclick=openSet;$('bEnd').onclick=finish;
+$('bSnd').onclick=()=>{snd=!snd;$('bSnd').textContent=snd?t().snd1:t().snd0;save();SFX.flip()};
+$('bLang').onclick=()=>{if(busy)return;lang=lang==='zh'?'en':'zh';save();draw()};
+$('cont').onclick=()=>$('dEnd').close();$('again').onclick=()=>{$('dEnd').close();fresh()};
+
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.cells){({S,hist,snd}=o);cfg={...cfg,...o.cfg}};lang=localStorage.getItem('jlab_lang')==='en'?'en':'zh'}catch(e){}
+S?draw():fresh();
+}
+</script>
+</body>
+</html>
