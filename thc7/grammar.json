@@ -1,0 +1,5416 @@
+{
+ "_說明": "Level 7（Tree House 7）：文法點、發音規則對齊課本，例句與題目原創。a＝正確選項位置（從 0 開始），App 會打亂選項順序。talkq＝會話題（句型練習、挑戰用）。",
+ "cards": {
+  "U1": {
+   "title": "enjoy / hate Ving · spend · be supposed to / get to",
+   "zh": "enjoy／hate 後面接 V-ing；spend 花時間、花錢；be supposed to＝應該要；get to＝有機會可以",
+   "rules": [
+    [
+     "enjoy ＋ V-ing：喜歡做某件事",
+     "I enjoy riding my bike in the country."
+    ],
+    [
+     "hate ＋ V-ing：討厭做某件事",
+     "Mia hated wearing a cast in the summer."
+    ],
+    [
+     "spend ＋ 時間 ＋ V-ing：花時間做",
+     "Leo spent twenty minutes warming up."
+    ],
+    [
+     "spend ＋ 錢 ＋ on ＋ 東西：花錢買",
+     "My dad spent $800 on a new helmet."
+    ],
+    [
+     "be supposed to ＋ 原形動詞：應該要做",
+     "You are supposed to wear a helmet."
+    ],
+    [
+     "get to ＋ 原形動詞：有機會可以做",
+     "Mia will get to go home tomorrow."
+    ]
+   ],
+   "phrases": [
+    [
+     "常用",
+     "enjoy swimming　hate waiting　spend an hour reading　spend $50 on a drink　aren't supposed to run"
+    ]
+   ],
+   "mistakes": [
+    [
+     "I enjoy to swim.",
+     "I enjoy swimming.",
+     "enjoy 後面接 V-ing"
+    ],
+    [
+     "He spent an hour to warm up.",
+     "He spent an hour warming up.",
+     "spend ＋ 時間 ＋ V-ing"
+    ],
+    [
+     "You supposed to rest.",
+     "You are supposed to rest.",
+     "不能少了 be 動詞"
+    ],
+    [
+     "She gets to goes home.",
+     "She gets to go home.",
+     "get to 後面用原形動詞"
+    ]
+   ]
+  },
+  "U2": {
+   "title": "continue / practice Ving · be able to · who",
+   "zh": "continue／practice 後面接 V-ing；be able to＝能夠；who 說明「哪一個人」",
+   "rules": [
+    [
+     "continue ＋ V-ing：繼續做",
+     "The boys continued playing in the rain."
+    ],
+    [
+     "practice ＋ V-ing：練習做",
+     "Leo practices throwing the ball every day."
+    ],
+    [
+     "be able to ＋ 原形動詞：能夠做（像 can）",
+     "I am able to swim across the pool."
+    ],
+    [
+     "will be able to：將來能夠（can 沒辦法這樣用）",
+     "You will be able to play next week."
+    ],
+    [
+     "人 ＋ who ＋ 動詞：說明是哪一個人",
+     "The girl who is wearing the big cap is my sister."
+    ],
+    [
+     "who 把兩句話合成一句",
+     "I have a friend who plays tennis."
+    ]
+   ],
+   "phrases": [
+    [
+     "常用",
+     "continue reading　practice speaking　will be able to go　the man who lives next door"
+    ]
+   ],
+   "mistakes": [
+    [
+     "He practices to swim.",
+     "He practices swimming.",
+     "practice 後面接 V-ing"
+    ],
+    [
+     "She will can play.",
+     "She will be able to play.",
+     "will 後面不能接 can"
+    ],
+    [
+     "I able to swim.",
+     "I am able to swim.",
+     "不能少了 be 動詞"
+    ],
+    [
+     "The girl she is tall is Mia.",
+     "The girl who is tall is Mia.",
+     "用 who，不要再說 she"
+    ]
+   ]
+  },
+  "U3": {
+   "title": "How do you like…? · get better and better · can't wait to",
+   "zh": "How do you like…?＝你覺得……怎麼樣？；get ＋ 比較級 and 比較級＝越來越……；can't wait to＝等不及要",
+   "rules": [
+    [
+     "How do／does ＋ 人 ＋ like ＋ 名詞／V-ing?：覺得怎麼樣？",
+     "How do you like your new school?"
+    ],
+    [
+     "回答：主詞 ＋ think(s) it's ＋ 形容詞",
+     "I think it's fun."
+    ],
+    [
+     "get ＋ 比較級 ＋ and ＋ 比較級：越來越……",
+     "The wind is getting stronger and stronger."
+    ],
+    [
+     "長的形容詞：get more and more ＋ 形容詞",
+     "The game got more and more exciting."
+    ],
+    [
+     "can't wait to ＋ 原形動詞：等不及要做",
+     "I can't wait to open my present."
+    ],
+    [
+     "過去：couldn't wait to",
+     "Leo couldn't wait to eat the cake."
+    ]
+   ],
+   "phrases": [
+    [
+     "常用",
+     "How do you like it?　colder and colder　bigger and bigger　more and more tired　can't wait to go"
+    ]
+   ],
+   "mistakes": [
+    [
+     "How do you like play tennis?",
+     "How do you like playing tennis?",
+     "like 後面的動作加 -ing"
+    ],
+    [
+     "It is getting cold and cold.",
+     "It is getting colder and colder.",
+     "兩個都用比較級"
+    ],
+    [
+     "It is getting more and more cold.",
+     "It is getting colder and colder.",
+     "短的形容詞加 -er，不用 more"
+    ],
+    [
+     "I can't wait to going.",
+     "I can't wait to go.",
+     "to 後面用原形動詞"
+    ]
+   ]
+  },
+  "U4": {
+   "title": "think … should · where · already, just, soon, later",
+   "zh": "(人) think(s) (人) should＝覺得誰應該……；where 說明「哪一個地方」；already 已經、just 剛剛、soon 很快、later 晚一點",
+   "rules": [
+    [
+     "主詞 ＋ think(s) ＋ 人 ＋ should ＋ 原形動詞",
+     "I think you should wear a coat."
+    ],
+    [
+     "問句：What do you think ＋ 人 ＋ should do?",
+     "What do you think Leo should do?"
+    ],
+    [
+     "地方 ＋ where ＋ 主詞 ＋ 動詞",
+     "This is the shop where I bought my shoes."
+    ],
+    [
+     "already／just：放在動詞前面，事情做了",
+     "Mom just baked a cake."
+    ],
+    [
+     "soon：很快就會，常放句尾",
+     "The bus will come soon."
+    ],
+    [
+     "later：晚一點再做，常放句尾",
+     "I'm going to wash the dishes later."
+    ]
+   ],
+   "phrases": [
+    [
+     "常用",
+     "I think we should go.　the room where I sleep　I already ate.　He just left.　See you later!"
+    ]
+   ],
+   "mistakes": [
+    [
+     "I think he should to rest.",
+     "I think he should rest.",
+     "should ＋ 原形動詞"
+    ],
+    [
+     "She think we should go.",
+     "She thinks we should go.",
+     "She → thinks"
+    ],
+    [
+     "This is the shop where sells shoes.",
+     "This is the shop where I bought my shoes.",
+     "where 後面要有主詞＋動詞"
+    ],
+    [
+     "The bus just will come.",
+     "The bus will come soon.",
+     "還沒發生 → soon"
+    ]
+   ]
+  },
+  "U5": {
+   "title": "already / yet · Tag Questions · not very",
+   "zh": "already 已經（肯定句）、yet 還沒／了嗎（否定句、問句）；附加問句：……對吧？；not very＝不太……",
+   "rules": [
+    [
+     "Have／Has ＋ 主詞 ＋ 過去分詞 ＋ yet?：……了嗎？",
+     "Have you fed the fish yet?"
+    ],
+    [
+     "Yes, 主詞 ＋ have／has ＋ already ＋ 過去分詞",
+     "Yes, I have already fed them."
+    ],
+    [
+     "No, 主詞 ＋ haven't／hasn't ＋ 過去分詞 ＋ yet",
+     "No, I haven't fed them yet."
+    ],
+    [
+     "附加問句：前面肯定，後面否定",
+     "Mia is your sister, isn't she?"
+    ],
+    [
+     "附加問句：前面否定，後面肯定",
+     "You don't like onions, do you?"
+    ],
+    [
+     "not very ＋ 形容詞／副詞：不太……",
+     "The water isn't very cold."
+    ]
+   ],
+   "phrases": [
+    [
+     "常用",
+     "Have you eaten yet?　I've already seen it.　Not yet!　isn't it?　don't you?　not very far"
+    ]
+   ],
+   "mistakes": [
+    [
+     "I haven't already eaten.",
+     "I haven't eaten yet.",
+     "否定句用 yet"
+    ],
+    [
+     "Have you ate yet?",
+     "Have you eaten yet?",
+     "have 後面用過去分詞"
+    ],
+    [
+     "Leo is tall, is he?",
+     "Leo is tall, isn't he?",
+     "前面肯定，後面否定"
+    ],
+    [
+     "You can swim, don't you?",
+     "You can swim, can't you?",
+     "前面用 can，後面就用 can't"
+    ]
+   ]
+  },
+  "U6": {
+   "title": "have … before · Reflexive Pronouns · Ving is … than Ving",
+   "zh": "have ＋ 過去分詞 … before＝以前做過；反身代名詞 myself…＝自己；V-ing is 比較級 than V-ing＝做這個比做那個……",
+   "rules": [
+    [
+     "Have you ＋ 過去分詞 … before?：以前……過嗎？",
+     "Have you ridden a horse before?"
+    ],
+    [
+     "haven't／have never ＋ 過去分詞 … before：以前沒有過",
+     "I've never eaten snails before."
+    ],
+    [
+     "反身代名詞：主詞和受詞是同一個人",
+     "The cat is looking at itself in the mirror."
+    ],
+    [
+     "強調「自己做的」",
+     "Leo made the sandwich himself."
+    ],
+    [
+     "V-ing ＋ is ＋ 比較級 ＋ than ＋ V-ing",
+     "Walking is healthier than driving."
+    ],
+    [
+     "長的形容詞用 more",
+     "Swimming is more fun than running."
+    ]
+   ],
+   "phrases": [
+    [
+     "常用",
+     "Have you been there before?　by myself　help yourself　Reading is better than watching TV."
+    ]
+   ],
+   "mistakes": [
+    [
+     "Have you went there before?",
+     "Have you been there before?",
+     "have ＋ 過去分詞（been）"
+    ],
+    [
+     "He made it hisself.",
+     "He made it himself.",
+     "是 himself，不是 hisself"
+    ],
+    [
+     "They did it theirselves.",
+     "They did it themselves.",
+     "是 themselves"
+    ],
+    [
+     "Swim is more fun than run.",
+     "Swimming is more fun than running.",
+     "動作當主詞要加 -ing"
+    ]
+   ]
+  },
+  "HOL": {
+   "title": "to get ready for · be going to … during",
+   "zh": "will … to get ready for＝要做……來準備；be going to … during＝在……期間打算做",
+   "rules": [
+    [
+     "What will ＋ 主詞 ＋ do to get ready for ＋ 節日?",
+     "What will you do to get ready for the party?"
+    ],
+    [
+     "主詞 ＋ will（'ll）＋ 原形動詞 ＋ to get ready for…",
+     "We'll buy lots of food to get ready for the party."
+    ],
+    [
+     "What are you going to do during ＋ 節日／假期?",
+     "What are you going to do during the holiday?"
+    ],
+    [
+     "be going to ＋ 原形動詞：打算要做",
+     "I'm going to visit my grandparents."
+    ],
+    [
+     "during ＋ 名詞：在……期間",
+     "We always play games during Chinese New Year."
+    ]
+   ],
+   "phrases": [
+    [
+     "常用",
+     "get ready for school　during the holiday　Happy New Year!"
+    ]
+   ],
+   "mistakes": [
+    [
+     "We will cleaning the house.",
+     "We will clean the house.",
+     "will ＋ 原形動詞"
+    ],
+    [
+     "I'm going to visiting Grandma.",
+     "I'm going to visit Grandma.",
+     "be going to ＋ 原形動詞"
+    ],
+    [
+     "What you are going to do?",
+     "What are you going to do?",
+     "問句的 are 要放前面"
+    ]
+   ]
+  }
+ },
+ "everyday": {},
+ "questions": {
+  "U1": [
+   {
+    "type": "choice",
+    "q": "My grandpa enjoys ___ under the big tree.",
+    "opts": [
+     "resting",
+     "rest",
+     "rests"
+    ],
+    "a": 0,
+    "tip": "enjoy ＋ V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "Do you hate ___ at the hospital?",
+    "opts": [
+     "waiting",
+     "wait",
+     "waited"
+    ],
+    "a": 0,
+    "tip": "hate ＋ V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "Mia hated ___ a cast in the summer.",
+    "opts": [
+     "wearing",
+     "wear",
+     "wore"
+    ],
+    "a": 0,
+    "tip": "hate（過去 hated）＋ V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "My brother ___ riding his bike in the country.",
+    "opts": [
+     "enjoys",
+     "enjoy",
+     "enjoying"
+    ],
+    "a": 0,
+    "tip": "My brother＝he → enjoys"
+   },
+   {
+    "type": "choice",
+    "q": "Leo spent twenty minutes ___ up.",
+    "opts": [
+     "warming",
+     "warm",
+     "to warm"
+    ],
+    "a": 0,
+    "tip": "spend ＋ 時間 ＋ V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "My dad spent $800 ___ a new helmet.",
+    "opts": [
+     "on",
+     "at",
+     "to"
+    ],
+    "a": 0,
+    "tip": "spend ＋ 錢 ＋ on ＋ 東西"
+   },
+   {
+    "type": "choice",
+    "q": "How much ___ did you spend on the ticket? $200.",
+    "opts": [
+     "money",
+     "time",
+     "many"
+    ],
+    "a": 0,
+    "tip": "回答是錢 → How much money"
+   },
+   {
+    "type": "choice",
+    "q": "How much ___ do you spend reading? Thirty minutes.",
+    "opts": [
+     "time",
+     "money",
+     "long"
+    ],
+    "a": 0,
+    "tip": "回答是時間 → How much time"
+   },
+   {
+    "type": "choice",
+    "q": "You ___ supposed to wear a helmet.",
+    "opts": [
+     "are",
+     "is",
+     "do"
+    ],
+    "a": 0,
+    "tip": "You → are supposed to"
+   },
+   {
+    "type": "choice",
+    "q": "We ___ supposed to go camping, but it rained.",
+    "opts": [
+     "were",
+     "are",
+     "did"
+    ],
+    "a": 0,
+    "tip": "本來要做、後來沒發生 → 過去式"
+   },
+   {
+    "type": "choice",
+    "q": "You aren't supposed to ___ in the hospital.",
+    "opts": [
+     "run",
+     "running",
+     "ran"
+    ],
+    "a": 0,
+    "tip": "be supposed to ＋ 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "Mia will get to ___ home tomorrow.",
+    "opts": [
+     "go",
+     "goes",
+     "going"
+    ],
+    "a": 0,
+    "tip": "get to ＋ 原形動詞"
+   },
+   {
+    "type": "order",
+    "words": [
+     "I",
+     "enjoy",
+     "riding",
+     "my",
+     "bike."
+    ],
+    "tip": "enjoy ＋ V-ing"
+   },
+   {
+    "type": "order",
+    "words": [
+     "Leo",
+     "spent",
+     "twenty",
+     "minutes",
+     "warming",
+     "up."
+    ],
+    "tip": "spend ＋ 時間 ＋ V-ing"
+   },
+   {
+    "type": "order",
+    "words": [
+     "You",
+     "aren't",
+     "supposed",
+     "to",
+     "run",
+     "here."
+    ],
+    "tip": "be 動詞 ＋ not ＋ supposed to"
+   }
+  ],
+  "U2": [
+   {
+    "type": "choice",
+    "q": "The boys continued ___ in the rain.",
+    "opts": [
+     "playing",
+     "play",
+     "played"
+    ],
+    "a": 0,
+    "tip": "continue ＋ V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "Leo practices ___ the ball every day.",
+    "opts": [
+     "throwing",
+     "throw",
+     "threw"
+    ],
+    "a": 0,
+    "tip": "practice ＋ V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "Will you ___ reading after dinner?",
+    "opts": [
+     "continue",
+     "continues",
+     "continuing"
+    ],
+    "a": 0,
+    "tip": "will ＋ 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "I practice ___ English with my mom.",
+    "opts": [
+     "speaking",
+     "speak",
+     "speaks"
+    ],
+    "a": 0,
+    "tip": "practice ＋ V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "I am able ___ swim across the pool.",
+    "opts": [
+     "to",
+     "for",
+     "at"
+    ],
+    "a": 0,
+    "tip": "be able to ＋ 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "The baby isn't able to ___ yet.",
+    "opts": [
+     "walk",
+     "walks",
+     "walking"
+    ],
+    "a": 0,
+    "tip": "be able to ＋ 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "You will ___ able to play next week.",
+    "opts": [
+     "be",
+     "are",
+     "is"
+    ],
+    "a": 0,
+    "tip": "will ＋ be able to"
+   },
+   {
+    "type": "choice",
+    "q": "They ___ able to catch the bus yesterday.",
+    "opts": [
+     "weren't",
+     "aren't",
+     "won't"
+    ],
+    "a": 0,
+    "tip": "yesterday＝過去 → weren't"
+   },
+   {
+    "type": "choice",
+    "q": "The girl ___ is wearing the big cap is my sister.",
+    "opts": [
+     "who",
+     "where",
+     "she"
+    ],
+    "a": 0,
+    "tip": "說明「哪一個人」用 who"
+   },
+   {
+    "type": "choice",
+    "q": "I have a friend who ___ tennis.",
+    "opts": [
+     "plays",
+     "play",
+     "playing"
+    ],
+    "a": 0,
+    "tip": "a friend＝一個人 → plays"
+   },
+   {
+    "type": "choice",
+    "q": "The man who ___ next door is a doctor.",
+    "opts": [
+     "lives",
+     "live",
+     "living"
+    ],
+    "a": 0,
+    "tip": "The man＝一個人 → lives"
+   },
+   {
+    "type": "choice",
+    "q": "Which boy is Leo? The boy ___ is holding a bat.",
+    "opts": [
+     "who",
+     "he",
+     "which one"
+    ],
+    "a": 0,
+    "tip": "人 ＋ who ＋ 動詞"
+   },
+   {
+    "type": "order",
+    "words": [
+     "I",
+     "practice",
+     "speaking",
+     "English",
+     "every",
+     "day."
+    ],
+    "tip": "practice ＋ V-ing"
+   },
+   {
+    "type": "order",
+    "words": [
+     "You",
+     "will",
+     "be",
+     "able",
+     "to",
+     "play",
+     "next",
+     "week."
+    ],
+    "tip": "will be able to ＋ 原形動詞"
+   },
+   {
+    "type": "order",
+    "words": [
+     "I",
+     "have",
+     "a",
+     "friend",
+     "who",
+     "plays",
+     "tennis."
+    ],
+    "tip": "人 ＋ who ＋ 動詞"
+   }
+  ],
+  "U3": [
+   {
+    "type": "choice",
+    "q": "How do you like ___ tennis?",
+    "opts": [
+     "playing",
+     "play",
+     "plays"
+    ],
+    "a": 0,
+    "tip": "like ＋ V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "How ___ your sister like her new school?",
+    "opts": [
+     "does",
+     "do",
+     "is"
+    ],
+    "a": 0,
+    "tip": "your sister＝she → does"
+   },
+   {
+    "type": "choice",
+    "q": "How did they like the movie? They thought it ___ funny.",
+    "opts": [
+     "was",
+     "is",
+     "are"
+    ],
+    "a": 0,
+    "tip": "問過去 → 答過去 was"
+   },
+   {
+    "type": "choice",
+    "q": "___ do you like your new bike? I think it's great!",
+    "opts": [
+     "How",
+     "What",
+     "Who"
+    ],
+    "a": 0,
+    "tip": "問「覺得怎麼樣」用 How"
+   },
+   {
+    "type": "choice",
+    "q": "The wind is getting stronger and ___.",
+    "opts": [
+     "stronger",
+     "strong",
+     "strongest"
+    ],
+    "a": 0,
+    "tip": "比較級 and 比較級"
+   },
+   {
+    "type": "choice",
+    "q": "My little brother is getting taller ___ taller.",
+    "opts": [
+     "and",
+     "than",
+     "or"
+    ],
+    "a": 0,
+    "tip": "比較級 and 比較級"
+   },
+   {
+    "type": "choice",
+    "q": "The game got more and more ___.",
+    "opts": [
+     "exciting",
+     "excitinger",
+     "excite"
+    ],
+    "a": 0,
+    "tip": "長的形容詞：more and more ＋ 原來的形容詞"
+   },
+   {
+    "type": "choice",
+    "q": "It's December. It's getting ___ and colder.",
+    "opts": [
+     "colder",
+     "cold",
+     "more cold"
+    ],
+    "a": 0,
+    "tip": "cold → colder"
+   },
+   {
+    "type": "choice",
+    "q": "Leo was hungry, and he got ___ and angrier.",
+    "opts": [
+     "angrier",
+     "angry",
+     "more angry"
+    ],
+    "a": 0,
+    "tip": "y 結尾：去 y 加 ier → angrier"
+   },
+   {
+    "type": "choice",
+    "q": "I can't wait to ___ my present.",
+    "opts": [
+     "open",
+     "opening",
+     "opened"
+    ],
+    "a": 0,
+    "tip": "can't wait to ＋ 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "Leo ___ wait to eat the cake last night.",
+    "opts": [
+     "couldn't",
+     "can't",
+     "doesn't"
+    ],
+    "a": 0,
+    "tip": "last night＝過去 → couldn't"
+   },
+   {
+    "type": "choice",
+    "q": "We can't ___ to see the sea!",
+    "opts": [
+     "wait",
+     "want",
+     "waiting"
+    ],
+    "a": 0,
+    "tip": "can't wait to＝等不及要"
+   },
+   {
+    "type": "order",
+    "words": [
+     "How",
+     "do",
+     "you",
+     "like",
+     "your",
+     "new",
+     "school?"
+    ],
+    "tip": "How do ＋ 主詞 ＋ like ＋ 名詞"
+   },
+   {
+    "type": "order",
+    "words": [
+     "The",
+     "wind",
+     "is",
+     "getting",
+     "stronger",
+     "and",
+     "stronger."
+    ],
+    "tip": "get ＋ 比較級 and 比較級"
+   },
+   {
+    "type": "order",
+    "words": [
+     "I",
+     "can't",
+     "wait",
+     "to",
+     "open",
+     "my",
+     "present."
+    ],
+    "tip": "can't wait to ＋ 原形動詞"
+   }
+  ],
+  "U4": [
+   {
+    "type": "choice",
+    "q": "I think you should ___ a coat.",
+    "opts": [
+     "wear",
+     "wears",
+     "wearing"
+    ],
+    "a": 0,
+    "tip": "should ＋ 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "Mia ___ we should go home.",
+    "opts": [
+     "thinks",
+     "think",
+     "thinking"
+    ],
+    "a": 0,
+    "tip": "Mia＝she → thinks"
+   },
+   {
+    "type": "choice",
+    "q": "What do you think Leo ___ do?",
+    "opts": [
+     "should",
+     "is",
+     "does"
+    ],
+    "a": 0,
+    "tip": "問「應該做什麼」用 should"
+   },
+   {
+    "type": "choice",
+    "q": "You look sick. I think you ___ see a doctor.",
+    "opts": [
+     "should",
+     "shouldn't",
+     "just"
+    ],
+    "a": 0,
+    "tip": "建議 → should"
+   },
+   {
+    "type": "choice",
+    "q": "This is the shop ___ I bought my shoes.",
+    "opts": [
+     "where",
+     "who",
+     "when"
+    ],
+    "a": 0,
+    "tip": "說明「哪一個地方」用 where"
+   },
+   {
+    "type": "choice",
+    "q": "Put the milk on the shelf where the eggs ___.",
+    "opts": [
+     "are",
+     "is",
+     "be"
+    ],
+    "a": 0,
+    "tip": "the eggs＝它們 → are"
+   },
+   {
+    "type": "choice",
+    "q": "Let's sit under the tree ___ the cat is sleeping.",
+    "opts": [
+     "where",
+     "who",
+     "what"
+    ],
+    "a": 0,
+    "tip": "地方 ＋ where"
+   },
+   {
+    "type": "choice",
+    "q": "The boy ___ lives in this house is my friend.",
+    "opts": [
+     "who",
+     "where",
+     "what"
+    ],
+    "a": 0,
+    "tip": "The boy 是人 → who；地方才用 where"
+   },
+   {
+    "type": "choice",
+    "q": "Do you want lunch? No, thanks. I ___ ate.",
+    "opts": [
+     "already",
+     "soon",
+     "later"
+    ],
+    "a": 0,
+    "tip": "已經吃過了 → already"
+   },
+   {
+    "type": "choice",
+    "q": "The floor is wet. Dad ___ mopped it.",
+    "opts": [
+     "just",
+     "soon",
+     "later"
+    ],
+    "a": 0,
+    "tip": "剛剛拖過 → just"
+   },
+   {
+    "type": "choice",
+    "q": "Get your bag! The bus will come ___.",
+    "opts": [
+     "soon",
+     "already",
+     "just"
+    ],
+    "a": 0,
+    "tip": "很快就會來 → soon"
+   },
+   {
+    "type": "choice",
+    "q": "I'm busy now. I'm going to call you ___.",
+    "opts": [
+     "later",
+     "already",
+     "just"
+    ],
+    "a": 0,
+    "tip": "晚一點再做 → later"
+   },
+   {
+    "type": "order",
+    "words": [
+     "I",
+     "think",
+     "you",
+     "should",
+     "wear",
+     "a",
+     "coat."
+    ],
+    "tip": "主詞 ＋ think ＋ 人 ＋ should ＋ 原形動詞"
+   },
+   {
+    "type": "order",
+    "words": [
+     "This",
+     "is",
+     "the",
+     "room",
+     "where",
+     "I",
+     "sleep."
+    ],
+    "tip": "地方 ＋ where ＋ 主詞 ＋ 動詞"
+   },
+   {
+    "type": "order",
+    "words": [
+     "Mom",
+     "just",
+     "baked",
+     "a",
+     "cake."
+    ],
+    "tip": "just 放在動詞前面"
+   }
+  ],
+  "U5": [
+   {
+    "type": "choice",
+    "q": "Have you fed the fish ___?",
+    "opts": [
+     "yet",
+     "soon",
+     "later"
+    ],
+    "a": 0,
+    "tip": "問「……了嗎」句尾用 yet"
+   },
+   {
+    "type": "choice",
+    "q": "I have ___ seen that movie. Let's watch another one.",
+    "opts": [
+     "already",
+     "yet",
+     "soon"
+    ],
+    "a": 0,
+    "tip": "肯定句「已經」用 already"
+   },
+   {
+    "type": "choice",
+    "q": "Leo hasn't finished his homework ___.",
+    "opts": [
+     "yet",
+     "already",
+     "just"
+    ],
+    "a": 0,
+    "tip": "hasn't … yet＝還沒"
+   },
+   {
+    "type": "choice",
+    "q": "Has Mia ___ the plants yet?",
+    "opts": [
+     "watered",
+     "water",
+     "waters"
+    ],
+    "a": 0,
+    "tip": "has ＋ 過去分詞"
+   },
+   {
+    "type": "choice",
+    "q": "Mia is your sister, ___ she?",
+    "opts": [
+     "isn't",
+     "is",
+     "doesn't"
+    ],
+    "a": 0,
+    "tip": "前面肯定 → 後面否定"
+   },
+   {
+    "type": "choice",
+    "q": "You don't like onions, ___ you?",
+    "opts": [
+     "do",
+     "don't",
+     "are"
+    ],
+    "a": 0,
+    "tip": "前面否定 → 後面肯定"
+   },
+   {
+    "type": "choice",
+    "q": "They went home, ___ they?",
+    "opts": [
+     "didn't",
+     "did",
+     "weren't"
+    ],
+    "a": 0,
+    "tip": "went 是過去式 → didn't"
+   },
+   {
+    "type": "choice",
+    "q": "Leo can swim, ___ he?",
+    "opts": [
+     "can't",
+     "doesn't",
+     "isn't"
+    ],
+    "a": 0,
+    "tip": "can → can't"
+   },
+   {
+    "type": "choice",
+    "q": "It isn't raining, is it? ___ It's sunny.",
+    "opts": [
+     "No, it isn't.",
+     "Yes, it is.",
+     "Yes, it isn't."
+    ],
+    "a": 0,
+    "tip": "沒有下雨就回答 No, it isn't."
+   },
+   {
+    "type": "choice",
+    "q": "The water isn't ___ cold. Come in!",
+    "opts": [
+     "very",
+     "much",
+     "more"
+    ],
+    "a": 0,
+    "tip": "not very ＋ 形容詞"
+   },
+   {
+    "type": "choice",
+    "q": "My brother doesn't run very ___.",
+    "opts": [
+     "quickly",
+     "quick",
+     "quicker"
+    ],
+    "a": 0,
+    "tip": "形容「怎麼跑」用副詞 quickly"
+   },
+   {
+    "type": "choice",
+    "q": "The test ___ very hard. I got 100!",
+    "opts": [
+     "wasn't",
+     "was",
+     "didn't"
+    ],
+    "a": 0,
+    "tip": "不太難 → wasn't very hard"
+   },
+   {
+    "type": "order",
+    "words": [
+     "Have",
+     "you",
+     "fed",
+     "the",
+     "fish",
+     "yet?"
+    ],
+    "tip": "Have ＋ 主詞 ＋ 過去分詞 ＋ yet?"
+   },
+   {
+    "type": "order",
+    "words": [
+     "Mia",
+     "is",
+     "your",
+     "sister,",
+     "isn't",
+     "she?"
+    ],
+    "tip": "前面肯定，後面否定"
+   },
+   {
+    "type": "order",
+    "words": [
+     "The",
+     "water",
+     "isn't",
+     "very",
+     "cold."
+    ],
+    "tip": "not very ＋ 形容詞"
+   }
+  ],
+  "U6": [
+   {
+    "type": "choice",
+    "q": "Have you ___ a horse before?",
+    "opts": [
+     "ridden",
+     "rode",
+     "ride"
+    ],
+    "a": 0,
+    "tip": "have ＋ 過去分詞：ride → ridden"
+   },
+   {
+    "type": "choice",
+    "q": "I've never ___ snails before.",
+    "opts": [
+     "eaten",
+     "ate",
+     "eat"
+    ],
+    "a": 0,
+    "tip": "have ＋ 過去分詞：eat → eaten"
+   },
+   {
+    "type": "choice",
+    "q": "Has your dad ever been to Japan ___?",
+    "opts": [
+     "before",
+     "ago",
+     "later"
+    ],
+    "a": 0,
+    "tip": "以前……過 → before"
+   },
+   {
+    "type": "choice",
+    "q": "___ has seen this movie before? Mia has.",
+    "opts": [
+     "Who",
+     "Where",
+     "What"
+    ],
+    "a": 0,
+    "tip": "問「誰」用 Who"
+   },
+   {
+    "type": "choice",
+    "q": "The cat is looking at ___ in the mirror.",
+    "opts": [
+     "itself",
+     "himself",
+     "it"
+    ],
+    "a": 0,
+    "tip": "The cat＝it → itself"
+   },
+   {
+    "type": "choice",
+    "q": "Leo made the sandwich ___.",
+    "opts": [
+     "himself",
+     "herself",
+     "hisself"
+    ],
+    "a": 0,
+    "tip": "Leo＝he → himself"
+   },
+   {
+    "type": "choice",
+    "q": "We painted the room ___.",
+    "opts": [
+     "ourselves",
+     "themselves",
+     "ourself"
+    ],
+    "a": 0,
+    "tip": "We → ourselves"
+   },
+   {
+    "type": "choice",
+    "q": "Mia cut ___ with the paper.",
+    "opts": [
+     "herself",
+     "himself",
+     "she"
+    ],
+    "a": 0,
+    "tip": "Mia＝she → herself"
+   },
+   {
+    "type": "choice",
+    "q": "Leo and Mia, please help ___ to the cookies.",
+    "opts": [
+     "yourselves",
+     "yourself",
+     "themselves"
+    ],
+    "a": 0,
+    "tip": "你們兩個 → yourselves"
+   },
+   {
+    "type": "choice",
+    "q": "Walking is ___ than driving.",
+    "opts": [
+     "healthier",
+     "healthy",
+     "healthiest"
+    ],
+    "a": 0,
+    "tip": "than 前面用比較級"
+   },
+   {
+    "type": "choice",
+    "q": "Swimming is more fun than ___.",
+    "opts": [
+     "running",
+     "run",
+     "runs"
+    ],
+    "a": 0,
+    "tip": "V-ing … than V-ing"
+   },
+   {
+    "type": "choice",
+    "q": "___ comic books is more interesting than doing homework.",
+    "opts": [
+     "Reading",
+     "Read",
+     "Reads"
+    ],
+    "a": 0,
+    "tip": "動作當主詞要加 -ing"
+   },
+   {
+    "type": "order",
+    "words": [
+     "Have",
+     "you",
+     "ridden",
+     "a",
+     "horse",
+     "before?"
+    ],
+    "tip": "Have you ＋ 過去分詞 … before?"
+   },
+   {
+    "type": "order",
+    "words": [
+     "Leo",
+     "made",
+     "the",
+     "sandwich",
+     "himself."
+    ],
+    "tip": "自己做的 → himself"
+   },
+   {
+    "type": "order",
+    "words": [
+     "Walking",
+     "is",
+     "healthier",
+     "than",
+     "driving."
+    ],
+    "tip": "V-ing is ＋ 比較級 ＋ than ＋ V-ing"
+   }
+  ],
+  "HOL": [
+   {
+    "type": "choice",
+    "q": "What ___ you do to get ready for the party?",
+    "opts": [
+     "will",
+     "are",
+     "is"
+    ],
+    "a": 0,
+    "tip": "What will ＋ 主詞 ＋ do"
+   },
+   {
+    "type": "choice",
+    "q": "We'll ___ lots of food to get ready for the party.",
+    "opts": [
+     "buy",
+     "buys",
+     "buying"
+    ],
+    "a": 0,
+    "tip": "will ＋ 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "Mom is cleaning the house to get ready ___ the holiday.",
+    "opts": [
+     "for",
+     "at",
+     "on"
+    ],
+    "a": 0,
+    "tip": "get ready for ＋ 名詞"
+   },
+   {
+    "type": "choice",
+    "q": "What are you going to do ___ Chinese New Year?",
+    "opts": [
+     "during",
+     "between",
+     "under"
+    ],
+    "a": 0,
+    "tip": "在……期間 → during"
+   },
+   {
+    "type": "choice",
+    "q": "I'm going to ___ my grandparents.",
+    "opts": [
+     "visit",
+     "visits",
+     "visiting"
+    ],
+    "a": 0,
+    "tip": "be going to ＋ 原形動詞"
+   },
+   {
+    "type": "choice",
+    "q": "Leo ___ going to stay up all night.",
+    "opts": [
+     "is",
+     "are",
+     "will"
+    ],
+    "a": 0,
+    "tip": "Leo＝he → is going to"
+   },
+   {
+    "type": "choice",
+    "q": "They ___ going to set off firecrackers. It's too loud.",
+    "opts": [
+     "aren't",
+     "isn't",
+     "don't"
+    ],
+    "a": 0,
+    "tip": "They → aren't"
+   },
+   {
+    "type": "order",
+    "words": [
+     "What",
+     "will",
+     "you",
+     "do",
+     "to",
+     "get",
+     "ready?"
+    ],
+    "tip": "What will ＋ 主詞 ＋ do"
+   },
+   {
+    "type": "order",
+    "words": [
+     "I'm",
+     "going",
+     "to",
+     "visit",
+     "my",
+     "grandparents."
+    ],
+    "tip": "be going to ＋ 原形動詞"
+   },
+   {
+    "type": "order",
+    "words": [
+     "We'll",
+     "put",
+     "up",
+     "spring",
+     "couplets."
+    ],
+    "tip": "will ＋ 原形動詞"
+   }
+  ]
+ },
+ "listening": {
+  "U1": [
+   {
+    "type": "lfill",
+    "say": "My dad spent $800 on a new helmet.",
+    "q": "My dad ___ $800 on a new helmet.",
+    "opts": [
+     "spent",
+     "spends",
+     "sent"
+    ],
+    "a": 0,
+    "tip": "聽清楚 spent（過去式）"
+   },
+   {
+    "type": "lfill",
+    "say": "We were supposed to go camping, but it rained.",
+    "q": "We ___ supposed to go camping, but it rained.",
+    "opts": [
+     "were",
+     "weren't",
+     "are"
+    ],
+    "a": 0,
+    "tip": "聽清楚 were"
+   },
+   {
+    "type": "lpick",
+    "say": "Do you hate waiting at the hospital?",
+    "opts": [
+     "Do you hate waiting at the hospital?",
+     "Do you hate walking at the hospital?",
+     "Did you hate waiting at the hospital?"
+    ],
+    "a": 0,
+    "tip": "聽清楚 Do 和 waiting"
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "Mia",
+     "will",
+     "get",
+     "to",
+     "go",
+     "home",
+     "tomorrow."
+    ],
+    "tip": "will ＋ get to ＋ 原形動詞"
+   },
+   {
+    "type": "lpick",
+    "say": "think",
+    "opts": [
+     "think",
+     "sink",
+     "thing"
+    ],
+    "a": 0,
+    "tip": "th 要把舌尖放在牙齒中間",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   },
+   {
+    "type": "lpick",
+    "say": "sheep",
+    "opts": [
+     "sheep",
+     "cheap",
+     "jeep"
+    ],
+    "a": 0,
+    "tip": "sh＝噓；ch＝ㄑ",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   },
+   {
+    "type": "lpick",
+    "say": "watch",
+    "opts": [
+     "watch",
+     "wash",
+     "want"
+    ],
+    "a": 0,
+    "tip": "字尾 tch 唸 [tʃ]",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   }
+  ],
+  "U2": [
+   {
+    "type": "lfill",
+    "say": "The boys continued playing in the rain.",
+    "q": "The boys ___ playing in the rain.",
+    "opts": [
+     "continued",
+     "continue",
+     "counted"
+    ],
+    "a": 0,
+    "tip": "聽清楚 continued（過去式）"
+   },
+   {
+    "type": "lfill",
+    "say": "The baby isn't able to walk yet.",
+    "q": "The baby ___ able to walk yet.",
+    "opts": [
+     "isn't",
+     "is",
+     "wasn't"
+    ],
+    "a": 0,
+    "tip": "聽清楚 isn't（否定）"
+   },
+   {
+    "type": "lpick",
+    "say": "The man who lives next door is a doctor.",
+    "opts": [
+     "The man who lives next door is a doctor.",
+     "The man who lives next door is a driver.",
+     "The woman who lives next door is a doctor."
+    ],
+    "a": 0,
+    "tip": "聽清楚 man 和 doctor"
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "I",
+     "am",
+     "able",
+     "to",
+     "swim",
+     "across",
+     "the",
+     "pool."
+    ],
+    "tip": "be able to ＋ 原形動詞"
+   },
+   {
+    "type": "lpick",
+    "say": "thing",
+    "opts": [
+     "thing",
+     "thin",
+     "think"
+    ],
+    "a": 0,
+    "tip": "-ng 唸 [ŋ]，後面沒有 k",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   },
+   {
+    "type": "lpick",
+    "say": "sunk",
+    "opts": [
+     "sunk",
+     "sun",
+     "sung"
+    ],
+    "a": 0,
+    "tip": "-nk 最後有 k 的聲音",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   },
+   {
+    "type": "lpick",
+    "say": "ran",
+    "opts": [
+     "ran",
+     "rang",
+     "rank"
+    ],
+    "a": 0,
+    "tip": "字尾 n 舌尖要頂上去",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   }
+  ],
+  "U3": [
+   {
+    "type": "lfill",
+    "say": "My little brother is getting taller and taller.",
+    "q": "My little brother is getting ___ and taller.",
+    "opts": [
+     "taller",
+     "smaller",
+     "tall"
+    ],
+    "a": 0,
+    "tip": "聽清楚 taller"
+   },
+   {
+    "type": "lfill",
+    "say": "Leo couldn't wait to eat the cake.",
+    "q": "Leo ___ wait to eat the cake.",
+    "opts": [
+     "couldn't",
+     "can't",
+     "could"
+    ],
+    "a": 0,
+    "tip": "聽清楚 couldn't（過去）"
+   },
+   {
+    "type": "lpick",
+    "say": "How does she like her new school?",
+    "opts": [
+     "How does she like her new school?",
+     "How did she like her new school?",
+     "How does she like her new skirt?"
+    ],
+    "a": 0,
+    "tip": "聽清楚 does 和 school"
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "The",
+     "game",
+     "got",
+     "more",
+     "and",
+     "more",
+     "exciting."
+    ],
+    "tip": "more and more ＋ 長形容詞"
+   },
+   {
+    "type": "lpick",
+    "say": "badge",
+    "opts": [
+     "badge",
+     "bad",
+     "bag"
+    ],
+    "a": 0,
+    "tip": "-dge 唸 [dʒ]",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   },
+   {
+    "type": "lpick",
+    "say": "knee",
+    "opts": [
+     "knee",
+     "key",
+     "me"
+    ],
+    "a": 0,
+    "tip": "kn 的 k 不發音",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   },
+   {
+    "type": "lpick",
+    "say": "wrap",
+    "opts": [
+     "wrap",
+     "lap",
+     "rip"
+    ],
+    "a": 0,
+    "tip": "wr 的 w 不發音",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   }
+  ],
+  "U4": [
+   {
+    "type": "lfill",
+    "say": "Dad just mopped the floor.",
+    "q": "Dad ___ mopped the floor.",
+    "opts": [
+     "just",
+     "will",
+     "must"
+    ],
+    "a": 0,
+    "tip": "聽清楚 just（剛剛）"
+   },
+   {
+    "type": "lfill",
+    "say": "Mia thinks we should go home.",
+    "q": "Mia thinks we ___ go home.",
+    "opts": [
+     "should",
+     "could",
+     "shouldn't"
+    ],
+    "a": 0,
+    "tip": "聽清楚 should"
+   },
+   {
+    "type": "lpick",
+    "say": "Put the milk on the shelf where the eggs are.",
+    "opts": [
+     "Put the milk on the shelf where the eggs are.",
+     "Put the milk in the box where the eggs are.",
+     "Put the meat on the shelf where the eggs are."
+    ],
+    "a": 0,
+    "tip": "聽清楚 milk 和 shelf"
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "I'm",
+     "going",
+     "to",
+     "call",
+     "you",
+     "later."
+    ],
+    "tip": "later 放句尾"
+   },
+   {
+    "type": "lpick",
+    "say": "mission",
+    "opts": [
+     "mission",
+     "missing",
+     "million"
+    ],
+    "a": 0,
+    "tip": "-ssion 唸 [ʃən]",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   },
+   {
+    "type": "lpick",
+    "say": "pressure",
+    "opts": [
+     "pressure",
+     "pleasure",
+     "present"
+    ],
+    "a": 0,
+    "tip": "-ssure 唸 [ʃɚ]",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   },
+   {
+    "type": "lpick",
+    "say": "division",
+    "opts": [
+     "division",
+     "decision",
+     "vision"
+    ],
+    "a": 0,
+    "tip": "聽清楚前面的 di-vi",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   }
+  ],
+  "U5": [
+   {
+    "type": "lfill",
+    "say": "Leo hasn't finished his homework yet.",
+    "q": "Leo ___ finished his homework yet.",
+    "opts": [
+     "hasn't",
+     "has",
+     "wasn't"
+    ],
+    "a": 0,
+    "tip": "聽清楚 hasn't（還沒）"
+   },
+   {
+    "type": "lfill",
+    "say": "You don't like onions, do you?",
+    "q": "You ___n't like onions, do you?",
+    "opts": [
+     "do",
+     "don't",
+     "are"
+    ],
+    "a": 0,
+    "tip": "前面否定，後面肯定"
+   },
+   {
+    "type": "lpick",
+    "say": "I have already seen that movie.",
+    "opts": [
+     "I have already seen that movie.",
+     "I haven't seen that movie.",
+     "I have already seen that monkey."
+    ],
+    "a": 0,
+    "tip": "聽清楚 already 和 movie"
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "Has",
+     "Mia",
+     "watered",
+     "the",
+     "plants",
+     "yet?"
+    ],
+    "tip": "Has ＋ 主詞 ＋ 過去分詞 ＋ yet?"
+   },
+   {
+    "type": "lpick",
+    "say": "creature",
+    "opts": [
+     "creature",
+     "creator",
+     "cream"
+    ],
+    "a": 0,
+    "tip": "-ture 唸 [tʃɚ]",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   },
+   {
+    "type": "lpick",
+    "say": "direction",
+    "opts": [
+     "direction",
+     "director",
+     "direct"
+    ],
+    "a": 0,
+    "tip": "-tion 唸 [ʃən]",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   },
+   {
+    "type": "lpick",
+    "say": "capture",
+    "opts": [
+     "capture",
+     "captain",
+     "caption"
+    ],
+    "a": 0,
+    "tip": "-ture 唸 [tʃɚ]",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   }
+  ],
+  "U6": [
+   {
+    "type": "lfill",
+    "say": "We painted the room ourselves.",
+    "q": "We painted the room ___.",
+    "opts": [
+     "ourselves",
+     "themselves",
+     "our house"
+    ],
+    "a": 0,
+    "tip": "聽清楚 ourselves"
+   },
+   {
+    "type": "lfill",
+    "say": "I've never eaten snails before.",
+    "q": "I've ___ eaten snails before.",
+    "opts": [
+     "never",
+     "ever",
+     "already"
+    ],
+    "a": 0,
+    "tip": "聽清楚 never（從來沒有）"
+   },
+   {
+    "type": "lpick",
+    "say": "Swimming is more fun than running.",
+    "opts": [
+     "Swimming is more fun than running.",
+     "Singing is more fun than running.",
+     "Swimming is more fun than reading."
+    ],
+    "a": 0,
+    "tip": "聽清楚 Swimming 和 running"
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "Has",
+     "your",
+     "dad",
+     "been",
+     "to",
+     "Japan",
+     "before?"
+    ],
+    "tip": "Has ＋ 主詞 ＋ been to ＋ 地方 ＋ before?"
+   },
+   {
+    "type": "lpick",
+    "say": "boy",
+    "opts": [
+     "boy",
+     "bay",
+     "buy"
+    ],
+    "a": 0,
+    "tip": "oy 唸 [ɔɪ]",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   },
+   {
+    "type": "lpick",
+    "say": "try",
+    "opts": [
+     "try",
+     "tray",
+     "tree"
+    ],
+    "a": 0,
+    "tip": "聽清楚 [aɪ]",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   },
+   {
+    "type": "lpick",
+    "say": "money",
+    "opts": [
+     "money",
+     "many",
+     "monkey"
+    ],
+    "a": 0,
+    "tip": "字尾 ey 唸 [ɪ]",
+    "label": [
+     "🔤 發音：選出你聽到的字 Which word did you hear?",
+     "Phonics: which word did you hear?"
+    ]
+   }
+  ],
+  "HOL": [
+   {
+    "type": "lfill",
+    "say": "What are you going to do during the holiday?",
+    "q": "What are you going to do ___ the holiday?",
+    "opts": [
+     "during",
+     "after",
+     "before"
+    ],
+    "a": 0,
+    "tip": "聽清楚 during"
+   },
+   {
+    "type": "lfill",
+    "say": "Leo is going to stay up all night.",
+    "q": "Leo is going to ___ up all night.",
+    "opts": [
+     "stay",
+     "say",
+     "stand"
+    ],
+    "a": 0,
+    "tip": "聽清楚 stay up"
+   },
+   {
+    "type": "lpick",
+    "say": "We'll buy lots of food.",
+    "opts": [
+     "We'll buy lots of food.",
+     "We'll buy lots of fruit.",
+     "We'll bring lots of food."
+    ],
+    "a": 0,
+    "tip": "聽清楚 buy 和 food"
+   },
+   {
+    "type": "lorder",
+    "words": [
+     "I'm",
+     "going",
+     "to",
+     "watch",
+     "a",
+     "dragon",
+     "dance."
+    ],
+    "tip": "be going to ＋ 原形動詞"
+   }
+  ]
+ },
+ "phonics": {
+  "U1": {
+   "title": "th · sh · ch/tch · wh · ph",
+   "sounds": [
+    {
+     "name": "th",
+     "ipa": "θ",
+     "rule": "舌尖輕輕放在牙齒中間吹氣，喉嚨不震動",
+     "words": [
+      "[th]ink",
+      "[th]umb",
+      "ba[th]room",
+      "bir[th]day",
+      "mou[th]",
+      "tee[th]"
+     ]
+    },
+    {
+     "name": "th",
+     "ipa": "ð",
+     "rule": "舌尖一樣放在牙齒中間，但是喉嚨要震動",
+     "words": [
+      "[th]is",
+      "[th]ey",
+      "mo[th]er",
+      "bro[th]er",
+      "wea[th]er",
+      "brea[th]e"
+     ]
+    },
+    {
+     "name": "sh",
+     "ipa": "ʃ",
+     "rule": "像叫人安靜的「噓」",
+     "words": [
+      "[sh]oe",
+      "[sh]ark",
+      "wa[sh]ing",
+      "sea[sh]ell",
+      "di[sh]",
+      "bru[sh]"
+     ]
+    },
+    {
+     "name": "ch/tch",
+     "ipa": "tʃ",
+     "rule": "像「ㄑ」；字尾常寫成 tch",
+     "words": [
+      "[ch]air",
+      "[ch]eese",
+      "tea[ch]er",
+      "ki[tch]en",
+      "ca[tch]",
+      "wa[tch]"
+     ]
+    },
+    {
+     "name": "wh",
+     "ipa": "hw",
+     "rule": "wh 開頭的字；現在很多美國人直接唸 [w]，兩種都對",
+     "words": [
+      "[wh]ale",
+      "[wh]eel",
+      "[wh]ite",
+      "[wh]en",
+      "[wh]isper",
+      "[wh]istle"
+     ]
+    },
+    {
+     "name": "ph",
+     "ipa": "f",
+     "rule": "ph 兩個字母合起來唸 [f]",
+     "words": [
+      "[ph]one",
+      "ele[ph]ant",
+      "dol[ph]in",
+      "al[ph]abet",
+      "ne[ph]ew",
+      "gra[ph]"
+     ]
+    }
+   ],
+   "practice": [
+    "thank",
+    "three",
+    "thin",
+    "tooth",
+    "that",
+    "these",
+    "father",
+    "shop",
+    "sheep",
+    "fish",
+    "wish",
+    "cheap",
+    "lunch",
+    "match",
+    "which",
+    "white",
+    "why",
+    "wheat",
+    "photo",
+    "phone",
+    "earth"
+   ],
+   "extra": [
+    {
+     "type": "pword",
+     "q": "哪一個字的 th 喉嚨要震動？",
+     "opts": [
+      "mother",
+      "mouth",
+      "think"
+     ],
+     "a": 0,
+     "tip": "mother 的 th 唸 [ð]"
+    },
+    {
+     "type": "pword",
+     "q": "哪一個字有 [f] 的音？",
+     "opts": [
+      "phone",
+      "pond",
+      "white"
+     ],
+     "a": 0,
+     "tip": "ph 唸 [f]"
+    }
+   ]
+  },
+  "U2": {
+   "title": "n · -nk · -ng",
+   "sounds": [
+    {
+     "name": "n",
+     "ipa": "n",
+     "rule": "舌尖頂住上面牙齒後面",
+     "words": [
+      "[n]ose",
+      "[n]ight",
+      "[n]umber",
+      "rai[n]",
+      "seve[n]",
+      "lemo[n]"
+     ]
+    },
+    {
+     "name": "-nk",
+     "ipa": "ŋk",
+     "rule": "先唸 [ŋ]（像「ㄥ」），再輕輕加一個 k",
+     "words": [
+      "pi[nk]",
+      "ba[nk]",
+      "dri[nk]",
+      "tha[nk]",
+      "si[nk]",
+      "mo[nk]ey"
+     ]
+    },
+    {
+     "name": "-ng",
+     "ipa": "ŋ",
+     "rule": "像「ㄥ」，舌尖不用頂上去，最後沒有 g 的聲音",
+     "words": [
+      "ri[ng]",
+      "so[ng]",
+      "ki[ng]",
+      "lo[ng]",
+      "stro[ng]",
+      "swimmi[ng]"
+     ],
+     "no": [
+      "-nk"
+     ]
+    }
+   ],
+   "practice": [
+    "sun",
+    "moon",
+    "nine",
+    "pen",
+    "green",
+    "thin",
+    "think",
+    "trunk",
+    "junk",
+    "tank",
+    "skunk",
+    "blink",
+    "wink",
+    "thing",
+    "sing",
+    "bring",
+    "spring",
+    "wing",
+    "young",
+    "morning",
+    "strong"
+   ],
+   "extra": [
+    {
+     "type": "pword",
+     "q": "哪一個字最後有 k 的聲音？",
+     "opts": [
+      "bank",
+      "bang",
+      "ban"
+     ],
+     "a": 0,
+     "tip": "-nk 唸 [ŋk]"
+    }
+   ]
+  },
+  "U3": {
+   "title": "kn- · wr- · -mb · -dge",
+   "sounds": [
+    {
+     "name": "kn-",
+     "ipa": "n",
+     "rule": "kn 開頭：k 不發音，只唸 [n]",
+     "words": [
+      "[kn]ife",
+      "[kn]ee",
+      "[kn]ow",
+      "[kn]ock",
+      "[kn]ight",
+      "[kn]ot"
+     ]
+    },
+    {
+     "name": "wr-",
+     "ipa": "r",
+     "rule": "wr 開頭：w 不發音，只唸 [r]",
+     "words": [
+      "[wr]ite",
+      "[wr]ong",
+      "[wr]ap",
+      "[wr]ist",
+      "[wr]eck",
+      "[wr]eath"
+     ]
+    },
+    {
+     "name": "-mb",
+     "ipa": "m",
+     "rule": "mb 結尾：b 不發音，只唸 [m]",
+     "words": [
+      "cli[mb]",
+      "co[mb]",
+      "thu[mb]",
+      "la[mb]",
+      "to[mb]"
+     ]
+    },
+    {
+     "name": "-dge",
+     "ipa": "dʒ",
+     "rule": "dge 結尾：唸 [dʒ]，像「ㄐ」",
+     "words": [
+      "ju[dge]",
+      "ba[dge]",
+      "e[dge]",
+      "fu[dge]",
+      "le[dge]"
+     ]
+    }
+   ],
+   "practice": [
+    "knife",
+    "knee",
+    "kneel",
+    "knock",
+    "know",
+    "knight",
+    "write",
+    "wrong",
+    "wrap",
+    "wrist",
+    "climb",
+    "comb",
+    "thumb",
+    "lamb",
+    "crumb",
+    "judge",
+    "badge",
+    "edge",
+    "bridge",
+    "fridge",
+    "hedge"
+   ],
+   "extra": [
+    {
+     "type": "pword",
+     "q": "knife 裡面，哪一個字母不發音？",
+     "opts": [
+      "k",
+      "n",
+      "f"
+     ],
+     "a": 0,
+     "tip": "kn 開頭：k 不發音"
+    },
+    {
+     "type": "pword",
+     "q": "write 裡面，哪一個字母不發音？",
+     "opts": [
+      "w",
+      "r",
+      "t"
+     ],
+     "a": 0,
+     "tip": "wr 開頭：w 不發音"
+    },
+    {
+     "type": "pword",
+     "q": "climb 裡面，哪一個字母不發音？",
+     "opts": [
+      "b",
+      "m",
+      "l"
+     ],
+     "a": 0,
+     "tip": "mb 結尾：b 不發音"
+    },
+    {
+     "type": "pword",
+     "q": "「寫字」是哪一個？（唸起來一樣）",
+     "opts": [
+      "write",
+      "right"
+     ],
+     "a": 0,
+     "tip": "write＝寫；right＝對的、右邊"
+    },
+    {
+     "type": "pword",
+     "q": "「武士」是哪一個？（唸起來一樣）",
+     "opts": [
+      "knight",
+      "night"
+     ],
+     "a": 0,
+     "tip": "knight＝武士；night＝晚上"
+    },
+    {
+     "type": "pword",
+     "q": "「知道」是哪一個？（唸起來一樣）",
+     "opts": [
+      "know",
+      "no"
+     ],
+     "a": 0,
+     "tip": "know＝知道；no＝不"
+    }
+   ]
+  },
+  "U4": {
+   "title": "s · -sion · -ssion · -sure · -ssure",
+   "sounds": [
+    {
+     "name": "s",
+     "ipa": "s",
+     "rule": "像「ㄙ」，喉嚨不震動",
+     "words": [
+      "[s]un",
+      "[s]i[s]ter",
+      "[s]and",
+      "bu[s]",
+      "hor[s]e",
+      "ye[s]"
+     ]
+    },
+    {
+     "name": "-sion",
+     "ipa": "ʒən",
+     "rule": "一個 s：唸 [ʒən]，喉嚨要震動",
+     "words": [
+      "televi[si]on",
+      "divi[si]on",
+      "inva[si]on",
+      "colli[si]on"
+     ]
+    },
+    {
+     "name": "-ssion",
+     "ipa": "ʃən",
+     "rule": "兩個 s：唸 [ʃən]，像「噓」開頭",
+     "words": [
+      "mi[ssi]on",
+      "pa[ssi]on",
+      "permi[ssi]on",
+      "admi[ssi]on"
+     ]
+    },
+    {
+     "name": "-sure",
+     "ipa": "ʒɚ",
+     "rule": "一個 s：唸 [ʒɚ]",
+     "words": [
+      "mea[s]ure",
+      "plea[s]ure",
+      "lei[s]ure"
+     ]
+    },
+    {
+     "name": "-ssure",
+     "ipa": "ʃɚ",
+     "rule": "兩個 s：唸 [ʃɚ]",
+     "words": [
+      "pre[ss]ure"
+     ]
+    }
+   ],
+   "practice": [
+    "sea",
+    "sock",
+    "soup",
+    "dress",
+    "mouse",
+    "television",
+    "decision",
+    "division",
+    "invasion",
+    "mission",
+    "passion",
+    "permission",
+    "expression",
+    "profession",
+    "measure",
+    "pleasure",
+    "treasure",
+    "pressure"
+   ],
+   "extra": [
+    {
+     "type": "pword",
+     "q": "decide（決定）的名詞是哪一個？",
+     "opts": [
+      "decision",
+      "decidion",
+      "decission"
+     ],
+     "a": 0,
+     "tip": "decide → decision [ʒən]"
+    },
+    {
+     "type": "pword",
+     "q": "permit（允許）的名詞是哪一個？",
+     "opts": [
+      "permission",
+      "permision",
+      "permition"
+     ],
+     "a": 0,
+     "tip": "permit → permission [ʃən]"
+    },
+    {
+     "type": "pword",
+     "q": "divide（分開）的名詞是哪一個？",
+     "opts": [
+      "division",
+      "divission",
+      "dividion"
+     ],
+     "a": 0,
+     "tip": "divide → division [ʒən]"
+    }
+   ]
+  },
+  "U5": {
+   "title": "t · -tion · -ture",
+   "sounds": [
+    {
+     "name": "t",
+     "ipa": "t",
+     "rule": "一般的 t，像「ㄊ」",
+     "words": [
+      "[t]en",
+      "[t]iger",
+      "[t]able",
+      "ho[t]el",
+      "ca[t]",
+      "robo[t]"
+     ]
+    },
+    {
+     "name": "-tion",
+     "ipa": "ʃən",
+     "rule": "字尾 tion 的 ti 唸 [ʃ]，像「噓」",
+     "words": [
+      "vaca[ti]on",
+      "direc[ti]on",
+      "celebra[ti]on",
+      "educa[ti]on",
+      "collec[ti]on"
+     ]
+    },
+    {
+     "name": "-ture",
+     "ipa": "tʃɚ",
+     "rule": "字尾 ture 的 t 唸 [tʃ]，像「ㄑ」",
+     "words": [
+      "pic[t]ure",
+      "cap[t]ure",
+      "crea[t]ure",
+      "pas[t]ure",
+      "sculp[t]ure"
+     ]
+    }
+   ],
+   "practice": [
+    "top",
+    "turtle",
+    "tooth",
+    "water",
+    "butter",
+    "station",
+    "vacation",
+    "attention",
+    "invitation",
+    "celebration",
+    "direction",
+    "picture",
+    "nature",
+    "future",
+    "capture",
+    "temperature",
+    "adventure"
+   ],
+   "extra": [
+    {
+     "type": "pword",
+     "q": "invite（邀請）的名詞是哪一個？",
+     "opts": [
+      "invitation",
+      "invition",
+      "invitasion"
+     ],
+     "a": 0,
+     "tip": "invite → invitation"
+    },
+    {
+     "type": "pword",
+     "q": "celebrate（慶祝）的名詞是哪一個？",
+     "opts": [
+      "celebration",
+      "celebrasion",
+      "celebrature"
+     ],
+     "a": 0,
+     "tip": "celebrate → celebration"
+    },
+    {
+     "type": "pword",
+     "q": "哪一個字的 t 唸 [tʃ]，像「ㄑ」？",
+     "opts": [
+      "picture",
+      "station",
+      "tiger"
+     ],
+     "a": 0,
+     "tip": "picture 的 t 唸 [tʃ]"
+    }
+   ]
+  },
+  "U6": {
+   "title": "ay · ey · oy · uy",
+   "sounds": [
+    {
+     "name": "ay",
+     "ipa": "e",
+     "rule": "ay 唸 [e]，像字母 A",
+     "words": [
+      "pl[ay]",
+      "d[ay]",
+      "tod[ay]",
+      "aw[ay]",
+      "birthd[ay]",
+      "cr[ay]on"
+     ]
+    },
+    {
+     "name": "ey",
+     "ipa": "i / ɪ",
+     "rule": "字尾 ey 常唸 [i] 或輕輕的 [ɪ]（they、grey 例外，唸 [e]）",
+     "words": [
+      "k[ey]",
+      "mon[ey]",
+      "monk[ey]",
+      "hon[ey]",
+      "donk[ey]",
+      "turk[ey]"
+     ]
+    },
+    {
+     "name": "oy",
+     "ipa": "ɔɪ",
+     "rule": "先「ㄛ」再滑到「一」",
+     "words": [
+      "b[oy]",
+      "t[oy]",
+      "j[oy]",
+      "ann[oy]",
+      "cowb[oy]"
+     ]
+    },
+    {
+     "name": "uy",
+     "ipa": "aɪ",
+     "rule": "像「愛」的音；只有 guy、buy 幾個字",
+     "words": [
+      "g[uy]",
+      "b[uy]"
+     ]
+    }
+   ],
+   "practice": [
+    "say",
+    "way",
+    "stay",
+    "tray",
+    "gray",
+    "holiday",
+    "Sunday",
+    "key",
+    "money",
+    "honey",
+    "valley",
+    "hockey",
+    "turkey",
+    "boy",
+    "toy",
+    "joy",
+    "enjoy",
+    "soy",
+    "buy",
+    "guy"
+   ],
+   "extra": [
+    {
+     "type": "pword",
+     "q": "哪一個字的 ey 唸 [e]，跟別人不一樣？",
+     "opts": [
+      "they",
+      "key",
+      "honey"
+     ],
+     "a": 0,
+     "tip": "they 是例外，唸 [ðe]"
+    }
+   ]
+  }
+ },
+ "lessons": {
+  "U1": [
+   {
+    "t": "enjoy／hate ＋ V-ing：喜歡做／討厭做",
+    "en": "enjoy Ving / hate Ving",
+    "ex": "後面接「動作」時，動作要加 -ing。enjoy＝很享受；hate＝很討厭。",
+    "tl": {
+     "type": "change",
+     "a": "swim",
+     "b": "swimming",
+     "c": "enjoy / hate"
+    },
+    "f": [
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "enjoy",
+       "V"
+      ],
+      [
+       "動詞-ing",
+       "V"
+      ]
+     ],
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "hate",
+       "V"
+      ],
+      [
+       "動詞-ing",
+       "V"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "{S:I} {V:enjoy riding} my bike in the country.",
+      "我喜歡在鄉下騎腳踏車。"
+     ],
+     [
+      "{S:Mia} {V:hated wearing} a cast {T:in the summer}.",
+      "Mia 討厭在夏天打著石膏。"
+     ],
+     [
+      "{B:Do} {S:you} {V:hate waiting} at the hospital?",
+      "你討厭在醫院等候嗎？"
+     ]
+    ],
+    "tip": "錯：enjoy to swim → 對：enjoy swimming"
+   },
+   {
+    "t": "spend：花時間、花錢",
+    "en": "spend (time) / spend (money)",
+    "ex": "花時間「做事」：後面動作加 -ing。花錢「買東西」：用 on。過去式是 spent。",
+    "f": [
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "spend",
+       "V"
+      ],
+      [
+       "時間",
+       "T"
+      ],
+      [
+       "動詞-ing",
+       "V"
+      ]
+     ],
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "spend",
+       "V"
+      ],
+      [
+       "錢",
+       "A"
+      ],
+      [
+       "on",
+       "P"
+      ],
+      [
+       "東西",
+       "O"
+      ]
+     ]
+    ],
+    "tb": [
+     [
+      "現在",
+      "spend"
+     ],
+     [
+      "過去",
+      "spent"
+     ]
+    ],
+    "eg": [
+     [
+      "{S:Leo} {V:spent} {T:twenty minutes} {V:warming} up.",
+      "Leo 花了二十分鐘暖身。"
+     ],
+     [
+      "{S:My dad} {V:spent} {A:$800} {P:on} a new helmet.",
+      "我爸爸花了 800 元買一頂新安全帽。"
+     ],
+     [
+      "{A:How much time} {B:do} {S:you} {V:spend reading}?",
+      "你花多少時間閱讀？"
+     ]
+    ],
+    "tip": "問時間：How much time…？問錢：How much money…？"
+   },
+   {
+    "t": "be supposed to／get to：應該要／有機會可以",
+    "en": "be supposed to / get to",
+    "ex": "be supposed to＝照規定或約定「應該要」做。get to＝有機會可以做（通常是好事）。用過去式 was／were supposed to，表示「本來要，可是沒發生」。",
+    "tl": {
+     "type": "cond",
+     "a": "supposed to go",
+     "b": "but it rained",
+     "la": "本來應該要",
+     "lb": "結果沒發生"
+    },
+    "f": [
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "am / is / are",
+       "B"
+      ],
+      [
+       "supposed to",
+       "V"
+      ],
+      [
+       "原形動詞",
+       "V"
+      ]
+     ],
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "get to",
+       "V"
+      ],
+      [
+       "原形動詞",
+       "V"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "{S:You} {B:are} {V:supposed to wear} a helmet.",
+      "你應該要戴安全帽。"
+     ],
+     [
+      "{S:We} {B:were} {V:supposed to go} camping, {C:but} it rained.",
+      "我們本來要去露營，但是下雨了。"
+     ],
+     [
+      "{S:Mia} {B:will} {V:get to go} home {T:tomorrow}.",
+      "Mia 明天就可以回家了。"
+     ]
+    ],
+    "tip": "不應該＝aren't／isn't supposed to"
+   }
+  ],
+  "U2": [
+   {
+    "t": "continue／practice ＋ V-ing：繼續做／練習做",
+    "en": "continue Ving / practice Ving",
+    "ex": "後面接「動作」時，動作要加 -ing。",
+    "tl": {
+     "type": "change",
+     "a": "throw",
+     "b": "throwing",
+     "c": "practice / continue"
+    },
+    "f": [
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "continue",
+       "V"
+      ],
+      [
+       "動詞-ing",
+       "V"
+      ]
+     ],
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "practice",
+       "V"
+      ],
+      [
+       "動詞-ing",
+       "V"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "{S:The boys} {V:continued playing} in the rain.",
+      "男孩們在雨中繼續玩。"
+     ],
+     [
+      "{S:Leo} {V:practices throwing} the ball {T:every day}.",
+      "Leo 每天練習丟球。"
+     ],
+     [
+      "{S:I} {V:practice speaking} English with my mom.",
+      "我和媽媽練習說英文。"
+     ]
+    ],
+    "tip": "錯：practice to swim → 對：practice swimming"
+   },
+   {
+    "t": "be able to：能夠",
+    "en": "be able to (v.)",
+    "ex": "意思跟 can 一樣。要說「以後能夠」時，will 後面不能接 can，要用 will be able to。",
+    "tl": {
+     "type": "tenses",
+     "a": "was able to",
+     "b": "am able to",
+     "c": "will be able to"
+    },
+    "f": [
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "be",
+       "B"
+      ],
+      [
+       "able to",
+       "A"
+      ],
+      [
+       "原形動詞",
+       "V"
+      ]
+     ],
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "will be",
+       "B"
+      ],
+      [
+       "able to",
+       "A"
+      ],
+      [
+       "原形動詞",
+       "V"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "{S:I} {B:am} {A:able to} {V:swim} across the pool.",
+      "我能夠游過這個游泳池。"
+     ],
+     [
+      "{S:The baby} {N:isn't} {A:able to} {V:walk} {T:yet}.",
+      "那個寶寶還不會走路。"
+     ],
+     [
+      "{S:You} {B:will be} {A:able to} {V:play} {T:next week}.",
+      "你下星期就能上場了。"
+     ]
+    ],
+    "tip": "錯：will can → 對：will be able to"
+   },
+   {
+    "t": "who：說明是「哪一個人」",
+    "en": "Relative Pronoun: who",
+    "ex": "who 接在「人」的後面，告訴我們更多關於這個人的事，也可以把兩句話合成一句。",
+    "tl": {
+     "type": "cond",
+     "a": "I have a friend.",
+     "b": "He plays tennis.",
+     "la": "第一句",
+     "lb": "用 who 接起來"
+    },
+    "f": [
+     [
+      [
+       "人",
+       "S"
+      ],
+      [
+       "who",
+       "C"
+      ],
+      [
+       "動詞…",
+       "V"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "{S:I} {V:have} a friend {C:who} {V:plays} tennis.",
+      "我有一個打網球的朋友。"
+     ],
+     [
+      "{S:The girl} {C:who} {B:is} {V:wearing} the big cap {B:is} my sister.",
+      "戴大帽子的那個女孩是我姊姊。"
+     ],
+     [
+      "{S:The man} {C:who} {V:lives} next door {B:is} a doctor.",
+      "住在隔壁的那個男人是醫生。"
+     ]
+    ],
+    "tip": "who 後面直接接動詞，不用再說 he／she"
+   }
+  ],
+  "U3": [
+   {
+    "t": "How do you like…?：你覺得……怎麼樣？",
+    "en": "How does (someone) like…?",
+    "ex": "這是問「喜不喜歡、感覺怎麼樣」，不是問「怎麼做」。回答常用 I think it's ＋ 形容詞。",
+    "f": [
+     [
+      [
+       "How",
+       "O"
+      ],
+      [
+       "do / does",
+       "B"
+      ],
+      [
+       "人",
+       "S"
+      ],
+      [
+       "like",
+       "V"
+      ],
+      [
+       "名詞／動詞-ing",
+       "O"
+      ]
+     ],
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "think(s)",
+       "V"
+      ],
+      [
+       "it's",
+       "B"
+      ],
+      [
+       "形容詞",
+       "A"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "How {B:do} {S:you} {V:like} your new school?",
+      "你覺得你的新學校怎麼樣？"
+     ],
+     [
+      "{S:I} {V:think} it{B:'s} {A:fun}.",
+      "我覺得很好玩。"
+     ],
+     [
+      "How {B:does} {S:Mia} {V:like playing} tennis?",
+      "Mia 覺得打網球怎麼樣？"
+     ]
+    ],
+    "tip": "問過去：How did you like…? → I thought it was…"
+   },
+   {
+    "t": "越來越……",
+    "en": "get (comparative) and (comparative)",
+    "ex": "同一個比較級說兩次，中間加 and。長的形容詞（像 exciting）用 more and more。",
+    "tl": {
+     "type": "more",
+     "a": "strong",
+     "b": "stronger"
+    },
+    "f": [
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "get",
+       "V"
+      ],
+      [
+       "比較級",
+       "A"
+      ],
+      [
+       "and",
+       "C"
+      ],
+      [
+       "比較級",
+       "A"
+      ]
+     ],
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "get",
+       "V"
+      ],
+      [
+       "more and more",
+       "A"
+      ],
+      [
+       "長形容詞",
+       "A"
+      ]
+     ]
+    ],
+    "tb": [
+     [
+      "cold",
+      "colder and colder"
+     ],
+     [
+      "big",
+      "bigger and bigger"
+     ],
+     [
+      "happy",
+      "happier and happier"
+     ],
+     [
+      "tired",
+      "more and more tired"
+     ],
+     [
+      "exciting",
+      "more and more exciting"
+     ]
+    ],
+    "eg": [
+     [
+      "{S:The wind} {B:is} {V:getting} {A:stronger} {C:and} {A:stronger}.",
+      "風越來越強。"
+     ],
+     [
+      "{S:The game} {V:got} {A:more and more exciting}.",
+      "比賽越來越刺激。"
+     ],
+     [
+      "{S:Leo} {V:got} {A:angrier} {C:and} {A:angrier}.",
+      "Leo 越來越生氣。"
+     ]
+    ],
+    "tip": "y 結尾的字去 y 加 ier：angry → angrier、happy → happier"
+   },
+   {
+    "t": "can't wait to：等不及要",
+    "en": "can't wait to (v.)",
+    "ex": "非常期待一件事，恨不得馬上做。後面接原形動詞；過去式用 couldn't wait to。",
+    "tl": {
+     "type": "plan",
+     "a": "can't wait!"
+    },
+    "f": [
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "can't wait to",
+       "N"
+      ],
+      [
+       "原形動詞",
+       "V"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "{S:I} {N:can't wait to} {V:open} my present.",
+      "我等不及要打開禮物。"
+     ],
+     [
+      "{S:We} {N:can't wait to} {V:see} the sea!",
+      "我們等不及要看到大海！"
+     ],
+     [
+      "{S:Leo} {N:couldn't wait to} {V:eat} the cake.",
+      "Leo 等不及要吃蛋糕。"
+     ]
+    ],
+    "tip": "錯：can't wait to going → 對：can't wait to go"
+   }
+  ],
+  "U4": [
+   {
+    "t": "think … should：覺得誰應該",
+    "en": "(someone) thinks (someone) should (v.)",
+    "ex": "給建議時，前面加 I think 會比較有禮貌。should 後面接原形動詞。",
+    "tl": {
+     "type": "advice"
+    },
+    "f": [
+     [
+      [
+       "人",
+       "S"
+      ],
+      [
+       "think(s)",
+       "V"
+      ],
+      [
+       "人",
+       "S"
+      ],
+      [
+       "should",
+       "B"
+      ],
+      [
+       "原形動詞",
+       "V"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "{S:I} {V:think} {S:you} {B:should} {V:wear} a coat.",
+      "我覺得你應該穿外套。"
+     ],
+     [
+      "{S:Mia} {V:thinks} {S:we} {B:should} {V:go} home.",
+      "Mia 覺得我們應該回家。"
+     ],
+     [
+      "What {B:do} {S:you} {V:think} {S:Leo} {B:should} {V:do}?",
+      "你覺得 Leo 應該做什麼？"
+     ]
+    ],
+    "tip": "he／she／一個人 → thinks"
+   },
+   {
+    "t": "where：說明是「哪一個地方」",
+    "en": "Relative Adverb: where",
+    "ex": "where 接在「地方」的後面，告訴我們那個地方發生什麼事、有什麼東西。",
+    "f": [
+     [
+      [
+       "地方",
+       "O"
+      ],
+      [
+       "where",
+       "C"
+      ],
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "動詞",
+       "V"
+      ]
+     ]
+    ],
+    "tb": [
+     [
+      "人",
+      "who"
+     ],
+     [
+      "地方",
+      "where"
+     ]
+    ],
+    "eg": [
+     [
+      "This {B:is} the shop {C:where} {S:I} {V:bought} my shoes.",
+      "這是我買鞋子的那家店。"
+     ],
+     [
+      "{V:Put} the milk {P:on} the shelf {C:where} {S:the eggs} {B:are}.",
+      "把牛奶放在放蛋的那個架子上。"
+     ],
+     [
+      "This {B:is} the room {C:where} {S:I} {V:sleep}.",
+      "這是我睡覺的房間。"
+     ]
+    ],
+    "tip": "人用 who，地方用 where"
+   },
+   {
+    "t": "already, just, soon, later：什麼時候？",
+    "en": "Adverbs of Time",
+    "ex": "已經做了：already（已經）、just（剛剛），放在動詞前面。還沒做：soon（很快）、later（晚一點），常放在句尾。",
+    "tl": {
+     "type": "tenses",
+     "a": "already / just",
+     "b": "now",
+     "c": "soon / later"
+    },
+    "f": [
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "already / just",
+       "T"
+      ],
+      [
+       "過去式",
+       "V"
+      ]
+     ],
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "will / be going to",
+       "B"
+      ],
+      [
+       "原形動詞",
+       "V"
+      ],
+      [
+       "soon / later",
+       "T"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "{S:I} {T:already} {V:ate}.",
+      "我已經吃過了。"
+     ],
+     [
+      "{S:Mom} {T:just} {V:baked} a cake.",
+      "媽媽剛剛烤了一個蛋糕。"
+     ],
+     [
+      "{S:The bus} {B:will} {V:come} {T:soon}.",
+      "公車很快就會來。"
+     ],
+     [
+      "{S:I}{B:'m going to} {V:call} you {T:later}.",
+      "我晚一點會打給你。"
+     ]
+    ],
+    "tip": "See you later!＝待會見！"
+   }
+  ],
+  "U5": [
+   {
+    "t": "already／yet：已經／還沒",
+    "en": "Adverbs of Time: already, yet",
+    "ex": "already 用在肯定句，放在 have 和過去分詞中間。yet 用在問句（……了嗎？）和否定句（還沒），放在句尾。",
+    "tl": {
+     "type": "ago",
+     "a": "already done ✅"
+    },
+    "f": [
+     [
+      [
+       "Have / Has",
+       "B"
+      ],
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "過去分詞",
+       "V"
+      ],
+      [
+       "yet?",
+       "T"
+      ]
+     ],
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "have / has",
+       "B"
+      ],
+      [
+       "already",
+       "T"
+      ],
+      [
+       "過去分詞",
+       "V"
+      ]
+     ],
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "haven't / hasn't",
+       "N"
+      ],
+      [
+       "過去分詞",
+       "V"
+      ],
+      [
+       "yet",
+       "T"
+      ]
+     ]
+    ],
+    "tb": [
+     [
+      "eat",
+      "eaten"
+     ],
+     [
+      "see",
+      "seen"
+     ],
+     [
+      "feed",
+      "fed"
+     ],
+     [
+      "do",
+      "done"
+     ],
+     [
+      "go",
+      "gone"
+     ]
+    ],
+    "eg": [
+     [
+      "{B:Have} {S:you} {V:fed} the fish {T:yet}?",
+      "你餵魚了嗎？"
+     ],
+     [
+      "Yes, {S:I} {B:have} {T:already} {V:fed} them.",
+      "有，我已經餵了。"
+     ],
+     [
+      "{S:Leo} {N:hasn't} {V:finished} his homework {T:yet}.",
+      "Leo 還沒寫完功課。"
+     ]
+    ],
+    "tip": "簡短回答「還沒」：Not yet!"
+   },
+   {
+    "t": "附加問句：……，對吧？",
+    "en": "Tag Questions",
+    "ex": "說完一句話，再加一個小問句確認。前面肯定 → 後面否定；前面否定 → 後面肯定。",
+    "tl": {
+     "type": "cond",
+     "a": "＋ is",
+     "b": "－ isn't she?",
+     "la": "前面肯定",
+     "lb": "後面否定（相反！）"
+    },
+    "f": [
+     [
+      [
+       "肯定句,",
+       "O"
+      ],
+      [
+       "isn't / don't / can't…",
+       "N"
+      ],
+      [
+       "代名詞?",
+       "S"
+      ]
+     ],
+     [
+      [
+       "否定句,",
+       "O"
+      ],
+      [
+       "is / do / can…",
+       "B"
+      ],
+      [
+       "代名詞?",
+       "S"
+      ]
+     ]
+    ],
+    "tb": [
+     [
+      "is",
+      "isn't"
+     ],
+     [
+      "can",
+      "can't"
+     ],
+     [
+      "like（現在）",
+      "don't / doesn't"
+     ],
+     [
+      "went（過去）",
+      "didn't"
+     ],
+     [
+      "will",
+      "won't"
+     ]
+    ],
+    "eg": [
+     [
+      "{S:Mia} {B:is} your sister, {N:isn't} {S:she}?",
+      "Mia 是你姊姊，對吧？"
+     ],
+     [
+      "{S:You} {N:don't} {V:like} onions, {B:do} {S:you}?",
+      "你不喜歡洋蔥，對吧？"
+     ],
+     [
+      "{S:Leo} {B:can} {V:swim}, {N:can't} {S:he}?",
+      "Leo 會游泳，對吧？"
+     ]
+    ],
+    "tip": "回答看「事實」，不看中文的對或不對：不喜歡就說 No, I don't.；喜歡就說 Yes, I do."
+   },
+   {
+    "t": "not very：不太……",
+    "en": "not very (adj.) / (adv.)",
+    "ex": "意思是「不太」，比直接說相反的字更有禮貌。形容東西用形容詞；形容動作用副詞。",
+    "f": [
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "isn't / aren't",
+       "N"
+      ],
+      [
+       "very",
+       "A"
+      ],
+      [
+       "形容詞",
+       "A"
+      ]
+     ],
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "don't / doesn't",
+       "N"
+      ],
+      [
+       "原形動詞",
+       "V"
+      ],
+      [
+       "very",
+       "A"
+      ],
+      [
+       "副詞",
+       "A"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "{S:The water} {N:isn't} {A:very cold}.",
+      "水不太冷。"
+     ],
+     [
+      "{S:My brother} {N:doesn't} {V:run} {A:very quickly}.",
+      "我弟弟跑得不太快。"
+     ],
+     [
+      "{S:The test} {N:wasn't} {A:very hard}.",
+      "考試不太難。"
+     ]
+    ],
+    "tip": "not very good＝不太好（比 bad 客氣）"
+   }
+  ],
+  "U6": [
+   {
+    "t": "have … before：以前做過",
+    "en": "Present Perfect: before",
+    "ex": "問或說「以前有沒有這個經驗」。用 have／has ＋ 過去分詞，句尾加 before。",
+    "tl": {
+     "type": "ago",
+     "a": "before now"
+    },
+    "f": [
+     [
+      [
+       "Have / Has",
+       "B"
+      ],
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "過去分詞",
+       "V"
+      ],
+      [
+       "before?",
+       "T"
+      ]
+     ],
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "have never",
+       "N"
+      ],
+      [
+       "過去分詞",
+       "V"
+      ],
+      [
+       "before",
+       "T"
+      ]
+     ]
+    ],
+    "tb": [
+     [
+      "eat",
+      "eaten"
+     ],
+     [
+      "ride",
+      "ridden"
+     ],
+     [
+      "see",
+      "seen"
+     ],
+     [
+      "make",
+      "made"
+     ],
+     [
+      "go（去過）",
+      "been to"
+     ]
+    ],
+    "eg": [
+     [
+      "{B:Have} {S:you} {V:ridden} a horse {T:before}?",
+      "你以前騎過馬嗎？"
+     ],
+     [
+      "{S:I}{B:'ve} {N:never} {V:eaten} snails {T:before}.",
+      "我以前從沒吃過蝸牛。"
+     ],
+     [
+      "{B:Has} {S:your dad} {V:been} to Japan {T:before}?",
+      "你爸爸以前去過日本嗎？"
+     ]
+    ],
+    "tip": "「去過」用 been to"
+   },
+   {
+    "t": "反身代名詞：自己",
+    "en": "Reflexive Pronouns",
+    "ex": "做的人和被做的是同一個人，或是要強調「自己做的」，就用 -self（一個人）或 -selves（兩個人以上）。",
+    "f": [
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "動詞",
+       "V"
+      ],
+      [
+       "myself / himself…",
+       "O"
+      ]
+     ]
+    ],
+    "tb": [
+     [
+      "I",
+      "myself"
+     ],
+     [
+      "you（你）",
+      "yourself"
+     ],
+     [
+      "he",
+      "himself"
+     ],
+     [
+      "she",
+      "herself"
+     ],
+     [
+      "it",
+      "itself"
+     ],
+     [
+      "we",
+      "ourselves"
+     ],
+     [
+      "you（你們）",
+      "yourselves"
+     ],
+     [
+      "they",
+      "themselves"
+     ]
+    ],
+    "eg": [
+     [
+      "{S:Leo} {V:made} the sandwich {O:himself}.",
+      "這個三明治是 Leo 自己做的。"
+     ],
+     [
+      "{S:The cat} {B:is} {V:looking} at {O:itself} {P:in} the mirror.",
+      "貓正在看鏡子裡的自己。"
+     ],
+     [
+      "{S:We} {V:painted} the room {O:ourselves}.",
+      "我們自己粉刷了房間。"
+     ]
+    ],
+    "tip": "沒有 hisself、theirselves！"
+   },
+   {
+    "t": "V-ing is … than V-ing：做這個比做那個……",
+    "en": "Ving is (comparative) than Ving",
+    "ex": "比較兩件「事情」。動作當主詞時要加 -ing，兩邊都要。",
+    "tl": {
+     "type": "more",
+     "a": "driving",
+     "b": "walking"
+    },
+    "f": [
+     [
+      [
+       "動詞-ing",
+       "S"
+      ],
+      [
+       "is",
+       "B"
+      ],
+      [
+       "比較級",
+       "A"
+      ],
+      [
+       "than",
+       "C"
+      ],
+      [
+       "動詞-ing",
+       "V"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "{S:Walking} {B:is} {A:healthier} {C:than} {V:driving}.",
+      "走路比開車健康。"
+     ],
+     [
+      "{S:Swimming} {B:is} {A:more fun} {C:than} {V:running}.",
+      "游泳比跑步好玩。"
+     ],
+     [
+      "{S:Reading comic books} {B:is} {A:more interesting} {C:than} {V:doing} homework.",
+      "看漫畫比寫功課有趣。"
+     ]
+    ],
+    "tip": "一件事當主詞 → 用 is"
+   }
+  ],
+  "HOL": [
+   {
+    "t": "要做什麼來準備……？",
+    "en": "What will … do to get ready for …?",
+    "ex": "get ready for＝為……做準備。will 後面接原形動詞。",
+    "tl": {
+     "type": "future",
+     "a": "the party",
+     "b": "get ready"
+    },
+    "f": [
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "will / 'll",
+       "B"
+      ],
+      [
+       "原形動詞",
+       "V"
+      ],
+      [
+       "to get ready for",
+       "V"
+      ],
+      [
+       "節日",
+       "O"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "What {B:will} {S:you} {V:do} {V:to get ready for} the party?",
+      "你要做什麼來準備派對？"
+     ],
+     [
+      "{S:We}{B:'ll} {V:buy} lots of food {V:to get ready for} the party.",
+      "我們會買很多食物來準備派對。"
+     ]
+    ],
+    "tip": "We will ＝ We'll"
+   },
+   {
+    "t": "在……期間打算做什麼？",
+    "en": "What are you going to do during …?",
+    "ex": "be going to＝打算要。during ＋ 節日或假期＝在那段時間裡。",
+    "tl": {
+     "type": "plan",
+     "a": "going to visit…"
+    },
+    "f": [
+     [
+      [
+       "主詞",
+       "S"
+      ],
+      [
+       "am / is / are",
+       "B"
+      ],
+      [
+       "going to",
+       "V"
+      ],
+      [
+       "原形動詞",
+       "V"
+      ],
+      [
+       "during ＋ 節日",
+       "T"
+      ]
+     ]
+    ],
+    "eg": [
+     [
+      "What {B:are} {S:you} {V:going to do} {T:during the holiday}?",
+      "你假期期間要做什麼？"
+     ],
+     [
+      "{S:I}{B:'m} {V:going to visit} my grandparents.",
+      "我要去拜訪爺爺奶奶。"
+     ],
+     [
+      "{S:We} always {V:play} games {T:during Chinese New Year}.",
+      "我們過年期間總是玩遊戲。"
+     ]
+    ],
+    "tip": "問 going to，就用 going to 回答"
+   }
+  ]
+ },
+ "talk": {
+  "U1": {
+   "scene": [
+    "Leo 的綠色石膏",
+    "Leo's Green Cast"
+   ],
+   "lines": [
+    [
+     "Doctor",
+     "Hi, Leo. What happened to your arm?",
+     "嗨，Leo。你的手臂怎麼了？"
+    ],
+    [
+     "Leo",
+     "I was racing my sister, and my bike crashed into a trash can.",
+     "我在跟姊姊比賽騎車，結果撞上垃圾桶。"
+    ],
+    [
+     "Doctor",
+     "Ouch! Does it hurt?",
+     "好痛喔！會痛嗎？"
+    ],
+    [
+     "Leo",
+     "Yes, it hurts a lot. Is my arm broken?",
+     "會，很痛。我的手臂斷了嗎？"
+    ],
+    [
+     "Doctor",
+     "I'm afraid so. You need a cast. But you only have a small bump on your head. Good thing you wore your helmet!",
+     "恐怕是的。你需要打石膏。不過你頭上只腫了一個小包。還好你有戴安全帽！"
+    ],
+    [
+     "Mia",
+     "Does he get to pick the color of his cast?",
+     "他可以選石膏的顏色嗎？"
+    ],
+    [
+     "Doctor",
+     "Sure! We have blue, green, and pink.",
+     "當然！我們有藍色、綠色和粉紅色。"
+    ],
+    [
+     "Leo",
+     "Green, please! Can I still go to summer camp next week?",
+     "我要綠色！我下星期還能去夏令營嗎？"
+    ],
+    [
+     "Doctor",
+     "Yes, but you aren't supposed to get the cast wet. No swimming!",
+     "可以，但石膏不能弄濕。不准游泳喔！"
+    ],
+    [
+     "Leo",
+     "Oh, no! I enjoy swimming the most!",
+     "噢，不！我最喜歡游泳了！"
+    ],
+    [
+     "Mia",
+     "Don't worry. You can spend the whole week telling everyone about your crash!",
+     "別擔心。你可以花一整個星期跟大家講你撞車的事！"
+    ]
+   ],
+   "phrases": [
+    [
+     "What happened",
+     "發生什麼事",
+     "看到別人受傷或有狀況時問"
+    ],
+    [
+     "I'm afraid so.",
+     "恐怕是的",
+     "要說壞消息時，比較溫和的「是」"
+    ],
+    [
+     "Good thing",
+     "還好……",
+     "覺得幸運的時候用"
+    ],
+    [
+     "Don't worry.",
+     "別擔心",
+     "安慰別人"
+    ]
+   ],
+   "build": [
+    "Is my arm broken?",
+    "Does he get to pick the color?",
+    "We have blue, green, and pink.",
+    "I enjoy swimming the most!"
+   ]
+  },
+  "U2": {
+   "scene": [
+    "戴大帽子的投手",
+    "The Pitcher in the Big Cap"
+   ],
+   "lines": [
+    [
+     "Coach",
+     "Hi, Leo! Is your arm better?",
+     "嗨，Leo！你的手臂好一點了嗎？"
+    ],
+    [
+     "Leo",
+     "Yes! The cast is off. Will I be able to play on Saturday?",
+     "好了！石膏拆掉了。我星期六能上場嗎？"
+    ],
+    [
+     "Coach",
+     "Maybe. Let's practice swinging the bat first.",
+     "也許可以。我們先練習揮棒。"
+    ],
+    [
+     "Leo",
+     "Oh, no! I missed again.",
+     "噢，不！我又沒打到。"
+    ],
+    [
+     "Coach",
+     "Keep your eye on the ball, and don't step away from home plate.",
+     "眼睛看著球，不要從本壘板走開。"
+    ],
+    [
+     "Leo",
+     "Who is the girl who is wearing the big cap? I can't see her face.",
+     "戴大帽子的那個女孩是誰？我看不到她的臉。"
+    ],
+    [
+     "Coach",
+     "Don't you know? That's our best pitcher. She's your sister!",
+     "你不知道嗎？那是我們最棒的投手。她是你姊姊！"
+    ],
+    [
+     "Mia",
+     "Hi, Leo! Are you afraid of the ball?",
+     "嗨，Leo！你怕球嗎？"
+    ],
+    [
+     "Leo",
+     "No way! Continue throwing, Mia. I'm ready!",
+     "才不怕！Mia，繼續投。我準備好了！"
+    ],
+    [
+     "Mia",
+     "OK. Here it comes! Wow, you hit it!",
+     "好。球來了！哇，你打到了！"
+    ],
+    [
+     "Coach",
+     "Good job, Leo! Now our team has a new batter.",
+     "做得好，Leo！現在我們隊上有新的打擊手了。"
+    ]
+   ],
+   "phrases": [
+    [
+     "Keep your eye on the ball",
+     "眼睛看著球",
+     "打球時提醒別人專心看球"
+    ],
+    [
+     "No way!",
+     "才不會！",
+     "很強烈地說「不」"
+    ],
+    [
+     "I'm ready!",
+     "我準備好了！",
+     "可以開始的時候說"
+    ],
+    [
+     "Here it comes!",
+     "來了！",
+     "東西正朝你過來的時候說"
+    ]
+   ],
+   "build": [
+    "Is your arm better?",
+    "Will I be able to play?",
+    "Are you afraid of the ball?",
+    "Now our team has a new batter."
+   ]
+  },
+  "U3": {
+   "scene": [
+    "越來越厲害",
+    "Better and Better"
+   ],
+   "lines": [
+    [
+     "Grandpa",
+     "Hi, Mia! How do you like playing basketball?",
+     "嗨，Mia！妳覺得打籃球怎麼樣？"
+    ],
+    [
+     "Mia",
+     "I think it's exciting! I'm getting better and better at shooting.",
+     "我覺得很刺激！我投籃越來越厲害了。"
+    ],
+    [
+     "Grandpa",
+     "That's great! How about you, Leo?",
+     "太棒了！Leo，那你呢？"
+    ],
+    [
+     "Leo",
+     "I think it's tiring. My ball never goes in the basket.",
+     "我覺得很累。我的球從來沒進過籃框。"
+    ],
+    [
+     "Mia",
+     "Don't give up, Leo. I can teach you how to play.",
+     "Leo，別放棄。我可以教你怎麼打。"
+    ],
+    [
+     "Leo",
+     "OK. What should I do first?",
+     "好。我應該先做什麼？"
+    ],
+    [
+     "Mia",
+     "Stand near the basket. Bend your knees, look up, and shoot!",
+     "站在籃框附近。彎膝蓋、往上看，然後投籃！"
+    ],
+    [
+     "Leo",
+     "It went in! Did you see that, Grandpa?",
+     "進了！爺爺，你有看到嗎？"
+    ],
+    [
+     "Grandpa",
+     "I did! You two are getting stronger and stronger.",
+     "看到了！你們兩個越來越強了。"
+    ],
+    [
+     "Leo",
+     "I can't wait to play in a real game!",
+     "我等不及要打真正的比賽了！"
+    ],
+    [
+     "Mia",
+     "Our next game is on Sunday. Will you come, Grandpa?",
+     "我們下一場比賽在星期天。爺爺，你會來嗎？"
+    ],
+    [
+     "Grandpa",
+     "Of course! I'll bring the snacks.",
+     "當然！我會帶點心去。"
+    ]
+   ],
+   "phrases": [
+    [
+     "How about you",
+     "那你呢",
+     "說完一個人，換問另一個人"
+    ],
+    [
+     "Don't give up",
+     "別放棄",
+     "鼓勵別人繼續試"
+    ],
+    [
+     "It went in!",
+     "進了！",
+     "球進籃框或球門時說"
+    ],
+    [
+     "I can't wait to",
+     "我等不及要……",
+     "非常期待一件事"
+    ]
+   ],
+   "build": [
+    "How do you like playing basketball?",
+    "I can teach you how to play.",
+    "What should I do first?",
+    "I can't wait to play!"
+   ]
+  },
+  "U4": {
+   "scene": [
+    "麵粉小偷",
+    "The Flour Thief"
+   ],
+   "lines": [
+    [
+     "Dad",
+     "Let's make pancakes! Mia, where's the bag of flour?",
+     "我們來做鬆餅吧！Mia，那袋麵粉在哪裡？"
+    ],
+    [
+     "Mia",
+     "It's in the pantry, on the shelf where the jam is.",
+     "在儲藏室，放果醬的那個架子上。"
+    ],
+    [
+     "Leo",
+     "I just looked there. I only found a can of soup.",
+     "我剛剛看過了。我只找到一罐湯。"
+    ],
+    [
+     "Dad",
+     "That's strange. I bought a big bag yesterday.",
+     "好奇怪。我昨天買了一大袋。"
+    ],
+    [
+     "Mia",
+     "Look! There is white powder on the floor.",
+     "你們看！地上有白色的粉。"
+    ],
+    [
+     "Leo",
+     "I think we should follow it!",
+     "我覺得我們應該跟著它走！"
+    ],
+    [
+     "Mia",
+     "It goes to the room where Cookie sleeps.",
+     "它一直到 Cookie 睡覺的房間。"
+    ],
+    [
+     "Leo",
+     "Cookie! You look like a little snowman!",
+     "Cookie！你看起來像個小雪人！"
+    ],
+    [
+     "Dad",
+     "Bad dog! The bag is already empty.",
+     "壞狗狗！袋子已經空了。"
+    ],
+    [
+     "Mia",
+     "Dad, I think you should go to the store.",
+     "爸爸，我覺得你應該去一趟商店。"
+    ],
+    [
+     "Dad",
+     "You're right. We can make pancakes later.",
+     "妳說得對。我們可以晚點再做鬆餅。"
+    ],
+    [
+     "Leo",
+     "Please come back soon. I'm hungry!",
+     "請快點回來。我餓了！"
+    ]
+   ],
+   "phrases": [
+    [
+     "That's strange.",
+     "好奇怪",
+     "事情和你想的不一樣時說"
+    ],
+    [
+     "I think we should",
+     "我覺得我們應該……",
+     "提出建議"
+    ],
+    [
+     "You look like",
+     "你看起來像……",
+     "說一個人像什麼"
+    ],
+    [
+     "You're right.",
+     "你說得對",
+     "同意別人"
+    ]
+   ],
+   "build": [
+    "I just looked there.",
+    "I think we should follow it!",
+    "The bag is already empty.",
+    "We can make pancakes later."
+   ]
+  },
+  "U5": {
+   "scene": [
+    "Cookie 不見了",
+    "Where Is Cookie?"
+   ],
+   "lines": [
+    [
+     "Leo",
+     "Mia, Cookie isn't in his bed, is he?",
+     "Mia，Cookie 不在牠的床上，對吧？"
+    ],
+    [
+     "Mia",
+     "No, he isn't. Have you checked the basement yet?",
+     "對，不在。你檢查過地下室了嗎？"
+    ],
+    [
+     "Leo",
+     "Yes, I've already checked it. I've searched for an hour!",
+     "有，我已經檢查過了。我找了一個小時了！"
+    ],
+    [
+     "Mia",
+     "Look! There is a hole under the fence.",
+     "你看！籬笆底下有一個洞。"
+    ],
+    [
+     "Leo",
+     "It's not very big, but Cookie isn't very big, either.",
+     "洞不太大，可是 Cookie 也不太大。"
+    ],
+    [
+     "Mia",
+     "Shh! Did you hear that? It came from the tree house.",
+     "噓！你有聽到嗎？聲音是從樹屋傳來的。"
+    ],
+    [
+     "Leo",
+     "Dogs can't climb trees, can they?",
+     "狗不會爬樹，對吧？"
+    ],
+    [
+     "Mia",
+     "No, they can't. But there he is! He ran up the slide!",
+     "對，不會。可是牠就在那裡！牠從溜滑梯跑上去的！"
+    ],
+    [
+     "Leo",
+     "Cookie! You haven't eaten dinner yet. Come down!",
+     "Cookie！你還沒吃晚餐。下來！"
+    ],
+    [
+     "Mia",
+     "Here he comes. He isn't very good at hiding!",
+     "牠來了。牠不太會躲！"
+    ]
+   ],
+   "phrases": [
+    [
+     "isn't very big, either",
+     "也不太大",
+     "否定句的「也」用 either"
+    ],
+    [
+     "Did you hear that?",
+     "你有聽到嗎？",
+     "聽到奇怪的聲音時問"
+    ],
+    [
+     "there he is!",
+     "他在那裡！",
+     "找到人或動物時說"
+    ],
+    [
+     "Here he comes.",
+     "他來了",
+     "看到對方正走過來"
+    ]
+   ],
+   "build": [
+    "Have you checked the basement yet?",
+    "Dogs can't climb trees, can they?",
+    "You haven't eaten dinner yet.",
+    "He isn't very good at hiding!"
+   ]
+  },
+  "U6": {
+   "scene": [
+    "溪邊的奇怪男人",
+    "The Strange Man by the Stream"
+   ],
+   "lines": [
+    [
+     "Mrs. Lin",
+     "Hi, kids! Have you been to my garden before?",
+     "嗨，孩子們！你們以前來過我的菜園嗎？"
+    ],
+    [
+     "Mia",
+     "No, we haven't. Wow, you have all kinds of vegetables!",
+     "沒有。哇，您有各種蔬菜耶！"
+    ],
+    [
+     "Leo",
+     "Did you grow them all by yourself?",
+     "這些都是您自己種的嗎？"
+    ],
+    [
+     "Mrs. Lin",
+     "Yes, I did. Growing food is more fun than buying it.",
+     "是啊。種食物比買食物更好玩。"
+    ],
+    [
+     "Leo",
+     "Look! Who is that man at the edge of the stream?",
+     "你們看！溪邊那個男人是誰？"
+    ],
+    [
+     "Mrs. Lin",
+     "Ha, ha! He's not real. He's a scarecrow. I made him myself.",
+     "哈哈！他不是真的。他是稻草人。我自己做的。"
+    ],
+    [
+     "Mia",
+     "He looks great! I've never made a scarecrow before.",
+     "他看起來好棒！我以前從沒做過稻草人。"
+    ],
+    [
+     "Mrs. Lin",
+     "It's easy. You two can make one yourselves.",
+     "很簡單。你們兩個可以自己做一個。"
+    ],
+    [
+     "Leo",
+     "Yes! Making a scarecrow is cooler than doing homework!",
+     "太好了！做稻草人比寫功課酷多了！"
+    ],
+    [
+     "Mia",
+     "It's getting late, Leo. You have to do both!",
+     "Leo，時間晚了。兩件事你都要做！"
+    ]
+   ],
+   "phrases": [
+    [
+     "all kinds of",
+     "各種",
+     "種類很多的時候用"
+    ],
+    [
+     "by yourself",
+     "你自己一個人",
+     "沒有別人幫忙"
+    ],
+    [
+     "He's not real.",
+     "他不是真的",
+     "說東西是假的"
+    ],
+    [
+     "It's getting late",
+     "時間晚了",
+     "提醒別人該走了"
+    ]
+   ],
+   "build": [
+    "Have you been to my garden before?",
+    "I made him myself.",
+    "You two can make one yourselves.",
+    "You have to do both!"
+   ]
+  },
+  "HOL": {
+   "scene": [
+    "福到了！",
+    "Upside-Down Luck"
+   ],
+   "lines": [
+    [
+     "Mia",
+     "What will we do to get ready for Chinese New Year?",
+     "我們要做什麼來準備過年？"
+    ],
+    [
+     "Mom",
+     "First, we'll clean the house. Then, we'll put up spring couplets.",
+     "首先，我們要打掃房子。然後貼春聯。"
+    ],
+    [
+     "Leo",
+     "I'll decorate the living room!",
+     "我來佈置客廳！"
+    ],
+    [
+     "Mia",
+     "Leo! You put the word \"luck\" upside down!",
+     "Leo！你把「福」字貼反了！"
+    ],
+    [
+     "Leo",
+     "I did it on purpose. It means that luck is coming!",
+     "我是故意的。那代表「福到了」！"
+    ],
+    [
+     "Mom",
+     "Good job! What are you going to do during Chinese New Year?",
+     "做得好！你們過年期間要做什麼？"
+    ],
+    [
+     "Leo",
+     "I'm going to stay up all night and receive red envelopes!",
+     "我要通宵守歲，還要收紅包！"
+    ],
+    [
+     "Mia",
+     "I'm going to visit relatives and watch a dragon dance.",
+     "我要去拜訪親戚、看舞龍。"
+    ],
+    [
+     "Mom",
+     "And who is going to wash the dishes?",
+     "那誰要洗碗？"
+    ],
+    [
+     "Leo",
+     "Shh! I'm already asleep, Mom.",
+     "噓！媽媽，我已經睡著了。"
+    ]
+   ],
+   "phrases": [
+    [
+     "get ready for",
+     "為……做準備",
+     "事情開始之前要做的事"
+    ],
+    [
+     "upside down",
+     "上下顛倒",
+     "東西放反了"
+    ],
+    [
+     "on purpose",
+     "故意",
+     "不是不小心的"
+    ],
+    [
+     "going to",
+     "打算要",
+     "說你的計畫"
+    ]
+   ],
+   "build": [
+    "We'll put up spring couplets.",
+    "I'll decorate the living room!",
+    "I did it on purpose.",
+    "I'm going to visit relatives."
+   ]
+  }
+ },
+ "talkq": {
+  "U1": [
+   {
+    "type": "reply",
+    "q": "What happened to your arm?",
+    "opts": [
+     "My bike crashed into a trash can.",
+     "I like the green one.",
+     "I'll go next week."
+    ],
+    "a": 0,
+    "tip": "What happened…? 問「發生什麼事」",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "Is my arm broken?",
+    "opts": [
+     "I'm afraid so. You need a cast.",
+     "We have blue, green, and pink.",
+     "I enjoy swimming the most."
+    ],
+    "a": 0,
+    "tip": "I'm afraid so.＝恐怕是的",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "Can I still go to summer camp?",
+    "opts": [
+     "Yes, but don't get the cast wet.",
+     "My bike is over there.",
+     "It hurts a lot."
+    ],
+    "a": 0,
+    "tip": "Can I…? 用 Yes 或 No 回答",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "You aren't supposed to get the cast wet.",
+    "q": "You aren't ___ to get the cast wet.",
+    "opts": [
+     "supposed",
+     "surprised",
+     "suppose"
+    ],
+    "a": 0,
+    "tip": "aren't supposed to＝不應該",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "I enjoy swimming the most!",
+    "q": "I enjoy ___ the most!",
+    "opts": [
+     "swimming",
+     "swim",
+     "singing"
+    ],
+    "a": 0,
+    "tip": "enjoy ＋ V-ing",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "Does he get to ___ the color of his cast?",
+    "opts": [
+     "pick",
+     "picks",
+     "picking"
+    ],
+    "a": 0,
+    "tip": "get to ＋ 原形動詞",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "You can spend the whole week ___ your story.",
+    "opts": [
+     "telling",
+     "tell",
+     "to tell"
+    ],
+    "a": 0,
+    "tip": "spend ＋ 時間 ＋ V-ing",
+    "talk": 1
+   },
+   {
+    "type": "order",
+    "words": [
+     "Does",
+     "he",
+     "get",
+     "to",
+     "pick",
+     "the",
+     "color?"
+    ],
+    "tip": "Does ＋ 主詞 ＋ get to ＋ 原形動詞",
+    "talk": 1
+   }
+  ],
+  "U2": [
+   {
+    "type": "reply",
+    "q": "Will I be able to play on Saturday?",
+    "opts": [
+     "Maybe. Let's practice first.",
+     "She is wearing a big cap.",
+     "The cast is green."
+    ],
+    "a": 0,
+    "tip": "Will I be able to…?＝我將能夠……嗎？",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "Who is the girl who is wearing the big cap?",
+    "opts": [
+     "She's your sister!",
+     "It was last Saturday.",
+     "I missed the ball again."
+    ],
+    "a": 0,
+    "tip": "Who…? 問「誰」",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "Are you afraid of the ball?",
+    "opts": [
+     "No way! I'm ready!",
+     "It's on the bench.",
+     "She throws really hard."
+    ],
+    "a": 0,
+    "tip": "Are you…? 用 Yes／No 的意思回答",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "Let's practice swinging the bat first.",
+    "q": "Let's practice ___ the bat first.",
+    "opts": [
+     "swinging",
+     "swing",
+     "singing"
+    ],
+    "a": 0,
+    "tip": "practice ＋ V-ing",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "Will I be able to play on Saturday?",
+    "q": "Will I be ___ to play on Saturday?",
+    "opts": [
+     "able",
+     "about",
+     "ready"
+    ],
+    "a": 0,
+    "tip": "be able to＝能夠",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "Who is the girl ___ is wearing the big cap?",
+    "opts": [
+     "who",
+     "where",
+     "what"
+    ],
+    "a": 0,
+    "tip": "說明「哪一個人」用 who",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "I'm ready! Please continue ___.",
+    "opts": [
+     "throwing",
+     "throw",
+     "threw"
+    ],
+    "a": 0,
+    "tip": "continue ＋ V-ing",
+    "talk": 1
+   },
+   {
+    "type": "order",
+    "words": [
+     "Will",
+     "I",
+     "be",
+     "able",
+     "to",
+     "play",
+     "on",
+     "Saturday?"
+    ],
+    "tip": "Will ＋ 主詞 ＋ be able to ＋ 原形動詞",
+    "talk": 1
+   }
+  ],
+  "U3": [
+   {
+    "type": "reply",
+    "q": "How do you like playing basketball?",
+    "opts": [
+     "I think it's exciting!",
+     "On Sunday morning.",
+     "It went in the basket."
+    ],
+    "a": 0,
+    "tip": "How do you like…? 問「你覺得……怎麼樣」",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "What should I do first?",
+    "opts": [
+     "Stand near the basket.",
+     "I think it's tiring.",
+     "Yes, I saw it."
+    ],
+    "a": 0,
+    "tip": "問「先做什麼」→ 回答一個動作",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "Will you come to our game?",
+    "opts": [
+     "Of course! I'll bring the snacks.",
+     "It was a great shot.",
+     "I'm getting stronger."
+    ],
+    "a": 0,
+    "tip": "Will you…? 用 Of course／Sorry 回答",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "I'm getting better and better at shooting.",
+    "q": "I'm getting ___ at shooting.",
+    "opts": [
+     "better and better",
+     "bigger and bigger",
+     "worse and worse"
+    ],
+    "a": 0,
+    "tip": "聽清楚 better and better（越來越好）",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "I can't wait to play in a real game!",
+    "q": "I ___ to play in a real game!",
+    "opts": [
+     "can't wait",
+     "can't want",
+     "won't wait"
+    ],
+    "a": 0,
+    "tip": "can't wait to＝等不及要",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "You two are getting stronger and ___.",
+    "opts": [
+     "stronger",
+     "strong",
+     "strongest"
+    ],
+    "a": 0,
+    "tip": "get ＋ 比較級 and 比較級",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "How do you like ___ basketball?",
+    "opts": [
+     "playing",
+     "play",
+     "played"
+    ],
+    "a": 0,
+    "tip": "like ＋ V-ing",
+    "talk": 1
+   },
+   {
+    "type": "order",
+    "words": [
+     "I",
+     "can't",
+     "wait",
+     "to",
+     "play",
+     "in",
+     "a",
+     "real",
+     "game!"
+    ],
+    "tip": "can't wait to ＋ 原形動詞",
+    "talk": 1
+   }
+  ],
+  "U4": [
+   {
+    "type": "reply",
+    "q": "Where's the bag of flour?",
+    "opts": [
+     "It's on the shelf where the jam is.",
+     "I bought it yesterday.",
+     "It looks like a snowman."
+    ],
+    "a": 0,
+    "tip": "Where's…? 問「在哪裡」",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "I think you should go to the store.",
+    "opts": [
+     "You're right. I'll go now.",
+     "It's a can of soup.",
+     "Cookie sleeps there."
+    ],
+    "a": 0,
+    "tip": "別人提出建議 → 同意或不同意",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "There is white powder on the floor.",
+    "opts": [
+     "That's strange. Let's follow it.",
+     "I like the red one.",
+     "No, I'm not hungry."
+    ],
+    "a": 0,
+    "tip": "聽到奇怪的事 → That's strange.",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "The bag is already empty.",
+    "q": "The bag is ___ empty.",
+    "opts": [
+     "already",
+     "almost",
+     "only"
+    ],
+    "a": 0,
+    "tip": "already＝已經",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "We can make pancakes later.",
+    "q": "We can make pancakes ___.",
+    "opts": [
+     "later",
+     "letter",
+     "soon"
+    ],
+    "a": 0,
+    "tip": "later＝晚一點",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "It goes to the room ___ Cookie sleeps.",
+    "opts": [
+     "where",
+     "who",
+     "what"
+    ],
+    "a": 0,
+    "tip": "說明「哪一個地方」用 where",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "I think we should ___ it.",
+    "opts": [
+     "follow",
+     "follows",
+     "following"
+    ],
+    "a": 0,
+    "tip": "should ＋ 原形動詞",
+    "talk": 1
+   },
+   {
+    "type": "order",
+    "words": [
+     "It's",
+     "on",
+     "the",
+     "shelf",
+     "where",
+     "the",
+     "jam",
+     "is."
+    ],
+    "tip": "地方 ＋ where ＋ 主詞 ＋ 動詞",
+    "talk": 1
+   }
+  ],
+  "U5": [
+   {
+    "type": "reply",
+    "q": "Have you checked the basement yet?",
+    "opts": [
+     "Yes, I've already checked it.",
+     "It's under the fence.",
+     "He is hungry."
+    ],
+    "a": 0,
+    "tip": "Have you… yet? → Yes, I've already…",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "Dogs can't climb trees, can they?",
+    "opts": [
+     "No, they can't.",
+     "Yes, it isn't.",
+     "In the tree house."
+    ],
+    "a": 0,
+    "tip": "附加問句：不會就說 No, they can't.",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "Where is Cookie?",
+    "opts": [
+     "He is in the tree house.",
+     "He isn't very big.",
+     "Yes, he has already eaten."
+    ],
+    "a": 0,
+    "tip": "Where…? 問「在哪裡」",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "You haven't eaten dinner yet.",
+    "q": "You haven't eaten dinner ___.",
+    "opts": [
+     "yet",
+     "late",
+     "it"
+    ],
+    "a": 0,
+    "tip": "haven't … yet＝還沒",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "I've already checked it.",
+    "q": "I've ___ checked it.",
+    "opts": [
+     "already",
+     "always",
+     "really"
+    ],
+    "a": 0,
+    "tip": "I've already ＋ 過去分詞",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "Cookie isn't in his bed, ___ he?",
+    "opts": [
+     "is",
+     "isn't",
+     "does"
+    ],
+    "a": 0,
+    "tip": "前面否定 → 後面肯定",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "The hole isn't ___ big, but he can get in.",
+    "opts": [
+     "very",
+     "much",
+     "many"
+    ],
+    "a": 0,
+    "tip": "not very ＋ 形容詞＝不太……",
+    "talk": 1
+   },
+   {
+    "type": "order",
+    "words": [
+     "Have",
+     "you",
+     "checked",
+     "the",
+     "basement",
+     "yet?"
+    ],
+    "tip": "Have you ＋ 過去分詞 … yet?",
+    "talk": 1
+   }
+  ],
+  "U6": [
+   {
+    "type": "reply",
+    "q": "Have you been to my garden before?",
+    "opts": [
+     "No, we haven't.",
+     "It is by the stream.",
+     "I'll make it myself."
+    ],
+    "a": 0,
+    "tip": "Have you…? → Yes, I have.／No, I haven't.",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "Did you grow them all by yourself?",
+    "opts": [
+     "Yes, I did. It was fun.",
+     "Yes, they are vegetables.",
+     "No, it's too late."
+    ],
+    "a": 0,
+    "tip": "Did you…? → Yes, I did.",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "Who is that man by the stream?",
+    "opts": [
+     "He's a scarecrow. He's not real.",
+     "I have never been there.",
+     "Growing food is fun."
+    ],
+    "a": 0,
+    "tip": "Who…? 問「誰」",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "I made him myself.",
+    "q": "I made him ___.",
+    "opts": [
+     "myself",
+     "himself",
+     "my shelf"
+    ],
+    "a": 0,
+    "tip": "I → myself",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "I've never made a scarecrow before.",
+    "q": "I've never made a scarecrow ___.",
+    "opts": [
+     "before",
+     "for",
+     "below"
+    ],
+    "a": 0,
+    "tip": "never … before＝以前從來沒有",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "Growing food is more fun than ___ it.",
+    "opts": [
+     "buying",
+     "buy",
+     "buys"
+    ],
+    "a": 0,
+    "tip": "V-ing is … than V-ing",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "You two can make one ___.",
+    "opts": [
+     "yourselves",
+     "yourself",
+     "themselves"
+    ],
+    "a": 0,
+    "tip": "你們兩個 → yourselves",
+    "talk": 1
+   },
+   {
+    "type": "order",
+    "words": [
+     "Have",
+     "you",
+     "been",
+     "to",
+     "my",
+     "garden",
+     "before?"
+    ],
+    "tip": "Have you been to ＋ 地方 ＋ before?",
+    "talk": 1
+   }
+  ],
+  "HOL": [
+   {
+    "type": "reply",
+    "q": "What will we do to get ready for Chinese New Year?",
+    "opts": [
+     "We'll clean the house.",
+     "It was last week.",
+     "I'm already asleep."
+    ],
+    "a": 0,
+    "tip": "問「要做什麼」→ We'll ＋ 動作",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "What are you going to do during Chinese New Year?",
+    "opts": [
+     "I'm going to visit relatives.",
+     "The word is upside down.",
+     "Yes, I am."
+    ],
+    "a": 0,
+    "tip": "going to 問 → I'm going to 答",
+    "talk": 1
+   },
+   {
+    "type": "reply",
+    "q": "Who is going to wash the dishes?",
+    "opts": [
+     "Leo is.",
+     "It's in the living room.",
+     "On Chinese New Year."
+    ],
+    "a": 0,
+    "tip": "Who…? 問「誰」",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "I'm going to watch a dragon dance.",
+    "q": "I'm going to watch a ___ dance.",
+    "opts": [
+     "dragon",
+     "driver",
+     "dog"
+    ],
+    "a": 0,
+    "tip": "聽清楚 dragon",
+    "talk": 1
+   },
+   {
+    "type": "lfill",
+    "say": "Then, we'll put up spring couplets.",
+    "q": "Then, we'll ___ spring couplets.",
+    "opts": [
+     "put up",
+     "pick up",
+     "put out"
+    ],
+    "a": 0,
+    "tip": "put up＝貼上",
+    "talk": 1
+   },
+   {
+    "type": "choice",
+    "q": "I'm going to ___ red envelopes.",
+    "opts": [
+     "receive",
+     "receives",
+     "receiving"
+    ],
+    "a": 0,
+    "tip": "be going to ＋ 原形動詞",
+    "talk": 1
+   },
+   {
+    "type": "order",
+    "words": [
+     "I'm",
+     "going",
+     "to",
+     "visit",
+     "relatives."
+    ],
+    "tip": "be going to ＋ 原形動詞",
+    "talk": 1
+   }
+  ]
+ }
+}

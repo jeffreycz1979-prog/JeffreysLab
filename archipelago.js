@@ -1,4 +1,4 @@
-// 英文順起來．探索英文島 - 群島（archipelago.js v4，2026/11/23：加 IA Core 未來科技島、每座島可以有自己的縮小比例 k 與級數名稱 tag）
+// 英文順起來．探索英文島 - 群島（archipelago.js v8，2026/12/24：加 Level 7 冰雪極光島；v4，2026/11/23：加 IA Core 未來科技島、每座島可以有自己的縮小比例 k 與級數名稱 tag）
 // v3：島屬於「級數」不屬於班級。全景依級數畫升級航道 Lv5 → Lv6 → … → Lv11；還沒建的級數（GHOSTS）是霧中的島影
 //     鎖住的島寫「升上 Level N 後開放」。升級換島的機制（班級→目前所在島）還沒做，見《英文島-群島升級規劃》
 // 每座島（thp5、thc6、vocab-thp11…）都載入這一支
@@ -24,6 +24,10 @@
       sea: '#AFCBEB', sand: '#F6ECD8', grass: '#EED9A2', at: [292, 162],
       pts: [[40, 440], [0, 384, -2, 270, 22, 200], [40, 140, 4, 64, 70, 30], [130, -4, 230, 6, 290, 14], [350, 22, 396, 60, 380, 130], [366, 180, 394, 214, 384, 262], [374, 330, 394, 400, 330, 440], [250, 486, 100, 480, 40, 440]],
       deco: [['🍁', 100, 96, 66], ['🍂', 180, 70, 50], ['🏰', 320, 210, 100], ['🔮', 196, 236, 54], ['🎃', 120, 320, 54], ['🍁', 290, 410, 66]] },
+    { id: 'thc7', lv: 7, theme: 'aurora', name: ['冰雪極光島', 'Aurora Snow Island'], book: 'Tree House 7', cls: ['G2/THC7'], icon: '❄️', k: 0.25,
+      sea: '#7FA9DC', sand: '#DCEEFA', grass: '#F8FCFF', at: [324, 358],
+      pts: [[46, 436], [2, 400, 14, 330, 8, 262], [2, 190, 30, 150, 18, 96], [14, 34, 96, 6, 160, 16], [220, 26, 262, -6, 330, 22], [392, 50, 372, 128, 384, 190], [394, 250, 366, 300, 380, 360], [388, 430, 320, 456, 250, 446], [180, 436, 100, 476, 46, 436]],
+      deco: [['🌲', 100, 110, 80], ['🏔️', 270, 150, 120], ['🐧', 190, 260, 80], ['⛄', 110, 360, 90], ['🌲', 300, 380, 80]] },
     { id: 'vocab-thp11', lv: 11, theme: 'tropical', name: ['火山椰林島', 'Volcano Palm Island'], book: 'THP11', cls: ['THP11'], icon: '🌋',
       sea: '#7FD6DC', sand: '#FFF0CF', grass: '#B6DE95', at: [196, 330],
       pts: [[50, 440], [10, 400, 0, 300, 14, 230], [26, 160, 0, 90, 60, 40], [120, -10, 270, -6, 330, 40], [390, 86, 392, 180, 376, 250], [364, 300, 330, 330, 350, 380], [372, 430, 300, 470, 200, 462], [120, 458, 80, 460, 50, 440]],
@@ -36,7 +40,7 @@
       deco: [['🏙️', 120, 120, 90], ['🛸', 280, 90, 70], ['🤖', 110, 330, 80], ['📡', 290, 330, 80], ['⚡', 200, 230, 60]] },
   ];
   // 還沒建的級數：霧中的島影 [級數, x, y]
-  const GHOSTS = [[7, 344, 318], [8, 312, 366], [9, 356, 410], [10, 300, 440]];
+  const GHOSTS = [[8, 28, 434], [9, 82, 446], [10, 112, 410]];   // 避開各島和名牌
   const HERE = (location.pathname.split('/')[2] || '').toLowerCase();
   const me = () => (window.cloud && window.cloud.auth ? window.cloud.auth() : null);
   const isTeacher = () => { const a = me(); return !!(a && a.cls === '老師'); };
@@ -84,8 +88,8 @@
         : `<text x="${x}" y="${y + ly + 33}" text-anchor="middle" font-size="10" font-weight="700" fill="#1a3a1a" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${esc(ok ? lvName(is) : lockText(is))}</text>`}
       <circle cx="${x - 52 * q}" cy="${y - 62 * q}" r="13" fill="${own ? '#CCFF00' : '#ffffff'}" stroke="#1a3a1a" stroke-width="1.8"/>
       ${is.tag ? `<text x="${x - 52 * q}" y="${y - 62 * q + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#1a3a1a">${esc(is.tag)}</text>`
-        : `<text x="${x - 52}" y="${y - 65}" text-anchor="middle" font-size="6.5" font-weight="800" fill="#1a3a1a">LV</text>
-      <text x="${x - 52}" y="${y - 55.5}" text-anchor="middle" font-size="${is.lv > 9 ? 10 : 11}" font-weight="800" fill="#1a3a1a">${is.lv}</text>`}</g>`;
+        : `<text x="${x - 52 * q}" y="${y - 62 * q - 3}" text-anchor="middle" font-size="6.5" font-weight="800" fill="#1a3a1a">LV</text>
+      <text x="${x - 52 * q}" y="${y - 62 * q + 6.5}" text-anchor="middle" font-size="${is.lv > 9 ? 10 : 11}" font-weight="800" fill="#1a3a1a">${is.lv}</text>`}</g>`;
   }
   function worldSVG() {
     const W = (x, y) => `<path class="arch-wave" d="M${x} ${y} q8 -6 16 0 t16 0" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>`;

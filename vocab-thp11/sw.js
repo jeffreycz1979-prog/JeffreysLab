@@ -1,6 +1,6 @@
 // THP11 英文島（正式版）- Service Worker（scope：/JeffreysLab/vocab-thp11/）
 // 頁面與程式改成網路優先；改了檔案仍建議把版本號 +1，舊快取會自動清除
-const CACHE_NAME = 'thp11-v90';
+const CACHE_NAME = 'thp11-v91';
 
 const PRECACHE_URLS = [
   '/JeffreysLab/vocab-thp11/',
@@ -8,10 +8,10 @@ const PRECACHE_URLS = [
   '/JeffreysLab/vocab-thp11/manifest.json',
   '/JeffreysLab/vocab-thp11/grammar.json',
   '/JeffreysLab/vocab-thp11/island3d.js?v=6',
-  '/JeffreysLab/island3d-hex.js?v=13',
+  '/JeffreysLab/island3d-hex.js?v=15',
   '/JeffreysLab/island-pets.js?v=3',
   '/JeffreysLab/island-news.js?v=4',
-  '/JeffreysLab/island-gate.js?v=1',
+  '/JeffreysLab/island-gate.js?v=2',
   '/JeffreysLab/island-claw.js?v=6',
   '/JeffreysLab/vocab-thp11/games/sfx.js?v=1.5',
   '/JeffreysLab/vocab-thp11/games/jump.js?v=1.8',
@@ -25,8 +25,8 @@ const PRECACHE_URLS = [
   '/JeffreysLab/vocab-thp11/games/beat.js?v=0.2',
   '/JeffreysLab/vocab-thp11/cloud.js?v=17',
   '/JeffreysLab/vocab-thp11/msg.js?v=11',
-  '/JeffreysLab/vocab-thp11/grant.js?v=1',
-  '/JeffreysLab/archipelago.js?v=7',
+  '/JeffreysLab/vocab-thp11/grant.js?v=2',
+  '/JeffreysLab/archipelago.js?v=8',
   '/JeffreysLab/icons/icon-192.png',
   '/JeffreysLab/icons/icon-512.png',
 ];

@@ -5,6 +5,7 @@
 //  與 index.html 的溝通方式跟 island3d.js 一樣（host）；host.hexTheme 選主題：
 //    'meadow'（預設：森林、雪山、麥田、牧場）、'tropical'（火山椰林島：椰林、火山、草屋村、珊瑚海灘）、
 //    'autumn'（秋楓城堡島：楓林、城堡、巫師塔、南瓜田、魔法水晶）、
+//    'aurora'（Level 7 冰雪極光島：雪松、冰山、冰城堡、冰屋、雪人、結冰的湖、夜晚的極光；2026/12/24）
 //    'future'（IA Core 未來科技島：霓虹樹、玻璃塔、玻璃圓頂、太陽能板、風力發電機；2026/11/23）
 //  host.chests() 有回傳就顯示每週神秘寶箱（放在風景小島的沙灘上）
 //  host.ship() 有回傳（{label}）就在島旁上空停一艘國中星艦；點了交給 host.shipTap（2026/11/26）
@@ -46,7 +47,8 @@ const walkEase = (k, r = 0.15) => { const v = 1 / (1 - r); return k < r ? 0.5 * 
 const rnd = (s) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // 固定亂數（每次排一樣）
 
 export async function createIsland3D(el, host) {
-  const TROPIC = host.hexTheme === 'tropical', AUTUMN = host.hexTheme === 'autumn', FUTURE = host.hexTheme === 'future';
+  const TROPIC = host.hexTheme === 'tropical', AUTUMN = host.hexTheme === 'autumn', FUTURE = host.hexTheme === 'future', AURORA = host.hexTheme === 'aurora';
+  if (AURORA) Object.assign(C, { sand: 0xDCEEFA, grass: 0xF4FAFF, grassD: 0xE6F2FB, water: 0x4F86C6, waterL: 0xA9CDEE, road: 0xBFD6EA, mount: 0xA9CDEE, pine: 0x3E8C86, earth: 0x9FBAD6, earthD: 0x86A3C4, rock: 0xC4D6E8, leaf: 0x3E8C86, leafL: 0x5FB0A8, stone: 0xDDE8F3, trunk: 0x7A5A44 });
   if (FUTURE) Object.assign(C, { sand: 0xDDE6F2, grass: 0xB9ECE4, grassD: 0x9EDFD4, water: 0x3D7FD6, waterL: 0x8FC1F2, road: 0xCFD9E6, mount: 0x9AA8C4, earth: 0x6E7C96, earthD: 0x56627A, rock: 0xA9B4C6, wood: 0x8C98AE, trunk: 0xB8C2D2 });
   const NEON = [0x4ECDC4, 0xCCFF00, 0x7FB2FF];
   if (AUTUMN) Object.assign(C, { sand: 0xF3E2C4, grass: 0xE6C77E, grassD: 0xD8B46A, water: 0x5E9FD6, waterL: 0x9CC6EC, road: 0xE8D6AE, mount: 0xA99ABF, pine: 0x2F6E4F, earth: 0xB98E62 });
@@ -55,7 +57,8 @@ export async function createIsland3D(el, host) {
   // 同一組外圈位置，換成各主題的風景
   const TYPE_MAP = TROPIC ? { forest: 'palms', mountain: 'volcano', peak: 'volcanoBig', meadow: 'huts', wheat: 'reef' }
     : AUTUMN ? { forest: 'maples', mountain: 'tower', peak: 'castle', meadow: 'pumpkins', wheat: 'crystals' }
-    : FUTURE ? { forest: 'neonTrees', mountain: 'spire', peak: 'dome', meadow: 'solar', wheat: 'wind' } : {};
+    : FUTURE ? { forest: 'neonTrees', mountain: 'spire', peak: 'dome', meadow: 'solar', wheat: 'wind' }
+    : AURORA ? { forest: 'snowPines', mountain: 'icePeak', peak: 'iceCastle', meadow: 'igloos', wheat: 'snowmen', lake: 'iceLake' } : {};
   // ── 繪圖器 ──
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   if (!renderer.getContext()) throw new Error('WebGL 無法使用');
@@ -122,6 +125,7 @@ export async function createIsland3D(el, host) {
     hemi.intensity = num(5); hemi.color.copy(hexC(0xffffff).lerp(top, 0.25)); hemi.groundColor.copy(hexC(0x8fbf8f).lerp(hexC(0x334455), num(7) * 0.6));
     seaMat.color.copy(mix(6)); seaLMat.color.copy(mix(6).lerp(hexC(0xffffff), 0.28)); shallowMat.color.copy(seaLMat.color);
     starMat.opacity = num(7); moon.material.opacity = num(7);
+    auroras.forEach((x) => (x.m.material.opacity = 0.15 + num(7) * 0.75));
     winMat.emissiveIntensity = num(8) * 1.1; lampMat.emissiveIntensity = num(8) * 1.4;
     // 太陽白天從左（東）爬到右（西）；晚上換成月光，從右上方照
     const day = h > 5.5 && h < 18.5, ang = day ? (h - 6) / 12 * Math.PI : 0.7 * Math.PI;
@@ -170,6 +174,7 @@ export async function createIsland3D(el, host) {
     const t = new THREE.Group(); t.position.set(x, GROUND, z); t.scale.setScalar(s); t.rotation.y = x * 0.37;
     if (TROPIC) kind = 'palm';   // 火山椰林島：所有樹都是椰子樹
     if (AUTUMN && kind === 't') kind = 'm';   // 秋楓城堡島：闊葉樹換楓樹（松樹保留）
+    if (AURORA) kind = 's';   // 冰雪極光島：所有樹都是積雪的松樹
     if (FUTURE) kind = 'neon';   // 未來科技島：所有樹都是發光的霓虹樹
     if (kind === 'neon') {   // 霓虹樹：銀色細桿＋發光的多面體樹冠（青、螢光黃、藍輪流）
       const c = NEON[Math.floor(rnd(x * 3 + z) * 3)];
@@ -188,6 +193,9 @@ export async function createIsland3D(el, host) {
       const tr = mesh(new THREE.CylinderGeometry(0.14, 0.24, 2.6, 6), M(0xA0703C), 0.25, 1.3, 0); tr.rotation.z = -0.18; t.add(tr);
       for (let i = 0; i < 6; i++) { const lf = mesh(new THREE.BoxGeometry(1.6, 0.06, 0.42), M(i % 2 ? C.leaf : C.leafL), 0, 0, 0); lf.position.set(0.5 + Math.cos(i) * 0.7, 2.62, Math.sin(i) * 0.7); lf.rotation.set(0, -i, -0.35); t.add(lf); }
       [[0.4, 0.15], [0.6, -0.1], [0.45, -0.25]].forEach(([a, b]) => t.add(mesh(new THREE.SphereGeometry(0.13, 6, 5), M(0x7A4A26), a, 2.45, b)));
+    } else if (kind === 's') {   // 雪松：綠色的樹＋白色積雪
+      t.add(mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.9, 6), M(C.trunk), 0, 0.45, 0));
+      [[1.25, 1.5, 1.45], [0.98, 1.35, 2.25], [0.68, 1.15, 3.0]].forEach(([r, h, y]) => { t.add(mesh(new THREE.ConeGeometry(r, h, 7), M(C.pine), 0, y, 0)); t.add(mesh(new THREE.ConeGeometry(r * 0.62, h * 0.6, 7), M(C.white), 0, y + h * 0.24, 0, false)); });
     } else if (kind === 'p') {
       t.add(mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.9, 6), M(C.trunk), 0, 0.45, 0));
       t.add(mesh(new THREE.ConeGeometry(1.2, 1.8, 7), M(C.pine), 0, 1.6, 0));
@@ -224,7 +232,68 @@ export async function createIsland3D(el, host) {
     const top = { wheat: C.wheat, harbor: C.sand, lighthouse: C.sand, mountain: C.mount, peak: C.mount, lake: C.grass, forest: C.grassD, meadow: C.grass,
       palms: C.grass, volcano: 0xA8886C, volcanoBig: 0xA8886C, huts: C.sand, reef: C.sand,
       maples: C.grassD, castle: 0xD9CFC0, tower: C.grass, pumpkins: 0xC9A06A, crystals: 0xB9AFCF,
-      neonTrees: C.grassD, spire: 0xC9D3E2, dome: 0xC9D3E2, solar: C.grass, wind: C.grass }[type];
+      neonTrees: C.grassD, spire: 0xC9D3E2, dome: 0xC9D3E2, solar: C.grass, wind: C.grass,
+      snowPines: C.grassD, icePeak: 0xCFE4F6, iceCastle: 0xCFE4F6, igloos: C.grass, snowmen: C.grass, iceLake: C.grass }[type];
+    // ── 冰雪極光島 ──
+    const ICE = (c = 0xBFE3F7, o = 0.88) => M(c, { transparent: true, opacity: o, emissive: c, emissiveIntensity: 0.12 });
+    const penguin = (a, b, ry, sc = 1) => { const p = new THREE.Group(); p.position.set(a, GROUND + 0.05, b); p.rotation.y = ry; p.scale.setScalar(sc); g.add(p);
+      const bd = mesh(new THREE.SphereGeometry(0.42, 8, 7), M(0x2E3A52), 0, 0.55, 0); bd.scale.set(0.85, 1.3, 0.8); p.add(bd);
+      const be = mesh(new THREE.SphereGeometry(0.36, 8, 7), M(0xffffff), 0, 0.5, 0.1, false); be.scale.set(0.8, 1.2, 0.8); p.add(be);
+      p.add(mesh(new THREE.SphereGeometry(0.27, 8, 6), M(0x2E3A52), 0, 1.18, 0));
+      const bk = mesh(new THREE.ConeGeometry(0.08, 0.24, 5), M(0xFFB547), 0, 1.15, 0.32, false); bk.rotation.x = Math.PI / 2; p.add(bk);
+      [-0.1, 0.1].forEach((e) => p.add(mesh(new THREE.SphereGeometry(0.04, 5, 4), M(0xffffff), e, 1.26, 0.23, false)));
+      p.add(mesh(new THREE.TorusGeometry(0.24, 0.07, 5, 10), M(C.coral), 0, 0.98, 0, false).rotateX(Math.PI / 2));
+      bobbers.push({ g: p, y: GROUND + 0.05, p: a * 2 + b }); };
+    if (type === 'snowPines') { for (let i = 0; i < 8; i++) { const [a, b] = spot(seed * 10 + i, 0.4); tree(g, 's', a, b, 0.7 + rnd(i + seed) * 0.35); } }
+    if (type === 'icePeak') {   // 冰山：三座半透明的冰峰
+      [[0, -0.3, 2.5, 6.4], [-2.1, 1.1, 1.6, 3.6], [2.1, 1.2, 1.5, 3.0]].forEach(([a, b, r, h], i) => {
+        g.add(mesh(new THREE.ConeGeometry(r, h, 5), ICE(i ? 0xA9CDEE : 0x9CC4E4, 0.95), a, GROUND + h / 2 - 0.1, b));
+        g.add(mesh(new THREE.ConeGeometry(r * 0.42, h * 0.4, 5), M(C.white), a, GROUND + h * 0.8 - 0.04, b));
+      });
+      penguin(0.6, 3.0, 0.2, 0.8); rock(g, -3.0, -1.6, 0.8);
+    }
+    if (type === 'iceCastle') {   // 冰城堡：窗戶晚上會亮
+      const c = new THREE.Group(); c.position.set(0, GROUND, -0.4); c.scale.setScalar(0.8); c.rotation.y = Math.atan2(x, z); g.add(c);
+      c.add(mesh(new THREE.BoxGeometry(4.6, 2.0, 2.2), ICE(0xD8ECFB, 0.95), 0, 1.0, 0));
+      [[-2.4, 0, 3.4, 0.7], [2.4, 0, 3.4, 0.7], [0, -0.3, 5.0, 0.9]].forEach(([a, b, h, r], i) => {
+        c.add(mesh(new THREE.CylinderGeometry(r * 0.9, r, h, 6), ICE(0xBFE3F7, 0.95), a, h / 2, b));
+        c.add(mesh(new THREE.ConeGeometry(r * 1.2, h * 0.5, 6), ICE(i === 2 ? 0xB48CFF : 0x7FB2FF, 0.95), a, h * 1.25, b));
+        c.add(mesh(new THREE.BoxGeometry(0.3, 0.5, 0.05), winMat, a, h * 0.7, b + r * 0.92, false));
+        c.add(mesh(new THREE.OctahedronGeometry(0.18, 0), lampMat, a, h * 1.52 + 0.1, b, false));
+      });
+      c.add(mesh(new THREE.BoxGeometry(0.9, 1.2, 0.1), M(0x5E8FC9), 0, 0.6, 1.12, false));
+      [-1.4, 1.4].forEach((wx) => c.add(mesh(new THREE.BoxGeometry(0.35, 0.5, 0.05), winMat, wx, 1.2, 1.12, false)));
+      crystal(g, 2.9, 2.0, 0.8); tree(g, 's', -3.1, 1.8, 0.65);
+    }
+    if (type === 'igloos') {   // 冰屋村＋營火
+      [[-1.7, -1.1, 1], [1.7, -0.7, 0.85], [0.1, 2.2, 0.75]].forEach(([a, b, sc]) => {
+        const h = new THREE.Group(); h.position.set(a, GROUND, b); h.scale.setScalar(sc); h.rotation.y = Math.atan2(-a, -b); g.add(h);
+        h.add(mesh(new THREE.SphereGeometry(1.35, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(0xEAF5FD), 0, 0, 0));
+        [0.35, 0.8].forEach((y) => { const r = mesh(new THREE.TorusGeometry(Math.sqrt(1.35 * 1.35 - y * y) + 0.01, 0.03, 4, 20), M(0x9CC4E4), 0, y, 0, false); r.rotation.x = Math.PI / 2; h.add(r); });
+        const tn = mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.8, 10, 1, false, 0, Math.PI), M(0xDCEEFA), 0, 0, 1.35); tn.rotation.set(-Math.PI / 2, -Math.PI / 2, 0, 'YXZ'); h.add(tn);
+        h.add(mesh(new THREE.BoxGeometry(0.5, 0.55, 0.05), winMat, 0, 0.27, 1.77, false));
+      });
+      const fire = mesh(new THREE.ConeGeometry(0.28, 0.6, 6), lampMat, 0, GROUND + 0.35, 0.2, false); g.add(fire); bobbers.push({ g: fire, y: fire.position.y, p: 0, pulse: true });
+      penguin(2.7, 1.6, -0.6, 0.7);
+    }
+    if (type === 'snowmen') {   // 雪人＋紅燈籠
+      [[-1.3, 0.4, 1.1, 0x4ECDC4], [1.5, -0.8, 0.85, 0xFF6B57]].forEach(([a, b, sc, sf]) => {
+        const m = new THREE.Group(); m.position.set(a, GROUND, b); m.scale.setScalar(sc); g.add(m);
+        [[0.85, 0.7], [0.62, 1.75], [0.44, 2.55]].forEach(([r, y]) => m.add(mesh(new THREE.SphereGeometry(r, 9, 7), M(0xffffff), 0, y, 0)));
+        m.add(mesh(new THREE.TorusGeometry(0.42, 0.11, 6, 14), M(sf), 0, 2.2, 0, false).rotateX(Math.PI / 2));
+        const ns = mesh(new THREE.ConeGeometry(0.09, 0.45, 5), M(0xFF8A3D), 0, 2.55, 0.6, false); ns.rotation.x = Math.PI / 2; m.add(ns);
+        [-0.16, 0.16].forEach((e) => m.add(mesh(new THREE.SphereGeometry(0.06, 5, 4), M(C.ink), e, 2.68, 0.38, false)));
+        m.add(mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.07, 10), M(0x2E3A52), 0, 2.92, 0)); m.add(mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.6, 10), M(0x2E3A52), 0, 3.22, 0));
+      });
+      [-2.6, 0, 2.6].forEach((a) => { g.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.4, 5), M(C.wood), a, GROUND + 1.2, 2.6)); const l = mesh(new THREE.SphereGeometry(0.36, 8, 6), M(0xFF4D4D, { emissive: 0xFF3B30, emissiveIntensity: 0.45 }), a, GROUND + 2.2, 2.85, false); l.scale.y = 0.85; g.add(l); });
+      tree(g, 's', 0.4, -2.7, 0.75);
+    }
+    if (type === 'iceLake') {   // 結冰的湖：企鵝溜冰
+      g.add(mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.1, 8), M(0xffffff), 0, GROUND + 0.02, 0, false));
+      g.add(mesh(new THREE.CylinderGeometry(2.8, 2.8, 0.12, 8), ICE(0xA9DDF5, 0.95), 0, GROUND + 0.05, 0, false));
+      penguin(-0.9, 0.7, 0.6); penguin(0.9, -0.5, -0.8, 0.85); penguin(0.3, 1.6, 2.6, 0.7);
+      tree(g, 's', 3.3, 1.5, 0.7); tree(g, 's', -3.3, -1.4, 0.75);
+    }
     // ── 未來科技島 ──
     const glass = (c, o = 0.55) => M(c, { transparent: true, opacity: o, emissive: c, emissiveIntensity: 0.15 });
     if (type === 'neonTrees') { for (let i = 0; i < 8; i++) { const [a, b] = spot(seed * 10 + i, 0.4); tree(g, 'neon', a, b, 0.75 + rnd(i + seed) * 0.4); } }
@@ -432,6 +501,23 @@ export async function createIsland3D(el, host) {
     [[2.4, -1.4], [-2.6, 1.2], [1.8, 2.2]].forEach(([a, b]) => { const bench = mesh(new THREE.BoxGeometry(1.1, 0.12, 0.4), M(C.wood), a, GROUND + 0.4, b); bench.rotation.y = Math.atan2(a, b); g.add(bench); });
     [[-1.2, -3.2], [3.1, 0.6], [-3.3, -0.4]].forEach(([a, b], i) => flower(g, a, b, [0xFF9AC1, 0xFFD84D, 0xFF6B57][i]));
     addFoam(0, 0);
+  }
+
+  // ── 極光：遠方三片＋群島後面低低的兩片（鳥瞰也看得到）會波動的光幕，晚上最亮，白天淡淡的 ──
+  const auroras = [];
+  if (AURORA) [[0, -78, 150, 30, 44, 0x4ECDC4, 0xB48CFF, 0], [-46, -66, 110, 22, 40, 0xCCFF00, 0x4ECDC4, 2], [50, -70, 110, 24, 42, 0x4ECDC4, 0x7F6BFF, 4],
+    [0, -37, 92, 13, 15, 0x4ECDC4, 0xB48CFF, 1], [6, -31, 70, 9, 12, 0xCCFF00, 0x4ECDC4, 3]].forEach(([x, z, w, h, y, c1, c2, p]) => {
+    const geo = new THREE.PlaneGeometry(w, h, 48, 6), n = geo.attributes.position.count, col = new Float32Array(n * 4), a = hexC(c1), b = hexC(c2), c = new THREE.Color();
+    for (let i = 0; i < n; i++) {   // 下緣亮、往上淡掉；左右兩端也淡掉
+      const u = geo.attributes.uv.getX(i), v = geo.attributes.uv.getY(i); c.copy(a).lerp(b, v);
+      col.set([c.r, c.g, c.b, Math.min(1, v * 6) * Math.pow(1 - v, 1.3) * Math.sin(u * Math.PI) * (0.65 + 0.35 * Math.sin(u * 21 + p))], i * 4);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+    m.position.set(x, y, z); m.renderOrder = 1; scene.add(m); auroras.push({ m, base: geo.attributes.position.array.slice(), p });
+  });
+  function tickAurora(t) {
+    auroras.forEach(({ m, base, p }) => { const a = m.geometry.attributes.position, r = a.array; for (let i = 0; i < r.length; i += 3) { r[i + 2] = Math.sin(base[i] * 0.09 + t * 0.35 + p) * 5 + Math.sin(base[i] * 0.21 - t * 0.22) * 2; r[i + 1] = base[i + 1] + Math.sin(base[i] * 0.06 + t * 0.28 + p) * 2.2; } a.needsUpdate = true; });
   }
 
   // ── 雲、繞島的帆船、海鷗 ──
@@ -879,7 +965,7 @@ export async function createIsland3D(el, host) {
         add(g, mesh(new THREE.CylinderGeometry(BIG * 0.7, BIG * 0.75, 1.2, 6), M(0xD9D4C8), 0, 0.1, 0, false), key);
         [[0, 2.2, 0, 3.6], [3.2, 1.8, 1.4, 2.6], [-3, 1.9, -1.2, 2.8], [0.6, 3.6, -1.6, 2.2]].forEach(([x, y, z, r]) => add(g, mesh(new THREE.IcosahedronGeometry(r, 1), M(0xF2F0EA, { transparent: true, opacity: 0.9 }), x, y, z, false), key));
       } else {
-        const col = { meadow: [0x9BD06E, 0xF1E3BE], autumn: [0xE6C77E, 0xF3E2C4], tropical: [0x9FD27C, 0xFFEFC8], future: [0xB9ECE4, 0xDDE6F2] }[w.theme] || [0x9BD06E, 0xF1E3BE];
+        const col = { meadow: [0x9BD06E, 0xF1E3BE], autumn: [0xE6C77E, 0xF3E2C4], tropical: [0x9FD27C, 0xFFEFC8], future: [0xB9ECE4, 0xDDE6F2], aurora: [0xF4FAFF, 0xDCEEFA] }[w.theme] || [0x9BD06E, 0xF1E3BE];
         add(g, mesh(new THREE.CylinderGeometry(BIG + 1.2, BIG + 1.8, 0.6, 6), M(col[1]), 0, -0.3, 0, false), key);
         add(g, mesh(new THREE.CylinderGeometry(BIG, BIG + 0.4, 1.6, 6), M(0xC9A877), 0, 0.2, 0, false), key);
         add(g, mesh(new THREE.CylinderGeometry(BIG - 0.2, BIG, 0.4, 6), M(col[0]), 0, 1.1, 0, false), key);
@@ -889,6 +975,11 @@ export async function createIsland3D(el, host) {
           [-3.4, 3.4].forEach((x) => { add(g, mesh(new THREE.CylinderGeometry(1, 1.1, 5, 8), M(0xD9CDEB), x, 3.8, -1, false), key); add(g, mesh(new THREE.ConeGeometry(1.4, 2.2, 8), M(0x8E6FC4), x, 7.4, -1, false), key); });
           add(g, mesh(new THREE.ConeGeometry(1.6, 2.8, 8), M(0xE8833A), 0, 5.7, -1, false), key);
           blob(-5, 3.5, 1.7, 0xE8833A); blob(4.6, 4, 1.5, 0xD9532B); blob(0, 5.5, 1.4, 0xF2B24A);
+        } else if (w.theme === 'aurora') {   // 冰峰＋冰屋＋雪松
+          [[0.5, -1.8, 4, 9, 0x9CC4E4], [-3.6, 0.2, 2.4, 5, 0xA9CDEE]].forEach(([x, z, r, h, c]) => { add(g, mesh(new THREE.ConeGeometry(r, h, 5), M(c), x, 1.3 + h / 2, z, false), key); add(g, mesh(new THREE.ConeGeometry(r * 0.42, h * 0.4, 5), M(0xffffff), x, 1.36 + h * 0.8, z, false), key); });
+          add(g, mesh(new THREE.SphereGeometry(2.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(0xEAF5FD), 3.6, 1.3, 3.2, false), key);
+          add(g, mesh(new THREE.BoxGeometry(1, 1.1, 0.2), M(0xFFD27A, { emissive: 0xFFD27A, emissiveIntensity: 0.4 }), 3.6, 1.8, 5.35, false), key);
+          [[-5.2, 3.6], [-1.6, 5.4]].forEach(([x, z]) => { add(g, mesh(new THREE.ConeGeometry(1.5, 3.6, 7), M(0x3E8C86), x, 3.3, z, false), key); add(g, mesh(new THREE.ConeGeometry(0.8, 1.8, 7), M(0xffffff), x, 4.4, z, false), key); });
         } else if (w.theme === 'future') {   // 玻璃大樓＋圓頂＋霓虹樹
           add(g, mesh(new THREE.BoxGeometry(2.4, 10, 2.4), M(0x7FB2FF, { transparent: true, opacity: 0.8, emissive: 0x7FB2FF, emissiveIntensity: 0.2 }), -1, 6.2, -1.5, false), key);
           add(g, mesh(new THREE.BoxGeometry(1.8, 6.5, 1.8), M(0x4ECDC4, { transparent: true, opacity: 0.8, emissive: 0x4ECDC4, emissiveIntensity: 0.2 }), 2, 4.4, -1, false), key);
@@ -907,7 +998,7 @@ export async function createIsland3D(el, host) {
         }
       }
       const lb = worldLabel((w.ghost ? '☁️ ' : w.ok ? '⛵ ' : '🔒 ') + (w.tag || 'Lv' + w.lv) + (w.ghost ? '' : ' ' + w.name));
-      lb.position.set(0, w.ghost ? 6.5 : 12.5, 0); lb.userData.world = key; g.add(lb); worldPick.push(lb);
+      lb.position.set(0, w.ghost ? 6.5 : 12.5, 0); lb.renderOrder = 5; lb.userData.world = key; g.add(lb); worldPick.push(lb);
     });
   }
 
@@ -1248,6 +1339,7 @@ export async function createIsland3D(el, host) {
       for (let i = 0; i < arr.length; i += 3) arr[i + 1] = seaBase[i + 1] + Math.sin(seaBase[i] * 0.25 + t * 1.2) * 0.18 + Math.cos(seaBase[i + 2] * 0.3 + t) * 0.15;
       a.needsUpdate = true;
       foams.forEach((f) => { const s = 1 + Math.sin(t * 1.3 + f.p) * 0.035; f.f.scale.set(s, s, 1); f.f.material.opacity = 0.42 + Math.sin(t * 1.3 + f.p) * 0.12; });
+      if (auroras.length) tickAurora(t);
       sway.forEach((s) => (s.g.rotation.z = Math.sin(t * 1.4 + s.p) * 0.035));
       tileSway.forEach((s) => (s.g.rotation.z = Math.sin(t * 1.4 + s.p) * 0.035));
       drifters.forEach((d) => (d.g.position.x = d.x0 + Math.sin(t * d.sp + d.p) * 4));

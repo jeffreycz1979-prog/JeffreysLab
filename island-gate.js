@@ -1,15 +1,16 @@
-// 英文順起來．探索英文島 — 島的門禁與升級搬家（四座班級島共用，2026/12/24）
+// 英文順起來．探索英文島 — 島的門禁與升級搬家（各班級島共用，2026/12/24；加 Level 7）
 // 看「名冊的班級」決定學生是哪座島的，不看學號開頭：升級後學號不變、班級改了，就跟著換島
 //   1. 走錯島（直接打開別座島的網址再登入）→ 擋住、帶回自己的島；錯島的進度不再備份
 //   2. 升級：後台把班級改了 → 舊島先備份最後一次，再請他去新島
 //   3. 第一次登入新島 → 從後台拿舊島的進度，搬可用積分、暱稱、造型、買過的東西（帳本 move:舊島，只搬一次）
-// 老師帳號每座島都能進。班級還沒有對應的島（例：THC7 島還沒建好）→ 不擋，留在原本的島
+// 老師帳號每座島都能進。班級還沒有對應的島（例：THC8 島還沒建好）→ 不擋，留在原本的島
 // 新增一座島：HOMES 加一筆，並放進 archipelago.js 的 ISLANDS
 // 要載入在 cloud.js 之前；cloud.js 會呼叫 enter()／bring()，msg.js 拉信時呼叫 cls()
 (() => {
   const HOMES = [
     { id: 'thp5', lv: 5, icon: '🌳', name: ['綠野春天島', 'Spring Meadow Island'] },
     { id: 'thc6', lv: 6, icon: '🏰', name: ['秋楓城堡島', 'Maple Castle Island'] },
+    { id: 'thc7', lv: 7, icon: '❄️', name: ['冰雪極光島', 'Aurora Snow Island'] },
     { id: 'vocab-thp11', lv: 11, icon: '🌋', name: ['火山椰林島', 'Volcano Palm Island'] },
     { id: 'ia-core', lv: 12, icon: '🚀', name: ['IA Core 課文導讀', 'IA Core Reading'] },
   ];
