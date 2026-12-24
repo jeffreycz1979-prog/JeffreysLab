@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>藏寶海戰</title>
+<meta name="claude:search" content="藏寶海戰 Treasure Battle：課堂用的分組得分攻防遊戲。2 到 4 隊輪流翻開海圖上的格子，拿寶藏、砲擊、偷分、交換分數，或踩到炸彈。老師可設定每種格子的數量，隨時結算。A classroom team score game in the spirit of Battleship and a treasure map, with ships around a blue sea grid.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1B2340;--sky:#E6F1FF;--sea:#2459C9;--deep:#173F94;--gold:#FFC93C;--goldE:#D69A00;--hf:Huninn,Quicksand,'Noto Sans TC',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.5 'Noto Sans TC',sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:12px;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #6F9BFF;outline-offset:2px}
+h1,h2,h3{font-family:var(--hf);font-weight:400;margin:0;line-height:1.25}
+.big{background:var(--gold);box-shadow:0 5px 0 var(--goldE);padding:0 24px;min-height:52px;font-weight:700;font-size:18px;border-radius:16px}
+.soft{background:#CFE0FF;padding:0 18px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 20px}
+header h1{font-size:26px;margin-right:auto}
+header h1 small{font:700 15px Quicksand,sans-serif;margin-left:8px}
+header button{background:#34406B;color:#fff;padding:0 16px;font-weight:500}
+header button:disabled{opacity:.45}
+#bEnd{background:var(--gold);color:var(--ink);font-weight:700}
+</style>
+<header>
+  <h1><span data-t="title"></span><small data-t="sub"></small></h1>
+  <button id="bUndo" data-t="undo"></button>
+  <button id="bMap" data-t="newmap"></button>
+  <button id="bSet" data-t="settings"></button>
+  <button id="bSnd"></button>
+  <button id="bLang"></button>
+  <button id="bEnd" data-t="finish"></button>
+</header>
+
+<style>
+/* 整頁就是海面 */
+html{overflow-x:clip}body{min-height:100dvh;background-color:var(--sea);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' fill='none' stroke='%233F74E0' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M8 14q8-9 16 0t16 0M46 34q7-8 14 0t14 0'/%3E%3C/svg%3E")}
+main{--b:min(calc(100dvh - 88px),52vw,860px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,2vw,32px);max-width:1700px;min-height:calc(100dvh - 60px);margin:0 auto;padding:12px 20px;align-items:center}
+.side{display:grid;gap:8px}
+.team{position:relative;text-align:center;transition:transform .3s;transform:scale(.8)}
+.team.on,.team.aim{transform:none}
+.team.on::before{content:"";position:absolute;inset:-14% -8%;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.75}
+.team>*{position:relative}
+.pill{display:inline-block;min-height:38px;padding:3px 18px;border-radius:19px;font:400 clamp(17px,1.7vw,24px)/32px var(--hf);background:var(--c);color:var(--ink);border:3px solid #fff;visibility:hidden}
+.on .pill,.aim .pill{visibility:visible}.aim .pill{background:#fff;border-color:var(--c)}
+.pickme{display:block;width:100%;background:none;padding:0;border-radius:24px}
+.ship{width:min(100%,52dvh,440px);display:block;margin:0 auto;overflow:visible}
+.many .ship{width:min(100%,25dvh)}
+.on .ship{animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-1.5deg)}}
+.under{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:4px}
+.under svg{width:40px;height:40px}
+.bag{display:flex;align-items:center;color:#fff;font:700 20px Quicksand,sans-serif}
+.under button{width:50px;background:var(--deep);color:#fff;font:700 18px Quicksand,sans-serif}
+.pop{position:absolute;left:0;right:0;top:20%;font:700 64px/1 Quicksand,sans-serif;pointer-events:none;animation:pop 1.5s ease-out forwards;text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 6px #fff}
+@keyframes pop{0%{transform:scale(.4);opacity:0}20%{transform:scale(1.2);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#mid{display:flex;align-items:center;gap:10px}
+/* 外框顏色＝現在輪到的隊伍；字級用 cqw 跟著地圖縮放 */
+#sea{position:relative;width:var(--b);aspect-ratio:1;border-radius:calc(var(--b)*.06);background:var(--deep);border:calc(var(--b)*.018) solid var(--who);transition:border-color .3s;container-type:inline-size}
+#grid{display:grid;height:100%;gap:1.6cqw;padding:0 3cqw 3cqw 0}
+.ax{color:#fff;font:700 5cqw/1 Quicksand,sans-serif;display:grid;place-items:center}
+.cell{min-height:0;padding:0;border-radius:2.6cqw;display:grid;place-items:center;overflow:hidden}
+button.cell{background:#FFE9B8;box-shadow:0 1cqw 0 #C99A4B}
+button.cell:hover{background:#fff}
+.cell svg{width:94%;height:94%}
+.cell.open{background:#fff;border:1.5cqw solid var(--c)}
+.cell.open svg{width:84%;height:84%}
+.cell.flip{animation:flip .55s ease-out}
+@keyframes flip{0%{transform:rotateY(90deg) scale(1.1)}60%{transform:rotateY(-12deg) scale(1.12)}100%{transform:none}}
+#left{display:grid;gap:clamp(4px,1.4dvh,14px);color:#fff;font:700 18px/1 Quicksand,sans-serif}
+#left span{display:grid;justify-items:center;gap:2px}#left svg{width:36px;height:36px}#left .none{opacity:.35}
+#card{position:absolute;inset:3cqw;border-radius:4cqw;background:var(--b2,#fff);display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.5cqw;padding:2cqw;text-align:center;box-shadow:0 0 0 1.4cqw #fff,0 14px 40px #0b1c4a99;z-index:3;overflow:auto}
+#card.show{display:flex;animation:in .3s cubic-bezier(.3,1.6,.6,1)}
+#card.trap{color:#fff}
+@keyframes in{from{transform:scale(.5);opacity:0}}
+#card svg.ic{width:32cqw;flex:none}
+#card h3{font-size:9cqw}
+#card p{margin:0;font-size:max(15px,4cqw);font-weight:500}
+#card .row{display:flex;flex-wrap:wrap;justify-content:center;gap:2cqw}
+#card .row button svg{width:24px;height:24px;vertical-align:-5px;margin-left:4px}
+#card .row button{min-height:44px;padding:0 16px;font-weight:700;font-size:max(16px,4cqw);color:var(--ink);background:var(--c,#fff);border:3px solid #fff}
+.fly{position:fixed;z-index:9;width:84px;height:84px;margin:-42px 0 0 -42px;left:0;top:0;pointer-events:none}
+.fly svg{width:100%;height:100%}
+.guard{position:fixed;z-index:8;pointer-events:none;border-radius:50%;border:8px solid #fff;background:#A9C8FF99}
+@media(max-height:600px){header{padding:4px 20px!important}header h1{font-size:22px!important}main{min-height:calc(100dvh - 52px);--b:min(calc(100dvh - 72px),52vw);padding:8px 20px}
+ .many .pill{position:absolute;left:50%;translate:-50% -17px;top:0;z-index:2;white-space:nowrap}#card:has(.row) svg.ic{width:24cqw}#card:has(.row) p{display:none}.side{gap:16px}.many .team{display:flex;justify-content:center;align-items:center;gap:6px}.many .pickme{width:auto;flex:0 1 32dvh}.many .ship{width:100%}.many .under{flex-direction:column;gap:5px;width:58px;margin:0}.many .under button{min-height:38px}.many .bag{order:-1}.many .under svg{width:30px;height:30px}.many .pill{font-size:16px;line-height:24px;min-height:30px;padding:0 12px;left:36%}}
+@media(max-width:820px){
+ header{padding:8px 12px!important}header h1{font-size:22px;width:100%}header button{padding:0 11px;font-size:15px}
+ main{--b:calc(100vw - 24px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 12px;align-items:start;align-content:start}
+ #mid{grid-column:1/-1;order:3;flex-direction:column}.side{gap:4px}
+ .ship,.many .ship{width:min(100%,130px)}.pill{font-size:16px;padding:0 10px;min-height:32px;line-height:26px}
+ #left{display:flex;gap:18px}#left span{display:flex;align-items:center}.under svg{width:28px}
+}
+</style>
+<main id="main">
+  <div class="side" id="L"></div>
+  <div id="mid">
+    <p id="say" aria-live="polite"></p>
+    <div id="sea"><div id="grid"></div><div id="card" aria-live="polite"></div></div>
+    <div id="left"></div>
+  </div>
+  <div class="side" id="R"></div>
+</main>
+
+<style>
+dialog{border:0;border-radius:28px;padding:24px;width:min(760px,calc(100vw - 24px));max-height:92dvh;color:var(--ink);background:#fff}
+dialog::backdrop{background:#1B2340B0}
+dialog h2{font-size:30px;margin-bottom:12px}dialog h3{font-size:21px;margin:18px 0 8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{background:var(--sky);min-width:64px;padding:0 16px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}
+#names{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+#names input{width:100%;min-height:46px;border:0;border-radius:12px;padding:0 14px;font-weight:700;font-size:17px}
+.st{display:grid;grid-template-columns:36px 1fr 44px 34px 44px;align-items:center;gap:6px;padding:4px 0}
+.st svg{width:34px;height:34px}.st small{display:block;font-size:14px;color:#4d5670;line-height:1.3}
+.st button{background:var(--sky);font:700 22px Quicksand,sans-serif}.st output{text-align:center;font:700 20px Quicksand,sans-serif}
+#sum{font-weight:700;margin:12px 0;padding:10px 14px;border-radius:12px;background:var(--sky)}
+#sum.bad{background:#FFD9D0}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+#dSet{padding-bottom:0}#dSet .foot{position:sticky;bottom:0;background:#fff;padding:12px 0 18px;margin-top:8px}
+#names input::placeholder{color:var(--ink);opacity:.8}
+.rank{display:grid;gap:12px;margin:16px 0 22px}
+.rank div{border-radius:16px;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font:400 26px var(--hf);min-width:190px}
+.rank b{font:700 40px/1 Quicksand,sans-serif}
+#win{font-size:clamp(30px,5vw,46px)}
+</style>
+<dialog id="dSet">
+  <h2 data-t="settings"></h2>
+  <div class="two">
+    <div><h3 data-t="teams"></h3><div class="seg" id="sTeams"></div></div>
+    <div><h3 data-t="size"></h3><div class="seg" id="sSize"></div></div>
+  </div>
+  <div id="names"></div>
+  <h3 data-t="startScore"></h3><div class="seg" id="sStart"></div>
+  <h3 data-t="tiles"></h3>
+  <div id="sum" role="status"></div>
+  <div class="two" id="counts"></div>
+  <div class="foot">
+    <button class="big" id="go" data-t="start"></button>
+    <button class="soft" id="keep" data-t="applyNext"></button>
+    <button class="soft" id="reset" data-t="preset"></button>
+    <button class="soft" id="shut" data-t="cancel"></button>
+  </div>
+</dialog>
+<dialog id="dEnd">
+  <h2 id="win"></h2><div class="rank" id="rank"></div>
+  <div class="foot"><button class="big" id="again" data-t="again"></button><button class="soft" id="cont" data-t="cont"></button></div>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='lab_treasure_battle';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- 文字 ---------- */
+const T={
+zh:{title:'藏寶海戰',sub:'Treasure Battle',undo:'復原',newmap:'換新地圖',settings:'設定',finish:'結算',snd1:'音效：開',snd0:'音效：關',lang:'EN',
+ teams:'隊伍數',size:'地圖大小',startScore:'起始分數',tiles:'每種格子放幾個',start:'重新開始',applyNext:'只改下一張地圖',preset:'用建議配置',cancel:'取消',again:'再玩一場',cont:'繼續玩',
+ names:['黃隊','紅隊','綠隊','紫隊'],turn:n=>`${n}答對了嗎？選一格`,aim:n=>`${n}要攻擊誰？`,swapWho:n=>`${n}要跟誰交換？`,done:'這張地圖翻完了',nextmap:'換新地圖，分數保留',
+ sum:(a,b)=>a>b?`多了 ${a-b} 格，請減少一些`:a<b?`已放 ${a}／${b} 格，剩下 ${b-a} 格會補上「寶藏 +1」`:`剛好 ${b} 格`,
+ skip:'不攻擊',yours:'輪到你們，選一格',go1:'點船攻擊',go2:'點船交換',hasBag:'有神秘袋',win:n=>`${n}獲勝！`,tie:'平手！',pts:'分',safe:'這次先不攻擊',
+ shield:'護盾！攻擊無效',mirror:'鏡子！攻擊反彈',empty:'袋子是空的！',hit:(n,v)=>`${n} −${v}`,stole:(a,b,v)=>`${a}偷走${b} ${v} 分`,swapped:'兩隊分數互換',
+ k:{g1:['寶藏 +1','加 1 分'],g2:['寶藏 +2','加 2 分'],g3:['寶藏 +3','加 3 分'],g5:['大寶藏 +5','加 5 分'],c2:['砲擊 −2','選一隊扣 2 分'],c3:['重砲 −3','選一隊扣 3 分'],th:['扒手章魚','偷別隊 3 分'],bag:['神秘袋','被攻擊時打開：護盾、鏡子或空的'],x2:['分數 ×2','自己的分數加倍'],sw:['交換','跟一隊互換分數，擋不掉'],bm:['炸彈','自己的分數歸零'],d2:['分數 ÷2','自己的分數減半']}},
+en:{title:'Treasure Battle',sub:'藏寶海戰',undo:'Undo',newmap:'New map',settings:'Settings',finish:'Finish',snd1:'Sound: on',snd0:'Sound: off',lang:'中',
+ teams:'Teams',size:'Map size',startScore:'Starting score',tiles:'How many of each tile',start:'Start over',applyNext:'Use on next map only',preset:'Suggested mix',cancel:'Cancel',again:'Play again',cont:'Keep playing',
+ names:['Yellow Team','Red Team','Green Team','Purple Team'],turn:n=>`${n}: correct? Pick a tile`,aim:n=>`${n}: who will you attack?`,swapWho:n=>`${n}: swap with whom?`,done:'Every tile is open',nextmap:'New map, keep scores',
+ sum:(a,b)=>a>b?`${a-b} too many. Take some out`:a<b?`${a} of ${b} placed. The other ${b-a} will be Treasure +1`:`All ${b} tiles placed`,
+ skip:'Don’t attack',yours:'Your turn! Pick',go1:'Tap to attack',go2:'Tap to swap',hasBag:'has a bag',win:n=>`${n} wins!`,tie:'It’s a tie!',pts:'pts',safe:'No attack this time',
+ shield:'Shield! Attack blocked',mirror:'Mirror! It bounces back',empty:'The bag is empty!',hit:(n,v)=>`${n} −${v}`,stole:(a,b,v)=>`${a} steals ${v} from ${b}`,swapped:'Scores swapped',
+ k:{g1:['Treasure +1','Gain 1 point'],g2:['Treasure +2','Gain 2 points'],g3:['Treasure +3','Gain 3 points'],g5:['Big treasure +5','Gain 5 points'],c2:['Cannon −2','One team loses 2'],c3:['Big cannon −3','One team loses 3'],th:['Pickpocket','Steal 3 from a team'],bag:['Mystery bag','Opens when attacked: shield, mirror or empty'],x2:['Score ×2','Double your score'],sw:['Swap','Trade scores with a team. Can’t be blocked'],bm:['Bomb','Your score goes to 0'],d2:['Score ÷2','Halve your score']}}};
+
+/* ---------- 圖案（64×64） ---------- */
+const I='#1B2340';
+const num=(x,c,y=42,z=29)=>`<text x="32" y="${y}" text-anchor="middle" font-family="Quicksand,sans-serif" font-weight="700" font-size="${z}" fill="${c}">${x}</text>`;
+const coin=n=>`<circle cx="32" cy="32" r="29" fill="#D69A00"/><circle cx="32" cy="32" r="24" fill="#FFD75E"/>`+num('+'+n,I,43,31);
+const chest=n=>`<path d="M8 30q0-16 16-16h16q16 0 16 16z" fill="#B5652B"/><rect x="8" y="30" width="48" height="24" rx="4" fill="#8F4A1C"/><path d="M10 30h44" stroke="#FFE9A8" stroke-width="6"/><rect x="26" y="26" width="12" height="14" rx="3" fill="#FFF3C9" stroke="${I}" stroke-width="2"/>`+[...Array(n)].map((_,i)=>`<circle cx="${14+i*9}" cy="${n>3?10+(i%2)*5:12}" r="6" fill="#FFF3C9" stroke="#8F6A00" stroke-width="2"/>`).join('');
+const ball=n=>`<circle cx="32" cy="32" r="29" fill="${I}"/><path d="M13 24q4-9 12-12" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>`+num('−'+n,'#fff',44,31);
+const ICON={
+ box:chest(0),g1:coin(1),g2:coin(2),g3:coin(3),g5:coin(5),
+ c2:ball(2),c3:ball(3),
+ th:`<path d="M12 30a20 20 0 0 1 40 0v12H12z" fill="#7B3FB8"/><path d="M14 40q-2 14-9 13M25 42q0 14-7 16M39 42q0 14 7 16M50 40q2 14 9 13" stroke="#7B3FB8" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M12 22h40v12H12z" fill="${I}"/><circle cx="24" cy="28" r="4.500" fill="#fff"/><circle cx="40" cy="28" r="4.500" fill="#fff"/><path d="M27 40q5 4 10 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ bag:`<path d="M24 18l-6-10h28l-6 10q18 14 14 32-1 8-10 8H20q-9 0-10-8-4-18 14-32z" fill="#8A5BD6"/><path d="M21 19h22" stroke="#FFC93C" stroke-width="6" stroke-linecap="round"/><text x="32" y="50" text-anchor="middle" font-family="Quicksand,sans-serif" font-weight="700" font-size="27" fill="#fff">?</text>`,
+ x2:`<circle cx="32" cy="32" r="28" fill="#0E6B3A"/><text x="32" y="42" text-anchor="middle" font-family="Quicksand,sans-serif" font-weight="700" font-size="29" fill="#fff">×2</text>`,
+ sw:`<g fill="none" stroke="#0E6B3A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h44M40 9l13 13-13 11"/><path d="M56 44H12M24 33L11 44l13 12"/></g>`,
+ bm:`<circle cx="29" cy="38" r="21" fill="#FF6A4D"/><circle cx="21" cy="31" r="5" fill="#fff"/><path d="M42 21q4-12 13-9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M56 3v7M62 12h-5M50 4l3 5" stroke="#FFC93C" stroke-width="4" stroke-linecap="round"/>`,
+ d2:`<circle cx="32" cy="32" r="28" fill="#FF6A4D"/><text x="32" y="42" text-anchor="middle" font-family="Quicksand,sans-serif" font-weight="700" font-size="29" fill="#fff">÷2</text>`,
+ shield:`<path d="M32 4l24 8v18q0 20-24 30Q8 50 8 30V12z" fill="#2459C9"/><path d="M20 31l9 9 16-18" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+ mirror:`<rect x="28" y="42" width="8" height="20" rx="4" fill="#D69A00"/><ellipse cx="32" cy="25" rx="20" ry="23" fill="#FFC93C"/><ellipse cx="32" cy="25" rx="14" ry="17" fill="#CFE9FF"/><path d="M25 28l10-13M31 32l7-9" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+ cb:`<circle cx="30" cy="36" r="24" fill="${I}" stroke="#fff" stroke-width="4"/><circle cx="22" cy="28" r="5" fill="#fff"/>`,
+ empty:`<path d="M24 24l-8-8h32l-8 8q14 10 10 26-1 8-10 8H24q-9 0-10-8-4-16 10-26z" fill="#fff" stroke="#8A5BD6" stroke-width="4" stroke-dasharray="7 6"/>`};
+const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 64 64" aria-hidden="true">${ICON[k]}</svg>`;
+const ship=(c,n,name)=>{const w=[...name].reduce((a,x)=>a+(x>'\u2E80'?1:.6),0),z=Math.min(25,136/w);
+  return `<svg class="ship" viewBox="0 0 200 172" aria-hidden="true"><path d="M100 4v116" stroke="#7A4A22" stroke-width="8"/><path d="M104 2l34 9-34 10z" fill="${c}" stroke="${I}" stroke-width="3" stroke-linejoin="round"/><path d="M46 26q54-12 108 0 14 40 2 80-56-12-112 0-12-40 2-80z" fill="#fff" stroke="${I}" stroke-width="4" stroke-linejoin="round"/><text x="100" y="86" text-anchor="middle" font-family="Quicksand,sans-serif" font-weight="700" font-size="${n>99?50:66}" fill="${I}">${n}</text><path d="M12 114h176q-8 46-42 48H54q-34-2-42-48z" fill="${c}" stroke="${I}" stroke-width="4" stroke-linejoin="round"/><text x="100" y="146" text-anchor="middle" font-family="Huninn,Quicksand,'Noto Sans TC',sans-serif" font-size="${z}" fill="${I}">${esc(name)}</text><path d="M4 164q12-10 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0" stroke="#A9C8FF" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`};
+const KINDS=['g1','g2','g3','g5','c2','c3','th','bag','x2','sw','bm','d2'];
+const BG={g:'#FFC93C',c:'#FF9A85',t:'#FF9A85',b:'#D9C8FF',x:'#8FE0AE',s:'#8FE0AE',T:'#1B2340'};
+const trap=k=>k==='bm'||k==='d2', bg=k=>trap(k)?BG.T:BG[k[0]], power={c2:2,c3:3,th:3};
+const COL=['#FFC93C','#FF8A73','#7FD8A2','#BFA6FF'];
+const PRE={3:{g1:1,g2:1,g3:1,g5:0,c2:1,c3:1,th:1,bag:1,x2:1,sw:0,bm:1,d2:0},
+ 4:{g1:1,g2:2,g3:2,g5:1,c2:2,c3:1,th:1,bag:2,x2:1,sw:1,bm:1,d2:1},
+ 5:{g1:3,g2:4,g3:3,g5:1,c2:3,c3:2,th:2,bag:3,x2:1,sw:1,bm:1,d2:1}};
+
+/* ---------- 狀態 ---------- */
+let cfg={n:2,size:4,start:5,names:['','','',''],counts:{...PRE[4]}}, S=null, hist=[], lang='zh', snd=true, busy=false, prev=[];
+const t=()=>T[lang], nm=i=>S.names[i]||t().names[i], kk=k=>t().k[k];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg,S,hist,snd}));localStorage.setItem('jlab_lang',lang)}catch(e){}};
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const total=c=>KINDS.reduce((s,k)=>s+c.counts[k],0);
+function deal(){const a=KINDS.flatMap(k=>Array(cfg.counts[k]).fill(k));while(a.length<cfg.size**2)a.push('g1');
+  S.size=cfg.size;S.cells=mix(a).map(k=>({k,by:-1}));S.phase='pick';S.at=-1}
+function fresh(){S={names:cfg.names.slice(),teams:[...Array(cfg.n)].map(()=>({s:cfg.start,bag:0})),turn:0};deal();hist=[];prev=[];save();draw()}
+const push=()=>{hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()};
+const next=()=>{S.turn=(S.turn+1)%S.teams.length;S.phase='pick';S.at=-1};
+const opened=()=>S.cells.filter(c=>c.by>=0).length;
+
+/* ---------- 畫面 ---------- */
+function draw(){
+  document.documentElement.lang=lang==='zh'?'zh-Hant-TW':'en';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);
+  $('bSnd').textContent=snd?t().snd1:t().snd0;$('bLang').textContent=t().lang;$('bUndo').disabled=!hist.length;
+  drawTeams();drawGrid();drawCard();
+}
+function drawTeams(){
+  const n=S.teams.length;$('main').classList.toggle('many',n>2);
+  const T1=S.phase==='target',sw=T1&&S.cells[S.at].k==='sw',end=!T1&&opened()===S.cells.length;
+  $('sea').style.setProperty('--who',end?'#fff':COL[S.turn]);
+  const h=S.teams.map((m,i)=>{const d=prev[i]===undefined?0:m.s-prev[i],on=S.turn===i&&!end,aim=T1&&!on;
+    return `<section class="team${on?' on':''}${aim?' aim':''}" data-i="${i}" style="--c:${COL[i]}"><span class="pill">${aim?(sw?t().go2:t().go1):T1?esc(kk(S.cells[S.at].k)[0]):t().yours}</span><button class="pickme" data-turn="${i}" aria-pressed="${on}" aria-label="${esc(nm(i))} ${m.s}">${ship(COL[i],m.s,nm(i))}</button><div class="under"><button data-adj="-1" data-i="${i}" aria-label="${esc(nm(i))} −1">−1</button>${m.bag?`<span class="bag">${ic('bag')}${m.bag>1?m.bag:''}</span>`:''}<button data-adj="1" data-i="${i}" aria-label="${esc(nm(i))} +1">+1</button></div>${d?`<span class="pop" style="color:${d>0?'#0E6B3A':'#B3261E'}">${d>0?'+':'−'}${Math.abs(d)}</span>`:''}</section>`});
+  prev=S.teams.map(m=>m.s);
+  $('L').innerHTML=h.filter((_,i)=>i%2===0).join('');$('R').innerHTML=h.filter((_,i)=>i%2).join('');
+}
+function drawGrid(flip=-1){
+  const z=S.size,g=$('grid');g.style.gridTemplate=`9cqw repeat(${z},minmax(0,1fr)) / 9cqw repeat(${z},minmax(0,1fr))`;
+  let h='<span></span>'+[...Array(z)].map((_,c)=>`<span class="ax">${'ABCDE'[c]}</span>`).join('');
+  S.cells.forEach((c,i)=>{if(i%z===0)h+=`<span class="ax">${i/z+1}</span>`;const id='ABCDE'[i%z]+((i/z|0)+1);
+    h+=c.by<0?`<button class="cell" data-c="${i}" aria-label="${id}">${ic('box')}</button>`:`<div class="cell open${flip===i?' flip':''}" style="--c:${COL[c.by]}" role="img" aria-label="${id} ${esc(kk(c.k)[0])}" title="${esc(kk(c.k)[0])}">${ic(c.k)}</div>`});
+  g.innerHTML=h;
+  /* 剩下的格子只分五類 */
+  $('left').innerHTML=[['box','g1','g2','g3','g5'],['c3','c2','c3','th'],['bag','bag'],['x2','x2','sw'],['bm','bm','d2']].map(([k,...a])=>{const n=S.cells.filter(c=>c.by<0&&a.includes(c.k)).length;return `<span class="${n?'':'none'}" title="${esc(a.map(x=>kk(x)[0]).join('、'))}">${ic(k==='c3'?'cb':k)}${n}</span>`}).join('');
+}
+function card(k,title,text,row=''){const e=$('card');e.className='';void e.offsetWidth;e.style.setProperty('--b2',BG[k]||(ICON[k]&&KINDS.includes(k)?bg(k):'#fff'));
+  e.innerHTML=`${ic(k,'ic')}<h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}${row?`<div class="row">${row}</div>`:''}`;e.className='show'+(trap(k)?' trap':'')}
+const hide=()=>$('card').className='';
+function drawCard(){
+  const m=t();
+  if(S.phase==='target'){const k=S.cells[S.at].k,sw=k==='sw';$('say').textContent=(sw?m.swapWho:m.aim)(nm(S.turn));
+    card(k,kk(k)[0],kk(k)[1],S.teams.map((x,i)=>i===S.turn?'':`<button data-hit="${i}" style="--c:${COL[i]}">${esc(nm(i))} ${x.s}${x.bag&&!sw?ic('bag'):''}</button>`).join('')+(sw?'':`<button data-hit="-1">${m.skip}</button>`));return}
+  if(opened()===S.cells.length){$('say').textContent=m.done;card('g5',m.done,'',`<button data-new="1" style="--c:#fff">${m.nextmap}</button><button data-fin="1" style="--c:#fff">${m.finish}</button>`);return}
+  $('say').textContent=m.turn(nm(S.turn));hide();
+}
+
+/* ---------- 音效（Web Audio 合成） ---------- */
+let ac;
+function tone(f,d=.15,at=0,type='triangle',to=f,v=.18){if(!snd)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const SFX={flip:()=>tone(420,.12,0,'sine',760),good:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,i*.09)),bad:()=>[330,262,196].forEach((f,i)=>tone(f,.28,i*.16,'sawtooth',f*.9,.1)),
+ fire:()=>tone(160,.35,0,'square',50),boom:()=>{tone(110,.6,0,'sawtooth',30,.3);tone(70,.7,.03,'square',28,.2)},block:()=>{tone(1200,.3,0,'triangle',900);tone(1800,.4,.05,'sine',1500,.1)},steal:()=>[700,500,700,500].forEach((f,i)=>tone(f,.09,i*.09,'sine')),swap:()=>{tone(300,.5,0,'sine',900);tone(900,.5,0,'sine',300)}};
+
+/* ---------- 動畫 ---------- */
+const teamEl=i=>document.querySelector(`.team[data-i="${i}"]`);
+const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+Math.min(r.height/2,90)]};
+async function fly(k,a,b,ms=750){if(calm)return wait(250);const[x,y]=mid(a),[u,v]=mid(b),e=document.createElement('div');e.className='fly';e.innerHTML=ic(k);document.body.append(e);
+  const f=[];for(let i=0;i<=12;i++){const p=i/12;f.push({transform:`translate(${x+(u-x)*p}px,${y+(v-y)*p-Math.sin(p*Math.PI)*110}px) rotate(${p*360*(k==='th'?0:1)}deg)`})}
+  await e.animate(f,{duration:ms,easing:'linear'}).finished;e.remove()}
+function shake(e){if(!calm)e.animate([0,-14,12,-9,6,0].map(x=>({transform:`translateX(${x}px)`})),{duration:450})}
+async function bubble(i,k){const e=teamEl(i),[x,y]=mid(e),d=document.createElement('div');d.className='guard';d.style.cssText=`left:${x-95}px;top:${y-95}px;width:190px;height:190px;display:grid;place-items:center`;d.innerHTML=`<div style="width:90px">${ic(k)}</div>`;document.body.append(d);if(!calm)d.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.15)',opacity:1},{transform:'none'}],{duration:350});return d}
+
+/* ---------- 規則 ---------- */
+async function run(f){if(busy)return;busy=true;try{await f()}finally{busy=false;draw()}}
+const pick=i=>{if(S.phase!=='pick'||S.cells[i].by>=0)return;run(async()=>{
+  push();const c=S.cells[i],who=S.turn,me=S.teams[who],k=c.k;c.by=who;
+  const aim=k in power||k==='sw';
+  if(aim){S.phase='target';S.at=i}
+  else{if(k[0]==='g')me.s+=+k[1];if(k==='bag')me.bag++;if(k==='x2')me.s*=2;if(k==='bm')me.s=0;if(k==='d2')me.s=Math.ceil(me.s/2);next()}
+  save();SFX.flip();drawGrid(i);await wait(750);if(aim)return;
+  card(k,kk(k)[0],kk(k)[1]);trap(k)?(k==='bm'?SFX.boom():SFX.bad(),shake($('sea'))):SFX.good();await wait(1300);
+  hide();if(k==='bm')shake(teamEl(who));else if(!trap(k))await fly(k,$('sea'),teamEl(who),600)})};
+const hit=j=>{if(S.phase!=='target')return;run(async()=>{
+  push();const k=S.cells[S.at].k,a=S.turn,m=t();
+  if(j<0){next();save();card('shield',m.safe,'');return wait(800)}
+  const A=S.teams[a],B=S.teams[j];hide();
+  if(k==='sw'){[A.s,B.s]=[B.s,A.s];next();save();SFX.swap();await Promise.all([fly('g5',teamEl(a),teamEl(j),900),fly('g5',teamEl(j),teamEl(a),900)]);card(k,m.swapped,'');return wait(900)}
+  let bag='';if(B.bag){B.bag--;const r=Math.random();bag=r<.4?'shield':r<.75?'mirror':'empty'}
+  const from=bag==='mirror'?j:a,to=bag==='mirror'?a:j,F=S.teams[from],V=S.teams[to],v=bag==='shield'?0:Math.min(power[k],V.s);
+  V.s-=v;if(k==='th')F.s+=v;const na=nm(from),nb=nm(to);next();save();
+  SFX.fire();await fly(k,teamEl(a),teamEl(j));
+  if(bag){const d=await bubble(j,bag);bag==='empty'?SFX.bad():SFX.block();card(bag,m[bag],'');await wait(1300);d.remove();hide();if(bag==='mirror')await fly(k,teamEl(j),teamEl(a))}
+  if(bag==='shield')return;
+  k==='th'?SFX.steal():SFX.boom();shake(teamEl(to));card(k,k==='th'?m.stole(na,nb,v):m.hit(nb,v),'');
+  if(k==='th'&&v)await fly('g3',teamEl(to),teamEl(from));await wait(900)})};
+function newMap(){if(busy)return;push();deal();save();draw()}
+function undo(){if(busy||!hist.length)return;const was=opened();S=JSON.parse(hist.pop());
+  /* 誤翻的格子已被看到，所以把還沒開的格子重新洗牌 */
+  if(S.phase==='pick'&&opened()<was){const u=S.cells.filter(c=>c.by<0),ks=mix(u.map(c=>c.k));u.forEach((c,i)=>c.k=ks[i])}
+  prev=[];save();draw()}
+function finish(){if(busy)return;const r=S.teams.map((m,i)=>[i,m.s]).sort((a,b)=>b[1]-a[1]),top=r[0][1],tie=r[1][1]===top;
+  $('win').textContent=tie?t().tie:t().win(nm(r[0][0]));
+  $('rank').innerHTML=r.map(([i,s])=>`<div style="background:${COL[i]};width:${top?Math.max(35,s/top*100):100}%">${esc(nm(i))}<b>${s}</b></div>`).join('');$('dEnd').showModal();SFX.good()}
+
+/* ---------- 設定 ---------- */
+let D;
+function openSet(){if(busy)return;D=JSON.parse(JSON.stringify(cfg));drawSet();$('dSet').showModal()}
+function drawSet(){
+  const seg=(id,vals,cur,f)=>$(id).innerHTML=vals.map(v=>`<button data-v="${v}" aria-pressed="${v===cur}">${f(v)}</button>`).join('');
+  seg('sTeams',[2,3,4],D.n,v=>v);seg('sSize',[3,4,5],D.size,v=>`${v}×${v}`);seg('sStart',[0,5,10],D.start,v=>v);
+  $('names').innerHTML=[...Array(D.n)].map((_,i)=>`<input id="nm${i}" maxlength="14" value="${esc(D.names[i])}" placeholder="${t().names[i]}" aria-label="${t().names[i]}" style="background:${COL[i]}">`).join('');
+  $('counts').innerHTML=KINDS.map(k=>`<div class="st">${ic(k)}<span><b>${kk(k)[0]}</b><small>${kk(k)[1]}</small></span><button data-k="${k}" data-d="-1" aria-label="${kk(k)[0]} −">−</button><output id="o${k}"></output><button data-k="${k}" data-d="1" aria-label="${kk(k)[0]} +">+</button></div>`).join('');sums()}
+function sums(){KINDS.forEach(k=>$('o'+k).textContent=D.counts[k]);const a=total(D),b=D.size**2;$('sum').textContent=t().sum(a,b);$('sum').className=a>b?'bad':'';$('go').disabled=$('keep').disabled=a>b;$('go').style.opacity=$('keep').style.opacity=a>b?.4:1}
+$('names').oninput=e=>D.names[+e.target.id.slice(2)]=e.target.value.trim();
+const seg=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(b){f(+b.dataset.v);drawSet()}};
+seg('sTeams',v=>D.n=v);seg('sStart',v=>D.start=v);seg('sSize',v=>{D.size=v;D.counts={...PRE[v]}});
+$('counts').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;D.counts[k]=Math.max(0,Math.min(25,D.counts[k]+ +b.dataset.d));sums()};
+$('reset').onclick=()=>{D.counts={...PRE[D.size]};sums()};
+$('shut').onclick=()=>$('dSet').close();
+$('go').onclick=()=>{cfg=D;$('dSet').close();fresh()};
+/* 不動目前分數與隊伍數，只更新隊名與下一張地圖的配置 */
+$('keep').onclick=()=>{cfg=D;S.names=cfg.names.slice();save();$('dSet').close();draw()};
+
+/* ---------- 事件 ---------- */
+$('grid').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&!busy)pick(+b.dataset.c)};
+$('card').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;if(b.dataset.hit)hit(+b.dataset.hit);else if(b.dataset.new)newMap();else finish()};
+$('main').addEventListener('click',e=>{if(busy)return;const a=e.target.closest('[data-adj]'),u=e.target.closest('[data-turn]');
+  if(a){push();const m=S.teams[+a.dataset.i];m.s=Math.max(0,m.s+ +a.dataset.adj);save();draw()}
+  else if(u&&S.phase==='target'){if(+u.dataset.turn!==S.turn)hit(+u.dataset.turn)}
+  else if(u&&S.phase==='pick'){S.turn=+u.dataset.turn;save();draw()}});
+$('bUndo').onclick=undo;$('bMap').onclick=newMap;$('bSet').onclick=openSet;$('bEnd').onclick=finish;
+$('bSnd').onclick=()=>{snd=!snd;$('bSnd').textContent=snd?t().snd1:t().snd0;save();SFX.flip()};
+$('bLang').onclick=()=>{if(busy)return;lang=lang==='zh'?'en':'zh';save();draw()};
+$('cont').onclick=()=>$('dEnd').close();$('again').onclick=()=>{$('dEnd').close();fresh()};
+
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.cells){({cfg,S,hist,snd}=o)}lang=localStorage.getItem('jlab_lang')==='en'?'en':'zh'}catch(e){}
+S?draw():fresh();
+}
+</script>
+</body>
+</html>
