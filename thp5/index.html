@@ -1185,7 +1185,8 @@ function rowsToWords(rows) {
 const DEFAULT_OPEN = ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9'];
 function setWords(words) {
   const useCol = words.some((w) => w.openCol);
-  const isOpen = (w) => (useCol ? w.open !== false : DEFAULT_OPEN.includes(w.unit));
+  const base = (w) => (useCol ? w.open !== false : DEFAULT_OPEN.includes(w.unit));
+  const isOpen = (w) => { const o = window.islandUnits && islandUnits.open(w.unit); return o == null ? base(w) : o; };   // 新升級的班：依 v2 課表自動開（island-units.js）
   st.allWords = words;
   st.words = words.filter(isOpen);
   st.lockedUnits = [...new Set(words.filter((w) => !isOpen(w)).map((w) => w.unit))].filter((u) => !st.words.some((w) => w.unit === u)).sort(natSort);
@@ -4392,6 +4393,7 @@ document.addEventListener('keydown', (e) => {
 <script src="grant.js?v=2"></script>
 <script src="../island-news.js?v=4"></script>
 <script src="../island-claw.js?v=6"></script>
+<script src="../island-units.js?v=1"></script>
 <script src="/JeffreysLab/archipelago.js?v=8"></script>
 </body>
 </html>

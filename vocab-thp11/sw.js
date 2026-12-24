@@ -1,6 +1,6 @@
 // THP11 英文島（正式版）- Service Worker（scope：/JeffreysLab/vocab-thp11/）
 // 頁面與程式改成網路優先；改了檔案仍建議把版本號 +1，舊快取會自動清除
-const CACHE_NAME = 'thp11-v91';
+const CACHE_NAME = 'thp11-v92';
 
 const PRECACHE_URLS = [
   '/JeffreysLab/vocab-thp11/',
@@ -26,6 +26,7 @@ const PRECACHE_URLS = [
   '/JeffreysLab/vocab-thp11/cloud.js?v=17',
   '/JeffreysLab/vocab-thp11/msg.js?v=11',
   '/JeffreysLab/vocab-thp11/grant.js?v=2',
+  '/JeffreysLab/island-units.js?v=1',
   '/JeffreysLab/archipelago.js?v=8',
   '/JeffreysLab/icons/icon-192.png',
   '/JeffreysLab/icons/icon-512.png',
@@ -55,6 +56,7 @@ self.addEventListener('fetch', (event) => {
 
   // Gateway（TTS）與 Google Sheet CSV：不經 SW，由頁面自己處理快取
   if (url.includes('script.google.com')) return;
+  if (url.includes('/island-units.json')) return;   // 單元開放日：一律抓最新的，離線由 island-units.js 用上次的
   if (url.includes('docs.google.com') || url.includes('googleusercontent.com')) return;
 
   // 自己的頁面與程式（HTML、JS、JSON）：網路優先，3 秒沒回應或離線才用快取 → 更新開一次就生效
