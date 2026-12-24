@@ -20,7 +20,8 @@
   const CARD_API = 'https://script.google.com/macros/s/AKfycbxmJlWTArNJDbuGzpUm0OC3wxqx6FS1aGNonU4RMFyKbEeY31SOQxPhc323PEiZS8DgQA/exec';
   const cardIsland = (cls) => {   // 名冊班級 → 島的資料夾（同 名冊.gs 的 ISL_cardUrl_）
     const c = String(cls || '').toUpperCase();
-    if (/THC6$/.test(c)) return 'thc6/';
+    if (/TH[CP]0?6$/.test(c)) return 'thc6/';
+    if (/TH[CP]0?7$/.test(c)) return 'thc7/';
     if (c === 'THP5' || c === 'THP05') return 'thp5/';
     if (c === 'THP11') return 'vocab-thp11/';
     if (/^IA\d$/.test(c)) return 'ia-core/';
@@ -48,7 +49,7 @@
         box.innerHTML = `<div style="max-width:360px"><div style="font-size:42px">🎫</div><b style="font-size:19px">QR 登入沒有成功</b>
           <p style="color:#ffc9c0;font-size:14px">${String(e.message).replace(/[<>&]/g, '')}</p>
           <p style="font-size:14px">小卡上的 QR 只能用一次。請點你的班級，進島後到<b>「我的 → ☁️ 雲端帳號」</b>輸入小卡上的學號和 4 位數密碼：</p>
-          ${link('thp5/', 'THP5 島')}${link('thc6/', 'THC6 島')}${link('vocab-thp11/', 'THP11 島')}</div>`;
+          ${link('thp5/', 'THP5 島')}${link('thc6/', 'THC6 島')}${link('thc7/', 'Level 7 島')}${link('vocab-thp11/', 'THP11 島')}</div>`;
       }
     })();
     return;
