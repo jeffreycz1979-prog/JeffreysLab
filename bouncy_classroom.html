@@ -1,601 +1,302 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>課室安靜挑戰 🎱</title>
+<meta charset="utf-8">
+<title>課室安靜挑戰</title>
+<meta name="claude:search" content="課室安靜挑戰 Quiet Challenge：用麥克風偵測教室音量的課堂遊戲。太吵會掉下彩色球，安靜時球會睡著變小，安靜夠久就得到星星。A classroom noise meter game: noise drops bouncing balls, quiet puts them to sleep, and staying quiet long enough earns a star.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1B2340">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Noto+Sans+TC:wght@400;700;900&display=swap');
-
-*{margin:0;padding:0;box-sizing:border-box;}
-:root{
-  --bg:#0a0a14;--panel:rgba(255,255,255,0.07);--border:rgba(255,255,255,0.13);
-  --accent:#7c6fff;--green:#4ade80;--yellow:#facc15;--red:#f87171;
-  --text:#f0f0ff;--muted:rgba(240,240,255,0.45);
-}
-body{background:var(--bg);color:var(--text);font-family:'Nunito','Noto Sans TC',sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
-
-#topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(10,10,20,0.92);border-bottom:1px solid var(--border);flex-shrink:0;z-index:20;flex-wrap:wrap;}
-#title{font-size:1.05rem;font-weight:900;white-space:nowrap;}
-#title span{color:var(--accent);}
-#status-pill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:99px;padding:5px 14px;font-size:0.9rem;font-weight:700;}
-#fill-wrap{flex:1;max-width:240px;height:12px;background:rgba(255,255,255,0.1);border-radius:99px;overflow:hidden;}
-#fill-bar{height:100%;width:0%;border-radius:99px;background:var(--green);transition:width 0.15s,background 0.3s;}
-#fill-pct{font-size:0.78rem;color:var(--muted);white-space:nowrap;}
-#silent-badge{display:flex;flex-direction:column;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:4px 13px;min-width:84px;}
-#silent-lbl{font-size:0.58rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
-#silent-val{font-size:1.35rem;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2;color:var(--green);transition:color 0.3s;}
-#silent-goal{font-size:0.58rem;color:var(--muted);}
-.btn{padding:7px 18px;border-radius:99px;border:none;font-family:inherit;font-size:0.85rem;font-weight:700;cursor:pointer;transition:transform 0.1s,opacity 0.2s;}
-.btn:hover{transform:scale(1.05);}
-#start-btn{background:var(--accent);color:#fff;}
-#start-btn.active{background:#ef4444;}
-#picker-btn{background:rgba(255,255,255,0.1);color:var(--text);border:1px solid var(--border);}
-.ctrl{display:flex;align-items:center;gap:7px;font-size:0.76rem;color:var(--muted);}
-input[type=range]{-webkit-appearance:none;width:85px;height:6px;border-radius:99px;background:rgba(255,255,255,0.15);outline:none;}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer;}
-select.ctrl-sel{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:3px 7px;font-size:0.76rem;font-family:inherit;cursor:pointer;}
-select.ctrl-sel option{background:#1e1b4b;}
-
-#canvas-wrap{flex:1;position:relative;overflow:hidden;}
-canvas{display:block;width:100%;height:100%;}
-
-.overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.35s;}
-.overlay.show{opacity:1;pointer-events:all;}
-.overlay-bg{position:absolute;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(8px);}
-.card{position:relative;border-radius:28px;padding:36px 52px;text-align:center;animation:popIn 0.4s cubic-bezier(.34,1.56,.64,1) both;}
-@keyframes popIn{from{transform:scale(0.6);opacity:0;}to{transform:scale(1);opacity:1;}}
-#fail-overlay .card{background:linear-gradient(135deg,#2d0a0a,#1a0000);border:2px solid var(--red);box-shadow:0 0 80px rgba(248,113,113,0.35);}
-#fail-emoji{font-size:3.2rem;margin-bottom:6px;}
-#fail-title{font-size:1.9rem;font-weight:900;color:var(--red);}
-#fail-sub{font-size:0.9rem;color:var(--muted);margin-top:6px;}
-#reward-overlay .card{background:linear-gradient(135deg,#0a1f0d,#05110a);border:2px solid var(--green);box-shadow:0 0 80px rgba(74,222,128,0.3);}
-#reward-emoji{font-size:3.2rem;margin-bottom:6px;}
-#reward-title{font-size:1.9rem;font-weight:900;color:var(--green);}
-#reward-sub{font-size:0.9rem;color:var(--muted);margin-top:6px;}
-.overlay-btns{display:flex;gap:12px;justify-content:center;margin-top:22px;}
-.o-btn{padding:9px 26px;border-radius:99px;border:none;font-family:inherit;font-size:0.95rem;font-weight:700;cursor:pointer;}
-.o-btn.primary{background:var(--accent);color:#fff;}
-.o-btn.secondary{background:rgba(255,255,255,0.1);color:var(--text);}
-.o-btn:hover{opacity:0.85;}
-
-#alert-flash{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:rgba(248,113,113,0.2);transition:opacity 0.1s;}
-#alert-flash.flash{opacity:1;}
-
-#picker-panel{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s;}
-#picker-panel.show{opacity:1;pointer-events:all;}
-#picker-bg{position:absolute;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(10px);}
-#picker-card{position:relative;background:#12122a;border:1px solid var(--border);border-radius:24px;padding:26px;width:min(500px,92vw);max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;}
-#picker-card h2{font-size:1.15rem;font-weight:900;}
-#picker-card h2 span{color:var(--accent);}
-#names-area{width:100%;height:110px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:0.88rem;padding:10px;resize:vertical;outline:none;}
-#names-area:focus{border-color:var(--accent);}
-#pick-result{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;}
-#pick-name{font-size:1.9rem;font-weight:900;color:var(--accent);letter-spacing:-0.5px;transition:all 0.12s;min-height:2.2rem;}
-#pick-sub{font-size:0.76rem;color:var(--muted);}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
-#pick-history{display:flex;flex-wrap:wrap;gap:6px;min-height:22px;}
-.chip{background:rgba(124,111,255,0.18);border:1px solid rgba(124,111,255,0.3);border-radius:99px;padding:2px 11px;font-size:0.76rem;color:var(--accent);}
-#confetti-canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:24px;pointer-events:none;}
+:root{color-scheme:light;--ink:#1B2340;--sky:#E6F1FF;--blue:#2459C9;--gold:#FFC93C;--goldE:#D69A00;--soft:#CFE0FF;--hf:Huninn,Quicksand,'Noto Sans TC',sans-serif;--nf:Quicksand,'Noto Sans TC',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 17px/1.5 'Noto Sans TC',sans-serif;height:100dvh;min-height:560px;display:flex;flex-direction:column;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:46px;padding:0 16px;border-radius:12px;font-weight:700;touch-action:manipulation;white-space:nowrap}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #6F9BFF;outline-offset:2px}
+[hidden]{display:none!important}
+.big{background:var(--gold);color:var(--ink);box-shadow:0 5px 0 var(--goldE);border-radius:16px;min-height:58px;padding:0 30px;font-size:21px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<div id="topbar">
-  <div id="title">🎱 <span>課室安靜挑戰</span></div>
-  <div id="status-pill"><span id="status-icon">⚪</span><span id="status-text">等待開始</span></div>
-  <div id="fill-wrap"><div id="fill-bar"></div></div>
-  <span id="fill-pct">0%</span>
-  <div id="silent-badge">
-    <div id="silent-lbl">安靜計時</div>
-    <div id="silent-val">0:00</div>
-    <div id="silent-goal">目標 <span id="goal-disp">10</span>s</div>
-  </div>
-  <div class="ctrl"><label>靈敏</label><input type="range" id="sens" min="0.5" max="5" step="0.1" value="2"></div>
-  <div class="ctrl">
-    <label>目標</label>
-    <select class="ctrl-sel" id="goal-sel">
-      <option value="5">5秒</option>
-      <option value="10" selected>10秒</option>
-      <option value="15">15秒</option>
-      <option value="20">20秒</option>
-      <option value="30">30秒</option>
-    </select>
-  </div>
-  <button class="btn" id="picker-btn">🎲 抽學生</button>
-  <button class="btn" id="start-btn">🎙 開始</button>
-</div>
+<style>
+.top{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 20px}
+.top h1{font:400 26px/1.2 var(--hf);margin:0 auto 0 0}
+.top button{background:#34406B;color:#fff;padding:0 14px}
+#stars{background:#fff;color:var(--ink);display:flex;align-items:center;gap:8px}#stars b{font:700 22px/1 var(--nf)}#stars svg{width:26px;height:26px}
+.top #bFull{background:var(--gold);color:var(--ink)}
+@media(max-width:700px){.top{padding:8px 12px;gap:6px}.top h1{width:100%;font-size:22px}.top button{font-size:15px;padding:0 11px}}
+.fs .top{display:none}
+</style>
+<header class="top">
+  <h1 data-t="title"></h1>
+  <button id="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4L7 14.1 1.800 9.200l7.100-.900z" fill="#FFC93C" stroke="#D69A00" stroke-width="1.400" stroke-linejoin="round"/></svg><b id="nStar">0</b><span id="tStar"></span></button>
+  <button id="bPick" data-t="pick"></button>
+  <button id="bSnd"></button>
+  <button id="bLang"></button>
+  <button id="bFull"></button>
+</header>
 
-<div id="canvas-wrap"><canvas id="c"></canvas></div>
-<div id="alert-flash"></div>
+<style>
+#scene{flex:1;min-height:0;position:relative;background:var(--blue);overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sign{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 24px);background:#fff;border-radius:32px;box-shadow:0 10px 0 #B9C9E8;padding:18px clamp(24px,4vw,56px) 24px;text-align:center}
+.sign h2{font:400 clamp(26px,4vw,54px)/1.25 var(--hf);margin:0}
+.sign p{margin:6px 0 0;font-size:clamp(16px,1.5vw,22px)}
+#num{font:700 clamp(84px,min(17vw,27dvh),250px)/1 var(--nf);font-variant-numeric:tabular-nums;display:block}
+.track{height:18px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:8px}.track i{display:block;height:100%;width:0;background:var(--gold);border-radius:9px}
+.sign.loud{background:#FF7A66;box-shadow:0 10px 0 #C9442F}
+.sign .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}.sign .row button:not(.big){background:var(--soft);min-height:58px}
+.sign.win{animation:pop .5s cubic-bezier(.3,1.6,.6,1)}
+.sign svg{width:clamp(80px,12vw,150px);display:block;margin:0 auto}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.6)}}
+#fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+</style>
+<main id="scene"><canvas id="cv" aria-hidden="true"></canvas>
+  <div class="sign" id="play" hidden><h2 id="mood" aria-live="polite"></h2><span id="num"></span><div class="track"><i id="bar"></i></div></div>
+  <div class="sign" id="msg"><div id="art"></div><h2 id="mh"></h2><p id="mp"></p><div class="row" id="mr"></div></div>
+  <canvas id="fxc" aria-hidden="true"></canvas>
+</main>
 
-<div class="overlay" id="fail-overlay">
-  <div class="overlay-bg"></div>
-  <div class="card">
-    <div id="fail-emoji">🌋</div>
-    <div id="fail-title">太吵了，失敗！</div>
-    <div id="fail-sub">球填滿畫面了，大家要更安靜！</div>
-    <div class="overlay-btns"><button class="o-btn primary" id="fail-retry">🔄 再試一次</button></div>
+<style>
+.dock{background:var(--sky);padding:12px 20px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:end}
+.mt{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}.mt b{font:400 20px/1.3 var(--hf)}
+.meter{position:relative;height:46px;border-radius:14px;background:#fff;overflow:hidden}
+#lv{position:absolute;inset:0 auto 0 0;width:0;background:#8FE0AE}#lv.over{background:#FF7A66}
+#line{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:ew-resize}
+#line::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:46px;border-radius:6px;background:var(--ink);box-shadow:0 0 0 3px #fff}
+#line::-moz-range-thumb{width:16px;height:46px;border:0;border-radius:6px;background:var(--ink);box-shadow:0 0 0 3px #fff}
+.opts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;justify-content:flex-end}
+.opts label{font-weight:700;font-size:16px}.opts select{display:block;height:50px;border:2px solid #A9C8FF;border-radius:12px;background:#fff;padding:0 12px;font-weight:700}
+#bCal{background:var(--soft)}
+#bNoise{background:#FF7A66;min-height:50px;user-select:none;-webkit-user-select:none}
+@media(max-width:1000px){.dock{grid-template-columns:minmax(0,1fr);padding:10px 12px 14px}.opts{justify-content:flex-start}}
+</style>
+<footer class="dock">
+  <div><div class="mt"><b data-t="vol"></b><span data-t="lineTip"></span></div>
+    <div class="meter"><div id="lv"></div><input type="range" id="line" min="5" max="95" step="1"></div></div>
+  <div class="opts">
+    <button id="bCal" data-t="cal"></button><button id="bNoise" data-t="noise" hidden></button>
+    <label><span data-t="goal"></span><select id="goal"></select></label>
+    <label><span data-t="rule"></span><select id="rule"></select></label>
+    <button id="bStop" class="big" data-t="stop" hidden></button>
   </div>
-</div>
+</footer>
 
-<div class="overlay" id="reward-overlay">
-  <div class="overlay-bg"></div>
-  <div class="card">
-    <div id="reward-emoji">🏆</div>
-    <div id="reward-title">太棒了！</div>
-    <div id="reward-sub">全班保持安靜 <span id="reward-secs">10</span> 秒，獲得獎勵！</div>
-    <div class="overlay-btns"><button class="o-btn primary" id="reward-cont">🎉 繼續挑戰</button></div>
-  </div>
-</div>
-
-<div id="picker-panel">
-  <div id="picker-bg"></div>
-  <div id="picker-card">
-    <canvas id="confetti-canvas"></canvas>
-    <h2>🎲 隨機學生選取器</h2>
-    <div>
-      <div style="font-size:0.76rem;color:var(--muted);margin-bottom:6px;">學生名單（每行一個名字）</div>
-      <textarea id="names-area" placeholder="小明&#10;小華&#10;小美&#10;Jason&#10;Amy"></textarea>
-    </div>
-    <div id="pick-result">
-      <div id="pick-name">—</div>
-      <div id="pick-sub">按下「抽籤」開始</div>
-    </div>
-    <div class="row">
-      <button class="o-btn primary" id="do-pick" style="flex:1">🎲 抽籤！</button>
-      <button class="o-btn secondary" id="clear-history">清除記錄</button>
-    </div>
-    <div>
-      <div style="font-size:0.7rem;color:var(--muted);margin-bottom:6px;">已抽記錄</div>
-      <div id="pick-history"></div>
-    </div>
-    <button class="o-btn secondary" id="picker-close" style="width:100%;margin-top:4px;">關閉</button>
-  </div>
-</div>
-
+<script src="lab-draw.js"></script>
 <script>
-// ══════════════════════════════════════════
-//  CANVAS SETUP
-// ══════════════════════════════════════════
-const canvas = document.getElementById('c');
-const ctx    = canvas.getContext('2d');
-const wrap   = document.getElementById('canvas-wrap');
-function resize(){ canvas.width = wrap.clientWidth; canvas.height = wrap.clientHeight; }
-resize();
-window.addEventListener('resize', resize);
+{
+const $ = i => document.getElementById(i), KEY = 'jlab_quiet_v1';
+const T = {
+  zh: { title: '課室安靜挑戰', pick: '抽學生', snd1: '音效：開', snd0: '音效：關', full: '全螢幕', exit: '離開全螢幕', star: '顆星', starTip: '今天得到的星星，按一下可以歸零', star2: '再按一次歸零',
+    vol: '現在的音量', lineTip: '黑線可以左右拉，超過就算吵', cal: '自動抓音量', calNow: '先保持平常的安靜…', calOk: '黑線調好了', noise: '按住＝吵鬧', goal: '安靜多久', rule: '中途吵了', back: '倒退', pause: '暫停', zero: '重新算',
+    stop: '停止', start: '開始挑戰', ready: '安靜，球就會睡著', readyP: s => `安靜滿 ${s}就得到一顆星。太吵球會越掉越多，堆到虛線就失敗。`, sh: '好安靜', mid: '有一點聲音', loud: '太吵了！',
+    win: '做到了！', winP: s => `全班安靜了 ${s}`, again: '再挑戰一次', reward: '抽一位學生', fail: '球滿出來了', failP: '深呼吸，再試一次。', retry: '再試一次',
+    noMic: '沒辦法使用麥克風', noMicP: '按網址列旁邊的圖示，把麥克風改成允許，再按一次開始。也可以先不用麥克風試玩。', tryIt: '不用麥克風試玩', ask: '請允許使用麥克風', askP: '聲音只在這台裝置上量大小，不會錄音，也不會上傳。', s: n => n + ' 秒', m: n => n + ' 分鐘' },
+  en: { title: 'Quiet Challenge', pick: 'Pick a student', snd1: 'Sound: on', snd0: 'Sound: off', full: 'Full screen', exit: 'Exit full screen', star: 'stars', starTip: 'Stars earned today. Tap to clear', star2: 'Tap again to clear',
+    vol: 'Noise right now', lineTip: 'Drag the black line. Past it counts as noisy', cal: 'Set line for me', calNow: 'Stay as quiet as usual…', calOk: 'Line is set', noise: 'Hold = noisy', goal: 'Stay quiet for', rule: 'If it gets noisy', back: 'Lose time', pause: 'Pause', zero: 'Start over',
+    stop: 'Stop', start: 'Start', ready: 'Hush, and the balls fall asleep', readyP: s => `Stay quiet for ${s} to earn a star. Noise drops more balls. If they pile up to the dashed line, you lose.`, sh: 'So quiet', mid: 'A little noise', loud: 'Too loud!',
+    win: 'You did it!', winP: s => `The whole class was quiet for ${s}`, again: 'Play again', reward: 'Pick a student', fail: 'Too many balls!', failP: 'Take a deep breath and try again.', retry: 'Try again',
+    noMic: 'Can’t use the microphone', noMicP: 'Click the icon beside the address bar, allow the microphone, then press Start again. You can also try it without one.', tryIt: 'Try without a microphone', ask: 'Please allow the microphone', askP: 'It only measures how loud the room is. Nothing is recorded or uploaded.', s: n => n + ' seconds', m: n => n === 1 ? '1 minute' : n + ' minutes' }
+};
+const GOALS = [10, 20, 30, 60, 120, 180, 300, 600], COLS = ['#FFC93C', '#FF9A85', '#8FE0AE', '#FFFFFF', '#A9C8FF', '#D9C2FF'];
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.800l3.100 6.500 7.100.900-5.200 4.900 1.300 7.100L12 17.800l-6.300 3.400L7 14.100 1.800 9.200l7.100-.9z" fill="#FFC93C" stroke="#D69A00" stroke-width="1" stroke-linejoin="round"/></svg>';
+const FAIL_AT = .24, PACK = .8, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+let lang = 'zh', S = { line: 45, goal: 30, rule: 'back', snd: true, stars: 0, day: today() };
+let state = 'idle', demo = false, held = false, quiet = 0, loudFor = 0, level = 0, debt = 0, balls = [], W = 0, H = 0, R = 20, cal = null, armed = 0, view = null, mood = '';
+const t = (k, ...a) => typeof T[lang][k] === 'function' ? T[lang][k](...a) : T[lang][k];
+const span = s => s < 60 ? t('s', s) : t('m', s / 60);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
-const PALETTE = [
-  '#ff6b6b','#ff922b','#ffd43b','#69db7c','#4dabf7',
-  '#da77f2','#f783ac','#a9e34b','#63e6be','#ff8787',
-  '#74c0fc','#e599f7','#ffe066','#40c057','#339af0',
-  '#fa5252','#fd7e14','#94d82d','#20c997','#7950f2',
-];
-
-// ══════════════════════════════════════════
-//  BALL PHYSICS  — with stacking collisions
-// ══════════════════════════════════════════
-let balls  = [];
-let volume = 0;
-
-const BASE_R       = 18;   // starting radius
-const MAX_R        = 46;   // max radius when very loud
-const GRAVITY      = 280;  // gentle gravity so balls have time to stack
-const DAMPING      = 0.55; // bounce energy retention
-const FILL_THRESH  = 0.62; // circle packing ~0.9 of hexagonal, 0.62 ≈ visually full
-
-function spawnBall(){
-  const W = canvas.width, H = canvas.height;
-  const r = BASE_R + Math.random() * 8;
-  balls.push({
-    x  : r + Math.random() * (W - r * 2),
-    y  : -r - Math.random() * 40,   // start just above canvas top
-    vx : (Math.random() - 0.5) * 6,
-    vy : 0,
-    r,
-    targetR : r,
-    landed  : false,               // track if ball has reached floor yet
-    color   : PALETTE[Math.floor(Math.random() * PALETTE.length)],
-    shrinking: false,
-  });
+// ── 麥克風：關掉瀏覽器的降噪和自動增益，不然安靜和吵會被拉成差不多大聲 ──
+let AC, an, buf, stream, lock = null;
+function wake() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+async function mic() {
+  if (stream && stream.getAudioTracks().some(x => x.readyState === 'live')) return;
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  an = AC.createAnalyser(); an.fftSize = 2048; buf = new Float32Array(an.fftSize); AC.createMediaStreamSource(stream).connect(an);
+}
+function micOff() { if (stream) stream.getTracks().forEach(x => x.stop()); stream = an = null; level = 0; }
+function hear(dt) {                                  // 0–100：-65 分貝以下是 0，-10 以上是 100
+  let v = 0;
+  if (demo) v = held ? 86 : 12 + Math.random() * 6;
+  else if (an) { an.getFloatTimeDomainData(buf); let s = 0; for (const x of buf) s += x * x; v = Math.max(0, Math.min(100, (20 * Math.log10(Math.sqrt(s / buf.length) + 1e-7) + 65) / 55 * 100)); }
+  level += (v - level) * Math.min(1, dt * (v > level ? 14 : 5));
+}
+function note(f, at, d, v = .16, type = 'triangle') {
+  if (!S.snd || !AC || AC.state !== 'running') return;
+  const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + at;
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + d);
 }
 
-function spawnIdleBall(){
-  // idle balls start already on screen, spread across bottom half
-  const W = canvas.width, H = canvas.height;
-  const r = BASE_R + Math.random() * 6;
-  balls.push({
-    x  : r + Math.random() * (W - r * 2),
-    y  : H * 0.5 + Math.random() * H * 0.4,
-    vx : (Math.random() - 0.5) * 3,
-    vy : (Math.random() - 0.5) * 2,
-    r,
-    targetR : r,
-    landed  : true,
-    color   : PALETTE[Math.floor(Math.random() * PALETTE.length)],
-    shrinking: false,
-  });
+// ── 球 ──
+function size() {
+  const d = Math.min(2, devicePixelRatio || 1), c = $('cv'), w = $('scene').clientWidth, h = $('scene').clientHeight;
+  if (!w || !h) return;
+  if (W) balls.forEach(b => { b.x *= w / W; b.y += h - H; });
+  W = w; H = h; c.width = W * d; c.height = H * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); R = Math.sqrt(W * H) / 34;
 }
-
-// Ball–ball collision response (position correction + velocity impulse)
-function resolveBallCollisions(){
-  const n = balls.length;
-  for(let i = 0; i < n; i++){
-    for(let j = i+1; j < n; j++){
-      const a = balls[i], b = balls[j];
-      const dx = b.x - a.x, dy = b.y - a.y;
-      const dist = Math.sqrt(dx*dx + dy*dy);
-      const minD = a.r + b.r;
-      if(dist < minD && dist > 0.001){
-        // push apart so they don't overlap
-        const overlap = (minD - dist) * 0.52;
-        const nx = dx / dist, ny = dy / dist;
-        a.x -= nx * overlap;  a.y -= ny * overlap;
-        b.x += nx * overlap;  b.y += ny * overlap;
-
-        // exchange velocity along normal (equal mass)
-        const dvx = b.vx - a.vx, dvy = b.vy - a.vy;
-        const dot  = dvx * nx + dvy * ny;
-        if(dot < 0){   // approaching
-          const impulse = dot * 0.6;
-          a.vx += impulse * nx;  a.vy += impulse * ny;
-          b.vx -= impulse * nx;  b.vy -= impulse * ny;
-        }
-      }
-    }
+function drop(y) {
+  const r = R * (.8 + Math.random() * .5);
+  balls.push({ x: r + Math.random() * Math.max(1, W - 2 * r), y: y ?? -r - Math.random() * R, vx: (Math.random() - .5) * R * 8, vy: 0, r: y == null ? r * .6 : r, to: r, c: COLS[Math.floor(Math.random() * COLS.length)], nap: 0, look: Math.random() * 6 });
+}
+function move(dt, sleepy, grow) {
+  const g = R * 60;
+  for (const b of balls) {
+    b.nap += ((sleepy ? 1 : 0) - b.nap) * Math.min(1, dt * 3);
+    if (state === 'play') b.to = sleepy ? (balls.length > 7 || b.to > R ? b.to - R * .3 * dt : b.to) : Math.min(R * 1.9, b.to + grow * R * .5 * dt);
+    b.r += (b.to - b.r) * Math.min(1, dt * 6);
+    b.vy += g * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    if (!sleepy && !calm && b.y + b.r > H - 2 && Math.random() < dt * (grow > .2 ? 3 : .5)) b.vy = -R * (14 + Math.random() * 16) * (grow > .2 ? 1 : .6);
+    if (b.y + b.r > H) { b.y = H - b.r; b.vy = Math.abs(b.vy) < R * 3 ? 0 : -Math.abs(b.vy) * .5; b.vx *= .9; }
+    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * .6; }
+    if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * .6; }
+  }
+  for (let k = 0; k < 3; k++) for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+    const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, m = a.r + b.r;
+    if (dx > m || dx < -m || dy > m || dy < -m) continue;
+    const q = dx * dx + dy * dy; if (q >= m * m || q < .01) continue;
+    const l = Math.sqrt(q), nx = dx / l, ny = dy / l, o = (m - l) * .5, v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+    if (v < 0) { const p = v * .6; a.vx += p * nx; a.vy += p * ny; b.vx -= p * nx; b.vy -= p * ny; }
+  }
+  for (const b of balls) { b.x = Math.max(b.r, Math.min(W - b.r, b.x)); if (b.y > H - b.r) b.y = H - b.r; }
+  balls = balls.filter(b => b.r > R * .22);
+}
+const fullness = () => balls.reduce((s, b) => s + (b.y > -b.r ? Math.PI * b.r * b.r : 0), 0) / (W * H * PACK * (1 - FAIL_AT));   // 1＝堆到虛線
+function draw(now) {
+  const c = $('cv').getContext('2d'), loud = mood === 'loud';
+  c.fillStyle = '#2459C9'; c.fillRect(0, 0, W, H);
+  if (state === 'play') { c.setLineDash([16, 12]); c.lineWidth = 4; c.strokeStyle = fullness() > .7 ? '#FF9A85' : '#A9C8FF'; c.beginPath(); c.moveTo(0, H * FAIL_AT); c.lineTo(W, H * FAIL_AT); c.stroke(); c.setLineDash([]); }
+  c.lineCap = 'round';
+  for (const b of balls) {
+    const r = b.r;
+    c.fillStyle = b.c; c.beginPath(); c.arc(b.x, b.y, r, 0, 7); c.fill();
+    c.lineWidth = Math.max(1.5, r * .07); c.strokeStyle = '#1B2340'; c.stroke();
+    c.fillStyle = '#1B2340'; c.lineWidth = Math.max(1.5, r * .09);
+    const e = r * .34, y = b.y - r * .08, blink = b.nap > .5 || (now / 1000 + b.look) % 4 < .12;
+    for (const s of [-1, 1]) { c.beginPath(); if (blink) { c.arc(b.x + s * e, y - r * .05, r * .14, .3, 2.84); c.stroke(); } else { c.arc(b.x + s * e, y, r * .11, 0, 7); c.fill(); } }
+    c.beginPath(); if (loud && b.nap < .5) { c.ellipse(b.x, b.y + r * .36, r * .17, r * .22, 0, 0, 7); c.fill(); } else { c.arc(b.x, b.y + r * .2, r * .16, .4, 2.74); c.stroke(); }
+    if (b.nap > .8 && b.look < 1.6) { const u = (now / 1800 + b.look) % 1; c.globalAlpha = 1 - u; c.fillStyle = '#fff'; c.font = `700 ${r * (.5 + u * .4)}px Quicksand,sans-serif`; c.fillText('z', b.x + r * (.6 + u * .5), b.y - r * (.7 + u)); c.globalAlpha = 1; }
   }
 }
 
-function updateBalls(dt, vol){
-  const W = canvas.width, H = canvas.height;
-
-  balls.forEach(b => {
-    // resize
-    if(b.shrinking){
-      b.targetR = Math.max(0, b.targetR - 8 * dt);
-    } else {
-      b.targetR = Math.min(MAX_R, b.targetR + vol * 20 * dt);
-    }
-    b.r += (b.targetR - b.r) * 0.12;
-
-    // gravity
-    b.vy += GRAVITY * dt;
-
-    // move
-    b.x += b.vx * dt * 60;
-    b.y += b.vy * dt * 60;
-
-    // floor bounce
-    if(b.y + b.r > H){
-      b.y  = H - b.r;
-      b.vy = -Math.abs(b.vy) * DAMPING;
-      b.vx *= 0.88;
-      // tiny random nudge so balls don't freeze in place
-      if(Math.abs(b.vy) < 1) b.vy = -1;
-    }
-    // ceiling
-    if(b.y - b.r < 0){ b.y = b.r; b.vy = Math.abs(b.vy) * 0.4; }
-    // walls
-    if(b.x - b.r < 0){ b.x = b.r; b.vx =  Math.abs(b.vx) * 0.7; }
-    if(b.x + b.r > W){ b.x = W - b.r; b.vx = -Math.abs(b.vx) * 0.7; }
-  });
-
-  // resolve collisions (2 iterations for stability)
-  resolveBallCollisions();
-  resolveBallCollisions();
-
-  // remove fully shrunk balls
-  balls = balls.filter(b => b.r > 0.8);
-}
-
-// Fill = area of balls visibly inside canvas / canvas area
-// Balls above the top edge are excluded to prevent instant fail on spawn
-function fillRatio(){
-  if(!balls.length) return 0;
-  const W = canvas.width, H = canvas.height;
-  const screenArea = W * H;
-  let area = 0;
-  for(const b of balls){
-    if(b.y + b.r > 0 && b.y - b.r < H && b.x + b.r > 0 && b.x - b.r < W){
-      area += Math.PI * b.r * b.r;
-    }
-  }
-  return Math.min(1, area / screenArea);
-}
-
-function drawBalls(){
-  const fill = fillRatio();
-
-  // background tint darkens red as fill rises
-  const ri = Math.floor(10 + fill * 65);
-  const gi = Math.floor(10 + fill *  5);
-  const bi = Math.floor(20 + fill *  8);
-  const bg = ctx.createRadialGradient(
-    canvas.width*.5, canvas.height*.5, 0,
-    canvas.width*.5, canvas.height*.5, Math.max(canvas.width, canvas.height)*.85
-  );
-  bg.addColorStop(0, `rgb(${ri},${gi},${bi})`);
-  bg.addColorStop(1, 'rgb(10,10,20)');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  balls.forEach(bl => {
-    if(bl.r < 0.5) return;
-    ctx.save();
-    ctx.shadowColor = bl.color;
-    ctx.shadowBlur  = 10 + volume * 18;
-
-    const g = ctx.createRadialGradient(
-      bl.x - bl.r*.3, bl.y - bl.r*.3, bl.r*.05,
-      bl.x, bl.y, bl.r
-    );
-    g.addColorStop(0, lighten(bl.color, .45));
-    g.addColorStop(.55, bl.color);
-    g.addColorStop(1,  darken(bl.color, .4));
-
-    ctx.beginPath();
-    ctx.arc(bl.x, bl.y, Math.max(.5, bl.r), 0, Math.PI*2);
-    ctx.fillStyle = g;
-    ctx.fill();
-
-    // shine
-    ctx.beginPath();
-    ctx.arc(bl.x - bl.r*.27, bl.y - bl.r*.27, bl.r*.25, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(255,255,255,0.28)';
-    ctx.fill();
-    ctx.restore();
-  });
-}
-
-function lighten(hex,a){const[r,g,b]=hr(hex);return`rgb(${mn(r+a*255)},${mn(g+a*255)},${mn(b+a*255)})`;}
-function darken(hex,a) {const[r,g,b]=hr(hex);return`rgb(${mx(r-a*255)},${mx(g-a*255)},${mx(b-a*255)})`;}
-function hr(h){const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
-function mn(v){return Math.min(255,v|0);} function mx(v){return Math.max(0,v|0);}
-
-// ══════════════════════════════════════════
-//  AUDIO
-// ══════════════════════════════════════════
-let audioCtx,analyser,dataArray,micStream;
-async function startMic(){
-  audioCtx = new(window.AudioContext||window.webkitAudioContext)();
-  micStream = await navigator.mediaDevices.getUserMedia({audio:true,video:false});
-  const src = audioCtx.createMediaStreamSource(micStream);
-  analyser  = audioCtx.createAnalyser();
-  analyser.fftSize = 256;
-  analyser.smoothingTimeConstant = 0.8;
-  src.connect(analyser);
-  dataArray = new Uint8Array(analyser.frequencyBinCount);
-}
-function getVolume(){
-  if(!analyser) return 0;
-  analyser.getByteFrequencyData(dataArray);
-  const avg  = dataArray.reduce((a,v)=>a+v,0) / dataArray.length;
-  const sens = parseFloat(document.getElementById('sens').value);
-  return Math.min(1, (avg/128) * (sens/2));
-}
-
-// ══════════════════════════════════════════
-//  GAME STATE
-// ══════════════════════════════════════════
-let running=false, gameState='idle';
-let silentTime=0, goalSecs=10;
-let noiseAccum=0, rewardCount=0;
-let lastTS=0, flashTimer=0;
-
-const QUIET_VOL  = 0.12;
-const LOUD_VOL   = 0.45;
-const SPAWN_RATE = 0.5;   // noise units needed to spawn one ball
-
-const statusIcon   = document.getElementById('status-icon');
-const statusText   = document.getElementById('status-text');
-const fillBar      = document.getElementById('fill-bar');
-const fillPct      = document.getElementById('fill-pct');
-const silentVal    = document.getElementById('silent-val');
-const alertFlash   = document.getElementById('alert-flash');
-const failOverlay  = document.getElementById('fail-overlay');
-const rewardOverlay= document.getElementById('reward-overlay');
-const startBtn     = document.getElementById('start-btn');
-
-document.getElementById('goal-sel').addEventListener('change', e=>{
-  goalSecs = parseInt(e.target.value);
-  document.getElementById('goal-disp').textContent = goalSecs;
-  silentTime = 0;
-});
-
-function updateUI(vol, fill, silent){
-  const fp = Math.min(100, fill * 100);
-  fillBar.style.width = fp + '%';
-  fillBar.style.background = fp<45 ? 'var(--green)' : fp<75 ? 'var(--yellow)' : 'var(--red)';
-  fillPct.textContent = Math.round(fp) + '%';
-
-  if(!running){ statusIcon.textContent='⚪'; statusText.textContent='等待開始'; }
-  else if(vol < QUIET_VOL){ statusIcon.textContent='🟢'; statusText.textContent='非常安靜 👍'; }
-  else if(vol < LOUD_VOL) { statusIcon.textContent='🟡'; statusText.textContent='有點聲音'; }
-  else { statusIcon.textContent='🔴'; statusText.textContent='太吵了！'; triggerFlash(); }
-
-  const s=Math.floor(silent), mm=Math.floor(s/60), ss=s%60;
-  silentVal.textContent = `${mm}:${ss.toString().padStart(2,'0')}`;
-  silentVal.style.color = silent > goalSecs*.5 ? 'var(--green)' : silent > 0 ? 'var(--yellow)' : 'var(--muted)';
-}
-
-function triggerFlash(){
-  alertFlash.classList.add('flash');
-  clearTimeout(flashTimer);
-  flashTimer = setTimeout(()=>alertFlash.classList.remove('flash'), 200);
-}
-
-function showFail(){ gameState='fail'; failOverlay.classList.add('show'); }
-
-function showReward(){
-  gameState = 'win'; rewardCount++;
-  document.getElementById('reward-secs').textContent = goalSecs;
-  const em=['🏆','🌟','🎉','🥳','✨','🎊','👑','🦁','🎖️'];
-  document.getElementById('reward-emoji').textContent = em[(rewardCount-1)%em.length];
-  rewardOverlay.classList.add('show');
-}
-
-function resetGame(){
-  balls=[]; silentTime=0; noiseAccum=0;
-  gameState = running ? 'playing' : 'idle';
-  failOverlay.classList.remove('show');
-  rewardOverlay.classList.remove('show');
-  updateUI(0, 0, 0);
-}
-
-document.getElementById('fail-retry').addEventListener('click', resetGame);
-document.getElementById('reward-cont').addEventListener('click', resetGame);
-
-// ══════════════════════════════════════════
-//  MAIN LOOP
-// ══════════════════════════════════════════
-function loop(ts){
+// ── 主迴圈 ──
+let last = performance.now();
+function loop(now) {
   requestAnimationFrame(loop);
-  const dt = Math.min((ts - lastTS)/1000, 0.05);
-  lastTS = ts;
-
-  if(!running){
-    // idle: gentle balls already on screen
-    if(balls.length < 6) spawnIdleBall();
-    balls.forEach(b=>{ b.shrinking=false; b.targetR = BASE_R + 4; });
-    updateBalls(dt, 0.04);
-    drawBalls();
-    updateUI(0, 0, 0);
-    return;
-  }
-
-  if(gameState !== 'playing') return;
-
-  volume = getVolume();
-  const fill = fillRatio();
-
-  if(fill >= FILL_THRESH){ showFail(); return; }
-
-  // accumulate noise → spawn balls
-  noiseAccum += volume * dt * 3.5;
-  while(noiseAccum >= SPAWN_RATE){ spawnBall(); noiseAccum -= SPAWN_RATE; }
-
-  if(volume < QUIET_VOL){
-    silentTime += dt;
-    balls.forEach(b => b.shrinking = true);
-    if(silentTime >= goalSecs){ showReward(); return; }
-  } else {
-    silentTime = Math.max(0, silentTime - dt * 2);
-    balls.forEach(b => b.shrinking = false);
-  }
-
-  updateBalls(dt, volume);
-  drawBalls();
-  updateUI(volume, fill, silentTime);
+  const real = Math.min(1, (now - last) / 1000), dt = Math.min(.04, real); last = now;
+  if (!W) return;
+  hear(dt);
+  const over = level > S.line, playing = state === 'play';
+  $('lv').style.width = level + '%'; $('lv').classList.toggle('over', over);
+  if (cal) { cal.v.push(level); if (now > cal.end) endCal(); }
+  if (playing) {
+    loudFor = over ? loudFor + real : 0;             // 咳一聲、掉一枝筆（0.3 秒內）不算吵
+    const noisy = loudFor > .3, ex = noisy ? .25 + (level - S.line) / (105 - S.line) : 0;
+    if (noisy) {
+      if (S.rule === 'zero') quiet = 0; else if (S.rule === 'back') quiet = Math.max(0, quiet - real * 2);
+      debt += ex * real * 9; while (debt >= 1) { drop(); debt--; }
+    } else if (!over) quiet += real;
+    setMood(noisy ? 'loud' : over || level > S.line * .8 ? 'mid' : 'sh');
+    move(dt, !over, ex); paint();
+    if (quiet >= S.goal) finish(true); else if (fullness() >= 1) finish(false);
+  } else { if (state === 'idle' && balls.length < 9) drop(H * (.3 + Math.random() * .5)); move(dt, state !== 'fail', 0); }
+  draw(now);
+}
+function setMood(m) { if (m !== mood) { mood = m; $('mood').textContent = t(m); $('play').classList.toggle('loud', m === 'loud'); } }
+function paint() {
+  const s = Math.max(0, Math.ceil(S.goal - quiet));
+  $('num').textContent = s < 60 ? s : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  $('bar').style.width = Math.min(100, quiet / S.goal * 100) + '%';
 }
 
-lastTS = performance.now();
-requestAnimationFrame(loop);
-
-// ── start / stop ──
-startBtn.addEventListener('click', async()=>{
-  if(running){
-    running = false;
-    if(micStream) micStream.getTracks().forEach(t=>t.stop());
-    startBtn.textContent='🎙 開始'; startBtn.classList.remove('active');
-    gameState='idle'; balls=[];
-  } else {
-    try{
-      await startMic();
-      running=true; gameState='playing';
-      silentTime=0; noiseAccum=0; balls=[];
-      startBtn.textContent='⏹ 停止'; startBtn.classList.add('active');
-    } catch(e){ alert('無法存取麥克風！請允許瀏覽器麥克風權限。'); }
-  }
-});
-
-// ══════════════════════════════════════════
-//  STUDENT PICKER
-// ══════════════════════════════════════════
-const pickerPanel = document.getElementById('picker-panel');
-const namesArea   = document.getElementById('names-area');
-const doPickBtn   = document.getElementById('do-pick');
-const pickName    = document.getElementById('pick-name');
-const pickSub     = document.getElementById('pick-sub');
-const pickHistory = document.getElementById('pick-history');
-let pickedHistory=[], pickAnim=null;
-
-document.getElementById('picker-btn').addEventListener('click',()=>pickerPanel.classList.add('show'));
-document.getElementById('picker-close').addEventListener('click',()=>pickerPanel.classList.remove('show'));
-document.getElementById('picker-bg').addEventListener('click',()=>pickerPanel.classList.remove('show'));
-
-function getNames(){ return namesArea.value.split('\n').map(s=>s.trim()).filter(Boolean); }
-
-doPickBtn.addEventListener('click',()=>{
-  const names=getNames();
-  if(!names.length){ pickSub.textContent='請先輸入學生名單！'; return; }
-  doPickBtn.disabled=true;
-  let count=0; const total=20;
-  clearInterval(pickAnim);
-  pickAnim=setInterval(()=>{
-    count++;
-    const rand=names[Math.floor(Math.random()*names.length)];
-    pickName.textContent=rand;
-    pickName.style.transform=`scale(${0.88+Math.random()*0.24})`;
-    pickName.style.opacity=String(0.5+Math.random()*0.5);
-    if(count>=total){
-      clearInterval(pickAnim);
-      const unpicked=names.filter(n=>!pickedHistory.includes(n));
-      const pool=unpicked.length?unpicked:names;
-      const chosen=pool[Math.floor(Math.random()*pool.length)];
-      pickName.textContent=chosen;
-      pickName.style.transform='scale(1.12)';
-      pickName.style.opacity='1';
-      pickSub.textContent='🎉 就是你了！';
-      pickedHistory.push(chosen);
-      renderHistory(); launchConfetti();
-      doPickBtn.disabled=false;
-    }
-  },55);
-});
-
-function renderHistory(){
-  pickHistory.innerHTML='';
-  pickedHistory.slice().reverse().forEach(n=>{
-    const c=document.createElement('div');
-    c.className='chip'; c.textContent=n;
-    pickHistory.appendChild(c);
-  });
+// ── 流程 ──
+const btn = (k, f, big) => { const b = document.createElement('button'); b.textContent = t(k); if (big) b.className = 'big'; b.onclick = f; return b; };
+function show(v) {                                   // 中間的牌子；切換語言時重畫
+  view = v; const m = $('msg'), [h, p, art, ...bs] = v();
+  $('mh').textContent = h; $('mp').textContent = p; $('art').innerHTML = art || ''; $('mr').replaceChildren(...bs); m.hidden = false; $('play').hidden = true;
 }
-document.getElementById('clear-history').addEventListener('click',()=>{
-  pickedHistory=[]; renderHistory(); pickSub.textContent='記錄已清除';
-});
-
-// confetti
-const cc=document.getElementById('confetti-canvas');
-const ccx=cc.getContext('2d');
-let confettiParts=[];
-function launchConfetti(){
-  const card=document.getElementById('picker-card');
-  cc.width=card.clientWidth; cc.height=card.clientHeight;
-  confettiParts=Array.from({length:70},()=>({
-    x:cc.width*.5, y:cc.height*.42,
-    vx:(Math.random()-.5)*14, vy:-8-Math.random()*10,
-    r:3+Math.random()*5,
-    color:PALETTE[Math.floor(Math.random()*PALETTE.length)],
-    alpha:1,
-  }));
-  animConfetti();
+function ui() { const on = state === 'play'; $('bStop').hidden = !on && !stream && !demo; $('bCal').hidden = on || demo; $('bNoise').hidden = !demo; $('goal').disabled = $('rule').disabled = on; }
+const idleView = () => [t('ready'), t('readyP', span(S.goal)), '', btn('start', go, true)];
+function idle() { state = 'idle'; mood = ''; demo = false; held = false; quiet = debt = 0; $('msg').classList.remove('win'); show(idleView); ui(); awake(false); }
+async function ready() {                             // 開麥克風；失敗就顯示怎麼辦
+  wake(); show(() => [t('ask'), t('askP'), '']);
+  try { if (!navigator.mediaDevices) throw 0; await mic(); return true; }
+  catch (e) { micOff(); show(() => [t('noMic'), t('noMicP'), '', btn('start', go, true), btn('tryIt', () => { demo = true; play(); })]); return false; }
 }
-function animConfetti(){
-  if(!confettiParts.length) return;
-  ccx.clearRect(0,0,cc.width,cc.height);
-  confettiParts.forEach(p=>{
-    p.vy+=0.45; p.x+=p.vx; p.y+=p.vy; p.alpha-=0.016;
-    ccx.globalAlpha=Math.max(0,p.alpha);
-    ccx.fillStyle=p.color;
-    ccx.beginPath(); ccx.arc(p.x,p.y,p.r,0,Math.PI*2); ccx.fill();
-  });
-  ccx.globalAlpha=1;
-  confettiParts=confettiParts.filter(p=>p.alpha>0);
-  if(confettiParts.length) requestAnimationFrame(animConfetti);
-  else ccx.clearRect(0,0,cc.width,cc.height);
+async function go() { if (demo || await ready()) play(); }
+function play() { wake(); state = 'play'; quiet = debt = loudFor = 0; mood = ''; balls = balls.slice(0, 6); balls.forEach(b => b.to = Math.min(b.to, R)); $('msg').hidden = true; $('msg').classList.remove('win'); $('play').hidden = false; setMood('sh'); paint(); ui(); awake(true); }
+function finish(ok) {
+  state = ok ? 'win' : 'fail'; const g = S.goal;
+  if (ok) { day(); S.stars++; save(); stars(); [523, 659, 784, 1047].forEach((f, i) => note(f, i * .12, .35)); $('msg').classList.add('win'); confetti(); show(() => [t('win'), t('winP', span(g)), STAR, btn('again', go, true), btn('reward', () => LabDraw.open(lang))]); }
+  else { mood = 'loud'; note(220, 0, .3); note(165, .25, .5); show(() => [t('fail'), t('failP'), '', btn('retry', () => { balls = []; go(); }, true)]); }
+  ui(); awake(false);
+}
+function day() { if (S.day !== today()) { S.day = today(); S.stars = 0; } }
+function stars() { $('nStar').textContent = S.stars; $('tStar').textContent = t(armed ? 'star2' : 'star'); $('stars').title = t('starTip'); }
+
+// 自動抓音量：聽 3 秒教室平常的聲音，把線放在那個聲音上面一點
+async function startCal() {
+  if (cal || !await ready()) return;
+  $('msg').classList.remove('win'); show(() => [t('calNow'), '3', '']); $('bCal').disabled = true;
+  cal = { v: [], end: performance.now() + 3600 }; let n = 3; cal.t = setInterval(() => { if (--n > 0) $('mp').textContent = n; }, 1200);
+}
+function endCal() {
+  const v = cal.v.slice(Math.floor(cal.v.length / 5)).sort((a, b) => a - b); clearInterval(cal.t); cal = null;   // 前面留給麥克風暖機
+  S.line = Math.round(Math.max(15, Math.min(90, v[Math.floor(v.length * .9)] + 12))); $('line').value = S.line; save(); $('bCal').disabled = false;
+  state = 'idle'; ui(); show(() => [t('calOk'), t('readyP', span(S.goal)), '', btn('start', go, true)]);
+}
+function confetti() {
+  if (calm) return; const f = $('fxc'), c = f.getContext('2d'); f.width = W; f.height = H;
+  const ps = Array.from({ length: 110 }, (_, i) => ({ x: W / 2 + (Math.random() - .5) * W * .5, y: H * .45, vx: (Math.random() - .5) * 15, vy: -Math.random() * 15 - 4, a: Math.random() * 6, s: 9 + Math.random() * 11, c: COLS[i % 6] })); let i = 0;
+  const step = () => { c.clearRect(0, 0, W, H); if (i++ > 110) return; ps.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .42; q.a += .12; c.save(); c.translate(q.x, q.y); c.rotate(q.a); c.fillStyle = q.c; c.fillRect(-q.s / 2, -q.s / 3, q.s, q.s * .66); c.restore(); }); requestAnimationFrame(step); }; step();
+}
+async function awake(on) {
+  try { if (on && !lock && navigator.wakeLock) { lock = 'wait'; lock = await navigator.wakeLock.request('screen'); lock.onrelease = () => lock = null; } else if (!on && lock && lock.release) lock.release(); } catch (e) { lock = null; }
+}
+
+// ── 按鈕與語言 ──
+function words() {
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant-TW'; document.title = t('title');
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  $('bLang').textContent = lang === 'zh' ? 'EN' : '中文'; $('bSnd').textContent = t(S.snd ? 'snd1' : 'snd0'); $('bFull').textContent = t('full'); $('line').setAttribute('aria-label', t('lineTip'));
+  const opt = (v, s, on) => { const o = document.createElement('option'); o.value = v; o.textContent = s; o.selected = on; return o; };
+  $('goal').replaceChildren(...GOALS.map(g => opt(g, span(g), g === S.goal))); $('rule').replaceChildren(...['back', 'pause', 'zero'].map(r => opt(r, t(r), r === S.rule)));
+  stars(); if (mood) $('mood').textContent = t(mood === 'loud' ? 'loud' : mood); if (view && !$('msg').hidden && !cal) show(view);
+}
+$('bLang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('jlab_lang', lang); } catch (e) {} words(); };
+$('bSnd').onclick = () => { S.snd = !S.snd; wake(); $('bSnd').textContent = t(S.snd ? 'snd1' : 'snd0'); save(); };
+$('bPick').onclick = () => LabDraw.open(lang);
+$('stars').onclick = () => { clearTimeout(armed); if (armed) { armed = 0; S.stars = 0; save(); } else if (S.stars) armed = setTimeout(() => { armed = 0; stars(); }, 3000); stars(); };
+$('goal').onchange = e => { S.goal = +e.target.value; save(); if (state === 'idle' && !cal) show(view); };
+$('rule').onchange = e => { S.rule = e.target.value; save(); };
+$('line').oninput = e => { S.line = +e.target.value; save(); };
+$('bCal').onclick = startCal;
+$('bStop').onclick = () => { micOff(); idle(); };
+const hold = on => e => { held = on; if (on) e.preventDefault(); };
+$('bNoise').onpointerdown = hold(true); ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, hold(false)));
+$('bNoise').onkeydown = e => { if (e.code === 'Space' || e.key === 'Enter') hold(true)(e); }; $('bNoise').onkeyup = hold(false); $('bNoise').oncontextmenu = e => e.preventDefault();
+function full(on) {
+  document.body.classList.toggle('fs', on);
+  try { const p = on ? document.documentElement.requestFullscreen?.() : document.fullscreenElement && document.exitFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+$('bFull').onclick = () => full(true);
+const bx = btn('exit', () => full(false)); bx.id = 'bExit'; bx.dataset.t = 'exit'; bx.style.cssText = 'position:fixed;right:14px;top:14px;z-index:5;background:#1B2340;color:#fff'; document.body.append(bx);
+document.head.append(Object.assign(document.createElement('style'), { textContent: 'body:not(.fs) #bExit{display:none}' }));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) full(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) full(false); });
+addEventListener('pagehide', micOff);
+
+try { lang = localStorage.getItem('jlab_lang') === 'en' ? 'en' : 'zh'; } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') Object.assign(S, o); } catch (e) {}
+if (!GOALS.includes(S.goal)) S.goal = 30; day(); $('line').value = S.line;
+size(); new ResizeObserver(size).observe($('scene')); idle(); words(); requestAnimationFrame(loop);
 }
 </script>
-<script src="lab-memory.js" data-fields="names-area=classroom_names"></script>
 </body>
 </html>
