@@ -9,6 +9,7 @@ const ISLAND_CLAW = (() => {
   const COST = 40, WEEKLY = 5, PITY = 3, BACK = 20, QN = 3, RIDE_RATE = .15, NO = ['pet:oli', 'ride:dragon', 'ride:rocket', 'ride:boat'];
   const W = 360, H = 400, R = 23.5, X0 = 98, GAP = 47.5, FLOOR = 338, TOP = 74, CHUTE = 34, TOL = { 1: 15, 2: 12, 3: 8 }, SWAY = { 0: 18, 1: 15, 2: 9, 3: 5 }, SEC = 15;
   const G = '#1a3a1a', COL = ['#FF6B57', '#4ECDC4', '#FFB547', '#8A5CF0', '#6FB8FF', '#FF9AC1'];
+  const TRY = new URLSearchParams(location.search).get('try') === 'claw';
   let root = null, g = null, raf = 0, trial = false, tlu = null;   // trial：老師試玩（?try=claw），不扣分、不記錄、拿不到獎品
   const save = () => (trial ? Promise.resolve() : saveLedger());
   const shop = () => st.ledger.shop || (st.ledger.shop = []);
@@ -18,15 +19,22 @@ const ISLAND_CLAW = (() => {
   const misses = () => { let n = 0; for (const b of plays().filter((x) => x.r).reverse()) { if (b.r !== 'm') break; n++; } return n; };
   const pity = () => misses() >= PITY;
   const sfx = (n) => { try { if (typeof GameSfx !== 'undefined') GameSfx.play(n); } catch (e) {} };
-  // 背景音樂（2026/12/25）：C 大調電子舞曲，自己寫的旋律，用 GameSfx 即時合成；答題、看結果時壓小聲。靜音跟其他遊戲共用
+  // 背景音樂（2026/12/26 改版）：90 年代 MIDI 遊樂場風，搖擺節奏＋「蹦恰蹦恰」；木琴 → 銅管 → 風琴輪流，中間穿插喇叭、滑哨、彈簧。原創旋律，32 小節循環
   const _ = null, SONG = {
-    bpm: 138, key: 72, lead: 'square', leadVol: .045, leadDur: .75, echo: 1, pad: .02, bassType: 'triangle', bassVol: .24, bassLen: .6,
-    bass: '18181818', kick: 'x.x.x.x.', snare: '..x...x.', hat: '.x.x.x.x',
-    chords: [[0, 'M'], [-3, 'm'], [5, 'M'], [7, 'M'], [0, 'M'], [-3, 'm'], [5, 'M'], [7, 'M'], [5, 'M'], [7, 'M'], [4, 'm'], [-3, 'm'], [5, 'M'], [7, 'M'], [0, 'M'], [0, 'M']],
-    mel: [7, _, 7, 9, 7, _, 4, _,   9, _, 9, 12, 9, _, 4, _,   5, _, 9, 12, 14, 12, 9, _,   11, _, 7, 11, 14, _, _, _,
-          7, _, 7, 9, 7, _, 4, _,   9, _, 9, 12, 16, _, 12, _,   17, 16, 12, _, 9, _, 12, _,   14, _, 14, 11, 7, _, _, _,
-          9, 12, _, 9, 12, _, 17, _,   11, 14, _, 11, 14, _, 19, _,   16, _, 14, 11, 7, _, 11, _,   12, _, 16, _, 12, _, _, _,
-          9, 12, _, 9, 12, _, 17, _,   19, _, 17, 14, 11, _, 14, _,   12, _, 7, _, 4, 7, 12, _,   12, _, _, 12, 12, _, _, _] };
+    bpm: 172, key: 72, swing: .3, leadVol: .13, bassType: 'triangle', bassVol: .34, bassLen: 1.3, bass: '1...5...', comp: '..x...x.', compVol: .03, wood: 'x..x..x.',
+    kick: 'x...x...', snare: '..x...x.', hat: 'x.xxx.xx',
+    inst: [...Array(16).fill('xylo'), ...Array(8).fill('brass'), ...Array(8).fill('organ')],
+    fx: { 29: 'honk', 30: 'honk', 61: 'boing', 93: 'honk', 94: 'honk', 122: 'up', 126: 'bell', 189: 'down', 200: 'pop', 201: 'pop', 204: 'pop', 205: 'pop', 216: 'pop', 217: 'pop', 220: 'honk', 221: 'honk', 252: 'up' },
+    chords: [[0, 'M'], [0, 'M'], [5, 'M'], [0, 'M'], [2, 'M'], [7, 'M'], [0, 'M'], [7, 'M'], [0, 'M'], [0, 'M'], [5, 'M'], [0, 'M'], [2, 'M'], [7, 'M'], [0, 'M'], [0, 'M'],
+      [-3, 'm'], [4, 'M'], [-3, 'm'], [4, 'M'], [5, 'M'], [0, 'M'], [2, 'M'], [7, 'M'], [5, 'M'], [5, 'M'], [0, 'M'], [0, 'M'], [2, 'M'], [7, 'M'], [0, 'M'], [7, 'M']],
+    mel: [7, _, 6, 7, _, 4, 0, _,   4, _, 3, 4, _, 0, -5, _,   9, _, 8, 9, _, 5, 0, _,   7, _, 4, _, 0, _, _, _,
+          6, _, 5, 6, _, 9, 6, _,   7, _, 6, 7, _, 11, 7, _,   12, _, 7, _, 4, _, 7, _,   5, 4, 2, _, -5, _, _, _,
+          7, _, 6, 7, _, 4, 0, _,   4, _, 3, 4, _, 0, -5, _,   9, _, 8, 9, _, 5, 0, _,   7, _, 4, _, 0, _, _, _,
+          6, _, 5, 6, _, 9, 6, _,   7, 9, 11, 12, 14, _, 11, _,   12, _, 11, 12, _, 7, _, 12,   12, _, _, _, _, _, _, _,
+          9, _, _, 9, 12, _, 9, _,   8, _, _, 8, 11, _, 8, _,   9, 11, 12, 14, 16, _, 12, _,   16, _, 14, _, 11, _, 8, _,
+          9, _, _, 9, 12, _, 9, _,   7, _, _, 7, 12, _, 7, _,   6, _, 9, _, 14, _, 12, _,   11, _, 11, 11, 11, _, _, _,
+          17, _, 16, 17, _, 12, 9, _,   _, _, 9, 12, _, _, 9, 12,   16, _, 15, 16, _, 12, 7, _,   _, _, 7, 12, _, _, 7, 12,
+          14, _, 13, 14, _, 9, 6, _,   7, 8, 9, 10, 11, _, 14, _,   12, _, 16, _, 12, _, 7, _,   11, _, 7, _, _, _, _, _] };
   let bgm = false, soft = false;
   const hasSfx = () => typeof GameSfx !== 'undefined' && GameSfx.music;
   const tune = () => { if (bgm || !hasSfx()) return; bgm = true; GameSfx.music(SONG); GameSfx.duck(soft); };
@@ -72,7 +80,7 @@ const ISLAND_CLAW = (() => {
   .clw-h{position:sticky;top:0;z-index:3;background:#0a0a14;width:100%;max-width:420px;flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px}.clw-h b{flex:1;font-size:19px;white-space:nowrap}.clw-h b small{display:block;font:700 10px Syne,sans-serif;color:#4ECDC4;letter-spacing:.08em}
   .clw-p{background:#171d2d;border:1px solid #262d40;border-radius:12px;padding:6px 10px;font-size:14px;font-weight:700;white-space:nowrap}
   .clw-x{flex:none;width:44px;height:44px;border-radius:14px;background:#171d2d;border:1px solid #262d40;color:#eef2e6;font-size:18px}
-  .clw-m{width:100%;max-width:400px;background:#1a3a1a;border:4px solid #CCFF00;border-radius:26px 26px 16px 16px;padding:8px}
+  .clw-m{width:100%;max-width:min(400px,max(230px,calc((100dvh - 250px) * .9)));background:#1a3a1a;border:4px solid #CCFF00;border-radius:26px 26px 16px 16px;padding:8px}
   .clw canvas{display:block;width:100%;height:auto;border-radius:14px;touch-action:none}
   .clw-b{width:100%;max-width:400px;margin-top:10px}.clw-b p{font-size:15px;line-height:1.55;margin:8px 0;color:#eef2e6}.clw-b p.s{font-size:13px;color:#a9b2c4}
   @media(max-width:430px){.clw-h{gap:6px}.clw-h b{font-size:17px;line-height:1.2;white-space:normal}.clw-h b small{display:none}.clw-p{padding:6px 8px;font-size:13px}}
@@ -102,11 +110,11 @@ const ISLAND_CLAW = (() => {
   const power = (p) => `<div class="clw-pw">${L('爪子力氣', 'Grip')} ${[0, 1, 2].map((i) => `<i class="${i < (p.ok || 0) ? 'y' : i < (p.q || 0) ? 'n' : ''}"></i>`).join('')}</div>`;
 
   async function open(tr) {
-    if (!st.profile) return; trial = tr === true; tlu = null; mount(); document.body.style.overflow = 'hidden'; if (!trial) tune();   // 試玩是自動打開的，要等第一次點擊才能出聲
+    trial = tr === true || TRY; if (!st.profile && !trial) return; tlu = null; mount(); document.body.style.overflow = 'hidden'; if (!trial) tune();   // 試玩是自動打開的，要等第一次點擊才能出聲
     const p = !trial && open_(); if (p) return (p.q || 0) >= QN ? play(p) : quiz(p);
     home();
   }
-  function close() { hush(); cancelAnimationFrame(raf); raf = 0; g = null; if (root) { root.remove(); root = null; } document.body.style.overflow = ''; port(); if (typeof renderHeader === 'function') renderHeader(); if (typeof renderIsland === 'function') renderIsland(); }
+  function close() { hush(); cancelAnimationFrame(raf); raf = 0; g = null; if (root) { root.remove(); root = null; } document.body.style.overflow = ''; if (!st.profile) return; port(); if (typeof renderHeader === 'function') renderHeader(); if (typeof renderIsland === 'function') renderIsland(); }
   async function stage(p) {   // 建立機台（畫布）；p 沒有＝展示用
     const lu = p ? p.lu : lineup(), imgs = await Promise.all(lu.map(loadImg)); if (!root) return null;
     g = { p, ph: 'show', t: 0, last: 0, cx: 180, v: 0, off: 0, ov: 0, y: TOP, dir: 0, open: 1, balls: lu.map((k, i) => ({ k, w: weight(k), img: imgs[i], x: X0 + i * GAP, y: FLOOR - R, c: COL[i % 6], vy: 0 })), left: SEC };
@@ -259,8 +267,9 @@ const ISLAND_CLAW = (() => {
     let b = document.getElementById('clawPort');
     if (!b) { b = document.createElement('button'); b.className = 'island-port'; b.id = 'clawPort'; b.addEventListener('click', (e) => { e.stopPropagation(); open(); }); p.after(b); }
     const l = Math.max(0, WEEKLY - weekN());
-    b.innerHTML = `<i>🕹️</i><span>${L('抓娃娃機', 'Claw machine')}<small>${open_() ? L('上次還沒抓完，繼續！', 'Finish your last game!') : L('答英文、練技巧，抓衣服、寵物、交通工具', 'Answer, aim and win outfits, pets and rides')}</small></span><b>${l} / ${WEEKLY}</b>`;
+    b.innerHTML = TRY ? `<i>🕹️</i><span>${L('抓娃娃機（試玩）', 'Claw machine (trial)')}<small>${L('不扣分、不限次數', 'Free, unlimited')}</small></span>` : `<i>🕹️</i><span>${L('抓娃娃機', 'Claw machine')}<small>${open_() ? L('上次還沒抓完，繼續！', 'Finish your last game!') : L('答英文、練技巧，抓衣服、寵物、交通工具', 'Answer, aim and win outfits, pets and rides')}</small></span><b>${l} / ${WEEKLY}</b>`;
   }
-  const boot = setInterval(() => { if (typeof st !== 'undefined' && st.ready && st.profile && document.getElementById('islandPort')) { clearInterval(boot); port(); if (new URLSearchParams(location.search).get('try') === 'claw') setTimeout(() => open(true), 400); } }, 700);
+  const boot = setInterval(() => { if (typeof st !== 'undefined' && st.ready && st.profile && document.getElementById('islandPort')) { clearInterval(boot); port(); } }, 700);
+  if (TRY) { const t0 = setInterval(() => { if (typeof st !== 'undefined' && st.ready && st.words && st.words.length) { clearInterval(t0); open(true); } }, 400); }   // 試玩：不用先取名字
   return { open, close, port, _t: { state: () => g, step: (dt) => step(dt), release, misses, weekN, lineup, fill, weight, pool } };
 })();

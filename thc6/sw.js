@@ -1,6 +1,6 @@
 // 英文島 THC6 班級版 - Service Worker（scope：/JeffreysLab/thc6/）
 // 頁面與程式改成網路優先；改了檔案仍建議把版本號 +1，舊快取會自動清除
-const CACHE_NAME = 'thc6-v55';
+const CACHE_NAME = 'thc6-v56';
 
 const PRECACHE_URLS = [
   '/JeffreysLab/thc6/',
@@ -13,8 +13,8 @@ const PRECACHE_URLS = [
   '/JeffreysLab/island-pets.js?v=3',
   '/JeffreysLab/island-news.js?v=4',
   '/JeffreysLab/island-gate.js?v=2',
-  '/JeffreysLab/island-claw.js?v=7',
-  '/JeffreysLab/thc6/games/sfx.js?v=1.5',
+  '/JeffreysLab/island-claw.js?v=8',
+  '/JeffreysLab/thc6/games/sfx.js?v=1.6',
   '/JeffreysLab/thc6/games/jump.js?v=1.8',
   '/JeffreysLab/thc6/games/blaster.js?v=1.8',
   '/JeffreysLab/thc6/games/run.js?v=1.4',

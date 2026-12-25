@@ -110,8 +110,29 @@ const GameSfx = (() => {
     else if (kind === 'drip') tone(1800 + Math.random() * 900, 0.09, { type: 'sine', vol: 0.06, slide: 1.6, at, out });
     else if (kind === 'bubble') tone(400 + Math.random() * 500, 0.1, { type: 'sine', vol: 0.06, slide: 2.4, at, out });
   }
+  // 90 年代 MIDI 音色（v1.6，抓娃娃機用）：xylo 木琴、brass 合成銅管、organ 遊樂園風琴
+  function voice(inst, f, dur, vol, at, out) {
+    if (inst === 'xylo') { tone(f, 0.22, { type: 'sine', vol, at, out }); tone(f * 4, 0.05, { type: 'sine', vol: vol * 0.35, at, out }); tone(f / 2, 0.16, { type: 'triangle', vol: vol * 0.4, at, out }); return; }
+    const t = ac.currentTime + at, g = ac.createGain(), lp = ac.createBiquadFilter(), brass = inst === 'brass';
+    lp.type = 'lowpass'; lp.Q.value = brass ? 2 : 0.7;
+    if (brass) { lp.frequency.setValueAtTime(f * 1.5, t); lp.frequency.linearRampToValueAtTime(f * 6, t + 0.04); lp.frequency.exponentialRampToValueAtTime(f * 2.5, t + dur); } else lp.frequency.value = f * 5;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.015); g.gain.setValueAtTime(vol, t + Math.max(0.02, dur * 0.7)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    lp.connect(g); g.connect(out);
+    (brass ? [['sawtooth', 1.004], ['sawtooth', 0.996]] : [['square', 1], ['square', 2.006]]).forEach(([type, k]) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f * k; o.connect(lp); o.start(t); o.stop(t + dur + 0.02); });
+  }
+  // 滑稽效果音：song.fx = { 第幾格: '名稱' }
+  function gag(kind, at, out) {
+    if (kind === 'up') tone(500, 0.42, { type: 'sine', vol: 0.12, slide: 3.4, at, out });            // 滑哨往上
+    else if (kind === 'down') tone(1700, 0.5, { type: 'sine', vol: 0.12, slide: 0.28, at, out });    // 滑哨往下
+    else if (kind === 'honk') { tone(233, 0.13, { type: 'sawtooth', vol: 0.12, slide: 0.9, at, out }); tone(294, 0.13, { type: 'square', vol: 0.07, slide: 0.9, at, out }); }   // 叭叭
+    else if (kind === 'boing') [0, 0.09, 0.18, 0.27].forEach((d, k) => tone(170 + k * 25, 0.12, { type: 'triangle', vol: 0.24 - k * 0.05, slide: 2, at: at + d, out }));   // 彈簧
+    else if (kind === 'pop') tone(420, 0.07, { type: 'sine', vol: 0.24, slide: 2.6, at, out });
+    else if (kind === 'bell') { tone(1175, 0.35, { type: 'sine', vol: 0.1, at, out }); tone(2960, 0.2, { type: 'sine', vol: 0.05, at, out }); }
+  }
   function musStep(t, i) {
-    const S2 = mus.song, sd = 60 / S2.bpm / 2, bar = Math.floor(i / 8) % S2.chords.length, b = i % 8, out = mus.gain, at = t - ac.currentTime;
+    const S2 = mus.song, sd = 60 / S2.bpm / 2;
+    if (S2.swing && i % 2) t += sd * S2.swing;   // 搖擺：後半拍晚一點
+    const bar = Math.floor(i / 8) % S2.chords.length, b = i % 8, out = mus.gain, at = t - ac.currentTime;
     const [cr, q] = S2.chords[bar], root = S2.key + cr;
     const ch = (s3) => s3 && s3[b] === 'x';
     if (ch(S2.kick)) drum('kick', t, out);
@@ -120,7 +141,17 @@ const GameSfx = (() => {
     const bc = S2.bass && S2.bass[b];
     if (bc && bc !== '.') tone(mf(root - 24 + ({ 1: 0, 3: q === 'm' ? 3 : 4, 5: 7, 8: 12 }[bc] || 0)), sd * (S2.bassLen || 0.9), { type: S2.bassType || 'triangle', vol: S2.bassVol || 0.22, at, out });
     if (S2.pad && b === 0) [0, q === 'm' ? 3 : 4, 7].forEach((n) => tone(mf(root - 12 + n), sd * 7.5, { type: 'sine', vol: S2.pad, at, out }));
+    if (S2.comp && ch(S2.comp)) [0, q === 'm' ? 3 : 4, 7].forEach((n3) => tone(mf(root - 12 + ((n3 + cr + 24) % 12) - cr), sd * 0.7, { type: 'square', vol: S2.compVol || 0.022, at, out }));   // 後半拍的和弦「恰」
+    if (S2.wood && ch(S2.wood)) tone(b % 4 ? 1050 : 1400, 0.05, { type: 'sine', vol: 0.09, at, out });   // 木魚
+    if (S2.fx) { const k = S2.fx[i % S2.mel.length]; if (k) gag(k, at, out); }
     const n = S2.mel[i % S2.mel.length];
+    if (n != null && S2.inst) {   // 分段換樂器：inst 每小節一個；銅管自動加下面的和弦音
+      const v = S2.inst[Math.floor((i % S2.mel.length) / 8)], vol = (S2.leadVol || 0.1) * ({ brass: 0.55, organ: 0.32 }[v] || 1);
+      let len = 1; while (len < 3 && S2.mel[(i + len) % S2.mel.length] == null) len++;
+      voice(v, mf(S2.key + n), sd * (len - 0.25), vol, at, out);
+      if (v !== 'xylo') { const c3 = [0, q === 'm' ? 3 : 4, 7].map((x) => (x + cr + 24) % 12); let h = n - 3; while (!c3.includes(((h % 12) + 12) % 12)) h--; voice(v, mf(S2.key + h), sd * (len - 0.25), vol * 0.6, at, out); }
+      return;
+    }
     if (n != null) {
       const f = mf(S2.key + n), d = sd * (S2.leadDur || 0.9);
       tone(f, d, { type: S2.lead || 'square', vol: S2.leadVol || 0.05, at, out });
