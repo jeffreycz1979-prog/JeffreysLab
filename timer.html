@@ -55,7 +55,7 @@ body:not(.fs) #bExit{display:none}
 </style>
 <section class="set">
   <b data-t="setTo"></b><span id="pre" style="display:contents"></span>
-  <button id="bMore" data-t="more"></button><button class="add" id="bAdd" data-t="add"></button>
+  <button id="bMore" data-t="more"></button><button class="add" id="bAdd" data-t="add"></button><button class="add" id="bAddUp" data-t="addUp"></button>
   <span class="gap"></span>
   <div id="all"><button id="aGo"></button><button id="aReset" data-t="aReset"></button></div>
 </section>
@@ -99,9 +99,10 @@ body:not(.fs) #bExit{display:none}
 #err{margin:0;color:#A32D2D}
 </style>
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh"></h2><form method="dialog" novalidate>
-  <div class="seg"><button type="button" id="mDown" data-t="down"></button><button type="button" id="mUp" data-t="up"></button></div>
+  <div class="seg" id="seg"><button type="button" id="mDown" data-t="down"></button><button type="button" id="mUp" data-t="up"></button></div>
+  <div class="how" id="howD"><span data-t="manyD"></span><button type="button" id="dMinus" aria-label="−1">−</button><output id="dN"></output><button type="button" id="dPlus" aria-label="+1">＋</button></div>
+  <div class="how" id="howU"><span data-t="manyU"></span><button type="button" id="uMinus" aria-label="−1">−</button><output id="uN"></output><button type="button" id="uPlus" aria-label="+1">＋</button></div>
   <div class="nums" id="nums"><label><span data-t="min"></span><input id="iMin" type="number" inputmode="numeric" min="0" max="180"></label><label><span data-t="sec"></span><input id="iSec" type="number" inputmode="numeric" min="0" max="59"></label></div>
-  <div class="how" id="how"><span data-t="howMany"></span><button type="button" id="hMinus" aria-label="−1">−</button><output id="hN"></output><button type="button" id="hPlus" aria-label="+1">＋</button></div>
   <p id="err" role="alert" hidden data-t="zero"></p>
   <div class="end"><button type="button" id="dNo" data-t="cancel"></button><button class="big" data-t="ok"></button></div>
 </form></dialog>
@@ -112,15 +113,15 @@ body:not(.fs) #bExit{display:none}
 {
 const $ = i => document.getElementById(i), KEY = 'jlab_timer_v1', MAX = 10;
 const T = {
-  zh: { title: '課堂計時器', pick: '抽學生', pip: '小視窗', full: '全螢幕', exit: '離開全螢幕', setTo: '時間設成', more: '其他時間／分組', add: '＋ 加一個', aGo: '全部開始', aStop: '全部暫停', aReset: '全部重來',
+  zh: { title: '課堂計時器', pick: '抽學生', pip: '小視窗', full: '全螢幕', exit: '離開全螢幕', setTo: '時間設成', more: '其他時間／分組', add: '＋ 倒數', addUp: '＋ 正數', aGo: '全部開始', aStop: '全部暫停', aReset: '全部重來',
     go: '開始', stop: '暫停', reset: '重來', plus: '＋1 分', edit: '改時間', del: '刪除', done: '時間到！', name: '點這裡取名字', group: i => `第 ${i} 組`, down: '倒數', up: '正數', min: '分鐘', sec: '秒',
-    howMany: '要幾個計時器？（一組一個）', cancel: '取消', ok: '完成', zero: '請設定時間', setT: '設定計時器', editT: '改這個計時器', m: n => n + ' 分', s: n => n + ' 秒', sound: '鈴聲', bell: '鈴聲：鐘聲', chime: '鈴聲：叮咚', beep: '鈴聲：嗶嗶', none: '靜音', full10: '最多 10 個' },
-  en: { title: 'Class Timer', pick: 'Pick a student', pip: 'Mini window', full: 'Full screen', exit: 'Exit full screen', setTo: 'Set to', more: 'Other time / groups', add: '＋ Add one', aGo: 'Start all', aStop: 'Pause all', aReset: 'Reset all',
+    manyD: '要幾個倒數？', manyU: '要幾個正數？', cancel: '取消', ok: '完成', zero: '請設定時間', setT: '設定計時器', editT: '改這個計時器', m: n => n + ' 分', s: n => n + ' 秒', sound: '鈴聲', voice: '鈴聲：警報＋人聲', alarm: '鈴聲：警報', bell: '鈴聲：上課鐘聲', chime: '鈴聲：叮咚', beep: '鈴聲：嗶嗶', none: '靜音', full10: '最多 10 個' },
+  en: { title: 'Class Timer', pick: 'Pick a student', pip: 'Mini window', full: 'Full screen', exit: 'Exit full screen', setTo: 'Set to', more: 'Other time / groups', add: '＋ Count down', addUp: '＋ Count up', aGo: 'Start all', aStop: 'Pause all', aReset: 'Reset all',
     go: 'Start', stop: 'Pause', reset: 'Reset', plus: '+1 min', edit: 'Set time', del: 'Delete', done: 'Time’s up!', name: 'Tap to name it', group: i => `Group ${i}`, down: 'Count down', up: 'Count up', min: 'Minutes', sec: 'Seconds',
-    howMany: 'How many timers? (one per group)', cancel: 'Cancel', ok: 'Done', zero: 'Set a time first', setT: 'Set up timers', editT: 'Change this timer', m: n => n + ' min', s: n => n + ' sec', sound: 'Sound', bell: 'Sound: bell', chime: 'Sound: ding-dong', beep: 'Sound: beeps', none: 'Muted', full10: '10 at most' }
+    manyD: 'How many count down?', manyU: 'How many count up?', cancel: 'Cancel', ok: 'Done', zero: 'Set a time first', setT: 'Set up timers', editT: 'Change this timer', m: n => n + ' min', s: n => n + ' sec', sound: 'Sound', voice: 'Sound: alarm + voice', alarm: 'Sound: alarm', bell: 'Sound: school bell', chime: 'Sound: ding-dong', beep: 'Sound: beeps', none: 'Muted', full10: '10 at most' }
 };
 const COLS = ['#FFC93C', '#8FE0AE', '#A9C8FF', '#FFB3A3', '#D9C2FF'], PRE = [30, 60, 120, 180, 300, 600, 900, 1200];
-let lang = 'zh', S = { timers: [], snd: 'bell' }, editing = null, mode = 'down', many = 1, els = new Map(), pip = null, AC, lock = null;
+let lang = 'zh', S = { timers: [], snd: 'voice' }, editing = null, mode = 'down', nD = 1, nU = 0, els = new Map(), pip = null, AC, lock = null;
 const t = (k, ...a) => typeof T[lang][k] === 'function' ? T[lang][k](...a) : T[lang][k];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const make = (total = 300, m = 'down', name = '') => ({ id: uid(), name, mode: m, total, left: m === 'down' ? total * 1000 : 0, at: 0, run: false, done: false });
@@ -138,22 +139,48 @@ function digits(x) {
   const s = x.mode === 'down' ? Math.ceil(ms(x) / 1000) : Math.floor(ms(x) / 1000), h = Math.floor(s / 3600), p = n => String(n).padStart(2, '0');
   return (h ? h + ':' + p(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + p(s % 60);
 }
+const downs = () => S.timers.filter(x => x.mode === 'down'), ups = () => S.timers.filter(x => x.mode === 'up');
+// 上排的時間只改倒數的；全部都是正數時，才把它們改成倒數
+const presetFor = () => (downs().length ? downs() : S.timers).filter(x => !x.run);
 const nameOf = (x, i) => x.name || (S.timers.length > 1 ? t('group', i + 1) : '');
 
 // ── 音效 ──
-function wake() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+let out = null, says = [], primed = false;
+const talk = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+function hush() {                                    // 按任何計時按鈕，還在響的鈴聲和人聲就停
+  says.forEach(clearTimeout); says = [];
+  if (out) { out.disconnect(); out = null; }
+  if (talk) speechSynthesis.cancel();
+}
+function speak(vol = 1) {
+  if (!talk) return;
+  const u = new SpeechSynthesisUtterance(t('done')); u.lang = lang === 'en' ? 'en-US' : 'zh-TW'; u.volume = vol; u.rate = .95; speechSynthesis.speak(u);
+}
+function wake() { hush(); if (S.snd === 'voice' && !primed) { primed = true; speak(0); } try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
 function note(f, at, d, v = .3, type = 'sine') {
   const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + at;
-  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(v, n + .01); g.gain.exponentialRampToValueAtTime(.0001, n + d);
-  o.connect(g).connect(AC.destination); o.start(n); o.stop(n + d + .05);
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(v, n + .01); if (type === 'square') g.gain.setValueAtTime(v, n + d * .8); g.gain.exponentialRampToValueAtTime(.0001, n + d);
+  o.connect(g).connect(out); o.start(n); o.stop(n + d + .05);
 }
 function sound(times = 3) {
+  hush();
   if (S.snd === 'none' || !AC) return;
+  // 先放大再壓平：整段都接近最大音量，又不會破音
+  const lim = AC.createDynamicsCompressor(); lim.threshold.value = -12; lim.ratio.value = 12; lim.attack.value = .002; lim.connect(AC.destination);
+  out = AC.createGain(); out.gain.value = 3; out.connect(lim);
+  const voice = S.snd === 'voice';
+  if (S.snd === 'alarm' && times > 1) times = 5;
+  if (S.snd === 'bell') times = 1;                   // 一次就是完整的四句鐘聲
+  if (S.snd === 'chime') times = 2;
   for (let k = 0; k < times; k++) {
-    const b = k * 1.3;
-    if (S.snd === 'bell') [880, 1760, 2640].forEach((f, i) => note(f, b, 1.2 - i * .3, .35 / (i + 1)));
+    const b = k * (voice ? 2.8 : 1.3);
+    if (voice || S.snd === 'alarm') [0, .25, .5, .75].forEach((d, i) => { note(i % 2 ? 1320 : 990, b + d, .22, .3, 'square'); note(i % 2 ? 2640 : 1980, b + d, .22, .15, 'square'); });
+    if (voice) says.push(setTimeout(speak, b * 1000 + 1100));
+    // 學校的上課鐘聲：四句、每句四個音，約 13 秒
+    if (S.snd === 'bell') [[880, 698, 784, 523], [523, 784, 880, 698], [880, 784, 698, 523], [523, 784, 880, 698]].forEach((p, j) => p.forEach((f, q) =>
+      [1, 2, 3].forEach((h, i) => note(f * h, b + j * 3 + q * .62, (q === 3 ? 2 : 1.5) - i * .4, .32 / (i + 1)))));
     if (S.snd === 'chime') { note(784, b, .6, .35, 'triangle'); note(587, b + .45, .8, .35, 'triangle'); }
-    if (S.snd === 'beep') [0, .2, .4].forEach(d => note(1000, b + d, .13, .18, 'square'));
+    if (S.snd === 'beep') [0, .2, .4].forEach(d => note(1000, b + d, .15, .3, 'square'));
   }
 }
 
@@ -168,11 +195,11 @@ function render() {
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant-TW';
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   $('bLang').textContent = lang === 'zh' ? 'EN' : '中文';
-  $('snd').replaceChildren(...['bell', 'chime', 'beep', 'none'].map(k => mk('option', { value: k, textContent: t(k), selected: S.snd === k }))); $('snd').setAttribute('aria-label', t('sound'));
-  $('pre').replaceChildren(...PRE.map(s => mk('button', { className: 'pre', textContent: s < 60 ? t('s', s) : t('m', s / 60), onclick: () => { S.timers.filter(x => !x.run).forEach(x => setTime(x, s)); render(); } })));
+  $('snd').replaceChildren(...['voice', 'alarm', 'bell', 'chime', 'beep', 'none'].map(k => mk('option', { value: k, textContent: t(k), selected: S.snd === k }))); $('snd').setAttribute('aria-label', t('sound'));
+  $('pre').replaceChildren(...PRE.map(s => mk('button', { className: 'pre', textContent: s < 60 ? t('s', s) : t('m', s / 60), onclick: () => { presetFor().forEach(x => setTime(x, s)); render(); } })));
   els = new Map();
   $('cards').replaceChildren(...S.timers.map((x, i) => {
-    const r = {}, one = S.timers.length === 1, nm = mk('input', { className: 'nm' + (one ? ' tip' : ''), value: x.name, maxLength: 20, placeholder: one ? t('name') : t('group', i + 1), autocomplete: 'off', oninput: () => { x.name = nm.value.trim(); save(); }, onkeydown: e => { if (e.key === 'Enter') nm.blur(); } });
+    const r = {}, one = S.timers.length === 1, nm = mk('input', { className: 'nm' + (one ? ' tip' : ''), value: x.name, maxLength: 20, placeholder: one ? t('name') : t('group', i + 1) + (x.mode === 'up' && downs().length ? ' · ' + t('up') : ''), autocomplete: 'off', oninput: () => { x.name = nm.value.trim(); save(); }, onkeydown: e => { if (e.key === 'Enter') nm.blur(); } });
     nm.setAttribute('aria-label', t('name'));
     const act = f => () => { wake(); f(); render(); };
     r.fill = mk('div', { className: 'fill' });
@@ -189,10 +216,10 @@ function render() {
     r.card.style.setProperty('--c', COLS[i % COLS.length]);
     els.set(x.id, r); return r.card;
   }));
-  const idle = S.timers.some(x => !x.run), multi = S.timers.length > 1, anyRun = S.timers.some(x => x.run);
+  const idle = presetFor().length > 0, multi = S.timers.length > 1, anyRun = S.timers.some(x => x.run);
   document.querySelectorAll('.pre').forEach(b => b.disabled = !idle);
   $('all').hidden = !multi; $('aGo').textContent = t(anyRun ? 'aStop' : 'aGo');
-  $('bAdd').disabled = S.timers.length >= MAX; $('bAdd').title = S.timers.length >= MAX ? t('full10') : '';
+  [$('bAdd'), $('bAddUp')].forEach(b => { b.disabled = S.timers.length >= MAX; b.title = b.disabled ? t('full10') : ''; });
   layout(); paint(); save(); awake(anyRun);
 }
 function paint() {
@@ -234,32 +261,36 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { aw
 
 // ── 設定視窗 ──
 function openDlg(x) {
-  editing = x || null; const b = x || S.timers[S.timers.length - 1]; mode = b.mode; many = S.timers.length;
+  editing = x || null; const b = x || downs().pop() || S.timers[S.timers.length - 1]; mode = b.mode; nD = downs().length; nU = ups().length;
   const s = b.total || 300; $('iMin').value = Math.floor(s / 60); $('iSec').value = s % 60;
-  $('dh').textContent = t(x ? 'editT' : 'setT'); $('how').hidden = !!x; $('err').hidden = true; dlgPaint(); $('dlg').showModal(); $('iMin').select();
+  $('dh').textContent = t(x ? 'editT' : 'setT'); $('seg').hidden = !x; $('howD').hidden = $('howU').hidden = !!x; $('err').hidden = true; dlgPaint(); $('dlg').showModal(); $('iMin').select();
 }
 function dlgPaint() {
-  $('mDown').setAttribute('aria-pressed', mode === 'down'); $('mUp').setAttribute('aria-pressed', mode === 'up'); $('nums').hidden = mode === 'up';
-  $('hN').textContent = many; $('hMinus').disabled = many <= 1; $('hPlus').disabled = many >= MAX;
+  $('mDown').setAttribute('aria-pressed', mode === 'down'); $('mUp').setAttribute('aria-pressed', mode === 'up'); $('nums').hidden = editing ? mode === 'up' : !nD;
+  const n = nD + nU; $('dN').textContent = nD; $('uN').textContent = nU;
+  $('dMinus').disabled = !nD || n <= 1; $('uMinus').disabled = !nU || n <= 1; $('dPlus').disabled = $('uPlus').disabled = n >= MAX;
 }
 $('mDown').onclick = () => { mode = 'down'; dlgPaint(); }; $('mUp').onclick = () => { mode = 'up'; dlgPaint(); };
-$('hMinus').onclick = () => { many--; dlgPaint(); }; $('hPlus').onclick = () => { many++; dlgPaint(); };
+$('dMinus').onclick = () => { nD--; dlgPaint(); }; $('dPlus').onclick = () => { nD++; dlgPaint(); };
+$('uMinus').onclick = () => { nU--; dlgPaint(); }; $('uPlus').onclick = () => { nU++; dlgPaint(); };
 $('iMin').onfocus = $('iSec').onfocus = e => e.target.select();
 $('dNo').onclick = () => $('dlg').close();
 document.querySelector('#dlg form').onsubmit = e => {
   const s = Math.min(10800, Math.max(0, Math.round((+$('iMin').value || 0) * 60 + (+$('iSec').value || 0))));
-  if (mode === 'down' && !s) { e.preventDefault(); $('err').hidden = false; return; }
-  const total = mode === 'down' ? s : editing ? editing.total : 300;
+  const needs = editing ? mode === 'down' : nD > 0;
+  if (needs && !s) { e.preventDefault(); $('err').hidden = false; return; }
+  const total = needs ? s : editing ? editing.total : 300;
   if (editing) setTime(editing, total, mode);
-  else { const old = S.timers; S.timers = Array.from({ length: many }, (_, i) => make(total, mode, old[i] ? old[i].name : '')); }
+  else { const row = (n, m, old) => Array.from({ length: n }, (_, i) => make(total, m, old[i] ? old[i].name : '')); S.timers = [...row(nD, 'down', downs()), ...row(nU, 'up', ups())]; }
   render();
 };
 
 // ── 按鈕 ──
 $('bMore').onclick = () => openDlg();
-$('bAdd').onclick = () => { const b = S.timers[S.timers.length - 1]; S.timers.push(make(b.total, b.mode)); render(); };
+const addOne = m => { const b = downs().pop() || S.timers[S.timers.length - 1]; S.timers.push(make(b.total, m)); render(); };
+$('bAdd').onclick = () => addOne('down'); $('bAddUp').onclick = () => addOne('up');
 $('aGo').onclick = () => { wake(); const r = S.timers.filter(x => x.run); r.length ? r.forEach(stop) : S.timers.forEach(start); render(); };
-$('aReset').onclick = () => { S.timers.forEach(reset); render(); };
+$('aReset').onclick = () => { hush(); S.timers.forEach(reset); render(); };
 $('snd').onchange = e => { S.snd = e.target.value; wake(); sound(1); save(); };
 $('bLang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('jlab_lang', lang); } catch (e) {} render(); };
 $('bPick').onclick = () => LabDraw.open(lang);
@@ -305,7 +336,7 @@ $('bPip').onclick = async () => {
 
 // ── 開頁：接回上次的計時器 ──
 try { lang = localStorage.getItem('jlab_lang') === 'en' ? 'en' : 'zh'; } catch (e) {}
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.timers)) S = { timers: o.timers.slice(0, MAX), snd: o.snd || 'bell' }; } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.timers)) S = { timers: o.timers.slice(0, MAX), snd: o.snd || 'voice' }; } catch (e) {}
 if (!S.timers.length) S.timers = [make()];
 S.timers.forEach(x => { if (x.run && x.mode === 'down' && Date.now() >= x.at) { x.run = false; x.done = true; x.left = 0; } });
 render();

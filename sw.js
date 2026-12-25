@@ -1,6 +1,6 @@
 // Jeffrey's Lab - Service Worker
 // 更新快取版本號時，舊快取會自動清除
-const CACHE_NAME = 'jeffreyslab-v16';
+const CACHE_NAME = 'jeffreyslab-v17';
 
 // 預先快取的檔案清單（根目錄為 /JeffreysLab/）
 const PRECACHE_URLS = [
@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   '/JeffreysLab/tooth-battle.html',
   '/JeffreysLab/boxing-battle.html',
   '/JeffreysLab/random_picker.html',
+  '/JeffreysLab/lab-draw.js',     // 共用：抽學生視窗
   '/JeffreysLab/timer.html',
   '/JeffreysLab/bouncy_classroom.html',
 
