@@ -1,326 +1,175 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NewCore AI Multi-Lab V7.0</title>
-    <style>
-        :root { --primary: #FF6B6B; --secondary: #4ECDC4; --accent: #FFE66D; --bg: #F7FFF7; --text: #2F2F2F; }
-        * { box-sizing: border-box; font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; }
-        body { margin: 0; background-color: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-        
-        nav { background: white; padding: 8px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 100; }
-        .logo { font-size: 18px; font-weight: bold; color: var(--primary); }
-        .nav-right { display: flex; gap: 15px; align-items: center; }
-        .tabs { display: flex; gap: 8px; }
-        .tab-btn { padding: 6px 15px; border: none; border-radius: 20px; background: #eee; cursor: pointer; transition: 0.3s; font-weight: bold; font-size: 14px; }
-        .tab-btn.active { background: var(--primary); color: white; }
-
-        main { flex: 1; padding: 15px; position: relative; overflow: hidden; }
-        .view { display: none; height: 100%; overflow: hidden; }
-        .view.active { display: flex; flex-direction: column; }
-
-        .input-area { background: white; padding: 15px; border-radius: 12px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr 340px; gap: 15px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-        textarea { width: 100%; height: 110px; resize: none; padding: 10px; border: 2px solid #ddd; border-radius: 8px; font-size: 14px; }
-        .setting-group { display: flex; flex-direction: column; gap: 6px; }
-        select { padding: 6px; border-radius: 5px; border: 1px solid #ccc; font-size: 13px; outline: none; }
-
-        .edit-table-container { flex: 1; overflow-y: auto; background: white; border-radius: 12px; }
-        table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th, td { padding: 12px 15px; border-bottom: 1px solid #eee; text-align: left; }
-        th { background: #f9f9f9; position: sticky; top: 0; z-index: 10;}
-
-        /* 遊戲區 */
-        .game-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: var(--accent); border-radius: 12px; margin-bottom: 10px; flex-shrink: 0; }
-        .game-container { flex: 1; position: relative; display: grid; grid-template-columns: 200px 1fr; gap: 120px; padding: 10px 60px; align-items: center; justify-content: center; }
-        .card-list { display: flex; flex-direction: column; gap: 10px; height: 100%; justify-content: center; }
-        .card { background: white; padding: 10px 15px; border: 2px solid #ddd; border-radius: 10px; cursor: pointer; transition: 0.2s; font-size: 14px; min-height: 40px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center; }
-        .card.selected { border-color: var(--primary); background: #fff5f5; transform: scale(1.05); }
-        .card.matched { border-color: var(--secondary); background: #f0fff0; opacity: 0.5; cursor: default; }
-        #connections-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-
-        /* 列印模式 */
-        #print-view { overflow-y: auto; background: #555; padding: 30px 0; }
-        .a4-page { width: 794px; min-height: 1123px; background: white; margin: 0 auto 30px auto; padding: 50px; display: flex; flex-direction: column; box-shadow: 0 0 20px rgba(0,0,0,0.5); page-break-after: always; }
-        .print-header { border-bottom: 3px solid #333; margin-bottom: 20px; text-align: center; padding-bottom: 10px; }
-        .student-box { display: flex; justify-content: space-between; margin-bottom: 30px; font-weight: bold; font-size: 15px; }
-        .print-area { display: flex; justify-content: space-between; flex: 1; }
-        
-        .print-col-left { width: 30%; display: flex; flex-direction: column; }
-        .print-col-right { width: 65%; display: flex; flex-direction: column; border-left: 1px dashed #ccc; padding-left: 25px; }
-        
-        .print-item { display: flex; align-items: flex-start; line-height: 1.4; }
-        .print-num { width: 30px; font-weight: bold; flex-shrink: 0; }
-        .print-letter { width: 35px; font-weight: bold; flex-shrink: 0; }
-
-        @media print {
-            nav, button, .input-area, .game-header { display: none !important; }
-            body, main { background: white; overflow: visible; }
-            .view { display: none !important; }
-            #print-view { display: block !important; padding: 0;}
-            .a4-page { margin: 0; border: none; box-shadow: none; width: 100%; height: auto; padding: 20px; }
-        }
-        button { cursor: pointer; border: none; border-radius: 12px; font-weight: bold; padding: 8px 15px; }
-        .btn-primary { background: var(--secondary); color: white; }
-        .btn-danger { background: #ff4757; color: white; font-size: 12px; }
-    </style>
+<meta charset="utf-8">
+<title>定義配對與克漏字</title>
+<meta name="claude:search" content="定義配對與克漏字 Match and Fill：老師貼上英文單字，做成定義連線題或句子克漏字，可以投影在螢幕上玩，也能印成考卷附答案。A vocabulary tool with definition matching and fill-in-the-blank sentences, playable on screen or printable.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1B2340">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lab-sheet.css">
+<style>
+.item{grid-template-columns:minmax(0,150px) minmax(0,1fr) auto}.item .zh{grid-column:1}.item .tx{grid-column:2;grid-row:1/3}.item .x{grid-row:1/3;grid-column:3}
+#match{flex:1;position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:12px clamp(60px,9vw,170px)}
+#match svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#match .col{display:grid;gap:12px;grid-auto-rows:minmax(56px,1fr)}
+#match button{background:#fff;color:var(--ink);border-radius:18px;padding:8px 18px;font:700 clamp(18px,1.9vw,30px)/1.35 var(--nf);box-shadow:0 5px 0 #A9C8FF}
+#match .r button{text-align:left;font:500 clamp(17px,1.6vw,25px)/1.4 'Noto Sans TC',sans-serif}
+#match button.on,#bank button.on{background:var(--gold);box-shadow:0 5px 0 var(--goldE)}#match button.ok{background:var(--c);box-shadow:none;opacity:1}
+#bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:var(--deep);border-radius:22px;padding:14px;position:sticky;top:0;z-index:2}
+#bank button{background:#fff;color:var(--ink);font:700 clamp(19px,2vw,30px)/1 var(--nf);min-height:54px;padding:0 20px}#bank button.used{opacity:.25}
+#lines{list-style:none;margin:0;padding:0;flex:1;display:grid;gap:12px;grid-auto-rows:minmax(64px,1fr)}
+#lines li{background:#fff;color:var(--ink);border-radius:20px;padding:12px 22px;font:500 clamp(19px,2.1vw,34px)/1.6 'Noto Sans TC',sans-serif;display:flex;align-items:center;gap:14px}
+#lines li>b{font-family:var(--nf);flex:none}#lines button.gap,#lines input{display:inline-block;width:auto;min-width:5.5em;min-height:1.7em;background:var(--sky);border:0;border-bottom:4px solid var(--blue);border-radius:8px 8px 0 0;padding:0 .4em;font:700 1em/1.5 var(--nf);text-align:center;vertical-align:baseline}
+#lines input{width:7.5em}#lines .gap.on{background:var(--gold)}#lines .done{background:#8FE0AE;border-color:#2E9D62}#lines li.ok{background:#E4F8EC}
+.mt{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:calc(var(--u)*7);flex:1}.half .mt{gap:calc(var(--u)*5)}
+.mt .pl b u{min-width:2.2em}
+@media(max-width:620px){#match{gap:10px 34px;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#match button{padding:6px 10px;font-size:16px}#match .r button{font-size:15px}.item{grid-template-columns:minmax(0,1fr) auto}.item .tx{grid-column:1/-1;grid-row:3}.item .x{grid-row:1/3;grid-column:2}}
+</style>
 </head>
 <body>
-
-<nav>
-    <div class="logo" id="ui-logo">🎨 NewCore Connect2Words </div>
-    <div class="nav-right">
-        <div class="tabs">
-            <button class="tab-btn active" id="tab-edit" onclick="switchTab('edit')">✏️ 編輯內容</button>
-            <button class="tab-btn" id="tab-game" onclick="switchTab('game')">🎮 數位挑戰</button>
-            <button class="tab-btn" id="tab-print" onclick="switchTab('print')">🖨️ 列印考卷</button>
-        </div>
-        <select onchange="changeLang(this.value)" id="ui-lang">
-            <option value="zh">繁體中文</option>
-            <option value="en">English</option>
-        </select>
-    </div>
-</nav>
-
+<header class="head"><h1 id="h1"></h1><div class="seg" id="kind"></div><div class="seg" id="view"></div><button id="bLang"></button></header>
 <main>
-    <div id="edit-view" class="view active">
-        <div class="input-area">
-            <div>
-                <label id="lbl-input" style="font-size: 13px; font-weight: bold;">📝 輸入字彙清單：</label>
-                <textarea id="raw-input" placeholder="apple, orange, banana..."></textarea>
-                <div style="display:flex; gap:10px; margin-top:5px;">
-                    <button class="btn-danger" onclick="clearContents()" id="btn-clear-content">🗑️ 只清空內容 (重做 AI)</button>
-                    <button class="btn-danger" style="background:#747d8c;" onclick="clearAll()" id="btn-clear-all">💥 全部清空</button>
-                </div>
-            </div>
-            <div class="setting-group">
-                <select id="diff-level">
-                    <option value="Level A1 (Easy for kids)">難度：A1 (小學/簡單)</option>
-                    <option value="Level B1 (Intermediate)" selected>難度：B1 (國中/中等)</option>
-                    <option value="Level C1 (Advanced)">難度：C1 (高中/挑戰)</option>
-                </select>
-                <select id="mode-type" onchange="updateTableUI()">
-                    <option value="def" id="opt-mode-def">模式：定義配對</option>
-                    <option value="sent" id="opt-mode-sent">模式：句子克漏字</option>
-                </select>
-                <select id="lang-type">
-                    <option value="zh-en" id="opt-lang-bi">雙語 (Bilingual)</option>
-                    <option value="en" id="opt-lang-en">純英文 (English Only)</option>
-                </select>
-                <div style="display:flex; gap:5px; margin-top: 5px;">
-                    <button class="btn-primary" onclick="syncInput()" style="flex:1" id="btn-update">更新列表</button>
-                    <button class="btn-primary" onclick="autoQueueGenerate()" style="background:var(--primary); flex:2" id="btn-ai">✨ AI 智慧生成</button>
-                </div>
-            </div>
-        </div>
-        <div class="edit-table-container">
-            <table>
-                <thead><tr><th width="150px" id="th-word">單字</th><th id="th-content">內容 (點擊可修改)</th></tr></thead>
-                <tbody id="vocab-body"></tbody>
-            </table>
-        </div>
-    </div>
-
-    <div id="game-view" class="view">
-        <div class="game-header">
-            <div class="timer-display" id="timer-box">00:00</div>
-            <button class="btn-primary" id="btn-start-game" onclick="startGame()">▶️ 開始遊戲</button>
-        </div>
-        <div class="game-container" id="game-box">
-            <svg id="connections-svg"></svg>
-            <div class="card-list" id="left-cards"></div>
-            <div class="card-list" id="right-cards"></div>
-        </div>
-    </div>
-
-    <div id="print-view" class="view">
-        <div style="text-align: center; margin-bottom: 10px;">
-            <button class="btn-primary" style="background: #333;" id="btn-print-action" onclick="window.print()">🖨️ 直接列印 (A4 兩頁)</button>
-        </div>
-        <div id="print-container"></div>
-    </div>
+<section class="edit" id="vEdit">
+  <div class="box"><div><label class="t" for="raw" id="lRaw"></label><textarea id="raw" spellcheck="false"></textarea><p class="tip" id="tRaw"></p><div id="recent"></div></div>
+    <div><span class="t" id="lLev"></span><div class="seg" id="level"></div></div>
+    <button class="big" id="bAI"></button><p class="tip" id="msg" role="status" style="margin:0"></p></div>
+  <div class="box"><div class="row"><h2 id="lItems"></h2><span class="sp"></span><div class="seg" id="show"></div></div><p class="tip" id="tItems" style="margin:0"></p><div class="items" id="items"></div></div>
+</section>
+<section class="play" id="vPlay"></section>
+<section class="print" id="vPrint"><div class="pbar" id="pbar"></div><div id="paper"></div></section>
 </main>
-
+<script src="lab-sheet.js"></script>
 <script>
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycby63WiGPMwr6FmUeZiGtHwwzuY30q7PovCBN7Por7kj164AcuX69QMztOJn1jIHH1lzAg/exec";
-    const GATEWAY_URL   = 'https://script.google.com/macros/s/AKfycbz0O6eB9fVC3Xp7g0Kt4U-32Inmf9ieDYJygEf3jW78xaWx10glPscEefEQwgB0jCioug/exec';
-    const GATEWAY_TOKEN = 'MYVIEWBOARDgoogleAPI';
-    let vocabData = [];
-    let isPlaying = false;
-    let timer = null;
-    let seconds = 0;
-    let selectedLeft = null;
+{
+const { $, el } = Lab, KEY = 'jlab_match_v1', HUE = ['#FFC93C', '#FF9A85', '#8FE0AE', '#A9C8FF', '#D9C2FF', '#FFD9A0', '#B8F0E4', '#FFB3D1'];
+const T = {
+  zh: { def: '定義配對', cloze: '克漏字', edit: '出題', play: '線上玩', print: '印考卷', raw: '單字', rawT: '一行一個，或用逗號分開。後面可以加中文，例如：apple 蘋果', lev: '難度', ai: 'AI 幫我寫', busy: '寫作中…', aiT: '一次寫好定義和句子，只補還沒有的。', ok: '寫好了，右邊可以直接改。', err: 'AI 沒有回應，請稍後再試，或自己填。', full: '每個字都有內容了。要重寫哪個字，按它右邊的「重寫」。',
+    items: '題目', dT: '點一下就能改。', cT: '點一下就能改。要挖空的字用 [ ] 框起來。', redo: '重寫', zh: '中文', dp: '英文定義', cp: '例如：I eat an [apple] every day.', s1: '英文定義', s2: '英文＋中文', s3: '只有中文',
+    none: '還沒有可以玩的題目', noneP: '先到「出題」把內容填好，或請 AI 幫忙。', go: '去出題', left: n => `還有 ${n} 題`, miss: n => `錯 ${n} 次`, pick: '點單字', type: '自己打字', again: '重玩', fs: '全螢幕', next: '下一頁', done: '全部完成！', time: (m, s) => `用了 ${m} 分 ${s} 秒`, perfect: '一次都沒錯！', ab: '兩份的順序不同（A、B 卷）', dd: '把單字和意思配對，在空格填上代號。', dc: '從方框選出正確的單字填入空格。', skip: n => `${n} 個字還沒有內容，先不放進題目。`, small: '題目比較多，字會縮小。改成一張一份會比較好讀。' },
+  en: { def: 'Matching', cloze: 'Fill in', edit: 'Make', play: 'Play', print: 'Print', raw: 'Words', rawT: 'One per line, or separated by commas. You can add Chinese after a word: apple 蘋果', lev: 'Level', ai: 'Write it with AI', busy: 'Writing…', aiT: 'Writes a definition and a sentence for each word that needs one.', ok: 'Done. You can edit everything on the right.', err: 'No answer from AI. Try again later, or write your own.', full: 'Every word is ready. To redo one, press Redo beside it.',
+    items: 'Questions', dT: 'Click any box to edit.', cT: 'Click any box to edit. Put [ ] around the missing word.', redo: 'Redo', zh: 'Chinese', dp: 'Definition', cp: 'Like this: I eat an [apple] every day.', s1: 'English', s2: 'English + 中文', s3: '中文 only',
+    none: 'Nothing to play yet', noneP: 'Fill in the questions first, or ask AI to help.', go: 'Make questions', left: n => `${n} to go`, miss: n => n === 1 ? '1 mistake' : `${n} mistakes`, pick: 'Tap words', type: 'Type', again: 'Restart', fs: 'Full screen', next: 'Next page', done: 'All done!', time: (m, s) => `${m} min ${s} sec`, perfect: 'Not a single mistake!', ab: 'Different order (A and B)', dd: 'Match each word with its meaning. Write the letter on the line.', dc: 'Choose the correct word from the box to complete each sentence.', skip: n => `${n} left out because nothing is written yet.`, small: 'Lots of questions, so the text shrinks. One per page is easier to read.' }
+};
+const t = (k, ...a) => { const v = T[Lab.lang][k]; return typeof v === 'function' ? v(...a) : v; };
+const RAW = 'apple 蘋果\nlibrary 圖書館\nborrow 借\numbrella 雨傘\nbrave 勇敢的\nkitchen 廚房\nforget 忘記\nneighbor 鄰居';
+const DATA = { APPLE: ['A round fruit that is red or green.', 'I eat an [apple] every morning.'], LIBRARY: ['A place where you can read and take books home.', 'We found the book in the school [library].'], BORROW: ['To use something and give it back later.', 'May I [borrow] your eraser?'], UMBRELLA: ['You hold this over your head when it rains.', 'It is raining, so take an [umbrella].'], BRAVE: ['Not afraid of danger.', 'The [brave] firefighter saved the cat.'], KITCHEN: ['The room where people cook.', 'Dad is making soup in the [kitchen].'], FORGET: ['To not remember.', 'Don\'t [forget] your homework!'], NEIGHBOR: ['A person who lives next to you.', 'Our [neighbor] has a very noisy dog.'] };
+let S = { raw: RAW, kind: 'def', view: 'edit', level: 'A2', show: 1, data: Object.fromEntries(Object.entries(DATA).map(([k, [d, s]]) => [k, { d, s }])), lay: 2, ab: true, key: true, title: 'Vocabulary Practice', typed: false };
+let list = [], G = null, timer, busy = false, order = [];
+const save = () => Lab.put(KEY, JSON.stringify(S));
+const info = w => S.data[w.k] || {};
+const zhOf = w => w.zh || info(w).zh || '';
+const clue = w => { const d = (info(w).d || '').replace(/[’‘]/g, "'").trim(), z = zhOf(w); return S.show === 3 ? z || d : S.show === 2 ? [d, z].filter(Boolean).join('　') : d || z; };
+function gap(w) {                                     // 句子切成 前／答案／後
+  const s = (info(w).s || '').replace(/[’‘]/g, "'").trim(); let m = s.match(/^(.*?)\[([^\]]+)\](.*)$/s); if (m) return m.slice(1, 4);
+  const e = w.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); m = s.match(new RegExp('^(.*?)(?<![A-Za-z])(' + e + '(?:s|es|d|ed|ing)?)(?![A-Za-z])(.*)$', 'is')); return m ? m.slice(1, 4) : null;
+}
+const ready = () => list.filter(w => S.kind === 'def' ? clue(w) : gap(w));
 
-    const translations = {
-        zh: {
-            logo: "🎨 NewCore AI Multi-Lab", tabEdit: "✏️ 編輯內容", tabGame: "🎮 數位挑戰", tabPrint: "🖨️ 列印考卷",
-            lblInput: "📝 輸入字彙清單：", btnUpdate: "更新列表", btnAi: "✨ AI 智慧生成",
-            thWord: "單字", thContent: "內容 (點擊可修改)", optModeDef: "模式：定義配對", optModeSent: "模式：句子克漏字",
-            optLangBi: "雙語 (Bilingual)", optLangEn: "純英文 (English Only)",
-            btnStartGame: "▶️ 開始遊戲", btnPrintAction: "🖨️ 直接列印 (A4 兩頁)", printTitle: "Vocabulary Matching Challenge",
-            sentHeader: "句子 (挖空)", btnClearContent: "🗑️ 只清空內容", btnClearAll: "💥 全部清空"
-        },
-        en: {
-            logo: "🎨 AI Learning Lab", tabEdit: "✏️ Editor", tabGame: "🎮 Game", tabPrint: "🖨️ Print",
-            lblInput: "📝 Vocabulary List:", btnUpdate: "Sync List", btnAi: "✨ AI Generate",
-            thWord: "Word", thContent: "Content (Click to edit)", optModeDef: "Mode: Definition", optModeSent: "Mode: Gap-fill Sentence",
-            optLangBi: "Bilingual", optLangEn: "English Only",
-            btnStartGame: "▶️ Start Game", btnPrintAction: "🖨️ Print Now (2 Pages)", printTitle: "Vocabulary Matching Challenge",
-            sentHeader: "Sentences (Gap-fill)", btnClearContent: "🗑️ Clear Content Only", btnClearAll: "💥 Wipe All"
-        }
-    };
-
-    function changeLang(lang) {
-        const t = translations[lang];
-        document.getElementById('ui-logo').innerText = t.logo;
-        document.getElementById('tab-edit').innerText = t.tabEdit;
-        document.getElementById('tab-game').innerText = t.tabGame;
-        document.getElementById('tab-print').innerText = t.tabPrint;
-        document.getElementById('lbl-input').innerText = t.lblInput;
-        document.getElementById('btn-update').innerText = t.btnUpdate;
-        document.getElementById('btn-ai').innerText = t.btnAi;
-        document.getElementById('th-word').innerText = t.thWord;
-        document.getElementById('opt-mode-def').innerText = t.optModeDef;
-        document.getElementById('opt-mode-sent').innerText = t.optModeSent;
-        document.getElementById('opt-lang-bi').innerText = t.optLangBi;
-        document.getElementById('opt-lang-en').innerText = t.optLangEn;
-        document.getElementById('btn-start-game').innerText = t.btnStartGame;
-        document.getElementById('btn-print-action').innerText = t.btnPrintAction;
-        document.getElementById('btn-clear-content').innerText = t.btnClearContent;
-        document.getElementById('btn-clear-all').innerText = t.btnClearAll;
-        updateTableUI();
+// ── 出題 ──
+function items() {
+  $('items').replaceChildren(...list.map(w => {
+    const def = S.kind === 'def', f = def ? 'd' : 's', set = (k, v) => { S.data[w.k] = { ...info(w), [k]: v }; save(); r.classList.toggle('need', def ? !clue(w) : !gap(w)); };
+    const tx = el('textarea', { className: 'tx', rows: 2, value: info(w)[f] || '', placeholder: t(def ? 'dp' : 'cp'), oninput: e => set(f, e.target.value) }), z = el('input', { type: 'text', className: 'zh', value: zhOf(w), placeholder: t('zh'), oninput: e => { set('zh', e.target.value); w.zh = ''; S.raw = list.map(x => x.en + (zhOf(x) ? ' ' + zhOf(x) : '')).join('\n'); $('raw').value = S.raw; } });
+    tx.setAttribute('aria-label', w.en); z.setAttribute('aria-label', w.en + ' ' + t('zh'));
+    const r = el('div', { className: 'item' + ((def ? clue(w) : gap(w)) ? '' : ' need') }, el('b', { textContent: w.en }), z, tx, el('button', { className: 'x', textContent: t('redo'), disabled: busy, onclick: () => write([w]) })); return r;
+  }));
+}
+async function write(only) {
+  const todo = only || list.filter(w => !info(w).d || !gap(w)); if (!todo.length) { $('msg').textContent = t(list.length ? 'full' : 'rawT'); return; }
+  busy = true; $('bAI').disabled = true; $('bAI').textContent = t('busy'); $('msg').textContent = ''; items();
+  try {
+    for (let i = 0; i < todo.length; i += 10) {
+      const part = todo.slice(i, i + 10), r = await Lab.ai(`You are an experienced English teacher in Taiwan. For each word or phrase below, write for CEFR ${S.level} students:
+"d": a short, simple English definition (under 14 words) that does not use the word itself;
+"s": one natural sentence (under 14 words) that uses the word once, with that word in square brackets, e.g. "I ate an [apple]." The sentence must give enough context to guess the word, and no other word in the list should fit;
+"zh": the Traditional Chinese (Taiwan) meaning, short.
+Words: ${part.map(w => w.en + (w.zh ? ` (${w.zh})` : '')).join('; ')}
+Format: {"items":[{"w":"word exactly as given","d":"","s":"","zh":""}]}`);
+      const got = Array.isArray(r.items) ? r.items : [];
+      part.forEach((w, j) => { const g = got.find(x => String(x.w || '').replace(/[^A-Za-z]/g, '').toUpperCase() === w.k) || (got.length === part.length ? got[j] : null); if (!g) return; const o = info(w);
+        S.data[w.k] = { d: only && S.kind === 'def' || !o.d ? String(g.d || o.d || '') : o.d, s: only && S.kind === 'cloze' || !o.s ? String(g.s || o.s || '') : o.s, zh: o.zh || w.zh || String(g.zh || '') }; });
+      save(); items();
     }
+    Lab.remember(list.map(w => ({ ...w, zh: zhOf(w) }))); $('msg').textContent = t('ok');
+  } catch (e) { $('msg').textContent = t('err'); }
+  busy = false; $('bAI').disabled = false; $('bAI').textContent = t('ai'); items(); Lab.recent($('recent'), use);
+}
 
-    function updateTableUI() {
-        const mode = document.getElementById('mode-type').value;
-        const lang = document.getElementById('ui-lang').value;
-        document.getElementById('th-content').innerText = mode === 'def' ? translations[lang].thContent : translations[lang].sentHeader;
-    }
+// ── 線上玩 ──
+function start() { const q = Lab.shuffle(ready()), n = S.kind === 'def' ? 6 : 5, pages = []; while (q.length) pages.push(q.splice(0, q.length === n + 1 ? n + 1 : n)); G = { pages, p: 0, miss: 0, t0: Date.now(), ok: new Set(), sel: null }; deal(); }
+function deal() { G.cur = G.pages[G.p] || []; G.right = Lab.shuffle(G.cur); G.sel = null; G.bad = {}; board(); }
+const total = () => G.pages.flat().length;
+function board() {
+  const P = $('vPlay'), bar = el('div', { className: 'bar' }), left = total() - G.ok.size; P.textContent = '';
+  if (!total()) return P.append(el('div', { className: 'none' }, t('none'), el('br'), t('noneP'), el('button', { className: 'big', textContent: t('go'), onclick: () => go('edit') })));
+  bar.append(el('h2', { textContent: t(S.kind) + '　' + t('left', left) + (G.miss ? '　' + t('miss', G.miss) : '') }));
+  if (S.kind === 'cloze') { const s = el('div', { className: 'seg' }); Lab.seg(s, [[false, t('pick')], [true, t('type')]], S.typed, v => { S.typed = v; save(); start(); }); bar.append(s); }
+  const pageDone = G.cur.every(w => G.ok.has(w.k)); if (pageDone && left) bar.append(el('button', { className: 'big', textContent: t('next'), onclick: () => { G.p++; deal(); } }));
+  bar.append(el('button', { className: 'soft', textContent: t('again'), onclick: start }), el('button', { className: 'soft', textContent: t('fs'), onclick: () => Lab.full(P) })); P.append(bar);
+  if (!left) { const s = G.sec ??= Math.round((Date.now() - G.t0) / 1000); return P.append(el('div', { className: 'end' }, el('h2', { textContent: t('done') }), el('p', { textContent: t('time', Math.floor(s / 60), s % 60) }), el('p', { textContent: G.miss ? t('miss', G.miss) : t('perfect') }), el('div', { className: 'row' }, el('button', { className: 'big', textContent: t('again'), onclick: start })))); }
+  S.kind === 'def' ? match(P) : fill(P);
+}
+function good(w, say) { G.ok.add(w.k); G.sel = null; Lab.ding(true); setTimeout(() => Lab.speak(say), 250); const last = G.ok.size === total(); if (last) G.sec = Math.round((Date.now() - G.t0) / 1000); board(); }
+function bad(e, w) { G.miss++; G.bad[w.k] = (G.bad[w.k] || 0) + 1; Lab.ding(false); Lab.shake(e); const h = document.querySelector('.play h2'); h.textContent = t(S.kind) + '　' + t('left', total() - G.ok.size) + '　' + t('miss', G.miss); }
+function match(P) {
+  const box = el('div', { id: 'match' }), col = (side, arr) => el('div', { className: 'col ' + side }, ...arr.map(w => {
+    const b = el('button', { textContent: side === 'l' ? w.en : clue(w), onclick: () => tap(side, w, b) }), ok = G.ok.has(w.k); b.dataset.k = w.k; b.disabled = ok; if (ok) { b.className = 'ok'; b.style.setProperty('--c', HUE[G.cur.indexOf(w) % 8]); } return b; }));
+  box.append(col('l', G.cur), col('r', G.right), document.createElementNS('http://www.w3.org/2000/svg', 'svg')); P.append(box); lines();
+}
+function tap(side, w, b) {
+  if (!G.sel || G.sel.side === side) { document.querySelectorAll('#match .on').forEach(x => x.classList.remove('on')); G.sel = { side, w }; b.classList.add('on'); return; }
+  if (G.sel.w.k === w.k) good(w, w.en); else { bad(b, side === 'l' ? w : G.sel.w); }
+}
+function lines() {
+  const box = $('match'); if (!box) return; const o = box.getBoundingClientRect(), s = box.querySelector('svg'); s.innerHTML = '';
+  G.cur.forEach((w, i) => { if (!G.ok.has(w.k)) return; const a = box.querySelector(`.l [data-k="${w.k}"]`).getBoundingClientRect(), b = box.querySelector(`.r [data-k="${w.k}"]`).getBoundingClientRect(), x1 = a.right - o.left, y1 = a.top + a.height / 2 - o.top, x2 = b.left - o.left, y2 = b.top + b.height / 2 - o.top, m = (x1 + x2) / 2;
+    s.innerHTML += `<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}" fill="none" stroke="${HUE[i % 8]}" stroke-width="7" stroke-linecap="round"/>`; });
+}
+function fill(P) {
+  const say = w => gap(w).join('');
+  if (!S.typed) P.append(el('div', { id: 'bank' }, ...G.right.map(w => { const b = el('button', { textContent: gap(w)[1], onclick: () => { if (G.sel?.gap) return check(G.sel.gap, w, b); document.querySelectorAll('#bank .on').forEach(x => x.classList.remove('on')); G.sel = { word: w }; b.classList.add('on'); } }); if (G.ok.has(w.k)) { b.className = 'used'; b.disabled = true; } return b; })));
+  const same = (a, b) => a.trim().toLowerCase().replace(/[’‘]/g, "'") === b.trim().toLowerCase().replace(/[’‘]/g, "'");
+  const check = (target, w, e) => same(gap(w)[1], gap(target)[1]) ? good(target, say(target)) : bad(e, target);
+  P.append(el('ol', { id: 'lines' }, ...G.cur.map((w, i) => {
+    const [a, ans, z] = gap(w), ok = G.ok.has(w.k); let g;
+    if (ok) g = el('button', { className: 'gap done', textContent: ans, onclick: () => Lab.speak(say(w)) });
+    else if (S.typed) { g = el('input', { autocomplete: 'off', autocapitalize: 'off', spellcheck: false, value: '', onkeydown: e => { if (e.key === 'Enter') e.target.blur(); }, onchange: e => { const v = e.target.value; if (!v.trim()) return; if (same(v, ans)) { good(w, say(w)); document.querySelector('#lines input')?.focus(); } else { bad(e.target, w); e.target.value = ''; if (G.bad[w.k] > 1) e.target.placeholder = ans.slice(0, G.bad[w.k] - 1) + '…'; } } }); g.setAttribute('aria-label', String(i + 1)); if (G.bad[w.k] > 1) g.placeholder = ans.slice(0, G.bad[w.k] - 1) + '…'; }
+    else g = el('button', { className: 'gap', textContent: '\u00a0', onclick: () => { if (G.sel?.word) return check(w, G.sel.word, g); document.querySelectorAll('#lines .on').forEach(x => x.classList.remove('on')); G.sel = { gap: w }; g.classList.add('on'); } });
+    return el('li', { className: ok ? 'ok' : '' }, el('b', { textContent: i + 1 + '.' }), el('span', {}, a, g, z)); })));
+}
 
-    function switchTab(tab) {
-        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById(`${tab}-view`).classList.add('active');
-        event.target.classList.add('active');
-        if(tab === 'print') renderPrintPages();
-    }
+// ── 考卷 ──
+function paper() {
+  const q = ready(), skip = list.length - q.length, L = i => String.fromCharCode(65 + i % 26) + (i > 25 ? i - 25 : ''); if (order.length !== 2 || order[0].length !== q.length) order = [Lab.shuffle(q), Lab.shuffle(q)];
+  const ab = S.lay === 2 && S.ab, ord = i => (order[ab ? i : 0]).map(w => q.find(x => x.k === w.k)).filter(Boolean), tag = i => ab ? 'AB'[i] : '', qs = i => ab && i ? [...q].reverse() : q;
+  const k = Lab.paper(S, i => [Lab.top(S.title, tag(i)), el('p', { className: 'dir', textContent: T.en[S.kind === 'def' ? 'dd' : 'dc'] }), el('div', { className: 'pbody' }, ...(S.kind === 'def' ? [el('div', { className: 'mt' },
+      el('ol', { className: 'pl' }, ...qs(i).map((w, n) => el('li', {}, el('b', {}, el('u'), ' ' + (n + 1) + '.'), el('b', { textContent: w.en })))), el('ol', { className: 'pl' }, ...ord(i).map((w, n) => el('li', {}, el('b', { textContent: L(n) + '.' }), clue(w)))))]
+    : [el('div', { className: 'bank' }, ...ord(i).map(w => el('span', { textContent: gap(w)[1] }))), el('ol', { className: 'pl' }, ...qs(i).map((w, n) => { const [a, , z] = gap(w); return el('li', {}, el('b', { textContent: n + 1 + '.' }), el('span', {}, a, el('u'), z)); }))]))],
+    () => (ab ? [0, 1] : [0]).map(i => el('div', {}, el('h3', { textContent: tag(i) }), el('ol', { style: 'columns:2' }, ...qs(i).map(w => el('li', { textContent: S.kind === 'def' ? `${L(ord(i).findIndex(x => x.k === w.k))}　${w.en}` : gap(w)[1] }))))));
+  let n = $('pw'); if (!n) { n = el('p', { id: 'pw', className: 'warn', style: 'max-width:1000px;margin:0 auto 14px' }); $('paper').before(n); } n.textContent = [skip ? t('skip', skip) : '', k < .72 ? t('small') : ''].filter(Boolean).join(' '); n.hidden = !n.textContent;
+}
+function bars() { Lab.printBar($('pbar'), S, again => { save(); if (again) bars(); paper(); }, S.lay === 2 ? [Lab.check(t('ab'), S.ab, v => { S.ab = v; save(); paper(); })] : []); }
 
-    // --- 核心清除功能 ---
-    function clearContents() {
-        if(!confirm("確定要洗掉右側的所有 AI 內容嗎？(單字會保留)")) return;
-        vocabData.forEach(v => v.content = "Wait for AI...");
-        renderEdit();
-    }
-
-    function clearAll() {
-        if(!confirm("確定要全部清空嗎？")) return;
-        vocabData = [];
-        document.getElementById('raw-input').value = "";
-        renderEdit();
-    }
-
-    function syncInput() {
-        const text = document.getElementById('raw-input').value;
-        const inputWords = text.split(/[,\n]/).map(w => w.trim()).filter(w => w.length > 0);
-        let newVocabData = [];
-        inputWords.forEach(word => {
-            const existing = vocabData.find(v => v.word.toLowerCase() === word.toLowerCase());
-            if (existing && existing.content !== "Wait for AI...") {
-                newVocabData.push(existing);
-            } else {
-                newVocabData.push({ word: word, content: "Wait for AI..." });
-            }
-        });
-        vocabData = newVocabData;
-        renderEdit();
-    }
-
-    function renderEdit() {
-        const tbody = document.getElementById('vocab-body');
-        tbody.innerHTML = vocabData.map((item, i) => `
-            <tr>
-                <td><b>${item.word}</b></td>
-                <td><input type="text" value="${item.content}" style="width:100%; border:none; outline:none; background:transparent;" onchange="vocabData[${i}].content=this.value"></td>
-            </tr>
-        `).join('');
-    }
-
-    // 🔥 核心重構：全自動佇列佇列生成系統
-    async function autoQueueGenerate() {
-        syncInput();
-        const pending = vocabData.filter(v => v.content === "Wait for AI...");
-        if(pending.length === 0) return alert("沒有需要生成的單字。");
-
-        const btn = document.getElementById('btn-ai');
-        btn.disabled = true;
-        
-        // 設定每 5 個單字為一組
-        const batchSize = 5;
-        const batches = [];
-        for (let i = 0; i < pending.length; i += batchSize) {
-            batches.push(pending.slice(i, i + batchSize));
-        }
-
-        const mode = document.getElementById('mode-type').value;
-        const lang = document.getElementById('lang-type').value;
-        const diff = document.getElementById('diff-level').value;
-
-        for (let i = 0; i < batches.length; i++) {
-            const currentBatch = batches[i];
-            const batchWords = currentBatch.map(d => d.word).join(', ');
-            btn.innerText = `⏳ 處理中 (${i+1}/${batches.length})...`;
-
-            const plan = localStorage.getItem('newcore_tools_plan') || 'Free';
-            const useFreeKey = plan !== 'Pro';
-            let prompt = (mode === 'def') 
-                ? `Provide ${diff} definitions for: ${batchWords}. Language: ${(lang === 'zh-en') ? 'English with Chinese Translation' : 'English only'}. Return JSON {word: definition}.`
-                : `Write ONE ${diff} English sentence for each: ${batchWords}. RULE: Replace word with "_______________". Return JSON {word: sentence}.`;
-
-            try {
-                const response = await fetch(GATEWAY_URL, {
-                method: "POST",
-                redirect: "follow",
-                body: JSON.stringify({
-                auth:   GATEWAY_TOKEN,
-                action: "lab_tool",
-                params: { type: "crossword", words: batchWords, customPrompt: prompt, model: "gemini-2.5-flash", useFreeKey: useFreeKey }
-               })
-             });
-            const gwResult = await response.json();
-            if (!gwResult.ok) throw new Error(gwResult.error || "Gateway 失敗");
-            const data = JSON.parse(gwResult.text);
-
-            currentBatch.forEach(item => {
-            const returnedKey = Object.keys(data).find(k => k.toLowerCase() === item.word.toLowerCase());
-            if(returnedKey) item.content = data[returnedKey];
-          });
-                renderEdit(); // 每完成一組就更新一次畫面，讓老師看到進度
-            } catch (e) {
-                alert(`批次 ${i+1} 生成失敗: ` + e.message);
-                break; // 報錯就停止，避免連續報錯
-            }
-        }
-
-        btn.innerText = translations[document.getElementById('ui-lang').value].btnAi;
-        btn.disabled = false;
-    }
-
-    // 其餘遊戲區與列印區程式碼 (保持 V6.2 邏輯)
-    function startGame() {
-        if(vocabData.length === 0) return;
-        isPlaying = true; seconds = 0;
-        document.getElementById('connections-svg').innerHTML = '';
-        const left = [...vocabData].sort(() => Math.random() - 0.5);
-        const right = [...vocabData].sort(() => Math.random() - 0.5);
-        renderGameCards(left, right);
-        startTimer();
-    }
-    function startTimer() { clearInterval(timer); timer = setInterval(() => { seconds++; const m = Math.floor(seconds/60).toString().padStart(2,'0'); const s = (seconds%60).toString().padStart(2,'0'); document.getElementById('timer-box').innerText = `${m}:${s}`; }, 1000); }
-    function renderGameCards(left, right) { const lBox = document.getElementById('left-cards'); const rBox = document.getElementById('right-cards'); lBox.innerHTML = ''; rBox.innerHTML = ''; left.forEach(item => { const d = document.createElement('div'); d.className = 'card'; d.innerText = item.word; d.onclick = () => { if(!d.classList.contains('matched')) { document.querySelectorAll('#left-cards .card').forEach(c => c.classList.remove('selected')); d.classList.add('selected'); selectedLeft = { el: d, item }; } }; lBox.appendChild(d); }); right.forEach(item => { const d = document.createElement('div'); d.className = 'card'; d.innerText = item.content; d.onclick = () => { if(!selectedLeft || d.classList.contains('matched')) return; if(selectedLeft.item.word === item.word) { d.classList.add('matched'); selectedLeft.el.classList.add('matched'); drawLink(selectedLeft.el, d); selectedLeft = null; if(document.querySelectorAll('.card.matched').length === vocabData.length*2) clearInterval(timer); } else { d.style.borderColor = 'red'; setTimeout(() => d.style.borderColor = '#ddd', 500); } }; rBox.appendChild(d); }); }
-    function drawLink(e1, e2) { const svg = document.getElementById('connections-svg'); const r1 = e1.getBoundingClientRect(); const r2 = e2.getBoundingClientRect(); const pb = document.getElementById('game-box').getBoundingClientRect(); const line = document.createElementNS("http://www.w3.org/2000/svg", "line"); line.setAttribute("x1", r1.right - pb.left); line.setAttribute("y1", r1.top + r1.height/2 - pb.top); line.setAttribute("x2", r2.left - pb.left); line.setAttribute("y2", r2.top + r2.height/2 - pb.top); line.setAttribute("stroke", "#4ECDC4"); line.setAttribute("stroke-width", "4"); svg.appendChild(line); }
-    function renderPrintPages() { const container = document.getElementById('print-container'); container.innerHTML = ''; const pageHTML = createPageHTML(); container.innerHTML = pageHTML + pageHTML; }
-    function createPageHTML() { const sL = [...vocabData].sort(() => Math.random() - 0.5); const sR = [...vocabData].sort(() => Math.random() - 0.5); const lang = document.getElementById('ui-lang').value; const count = vocabData.length; let fSize = "14px"; let gap = "15px"; let minH = "35px"; if (count <= 6) { fSize = "19px"; gap = "35px"; minH = "55px"; } else if (count <= 8) { fSize = "17px"; gap = "25px"; minH = "45px"; } else if (count <= 10) { fSize = "15px"; gap = "20px"; minH = "40px"; } let leftItems = sL.map((item, i) => `<div class="print-item" style="font-size:${fSize}; min-height:${minH};"><span class="print-num">${i+1}.</span><span style="flex:1;">${item.word}</span></div>`).join(''); let rightItems = sR.map((item, i) => `<div class="print-item" style="font-size:${fSize}; min-height:${minH};"><span class="print-letter">(${String.fromCharCode(65+i)})</span><span style="flex:1;">${item.content}</span></div>`).join(''); return `<div class="a4-page"><div class="print-header"><h1>${translations[lang].printTitle}</h1></div><div class="student-box"><span>Class: ________</span><span>Name: ________</span><span>Score: ________</span></div><div class="print-area"><div class="print-col-left" style="gap:${gap};">${leftItems}</div><div class="print-col-right" style="gap:${gap};">${rightItems}</div></div><div style="text-align:center; font-size:11px; color:#aaa; margin-top:30px;">NewCore AI Learning System</div></div>`; }
+// ── 切換 ──
+function parse() { list = Lab.words(S.raw); }
+function use(raw) { S.raw = raw; $('raw').value = raw; parse(); order = []; save(); items(); }
+function go(v) { S.view = v; save(); ui(); }
+function ui() {
+  document.documentElement.lang = Lab.lang === 'en' ? 'en' : 'zh-Hant-TW'; document.title = $('h1').textContent = t(S.kind); $('bLang').textContent = Lab.lang === 'zh' ? 'EN' : '中文';
+  Lab.seg($('kind'), [['def', t('def')], ['cloze', t('cloze')]], S.kind, v => { S.kind = v; order = []; save(); ui(); }); Lab.seg($('view'), ['edit', 'play', 'print'].map(v => [v, t(v)]), S.view, go);
+  Lab.seg($('level'), ['A1', 'A2', 'B1', 'B2'].map(v => [v, v]), S.level, v => { S.level = v; save(); ui(); }); Lab.seg($('show'), [[1, t('s1')], [2, t('s2')], [3, t('s3')]], S.show, v => { S.show = v; save(); ui(); }); $('show').hidden = S.kind !== 'def';
+  for (const [i, k] of [['lRaw', 'raw'], ['tRaw', 'rawT'], ['lLev', 'lev'], ['lItems', 'items'], ['tItems', S.kind === 'def' ? 'dT' : 'cT']]) $(i).textContent = t(k); $('bAI').textContent = t(busy ? 'busy' : 'ai'); if (!busy) $('msg').textContent = t('aiT');
+  $('vEdit').hidden = S.view !== 'edit'; $('vPlay').hidden = S.view !== 'play'; $('vPrint').hidden = S.view !== 'print';
+  if (S.view === 'edit') { items(); Lab.recent($('recent'), use); } if (S.view === 'play') start(); if (S.view === 'print') { bars(); paper(); }
+}
+$('raw').oninput = e => { S.raw = e.target.value; clearTimeout(timer); timer = setTimeout(() => { parse(); order = []; save(); items(); }, 350); };
+$('bAI').onclick = () => { clearTimeout(timer); parse(); save(); write(); }; $('bLang').onclick = () => { Lab.swap(); ui(); };
+addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { lines(); if (S.view === 'print') paper(); }, 200); });
+try { const o = JSON.parse(Lab.get(KEY)); if (o && typeof o.raw === 'string') S = { ...S, ...o }; else { const f = k => Lab.get('jlab_field_connect_' + k), w = f('raw-input'); if (w && w.trim()) S.raw = Lab.words(w).map(x => x.en + (x.zh ? ' ' + x.zh : '')).join('\n'); if (f('mode-type') === 'sent') S.kind = 'cloze'; } } catch (e) {}
+if (location.hash === '#cloze') { S.kind = 'cloze'; S.view = 'edit'; } if (location.hash === '#match') { S.kind = 'def'; S.view = 'edit'; }
+$('raw').value = S.raw; parse(); ui(); document.fonts?.ready.then(() => { if (S.view === 'print') paper(); });
+}
 </script>
-<script src="lab-memory.js" data-fields="raw-input,diff-level,mode-type,lang-type"></script>
 </body>
 </html>
