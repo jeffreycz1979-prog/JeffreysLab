@@ -168,7 +168,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 // ── 單字：apple、apple 蘋果、apple:蘋果、1. apple (n.) 蘋果 都可以 ──
 function parseWords(raw){
   const out=[],bad=[],has=new Set();
-  String(raw).split(/[\r\n,，、;；]+/).forEach(s=>{
+  String(raw).split(/[\r\n]+|[,，、;；]+(?=\s*(?:\d+\s*[.)．）]\s*)?[A-Za-z"'(（])/).forEach(s=>{
     s=s.replace(/^\s*\d+\s*[.)．）]\s*/,'').replace(/\t/g,' ').trim();if(!s)return;
     let en=s,zh='';const m=s.match(/^([^:：=]+)[:：=]\s*(.+)$/),c=s.search(/[\u3400-\u9fff]/);
     if(m){en=m[1];zh=m[2]}else if(c>=0){en=s.slice(0,c);zh=s.slice(c)}
