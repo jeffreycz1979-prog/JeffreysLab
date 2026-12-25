@@ -1,6 +1,6 @@
 // Jeffrey's Lab - Service Worker
 // 更新快取版本號時，舊快取會自動清除
-const CACHE_NAME = 'jeffreyslab-v25';
+const CACHE_NAME = 'jeffreyslab-v26';
 
 // 預先快取的檔案清單（根目錄為 /JeffreysLab/）
 const PRECACHE_URLS = [
@@ -51,6 +51,7 @@ const PRECACHE_URLS = [
 
   // 視覺教學
   '/JeffreysLab/vision-detective.html',
+  '/JeffreysLab/lab-pics.js',     // 共用：單字的圖片（跟閃示卡同一套圖庫）
 ];
 
 // ── 安裝：預先快取所有工具 ──────────────────────────────
