@@ -1,736 +1,385 @@
 <!DOCTYPE html>
-<html lang="zh"><head>
+<html lang="zh-Hant-TW">
+<head>
 <meta charset="utf-8">
+<title>閃示卡與配對</title>
+<meta name="claude:search" content="閃示卡與配對 Flashcards and Memory Match：老師貼上英文單字，自動配上圖示變成大張閃示卡，點一下翻面並朗讀；也能分 1 到 4 隊玩翻牌配對。A classroom flashcard deck and memory matching game with pictures, audio and team scores on a blue table.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>閃示卡 & 配對練習</title>
+<meta name="theme-color" content="#1B2340">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:sans-serif;background:#f5f4f0;color:#222;min-height:100vh;}
-
-/* NAV */
-.nav{display:flex;align-items:center;gap:6px;padding:8px 14px;background:#fff;border-bottom:1.5px solid #e0ddd5;position:sticky;top:0;z-index:100;flex-wrap:wrap;}
-.nav-title{font-size:14px;font-weight:700;color:#222;margin-right:4px;}
-.nav-tab{padding:6px 16px;border-radius:20px;border:1.5px solid #ddd;background:#fff;color:#888;cursor:pointer;font-size:12px;font-weight:500;transition:all .15s;}
-.nav-tab:hover{border-color:#999;color:#444;}
-.nav-tab.active{background:#222;color:#fff;border-color:#222;}
-.nav-spacer{flex:1;}
-.lang-btn{padding:5px 12px;border-radius:20px;border:1.5px solid #ddd;background:#fff;color:#888;cursor:pointer;font-size:12px;}
-
-/* PANES */
-.pane{display:none;padding:12px 14px;}
-.pane.active{display:block;}
-
-/* BLOCKS */
-.block{border-radius:14px;padding:10px 13px;margin-bottom:8px;}
-.block:last-child{margin-bottom:0;}
-.b-purple{background:#EEEDFE;border:1.5px solid #AFA9EC;}
-.b-teal{background:#E1F5EE;border:1.5px solid #9FE1CB;}
-.b-amber{background:#FAEEDA;border:1.5px solid #FAC775;}
-.b-blue{background:#E6F1FB;border:1.5px solid #B5D4F4;}
-.b-green{background:#EAF3DE;border:1.5px solid #C0DD97;}
-.b-coral{background:#FAECE7;border:1.5px solid #F0997B;}
-.b-title{font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-bottom:7px;}
-.bt-purple{color:#534AB7;}.bt-teal{color:#0F6E56;}.bt-amber{color:#854F0B;}.bt-blue{color:#185FA5;}.bt-green{color:#3B6D11;}.bt-coral{color:#993C1D;}
-
-/* BUTTONS */
-.btn{padding:7px 14px;border:none;border-radius:10px;font-size:12px;font-weight:500;cursor:pointer;font-family:sans-serif;transition:all .15s;display:inline-block;}
-.btn-purple{background:#534AB7;color:#fff;}.btn-purple:hover{background:#3C3489;}
-.btn-teal{background:#0F6E56;color:#fff;}.btn-teal:hover{background:#085041;}
-.btn-outline{background:#fff;border:1.5px solid #ddd;color:#444;}.btn-outline:hover{background:#f0eeea;}
-.btn-full{width:100%;display:block;margin-bottom:5px;text-align:center;}
-.btn-full:last-child{margin-bottom:0;}
-.btn:disabled{opacity:.35;cursor:not-allowed;}
-
-/* SEG */
-.seg{display:flex;border:1.5px solid #ddd;border-radius:20px;overflow:hidden;}
-.seg button{padding:5px 13px;border:none;background:transparent;color:#888;cursor:pointer;font-size:12px;font-family:sans-serif;transition:all .15s;}
-.seg button.active{background:#222;color:#fff;font-weight:500;}
-.tog{padding:5px 12px;border:1.5px solid #ddd;border-radius:20px;background:#fff;color:#888;cursor:pointer;font-size:12px;}
-.tog.on{background:#222;color:#fff;}
-
-/* TWO COL */
-.two-col{display:grid;grid-template-columns:220px 1fr;gap:10px;align-items:start;}
-.sidebar{display:flex;flex-direction:column;gap:8px;}
-
-/* VOCAB INPUT */
-.word-rows{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow-y:auto;}
-.word-row{display:grid;grid-template-columns:1fr 1fr 70px 24px;gap:4px;align-items:center;}
-.wr-in{padding:5px 7px;border:1.5px solid #AFA9EC;border-radius:8px;font-size:12px;background:#fff;color:#26215C;width:100%;}
-.wr-in:focus{outline:none;border-color:#534AB7;}
-.del-btn{width:24px;height:24px;border:none;background:none;color:#AFA9EC;cursor:pointer;font-size:16px;}
-.del-btn:hover{color:#A32D2D;}
-
-/* IMAGE AREA */
-.img-zone{border:2px dashed #9FE1CB;border-radius:10px;min-height:110px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;background:#fff;overflow:hidden;}
-.img-zone:hover{border-color:#1D9E75;}
-.img-zone img{width:100%;max-height:130px;object-fit:contain;}
-.iz-ph{font-size:12px;color:#1D9E75;text-align:center;padding:14px;}
-.cur-badge{display:inline-block;background:#1D9E75;color:#fff;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;margin-bottom:5px;}
-.gen-btn{width:100%;margin-top:5px;padding:6px;border:1.5px solid #9FE1CB;border-radius:10px;background:#E1F5EE;color:#0F6E56;cursor:pointer;font-size:12px;font-weight:500;}
-.gen-btn:hover{background:#9FE1CB;}
-.gen-btn:disabled{opacity:.4;cursor:not-allowed;}
-.gen-note{font-size:10px;color:#1D9E75;margin-top:3px;opacity:.8;}
-.api-key-wrap{display:flex;gap:4px;margin-bottom:5px;}
-.api-in{flex:1;padding:4px 7px;border:1.5px solid #9FE1CB;border-radius:8px;font-size:11px;background:#fff;color:#085041;}
-.api-in:focus{outline:none;}
-
-/* PREVIEW GRID */
-.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:5px;max-height:200px;overflow-y:auto;}
-.prev-card{border-radius:10px;overflow:hidden;border:1.5px solid #FAC775;cursor:pointer;transition:all .15s;background:#fff;}
-.prev-card:hover,.prev-card.sel{border-color:#854F0B;transform:translateY(-1px);}
-.prev-img{width:100%;height:55px;background:#FAEEDA;display:flex;align-items:center;justify-content:center;font-size:20px;}
-.prev-img img{width:100%;height:100%;object-fit:contain;}
-.prev-label{font-size:10px;font-weight:500;color:#633806;text-align:center;padding:3px 4px 4px;}
-
-/* FLASHCARD */
-.fc-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
-/* Full-viewport card with side nav zones */
-.fc-single-wrap{position:relative;}
-.fc-stage{perspective:1200px;width:100%;margin:0 auto 10px;}
-.fc-card{width:100%;height:calc(100vh - 120px);min-height:320px;max-height:700px;position:relative;transform-style:preserve-3d;transition:transform .55s ease;cursor:pointer;}
-.fc-card.flipped{transform:rotateY(180deg);}
-.fc-face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px 80px;}
-.fc-front{background:#E6F1FB;border:2px solid #B5D4F4;}
-.fc-back{background:#EAF3DE;border:2px solid #C0DD97;transform:rotateY(180deg);}
-.fc-img-wrap{width:100%;flex:1;max-height:80%;display:flex;align-items:center;justify-content:center;}
-.fc-img{width:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:16px;}
-.fc-img-ph{width:100%;height:100%;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:56px;border:1.5px dashed #B5D4F4;}
-.fc-word{font-size:72px;font-weight:500;color:#0C447C;letter-spacing:3px;}
-.fc-word.blur{filter:blur(50px);user-select:none;}
-.fc-tap{font-size:12px;color:#378ADD;opacity:.7;}
-.fc-back-word{font-size:120px;font-weight:500;color:#3B6D11;letter-spacing:1px;}
-.fc-pos{font-size:32px;padding:3px 12px;border-radius:20px;background:#C0DD97;color:#27500A;font-style:italic;}
-.fc-def{font-size:72px;color:#27500A;text-align:center;line-height:1.7;}
-.fc-def.blur{filter:blur(50px);user-select:none;}
-/* Large invisible side-tap zones for navigation */
-.fc-nav-zone{position:absolute;top:0;bottom:0;width:72px;z-index:10;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:20px;transition:background .15s;}
-.fc-nav-zone:hover{background:rgba(0,0,0,.06);}
-.fc-nav-zone.left{left:0;}
-.fc-nav-zone.right{right:0;}
-.fc-nav-arrow{font-size:32px;color:rgba(0,0,0,.25);pointer-events:none;font-weight:300;}
-.fc-nav-zone:hover .fc-nav-arrow{color:rgba(0,0,0,.5);}
-.fc-nav{display:flex;align-items:center;justify-content:center;gap:12px;}
-.nav-btn{width:36px;height:36px;border:1.5px solid #ddd;border-radius:50%;background:#fff;color:#333;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;}
-.nav-btn:hover{background:#eee;}
-.fc-counter{font-size:13px;color:#888;min-width:60px;text-align:center;}
-
-/* GRID VIEW */
-.fc-grid-wrap{width:100%;}
-.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
-.fcg-card{border-radius:12px;overflow:hidden;border:2px solid #ddd;cursor:pointer;transition:all .15s;background:#fff;}
-.fcg-card:hover{transform:translateY(-2px);border-color:#999;}
-.fcg-card.sel{border-color:#534AB7;border-width:2px;}
-.fcg-img{width:100%;height:90px;background:#E6F1FB;display:flex;align-items:center;justify-content:center;font-size:28px;}
-.fcg-img img{width:100%;height:100%;object-fit:contain;}
-.fcg-body{padding:6px 8px;}
-.fcg-word{font-size:12px;font-weight:500;}
-.fcg-word.blur{filter:blur(5px);}
-.fcg-def{font-size:12px;color:#666;margin-top:2px;}
-.fcg-def.blur{filter:blur(4px);}
-
-/* MEMORY MATCH */
-.match-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
-.match-stats{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
-.stat-badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500;}
-.sb-blue{background:#E6F1FB;color:#0C447C;}
-.sb-green{background:#EAF3DE;color:#3B6D11;}
-.sb-amber{background:#FAEEDA;color:#854F0B;}
-
-/* SPLIT layout */
-.match-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:calc(100vh - 120px);min-height:300px;}
-.split-half{border-radius:18px;padding:10px;display:flex;flex-direction:column;}
-.split-half-img{background:#E6F1FB;border:2.5px solid #378ADD;}
-.split-half-txt{background:#EAF3DE;border:2.5px solid #3B6D11;}
-.match-half-title{font-size:12px;font-weight:700;text-align:center;margin-bottom:8px;text-transform:uppercase;letter-spacing:.8px;padding:4px 0;}
-.mht-img{color:#0C447C;}.mht-txt{color:#27500A;}
-.split-grid{display:grid;gap:6px;flex:1;align-content:start;}
-
-/* MIXED layout — fills viewport */
-.match-board{display:grid;gap:6px;height:calc(100vh - 120px);min-height:280px;align-content:stretch;}
-/* card base */
-.mcard{border-radius:12px;cursor:pointer;transition:all .2s;position:relative;user-select:none;transform-style:preserve-3d;}
-.mcard.flipped .mc-front,.mcard.matched .mc-front{transform:rotateY(180deg);}
-.mcard.flipped .mc-back,.mcard.matched .mc-back{transform:rotateY(0deg);}
-.mc-front,.mc-back{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;transition:transform .4s ease;}
-.mc-front{background:#534AB7;border:2px solid #3C3489;transform:rotateY(0deg);}
-.mc-back{transform:rotateY(-180deg);}
-.mcard.matched .mc-back{background:#EAF3DE!important;border-color:#97C459!important;}
-.mcard.wrong-flash{animation:wrongflash .4s ease;}
-@keyframes wrongflash{0%,100%{transform:scale(1)}25%{transform:scale(1.05) translateX(-3px)}75%{transform:scale(1.05) translateX(3px)}}
-.mc-cover-icon{font-size:clamp(18px,3vw,32px);color:rgba(255,255,255,.5);}
-.mc-img{width:100%;height:60%;object-fit:contain;border-radius:6px;}
-.mc-img-ph{font-size:clamp(28px,3vw,60px);}
-.mc-label{font-size:clamp(28px,1.4vw,48px);font-weight:500;text-align:center;line-height:1.3;word-break:break-all;}
-.mc-sublabel{font-size:clamp(18px,1vw,28px);text-align:center;opacity:.7;}
-/* split cards fill their grid cell */
-.split-half .mcard{width:100%;height:100%;}
-
-.empty-state{text-align:center;padding:40px;color:#aaa;font-size:13px;}
-.match-complete{text-align:center;padding:20px;background:#EAF3DE;border-radius:16px;border:2px solid #97C459;}
-.match-complete h2{font-size:20px;color:#3B6D11;margin-bottom:6px;}
-.match-complete p{font-size:13px;color:#3B6D11;}
+:root{color-scheme:light;--ink:#1B2340;--sky:#E6F1FF;--blue:#2459C9;--deep:#173F94;--gold:#FFC93C;--goldE:#D69A00;--soft:#CFE0FF;--hf:Quicksand,Huninn,'Noto Sans TC',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.5 'Noto Sans TC',sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:12px;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid #6F9BFF;outline-offset:2px}
+h1,h2,h3{font-family:var(--hf);font-weight:700;margin:0;line-height:1.25}
+.big{background:var(--gold);color:var(--ink);box-shadow:0 5px 0 var(--goldE);padding:0 24px;min-height:50px;font-weight:700;font-size:18px;border-radius:16px}
+.big:not(:disabled):active{transform:translateY(4px);box-shadow:0 1px 0 var(--goldE)}
+.soft{background:var(--soft);color:var(--ink);padding:0 16px;font-weight:700}
+.seg{flex-wrap:wrap;display:flex;background:var(--deep);border-radius:12px;padding:3px}
+.seg button{flex:1 0 auto;white-space:nowrap;min-height:42px;padding:0 13px;background:none;color:#fff;font-weight:500;border-radius:9px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head><body>
+</head>
+<body>
 
-<div class="nav">
-  <span class="nav-title">🃏 閃示卡工具</span>
-  <button class="nav-tab active" onclick="showPane('setup')" id="nav-setup">⚙️ <span id="t-nav-setup">設定</span></button>
-  <button class="nav-tab" onclick="showPane('flash')" id="nav-flash">🃏 <span id="t-nav-flash">閃示卡</span></button>
-  <button class="nav-tab" onclick="showPane('match')" id="nav-match">🧩 <span id="t-nav-match">配對練習</span></button>
-  <div class="nav-spacer"></div>
-  <button class="lang-btn" id="lang-btn" onclick="toggleLang()">EN</button>
-</div>
+<style>
+header{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 20px}
+header h1{font-size:26px;margin-right:auto}
+header h1 small{font-size:15px;margin-left:8px}
+header .seg{background:#34406B}header .seg button{padding:0 18px}
+header>button{background:#34406B;color:#fff;padding:0 16px;font-weight:500}
+@media(max-width:760px){header{padding:8px 12px}header h1{width:100%;font-size:22px}header .seg{flex:1 1 100%}}
+</style>
+<header>
+  <h1><span data-t="title"></span><small data-t="sub"></small></h1>
+  <div class="seg" id="view"></div>
+  <button id="bSnd"></button>
+  <button id="bLang"></button>
+</header>
 
-<!-- ══════════════ SETUP ══════════════ -->
-<div class="pane active" id="pane-setup">
-  <div class="two-col">
-    <div>
-      <div class="block b-purple">
-        <div class="b-title bt-purple" id="t-vocab-title">字彙庫</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 70px 24px;gap:4px;margin-bottom:4px;">
-          <span style="font-size:10px;color:#534AB7;font-weight:600" id="t-col-word">英文單字</span>
-          <span style="font-size:10px;color:#534AB7;font-weight:600" id="t-col-def">定義／中文</span>
-          <span style="font-size:10px;color:#534AB7;font-weight:600" id="t-col-pos">詞性</span>
-          <span></span>
-        </div>
-        <div class="word-rows" id="word-rows"></div>
-        <button class="btn btn-outline btn-full" style="margin-top:6px;border-style:dashed;color:#534AB7;border-color:#AFA9EC;" onclick="addRow()" id="t-add-row">＋ 新增單字</button>
-        <button class="btn btn-purple btn-full" onclick="applyVocab()" id="t-apply">✓ 套用字彙庫</button>
-      </div>
-    </div>
-
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <div class="block b-teal">
-        <div class="b-title bt-teal" id="t-img-title">圖片設定</div>
-        <div style="font-size:10px;color:#0F6E56;margin-bottom:5px" id="t-img-hint">點選左側單字列再上傳或生成</div>
-        <div class="cur-badge" id="cur-word-badge">—</div>
-        <div class="img-zone" onclick="document.getElementById('file-in').click()" id="img-zone">
-          <div class="iz-ph" id="t-upload-hint">📁 點擊上傳圖片</div>
-        </div>
-        <input type="file" id="file-in" accept="image/*" style="display:none" onchange="handleUpload(event)">
-        <button class="gen-btn" onclick="generateImage()" id="gen-btn">✨ Gemini 生成圖片</button>
-        <div class="gen-note" id="t-gen-note">支援多模型備援，失敗自動切換</div>
-      </div>
-      <div class="block b-amber">
-        <div class="b-title bt-amber" id="t-preview-title">字彙預覽</div>
-        <div class="preview-grid" id="preview-grid">
-          <div class="empty-state" style="padding:14px;font-size:12px" id="t-empty-prev">套用後顯示</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════ FLASHCARD ══════════════ -->
-<div class="pane" id="pane-flash">
-  <div class="fc-toolbar">
-    <button class="tog on" id="tog-word" onclick="fcToggleWord()">👁 <span id="t-tog-word">顯示英文</span></button>
-    <button class="tog on" id="tog-def" onclick="fcToggleDef()">👁 <span id="t-tog-def">顯示定義</span></button>
-    <div style="flex:1"></div>
-    <button class="tog" id="tog-grid" onclick="fcToggleGrid()">⊞ <span id="t-tog-grid">總覽模式</span></button>
-    <button class="tog" onclick="fcShuffle()">🔀 <span id="t-shuffle">隨機</span></button>
+<style>
+main{padding:14px}
+/* 單字頁 */
+#setup{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:14px;align-items:start;max-width:1700px;margin:0 auto}
+.box{background:#fff;border-radius:28px;padding:22px;display:grid;gap:16px}
+.box label{font-weight:700;display:block;margin-bottom:6px}
+.box select,.box input,.box textarea{width:100%;border:2px solid #A9C8FF;border-radius:12px;padding:8px 12px;background:#fff;display:block;min-height:46px}
+#raw{height:320px;resize:vertical;line-height:1.7}
+.tip{font-size:14px;margin:6px 0 0;line-height:1.55}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>.grow{flex:1 1 140px}
+#bDel{background:#FFE1DB;color:#8C1D10;padding:0 16px;font-weight:700}
+#recent{font-size:14px}#recent button{background:var(--sky);padding:0 12px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.table{background:var(--blue);border-radius:28px;padding:18px;color:#fff}
+.table .row{margin-bottom:14px}.table h2{font-size:22px;margin-right:auto}
+#minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+#minis button{background:#fff;color:var(--ink);border-radius:18px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 #B9C9E8;overflow:hidden}
+#minis .pic{height:80px;width:100%;font-size:54px}
+#minis b{font:700 18px/1.25 var(--hf);overflow-wrap:anywhere}#minis small{font-size:14px;line-height:1.3}
+.pic{grid-template:minmax(0,1fr)/minmax(0,1fr);display:grid;place-items:center;line-height:1;overflow:hidden}
+.pic img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;border-radius:8px}
+.pic.no{color:#59627A;font:500 15px/1.3 'Noto Sans TC',sans-serif!important;border:2px dashed #A9C8FF;border-radius:12px;padding:4px;text-align:center}
+@media(max-width:900px){#setup{grid-template-columns:minmax(0,1fr)}main{padding:10px}.box,.table{border-radius:22px;padding:14px}#raw{height:200px}#minis{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}}
+</style>
+<main>
+  <div id="setup" hidden>
+    <section class="box">
+      <div class="row"><select id="sets" class="grow"></select><button class="soft" id="bAdd" data-t="add"></button><button id="bDel"></button></div>
+      <div><label for="name" data-t="name"></label><input id="name" maxlength="30" autocomplete="off"></div>
+      <div><label for="raw" data-t="paste"></label><textarea id="raw" spellcheck="false"></textarea><p class="tip" data-t="pasteTip"></p></div>
+      <div class="row" id="recent"></div>
+      <div><button class="soft" id="bAI" style="width:100%"></button><p class="tip" id="aiMsg" role="status"></p></div>
+    </section>
+    <section class="table"><div class="row"><h2 id="cnt"></h2><button class="big" id="goCards" data-t="goCards"></button></div><div id="minis"></div></section>
   </div>
 
-  <div id="fc-single-wrap" class="fc-single-wrap">
-    <div class="fc-stage" style="position:relative;">
-      <div class="fc-nav-zone left" onclick="fcNav(-1)" title="上一張">
-        <div class="fc-nav-arrow">‹</div>
-      </div>
-      <div class="fc-nav-zone right" onclick="fcNav(1)" title="下一張">
-        <div class="fc-nav-arrow">›</div>
-      </div>
-      <div class="fc-card" id="fc-card" onclick="fcFlip()">
-        <div class="fc-face fc-front">
-          <div class="fc-img-wrap" id="fc-img-wrap"><div class="fc-img-ph">🖼️</div></div>
-          <div class="fc-word" id="fc-word">—</div>
-          <div class="fc-tap" id="t-fc-tap">點擊翻面</div>
-        </div>
-        <div class="fc-face fc-back">
-          <div class="fc-back-word" id="fc-back-word">—</div>
-          <div class="fc-pos" id="fc-pos" style="display:none"></div>
-          <div class="fc-def" id="fc-def">—</div>
-        </div>
-      </div>
-    </div>
-    <div class="fc-nav" style="margin-top:6px;">
-      <button class="nav-btn" onclick="fcNav(-1)">‹</button>
-      <span class="fc-counter" id="fc-counter">1 / 1</span>
-      <button class="nav-btn" onclick="fcNav(1)">›</button>
-    </div>
-  </div>
+<style>
+/* 閃示卡、配對 */
+.stage{background:var(--blue);color:#fff;border-radius:28px;padding:14px;height:calc(100dvh - 88px);min-height:460px;display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.bar .sp{flex:1}.bar .soft{background:var(--deep);color:#fff}.bar label{display:flex;align-items:center;gap:8px;font-weight:500}
+.bar select{min-height:46px;border:0;border-radius:12px;background:#fff;color:var(--ink);padding:0 10px;font-weight:700;max-width:220px}.pickset{min-width:130px}
+#deck{flex:1;min-height:0;display:flex;align-items:stretch;gap:12px}
+#deck>button{flex:none;width:64px;background:var(--deep);color:#fff;font:700 40px/1 var(--hf);border-radius:20px}
+#card{flex:1;position:relative;perspective:1800px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:32px}
+#flip{position:absolute;inset:0 0 10px;transform-style:preserve-3d;transition:transform .45s ease}
+#flip.back{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;background:#fff;color:var(--ink);border-radius:32px;box-shadow:0 10px 0 #B9C9E8;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;padding:2.5% 4%;overflow:hidden}
+.face.b{transform:rotateY(180deg);background:var(--gold);box-shadow:0 10px 0 var(--goldE)}
+.face .pic{flex:1 1 0;width:100%;min-height:0;font-size:min(34dvh,24vw)}
+.face .fit{width:100%;flex:none;height:28%;display:grid;place-items:center;font-family:var(--hf);font-weight:700;line-height:1.12;text-align:center}
+.face .fit.all{height:86%}.face .fit.zh{height:32%}
+.pos{font:700 22px/1.3 var(--hf);background:#fff;border-radius:10px;padding:3px 14px}
+#dbar{justify-content:center}#num{font:700 22px var(--hf);min-width:90px;text-align:center}
+#over{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start;padding-bottom:6px}
+#over button{background:#fff;color:var(--ink);border-radius:18px;box-shadow:0 4px 0 #B9C9E8;padding:10px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#over .pic{height:96px;width:100%;font-size:66px}#over b{font:700 20px/1.3 var(--hf);overflow-wrap:anywhere}
+#over .hid{background:var(--gold);box-shadow:0 4px 0 var(--goldE)}
+/* 配對 */
+#teams{display:flex;flex-wrap:wrap;gap:8px}
+#teams span{border-radius:14px;padding:6px 16px;font:700 20px/1.5 var(--hf);background:var(--deep);border:3px solid transparent}
+#teams .on{background:var(--c);color:var(--ink);border-color:#fff}
+#board{flex:1;min-height:0;display:grid;gap:18px}
+#board.split{grid-template-columns:1fr 1fr}
+.g{display:grid;gap:10px;min-height:0}
+.m{position:relative;perspective:900px;background:none;padding:0;min-height:0;border-radius:18px}
+.m i{position:absolute;inset:0 0 5px;border-radius:18px;transform-style:preserve-3d;transition:transform .35s;display:block;font-style:normal}
+.m.up i{transform:rotateY(180deg)}
+.m u,.m s{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.m u{background:var(--gold);box-shadow:0 5px 0 var(--goldE);font:700 clamp(24px,4dvh,48px) var(--hf);color:var(--ink)}
+.m.r u{background:var(--ink);color:var(--gold);box-shadow:0 5px 0 #0D1226}
+.m s{background:#fff;color:var(--ink);transform:rotateY(180deg);box-shadow:0 5px 0 #B9C9E8;padding:6px}
+.m.ok s{background:var(--c);box-shadow:none}
+.m.bad{animation:shake .4s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.m .pic{width:100%;flex:1;min-height:0}.m .fit{width:100%;flex:1;min-height:0;display:grid;place-items:center;font-family:var(--hf);font-weight:700;line-height:1.15;text-align:center}
+.m .pic+.fit{flex:0 0 30%}
+.msg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}.msg h2{font-size:clamp(28px,5vw,52px)}.msg p{margin:0;font-size:20px}
+:fullscreen{background:var(--blue)}:fullscreen .stage,.stage:fullscreen{height:100dvh;border-radius:0}
+@media(max-width:760px){.stage{padding:10px;border-radius:22px;height:calc(100dvh - 170px);min-height:560px}#deck>button{display:none}.seg button{padding:0 10px;font-size:15px}.g{gap:6px}#board{gap:12px}#board.split{grid-template-columns:minmax(0,1fr)}}
+</style>
+  <section class="stage" id="cards" hidden>
+    <div class="bar"><select class="pickset"></select><div class="seg" id="front"></div><span class="sp"></span><button class="soft" id="bShuf" data-t="shuf"></button><button class="soft" id="bOver"></button><button class="soft full" data-t="full"></button></div>
+    <div id="deck"><button id="prev" aria-label="previous">‹</button><div id="card" role="button" tabindex="0"><div id="flip"><div class="face" id="fa"></div><div class="face b" id="fb"></div></div></div><button id="next" aria-label="next">›</button></div>
+    <div id="over" hidden></div>
+    <div class="bar" id="dbar"><button class="soft" id="p2">‹</button><span id="num"></span><button class="soft" id="n2">›</button><button class="big" id="bSay" data-t="say"></button></div>
+    <div class="msg" id="noCards" hidden><h2 data-t="none"></h2><button class="big toSetup" data-t="toSetup"></button></div>
+  </section>
+  <section class="stage" id="match" hidden>
+    <div class="bar"><select class="pickset"></select><div class="seg" id="type"></div><div class="seg" id="lay"></div><label><span data-t="pairs"></span><select id="pairs"></select></label><label><span data-t="tm"></span><select id="tn"></select></label><span class="sp"></span><button class="soft full" data-t="full"></button><button class="big" id="bStart"></button></div>
+    <div class="bar"><div id="teams"></div><span class="sp"></span><b id="stat"></b></div>
+    <div id="board"></div>
+    <div class="msg" id="mmsg" aria-live="polite"></div>
+  </section>
+</main>
 
-  <div class="fc-grid-wrap" id="fc-grid-wrap" style="display:none">
-    <div class="fc-grid" id="fc-grid"></div>
-  </div>
-
-  <div class="empty-state" id="fc-empty" style="display:none">請先在設定頁輸入字彙</div>
-</div>
-
-<!-- ══════════════ MEMORY MATCH ══════════════ -->
-<div class="pane" id="pane-match" style="padding:8px 10px;">
-  <div class="match-toolbar">
-    <div class="seg" id="match-type-seg">
-      <button class="active" onclick="matchSetType('img-word')" id="mt-img-word">🖼️↔️A</button>
-      <button onclick="matchSetType('img-img')" id="mt-img-img">🖼️↔️🖼️</button>
-      <button onclick="matchSetType('img-def')" id="mt-img-def">🖼️↔️📖</button>
-    </div>
-    <div class="seg" id="match-layout-seg">
-      <button class="active" onclick="matchSetLayout('mixed')" id="ml-mixed">⊞ <span id="t-ml-mixed">混合</span></button>
-      <button onclick="matchSetLayout('split')" id="ml-split">⬜⬜ <span id="t-ml-split">分區</span></button>
-    </div>
-    <button class="btn btn-teal" onclick="matchStart()" id="t-match-start">▶ 開始</button>
-    <div class="match-stats">
-      <span class="stat-badge sb-blue" id="match-tries">嘗試：0</span>
-      <span class="stat-badge sb-green" id="match-pairs">配對：0 / 0</span>
-      <span class="stat-badge sb-amber" id="match-time">00:00</span>
-    </div>
-  </div>
-  <div id="match-area"><div class="empty-state">請先在設定頁套用字彙庫，再按「開始」</div></div>
-</div>
+<style>
+dialog{border:0;padding:0;width:min(520px,calc(100vw - 24px));border-radius:28px;color:var(--ink);background:#fff;max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:#1B2340B3}
+.dt{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px}.dt h2{font-size:24px;overflow-wrap:anywhere}
+.db{padding:20px 22px;display:grid;gap:14px}
+.db>.pic{height:200px;font-size:140px;background:var(--sky);border-radius:18px;outline-offset:-3px}.db>.pic.no{font-size:16px!important}
+.db input[type=text]{flex:1;border:2px solid #A9C8FF;border-radius:12px;padding:8px 12px;min-height:46px;font-size:22px}
+</style>
+<dialog id="dlg" aria-labelledby="dn"><div class="dt"><h2 id="dn"></h2><button class="big" id="dOk" data-t="ok"></button></div><div class="db">
+  <div class="pic" id="dp"></div>
+  <div class="row"><button class="big grow" id="dUp" data-t="up"></button><button class="soft" id="dNo" data-t="rm"></button></div><input type="file" id="file" accept="image/*" hidden>
+  <p class="tip" style="margin:0" data-t="upTip"></p>
+  <div class="row"><label for="dE" data-t="emo"></label><input type="text" id="dE" maxlength="12" autocomplete="off"></div>
+</div></dialog>
 
 <script>
-// ══════════════════════════════
-// STATE
-// ══════════════════════════════
-// 🔊 共用語音發音函式
-let lang='zh';
-let vocab=[]; // {word,def,pos,imgSrc}
-let fcList=[], fcIdx=0, fcFlipped=false, fcGridMode=false, fcShowWord=true, fcShowDef=true;
-let matchType='img-word', matchLayout='mixed';
-let matchCards=[], matchFlipped=[], matchMatched=0, matchTries=0, matchTimer=null, matchSeconds=0, matchLocked=false;
-let editRowIdx=null, generating=false;
-  
-function playAudio(text) {
-  if ('speechSynthesis' in window) {
-    // 播放前先中斷前一次的發音，避免快速點擊時聲音重疊
-    window.speechSynthesis.cancel(); 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US'; // 預設使用美式英文 (可改為 en-GB 英式英文)
-    utterance.rate = 1.0;     // 語速
-    window.speechSynthesis.speak(utterance);
-  }
-}
+{
+const $=i=>document.getElementById(i),KEY='jlab_cards_v1',RECENT='jlab_recent_words';
+const GATEWAY_URL='https://script.google.com/macros/s/AKfycbz0O6eB9fVC3Xp7g0Kt4U-32Inmf9ieDYJygEf3jW78xaWx10glPscEefEQwgB0jCioug/exec',GATEWAY_TOKEN='MYVIEWBOARDgoogleAPI';
 const L={
-  zh:{navSetup:'設定',navFlash:'閃示卡',navMatch:'配對練習',vocabTitle:'字彙庫',colWord:'英文單字',colDef:'定義／中文',colPos:'詞性',addRow:'＋ 新增單字',apply:'✓ 套用字彙庫',imgTitle:'圖片設定',imgHint:'點選左側單字列再上傳或生成',uploadHint:'📁 點擊上傳圖片',genNote:'支援多模型備援，失敗自動切換',previewTitle:'字彙預覽',emptyPrev:'套用後顯示',togWord:'顯示英文',hideWord:'隱藏英文',togDef:'顯示定義',hideDef:'隱藏定義',togGrid:'總覽模式',singleView:'單張模式',shuffle:'隨機',fcTap:'點擊翻面',matchStart:'▶ 開始',mlMixed:'混合',mlSplit:'分區',tries:'嘗試：',pairs:'配對：',complete:'完成！',completeMsg:'次嘗試，用時'},
-  en:{navSetup:'Settings',navFlash:'Flashcards',navMatch:'Memory Match',vocabTitle:'Vocabulary',colWord:'Word',colDef:'Definition',colPos:'POS',addRow:'＋ Add word',apply:'✓ Apply Vocab',imgTitle:'Image settings',imgHint:'Select a word row, then upload or generate',uploadHint:'📁 Click to upload',genNote:'Multi-model fallback — auto-retry on failure',previewTitle:'Preview',emptyPrev:'Apply vocab to preview',togWord:'Show word',hideWord:'Hide word',togDef:'Show definition',hideDef:'Hide definition',togGrid:'Grid view',singleView:'Single view',shuffle:'Shuffle',fcTap:'Tap to flip',matchStart:'▶ Start',mlMixed:'Mixed',mlSplit:'Split',tries:'Tries: ',pairs:'Pairs: ',complete:'Complete!',completeMsg:'tries,'}
-};
-const T=k=>L[lang][k]||'';
+ zh:{title:'閃示卡',sub:'Flashcards & Match',setup:'單字',cards:'閃示卡',match:'配對',snd1:'朗讀：開',snd0:'朗讀：關',add:'新增一組',del:'刪除',del2:'再按一次刪除',name:'這組的名稱',newSet:'新的一組',sample:'範例單字',
+  paste:'單字',pasteTip:'一行一個，後面可以加詞性和中文，例如：apple n. 蘋果。常見的字會自動配圖示。',ai:'AI 補齊缺少的中文和圖示',aiBusy:'補齊中…',aiOk:n=>`補好 ${n} 個字，請看一下對不對。`,aiAll:'中文和圖示都有了，不用補。',aiErr:'AI 沒有回應，請稍後再試，或點卡片自己放圖。',
+  cnt:n=>`${n} 張卡（點卡片換圖）`,goCards:'開始上課',noPic:'還沒有圖',recent:'最近用過',full:'全螢幕',shuf:'打亂順序',over:'看全部',one:'看單張',say:'唸一次',none:'這組還沒有單字',toSetup:'去貼單字',
+  f1:'圖＋英文',f2:'只有圖',f3:'只有英文',f4:'只有中文',t1:'圖配英文',t2:'圖配中文',t3:'英文配中文',t4:'圖配圖',l1:'混在一起',l2:'分兩邊',pairs:'組數',tm:'隊伍',start:'開始',restart:'重新開始',
+  tries:(a,b,c)=>`翻了 ${a} 次　配對 ${b}／${c}`,team:n=>`第 ${n} 隊`,ready:'選好玩法，按「開始」',few:'這種玩法至少要 2 個字有資料',skip:n=>`有 ${n} 個字缺圖或中文，不會出現。`,done:'全部配對完成！',one2:(a,b)=>`翻了 ${a} 次，用時 ${b}`,win:x=>`${x}獲勝！`,tie:'平手！',again:'再玩一次',
+  ok:'完成',up:'換成自己的照片',rm:'拿掉圖',upTip:'也可以直接貼上複製的圖片（Ctrl+V）。圖片只存在這台裝置。',emo:'或輸入表情符號',full2:'圖片太大或這台裝置存不下，請換一張。',set:'選擇單字組'},
+ en:{title:'Flashcards',sub:'閃示卡與配對',setup:'Words',cards:'Cards',match:'Match',snd1:'Voice: on',snd0:'Voice: off',add:'New set',del:'Delete',del2:'Tap again to delete',name:'Set name',newSet:'New set',sample:'Sample words',
+  paste:'Words',pasteTip:'One per line. You can add a part of speech and Chinese: apple n. 蘋果. Common words get a picture automatically.',ai:'Fill in missing Chinese and pictures',aiBusy:'Working…',aiOk:n=>`Filled in ${n}. Please check them.`,aiAll:'Nothing is missing.',aiErr:'No answer from AI. Try later, or tap a card to add a picture.',
+  cnt:n=>`${n} cards (tap to change the picture)`,goCards:'Start class',noPic:'No picture',recent:'Recent',full:'Full screen',shuf:'Shuffle',over:'See all',one:'One card',say:'Say it',none:'No words in this set yet',toSetup:'Add words',
+  f1:'Picture + word',f2:'Picture',f3:'Word',f4:'Chinese',t1:'Picture–word',t2:'Picture–Chinese',t3:'Word–Chinese',t4:'Picture–picture',l1:'Mixed',l2:'Two sides',pairs:'Pairs',tm:'Teams',start:'Start',restart:'Restart',
+  tries:(a,b,c)=>`${a} turns, ${b} of ${c} pairs`,team:n=>`Team ${n}`,ready:'Choose a game and press Start',few:'This game needs at least 2 complete words',skip:n=>`${n} left out: no picture or Chinese.`,done:'All matched!',one2:(a,b)=>`${a} turns in ${b}`,win:x=>`${x} wins!`,tie:'It’s a tie!',again:'Play again',
+  ok:'Done',up:'Use my own photo',rm:'Remove',upTip:'You can also paste a copied image (Ctrl+V). Pictures stay on this device.',emo:'Or type an emoji',full2:'That image could not be saved here. Try another.',set:'Choose a set'}};
+// 常見單字的圖示：不用 AI、離線也有
+const E={};'apple🍎banana🍌orange🍊grape🍇lemon🍋strawberry🍓watermelon🍉peach🍑pear🍐cherry🍒pineapple🍍mango🥭kiwi🥝coconut🥥blueberry🫐tomato🍅potato🥔carrot🥕corn🌽onion🧅garlic🧄pepper🫑cucumber🥒broccoli🥦mushroom🍄vegetable🥦fruit🍎bread🍞cheese🧀egg🥚meat🥩chicken🍗beef🥩bacon🥓hamburger🍔burger🍔pizza🍕hot dog🌭sandwich🥪french fries🍟fries🍟salad🥗soup🍲noodle🍜rice🍚dumpling🥟sushi🍣spaghetti🍝pasta🍝cake🍰cookie🍪candy🍬chocolate🍫donut🍩ice cream🍦pie🥧honey🍯popcorn🍿milk🥛juice🧃tea🍵coffee☕water💧salt🧂butter🧈breakfast🍳lunch🍱dinner🍽️food🍱'
+.concat('cat🐱dog🐶rabbit🐰mouse🐭rat🐀hamster🐹bear🐻panda🐼koala🐨tiger🐯lion🦁cow🐮pig🐷horse🐴sheep🐑goat🐐duck🦆hen🐔rooster🐓bird🐦parrot🦜penguin🐧owl🦉eagle🦅swan🦢turkey🦃frog🐸turtle🐢snake🐍lizard🦎crocodile🐊dinosaur🦕dragon🐉monkey🐵gorilla🦍elephant🐘giraffe🦒zebra🦓deer🦌kangaroo🦘camel🐫hippo🦛rhino🦏wolf🐺fox🦊raccoon🦝squirrel🐿️hedgehog🦔bat🦇fish🐟shark🦈whale🐳dolphin🐬octopus🐙crab🦀lobster🦞shrimp🦐snail🐌bee🐝butterfly🦋ant🐜spider🕷️ladybug🐞mosquito🦟worm🪱animal🐾pet🐶')
+.concat('sun☀️moon🌙star⭐cloud☁️rain🌧️snow❄️wind🌬️storm⛈️rainbow🌈fire🔥tree🌳flower🌸rose🌹leaf🍃grass🌿mountain⛰️volcano🌋beach🏖️island🏝️sea🌊ocean🌊river🏞️lake🏞️desert🏜️forest🌲earth🌍world🌍weather🌤️sunny☀️cloudy☁️rainy🌧️snowy🌨️windy🌬️hot🥵cold🥶')
+.concat('car🚗bus🚌taxi🚕truck🚚train🚆bike🚲bicycle🚲motorcycle🏍️scooter🛵plane✈️airplane✈️helicopter🚁boat⛵ship🚢rocket🚀ambulance🚑fire truck🚒police car🚓tractor🚜subway🚇mrt🚇traffic light🚦')
+.concat('house🏠home🏠school🏫hospital🏥bank🏦hotel🏨store🏪shop🏪supermarket🛒restaurant🍽️library📚museum🏛️park🏞️zoo🦁farm🚜church⛪temple🛕castle🏰bridge🌉city🏙️factory🏭airport🛫post office🏣police station🚓bakery🥐movie theater🎬stadium🏟️tent⛺camp🏕️')
+.concat('book📖pen🖊️pencil✏️ruler📏eraser🧽bag🎒backpack🎒scissors✂️glue🧴paper📄notebook📓dictionary📕map🗺️computer💻laptop💻phone📱telephone☎️camera📷television📺tv📺radio📻clock🕐watch⌚lamp💡light💡key🔑door🚪window🪟chair🪑bed🛏️sofa🛋️table🪑mirror🪞bathtub🛁toilet🚽shower🚿toothbrush🪥soap🧼umbrella☂️box📦gift🎁present🎁balloon🎈candle🕯️letter✉️mail✉️money💰coin🪙ticket🎫trophy🏆medal🏅flag🚩bell🔔battery🔋hammer🔨knife🔪fork🍴spoon🥄cup☕glass🥛bottle🍼bowl🥣plate🍽️basket🧺broom🧹robot🤖toy🧸doll🪆teddy bear🧸kite🪁puzzle🧩video game🎮')
+.concat('shirt👔t-shirt👕pants👖jeans👖dress👗skirt👗coat🧥jacket🧥sweater🧶sock🧦shoe👟boot🥾hat👒cap🧢scarf🧣glove🧤glasses👓sunglasses🕶️ring💍crown👑swimsuit🩱')
+.concat('eye👁️ear👂nose👃mouth👄tooth🦷teeth🦷tongue👅hand✋finger☝️arm💪leg🦵foot🦶feet🦶hair💇brain🧠heart❤️bone🦴face🙂baby👶boy👦girl👧man👨woman👩grandfather👴grandpa👴grandmother👵grandma👵father👨mother👩family👨‍👩‍👧friend🧑‍🤝‍🧑teacher🧑‍🏫student🧑‍🎓doctor🧑‍⚕️nurse👩‍⚕️police officer👮police👮firefighter🧑‍🚒farmer🧑‍🌾cook🧑‍🍳chef🧑‍🍳singer🧑‍🎤artist🧑‍🎨scientist🧑‍🔬astronaut🧑‍🚀pilot🧑‍✈️king🤴queen👸prince🤴princess👸ghost👻witch🧙‍♀️pirate🏴‍☠️clown🤡')
+.concat('happy😊sad😢angry😠tired😫sleepy😴scared😨surprised😲sick🤒hungry🤤thirsty🥤bored😑worried😟excited🤩cry😭laugh😂love❤️think🤔sleep😴run🏃walk🚶jump🤸swim🏊dance💃sing🎤read📖write✍️draw🎨paint🎨eat🍽️drink🥤cook a meal🍳listen👂speak🗣️talk💬ride a bike🚴climb🧗fly🕊️drive🚗study📚play🎮shopping🛍️fishing🎣camping🏕️skiing⛷️surfing🏄')
+.concat('ball⚽soccer⚽basketball🏀baseball⚾tennis🎾volleyball🏐football🏈badminton🏸table tennis🏓golf⛳boxing🥊music🎵guitar🎸piano🎹violin🎻drum🥁trumpet🎺movie🎬birthday🎂party🎉christmas🎄halloween🎃new year🎆red🔴orange color🟠yellow🟡green🟢blue🔵purple🟣brown🟤black⚫white⚪one1️⃣two2️⃣three3️⃣four4️⃣five5️⃣six6️⃣seven7️⃣eight8️⃣nine9️⃣ten🔟morning🌅night🌃medicine💊time⏰news📰recycle♻️trash🗑️garbage🗑️yes✅no❌')
+.replace(/([a-z][a-z -]*)([^a-z]+)/g,(m,a,b)=>{E[a.trim()]=b});
+const SAMPLE='apple n. 蘋果\nrabbit n. 兔子\nelephant n. 大象\numbrella n. 雨傘\nbutterfly n. 蝴蝶\nrainbow n. 彩虹\nguitar n. 吉他\npizza n. 披薩';
+const HUE=['#FFC93C','#FF9A85','#8FE0AE','#A9C8FF'];
+let lang='zh',view='cards',S={sets:[],cur:'',emo:{},front:1,type:1,lay:1,pairs:6,teams:1,snd:true},img={},cards=[],idx=0,back=false,over=false,shown=[],G=null,clock=0,armed=false,ed=null;
+const t=(k,...a)=>{const v=L[lang][k];return typeof v==='function'?v(...a):v};
+const el=(tag,o={},...kids)=>{const e=document.createElement(tag);for(const k in o)k in e?e[k]=o[k]:e.setAttribute(k,o[k]);e.append(...kids);return e};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const save=()=>put(KEY,JSON.stringify(S));
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const set=()=>S.sets.find(s=>s.id===S.cur)||S.sets[0];
+const newSet=(name,raw)=>{const s={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,raw};S.sets.push(s);S.cur=s.id;return s};
 
-function setEl(id,k){const el=document.getElementById(id);if(el)el.textContent=T(k);}
-function applyLangUI(){
-  document.getElementById('lang-btn').textContent=lang==='zh'?'EN':'中文';
-  setEl('t-nav-setup','navSetup');setEl('t-nav-flash','navFlash');setEl('t-nav-match','navMatch');
-  setEl('t-vocab-title','vocabTitle');setEl('t-col-word','colWord');setEl('t-col-def','colDef');setEl('t-col-pos','colPos');
-  setEl('t-add-row','addRow');setEl('t-apply','apply');
-  setEl('t-img-title','imgTitle');setEl('t-img-hint','imgHint');setEl('t-upload-hint','uploadHint');
-  setEl('t-gen-note','genNote');setEl('t-preview-title','previewTitle');setEl('t-empty-prev','emptyPrev');
-  setEl('t-tog-word',fcShowWord?'togWord':'hideWord');setEl('t-tog-def',fcShowDef?'togDef':'hideDef');
-  setEl('t-tog-grid',fcGridMode?'singleView':'togGrid');setEl('t-shuffle','shuffle');
-  setEl('t-fc-tap','fcTap');setEl('t-match-start','matchStart');
-  setEl('t-ml-mixed','mlMixed');setEl('t-ml-split','mlSplit');
-  renderWordRows();
+// ── 自己的照片放 IndexedDB（localStorage 空間太小）──
+let db=null;
+const openDB=()=>new Promise(r=>{try{const q=indexedDB.open('jlab_cards',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>{db=q.result;const c=db.transaction('img').objectStore('img').openCursor();c.onsuccess=()=>{const x=c.result;if(x){img[x.key]=x.value;x.continue()}else r()};c.onerror=()=>r()};q.onerror=q.onblocked=()=>r()}catch(e){r()}});
+const putImg=(k,v)=>new Promise((ok,no)=>{img[k]=v;if(!v)delete img[k];if(!db)return ok();const x=db.transaction('img','readwrite');v?x.objectStore('img').put(v,k):x.objectStore('img').delete(k);x.oncomplete=ok;x.onerror=x.onabort=no});
+
+// ── 單字：apple、apple n. 蘋果、apple (n.) 蘋果、apple:蘋果 ──
+function parse(raw){
+  const has=new Set();
+  return String(raw).split(/[\r\n,，、;；]+/).map(s=>{
+    s=s.replace(/^\s*\d+\s*[.)．）]\s*/,'').replace(/\t/g,' ').trim();let en=s,zh='',pos='';
+    const m=s.match(/^([^:：=]+)[:：=]\s*(.+)$/),c=s.search(/[\u3400-\u9fff]/);
+    if(m){en=m[1];zh=m[2]}else if(c>=0){en=s.slice(0,c);zh=s.slice(c)}
+    const p=/\s*[(（]?\b(n|v|vt|vi|adj|adv|prep|conj|pron|phr|aux|int)\.\s*[)）]?\s*$/i,q=en.match(p);if(q){pos=q[1].toLowerCase()+'.';en=en.slice(0,q.index)}
+    en=en.replace(/[（(]\s*$/,'').replace(/\s+/g,' ').trim();return{en,zh:zh.trim(),pos,k:en.toLowerCase()};
+  }).filter(w=>/[a-z]/i.test(w.en)&&!has.has(w.k)&&has.add(w.k)).slice(0,60);
 }
-function toggleLang(){lang=lang==='zh'?'en':'zh';applyLangUI();}
-function showPane(id){
-  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('pane-'+id).classList.add('active');
-  document.getElementById('nav-'+id).classList.add('active');
+function emoji(k){
+  if(k in S.emo)return S.emo[k];
+  const c=[k,k.replace(/^(a|an|the) /,''),k.replace(/ies$/,'y'),k.replace(/es$/,''),k.replace(/s$/,''),k.replace(/-/g,' ')];for(const x of c)if(Object.hasOwn(E,x))return E[x];return '';
+}
+const hasPic=w=>!!(img[w.k]||emoji(w.k));
+function pic(w,z){
+  const d=el('div',{className:'pic'});
+  if(img[w.k])d.append(el('img',{src:img[w.k],alt:'',draggable:false}));else if(emoji(w.k)){d.textContent=emoji(w.k);if(z)d.style.fontSize=z}else{d.classList.add('no');d.textContent=t('noPic')}
+  return d;
+}
+function fit(box,text,max){
+  const m=el('span',{textContent:text});box.replaceChildren(m);let s=max;box.style.fontSize=s+'px';
+  while(s>12&&(m.offsetWidth>box.clientWidth*.94||m.scrollWidth>box.clientWidth+1||m.offsetHeight>box.clientHeight)){s*=.94;box.style.fontSize=s+'px'}
+}
+// 把文字框先放進畫面再量大小
+const later=[];const txt=(s,max,cls='')=>{const b=el('div',{className:'fit '+cls});later.push([b,s,max]);return b};
+const flush=()=>{later.splice(0).forEach(a=>{if(a[0].isConnected)fit(...a)})};
+
+function say(w){
+  if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(w),v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));u.lang='en-US';u.rate=.9;
+  const b=v.find(v=>/natural|samantha|google/i.test(v.name))||v[0];if(b)u.voice=b;speechSynthesis.speak(u);
 }
 
-// ══════════════════════════════
-// SETUP — VOCAB
-// ══════════════════════════════
-function addRow(w='',d='',p=''){
-  vocab.push({word:w,def:d,pos:p,imgSrc:''});
-  renderWordRows();
-  if(!w)setTimeout(()=>{const rs=document.querySelectorAll('.wr-word');if(rs.length)rs[rs.length-1].focus();},20);
+// ── 閃示卡 ──
+function deal(){cards=parse(set().raw);idx=0;back=false}
+function face(w,f){
+  if(f===2)return [hasPic(w)?pic(w):txt(w.en,220,'all')];if(f===3)return [txt(w.en,260,'all')];if(f===4)return [txt(w.zh||w.en,240,'all')];
+  return hasPic(w)?[pic(w),txt(w.en,150)]:[txt(w.en,260,'all')];
 }
-function removeRow(i){vocab.splice(i,1);if(editRowIdx===i)editRowIdx=null;renderWordRows();}
-function renderWordRows(){
-  const c=document.getElementById('word-rows');c.innerHTML='';
-  vocab.forEach((v,i)=>{
-    const r=document.createElement('div');r.className='word-row';
-    r.innerHTML=`<input class="wr-in wr-word" placeholder="${T('colWord')}" value="${v.word}" oninput="vocab[${i}].word=this.value" onclick="selectRow(${i})"><input class="wr-in" placeholder="${T('colDef')}" value="${v.def}" oninput="vocab[${i}].def=this.value"><input class="wr-in" placeholder="${T('colPos')}" value="${v.pos}" oninput="vocab[${i}].pos=this.value" style="font-style:italic"><button class="del-btn" onclick="removeRow(${i})">×</button>`;
-    c.appendChild(r);
-  });
+function drawCard(anim){
+  const n=cards.length;$('noCards').hidden=!!n;$('deck').hidden=!n||over;$('over').hidden=!n||!over;$('dbar').hidden=!n||over;$('bOver').textContent=t(over?'one':'over');if(!n)return;
+  if(over){$('over').textContent='';cards.forEach((w,i)=>{const open=shown.includes(w.k),b=el('button',{onclick:()=>{shown=open?shown.filter(k=>k!==w.k):[...shown,w.k];if(!open&&S.snd)say(w.en);drawCard()}});
+      if(open){b.append(el('b',{textContent:w.en}),el('span',{textContent:[w.pos,w.zh].filter(Boolean).join(' ')}));b.className='hid'}
+      else{if(S.front<3&&hasPic(w))b.append(pic(w));if(S.front===1||S.front===3||S.front===2&&!hasPic(w))b.append(el('b',{textContent:w.en}));if(S.front===4)b.append(el('b',{textContent:w.zh||w.en}))}
+      $('over').append(b)});return}
+  const w=cards[idx=Math.min(idx,n-1)],f=$('flip');if(!anim)f.style.transition='none';f.className=back?'back':'';
+  $('fa').replaceChildren(...face(w,S.front));
+  const b=[];if(S.front!==1&&hasPic(w))b.push(pic(w));b.push(txt(w.en,b.length?120:200,b.length?'':'zh'));if(w.pos)b.push(el('div',{className:'pos',textContent:w.pos}));if(w.zh)b.push(txt(w.zh,b.length>2?90:170,b.length>2?'':'zh'));
+  $('fb').replaceChildren(...b);flush();f.offsetWidth;f.style.transition='';$('num').textContent=`${idx+1} / ${n}`;
 }
-function selectRow(i){
-  editRowIdx=i;const v=vocab[i];
-  document.getElementById('cur-word-badge').textContent=v.word||'—';
-  const zone=document.getElementById('img-zone');
-  zone.innerHTML=v.imgSrc?`<img src="${v.imgSrc}">`:`<div class="iz-ph">${T('uploadHint')}</div>`;
-  renderPreview();
+function flip(){back=!back;$('flip').className=back?'back':'';if(S.snd)say(cards[idx].en)}
+function go(d){if(!cards.length)return;idx=(idx+d+cards.length)%cards.length;back=false;drawCard()}
+
+// ── 配對 ──
+const need={1:['pic','en'],2:['pic','zh'],3:['en','zh'],4:['pic','both']};
+const usable=()=>parse(set().raw).filter(w=>need[S.type].every(k=>k==='zh'?w.zh:k==='en'||hasPic(w)));
+function start(){
+  const u=usable();if(u.length<2){G=null;drawMatch();return}
+  const ws=mix(u).slice(0,S.pairs),[a,b]=need[S.type],A=ws.map(w=>({w,s:a,r:0})),B=ws.map(w=>({w,s:b,r:1}));
+  G={cs:S.lay===2?[mix(A),mix(B)]:[mix([...A,...B])],n:ws.length,up:[],ok:0,tries:0,lock:false,turn:0,score:Array(S.teams).fill(0),t:0,over:false,split:S.lay===2};
+  clearInterval(clock);clock=setInterval(()=>{if(view==='match'&&G&&!G.over){G.t++;stat()}},1000);drawMatch();
 }
-function handleUpload(e){
-  const file=e.target.files[0];if(!file||editRowIdx===null)return;
-  const reader=new FileReader();
-  reader.onload=ev=>{vocab[editRowIdx].imgSrc=ev.target.result;selectRow(editRowIdx);renderPreview();};
-  reader.readAsDataURL(file);
-  e.target.value='';
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function stat(){
+  $('teams').textContent='';if(G&&G.score.length>1)G.score.forEach((n,i)=>{const s=el('span',{textContent:t('team',i+1)+'　'+n,className:i===G.turn&&!G.over?'on':''});s.style.setProperty('--c',HUE[i]);$('teams').append(s)});
+  $('stat').textContent=G?t('tries',G.tries,G.ok,G.n)+'　'+mmss(G.t):'';
 }
-
-// ══════════════════════════════
-// GEMINI MULTI-MODEL IMAGE GEN
-// ══════════════════════════════
-const GATEWAY_URL = "https://script.google.com/macros/s/AKfycbz0O6eB9fVC3Xp7g0Kt4U-32Inmf9ieDYJygEf3jW78xaWx10glPscEefEQwgB0jCioug/exec";
-const GATEWAY_TOKEN = "MYVIEWBOARDgoogleAPI";
-
-async function generateImage() {
-  if (editRowIdx === null || generating) return;
-  const word = vocab[editRowIdx].word;
-  if (!word) { alert(lang === 'zh' ? '請先輸入英文單字' : 'Please enter a word first'); return; }
-
-  generating = true;
-  const btn = document.getElementById('gen-btn');
-  const note = document.getElementById('t-gen-note');
-  btn.disabled = true;
-  btn.textContent = '⏳ 生成中...';
-  note.textContent = lang === 'zh' ? '呼叫 Gateway...' : 'Calling Gateway...';
-
-  const plan = localStorage.getItem('newcore_tools_plan') || 'Free';
-  const useFreeKey = plan !== 'Pro';
-
-  const prompt = `For the English word "${word}", reply ONLY with a JSON object (no markdown): {"emoji":"<one relevant emoji>","color":"<soft pastel hex like #FAEEDA>"}`;
-
-  let imgSrc = null;
-  try {
-    const res = await fetch(GATEWAY_URL, {
-      method: 'POST',
-      redirect: 'follow',
-      body: JSON.stringify({
-        auth: GATEWAY_TOKEN,
-        action: 'lab_tool',
-        params: { customPrompt: prompt, model: 'gemini-2.5-flash', useFreeKey }
-      })
-    });
-    const gwResult = await res.json();
-    if (!gwResult.ok) throw new Error(gwResult.error || 'Gateway 失敗');
-
-    const raw = gwResult.text.replace(/```json|```/g, '').trim();
-    const match = raw.match(/\{[^}]+\}/);
-    if (match) {
-      const parsed = JSON.parse(match[0]);
-      if (parsed.emoji) imgSrc = makeSVG(parsed.emoji, parsed.color || '#E6F1FB');
-    }
-    note.textContent = lang === 'zh' ? '生成完成！' : 'Done!';
-  } catch (e) {
-    console.error('[generateImage]', e);
-    note.textContent = lang === 'zh' ? 'Gateway 失敗，使用預設圖示' : 'Gateway failed, using default icon';
+function grid(cs,W,H){                 // 選出讓牌最大的欄數
+  let best=1,z=0;for(let c=1;c<=cs.length;c++){const r=Math.ceil(cs.length/c),w=(W-10*(c-1))/c,h=(H-10*(r-1))/r,v=Math.min(w,h*1.35);if(v>z){z=v;best=c}}
+  const g=el('div',{className:'g',style:`grid-template-columns:repeat(${best},minmax(0,1fr));grid-template-rows:repeat(${Math.ceil(cs.length/best)},minmax(0,1fr))`});
+  const cw=(W-10*(best-1))/best,ch=H/Math.ceil(cs.length/best)-10;
+  cs.forEach(c=>{const s=el('s'),z=Math.min(cw*.7,ch*(c.s==='both'?.5:.72))+'px';
+    if(c.s==='pic'||c.s==='both')s.append(pic(c.w,z));if(c.s==='en'||c.s==='both')s.append(txt(c.w.en,c.s==='both'?40:64));if(c.s==='zh')s.append(txt(c.w.zh,64));
+    c.el=el('button',{className:'m'+(G.split&&c.r?' r':''),onclick:()=>turn(c),'aria-label':'card'},el('i',{},el('u',{textContent:'?'}),s));look(c);g.append(c.el)});return g;
+}
+function look(c){c.el.classList.toggle('up',!!c.ok||G.up.includes(c));c.el.classList.toggle('ok',!!c.ok);if(c.ok)c.el.style.setProperty('--c',c.ok)}
+function drawMatch(){
+  const b=$('board'),m=$('mmsg'),u=usable();$('bStart').textContent=t(G&&!G.over?'restart':'start');stat();b.textContent='';m.textContent='';
+  const play=G&&!G.over;b.hidden=!play;m.hidden=play;
+  if(!play){
+    const miss=parse(set().raw).length-u.length;
+    if(G){const x=Math.max(...G.score),w=G.score.map((n,i)=>n===x?t('team',i+1):0).filter(Boolean);
+      m.append(el('h2',{textContent:G.score.length<2?t('done'):w.length>1?t('tie'):t('win',w[0])}),el('p',{textContent:t('one2',G.tries,mmss(G.t))}),el('button',{className:'big',textContent:t('again'),onclick:start}))}
+    else if(u.length<2)m.append(el('h2',{textContent:t('few')}),el('button',{className:'big',textContent:t('toSetup'),onclick:()=>show('setup')}));
+    else{m.append(el('h2',{textContent:t('ready')}));if(miss)m.append(el('p',{textContent:t('skip',miss)}))}
+    return;
   }
-
-  if (!imgSrc) imgSrc = makeSVG('🖼️', '#E6F1FB');
-  vocab[editRowIdx].imgSrc = imgSrc;
-  selectRow(editRowIdx); renderPreview();
-  generating = false;
-  btn.disabled = false;
-  btn.textContent = '✨ Gemini 生成圖片';
-  setTimeout(() => {
-    note.textContent = lang === 'zh' ? '支援多模型備援，失敗自動切換' : 'Multi-model fallback — auto-retry on failure';
-  }, 3000);
+  b.className=G.split?'split':'';const W=b.clientWidth,H=b.clientHeight,col=G.split&&getComputedStyle(b).gridTemplateColumns.split(' ').length>1;
+  G.cs.forEach(cs=>b.append(grid(cs,col?(W-18)/2:W,G.split&&!col?(H-12)/2:H)));flush();
 }
-function makeSVG(emoji,color){
-  return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' rx='24' fill='${encodeURIComponent(color)}'/><text x='100' y='120' font-size='90' text-anchor='middle' dominant-baseline='middle'>${emoji}</text></svg>`;
+function turn(c){
+  if(!G||G.lock||G.over||c.ok||G.up.includes(c)||G.split&&G.up[0]&&G.up[0].r===c.r)return;
+  G.up.push(c);look(c);if(S.snd&&c.s!=='zh')say(c.w.en);if(G.up.length<2)return;
+  const g=G,[a,b]=g.up;g.lock=true;g.tries++;
+  if(a.w.k===b.w.k)setTimeout(()=>{if(G!==g)return;const h=HUE[g.score.length>1?g.turn:g.ok%4];a.ok=b.ok=h;g.ok++;g.score[g.turn]++;g.up=[];g.lock=false;look(a);look(b);stat();if(g.ok===g.n)setTimeout(()=>{if(G===g){g.over=true;drawMatch()}},1100)},450);
+  else{setTimeout(()=>{if(G===g)[a,b].forEach(x=>x.el.classList.add('bad'))},420);setTimeout(()=>{if(G!==g)return;g.up=[];g.lock=false;g.turn=(g.turn+1)%g.score.length;[a,b].forEach(x=>{x.el.classList.remove('bad');look(x)});stat()},1500)}
+  stat();
 }
 
-function applyVocab(){
-  fcList=vocab.filter(v=>v.word).map(v=>({...v}));
-  fcIdx=0;fcFlipped=false;
-  renderPreview();renderFCCard();
-  showPane('flash');
+// ── 單字頁 ──
+function minis(){
+  const ws=parse(set().raw);$('cnt').textContent=t('cnt',ws.length);$('goCards').disabled=!ws.length;
+  $('minis').replaceChildren(...ws.map(w=>el('button',{onclick:()=>edit(w)},pic(w),el('b',{textContent:w.en}),el('small',{textContent:[w.pos,w.zh].filter(Boolean).join(' ')}))));
 }
-function renderPreview(){
-  const g=document.getElementById('preview-grid');const valid=vocab.filter(v=>v.word);
-  if(!valid.length){g.innerHTML=`<div class="empty-state" style="padding:14px;font-size:12px">${T('emptyPrev')}</div>`;return;}
-  g.innerHTML='';
-  valid.forEach(v=>{
-    const i=vocab.indexOf(v);const d=document.createElement('div');
-    d.className='prev-card'+(editRowIdx===i?' sel':'');d.onclick=()=>selectRow(i);
-    d.innerHTML=`<div class="prev-img">${v.imgSrc?`<img src="${v.imgSrc}">`:'🖼️'}</div><div class="prev-label">${v.word}</div>`;
-    g.appendChild(d);
-  });
+function setup(){armed=false;$('name').value=set().name;$('raw').value=set().raw;$('bDel').textContent=t('del');picks();minis();recent()}
+function picks(){document.querySelectorAll('#sets,.pickset').forEach(s=>{s.setAttribute('aria-label',t('set'));s.replaceChildren(...S.sets.map(x=>el('option',{value:x.id,textContent:x.name||t('newSet'),selected:x===set()})))})}
+function recent(){
+  let a=[];try{a=JSON.parse(get(RECENT))||[]}catch(e){}a=a.filter(x=>typeof x==='string');$('recent').textContent='';if(!a.length)return;
+  $('recent').append(t('recent'),...a.map(s=>{const l=parse(s);return el('button',{title:s,textContent:l.slice(0,2).map(w=>w.en).join(', ')+(l.length>2?`… (${l.length})`:''),onclick:()=>{const raw=l.map(w=>w.en+(w.zh?' '+w.zh:'')).join('\n');set().raw.trim()?newSet(l.slice(0,2).map(w=>w.en).join(', '),raw):set().raw=raw;changed();setup()}})}));
 }
-
-// ══════════════════════════════
-// FLASHCARD
-// ══════════════════════════════
-function renderFCCard(){
-  if(!fcList.length){document.getElementById('fc-empty').style.display='';document.getElementById('fc-single-wrap').style.display='none';return;}
-  document.getElementById('fc-empty').style.display='none';document.getElementById('fc-single-wrap').style.display='';
-  const v=fcList[fcIdx];
-  document.getElementById('fc-counter').textContent=`${fcIdx+1} / ${fcList.length}`;
-  document.getElementById('fc-card').classList.remove('flipped');fcFlipped=false;
-  const wrap=document.getElementById('fc-img-wrap');
-  wrap.innerHTML=v.imgSrc?`<img class="fc-img" src="${v.imgSrc}">`:`<div class="fc-img-ph">🖼️</div>`;
-  const wEl=document.getElementById('fc-word');wEl.textContent=v.word;wEl.className='fc-word'+(fcShowWord?'':' blur');
-  document.getElementById('fc-back-word').textContent=v.word;
-  const posEl=document.getElementById('fc-pos');if(v.pos){posEl.style.display='';posEl.textContent=v.pos;}else posEl.style.display='none';
-  const defEl=document.getElementById('fc-def');defEl.textContent=v.def||'—';defEl.className='fc-def'+(fcShowDef?'':' blur');
+function remember(){
+  const w=parse(set().raw);if(!w.length||set().raw.trim()===SAMPLE)return;const s=w.map(x=>x.en+(x.zh?':'+x.zh:'')).join(', ');let a=[];try{a=JSON.parse(get(RECENT))||[]}catch(e){}
+  a=a.filter(x=>typeof x==='string'&&x.toUpperCase()!==s.toUpperCase());a.unshift(s);put(RECENT,JSON.stringify(a.slice(0,6)));
 }
-function fcFlip() {
-  const c = document.getElementById('fc-card');
-  fcFlipped = !fcFlipped;
-  c.classList.toggle('flipped', fcFlipped);
-  
-  // 🔊 觸發發音：唸出當前閃示卡的英文單字
-  playAudio(fcList[fcIdx].word);
+function changed(){G=null;clearInterval(clock);shown=[];deal();save()}
+function edit(w){ed=w;$('dn').textContent=w.en;const d=pic(w);d.id='dp';$('dp').replaceWith(d);$('dE').value=img[w.k]?'':emoji(w.k);if(!$('dlg').open)$('dlg').showModal()}
+function shrink(file){                 // 縮到 640px 再存，省空間
+  return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=el('canvas',{width:Math.max(1,i.width*k),height:Math.max(1,i.height*k)});c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);const p=c.toDataURL('image/webp',.85);ok(p)};i.onerror=no;i.src=u})}
+async function useFile(f){if(!f||!ed)return;const w=ed;try{await putImg(w.k,await shrink(f));if(ed===w)edit(w)}catch(e){$('dp').className='pic no';$('dp').textContent=t('full2')}}
+$('dUp').onclick=()=>$('file').click();$('file').onchange=e=>{useFile(e.target.files[0]);e.target.value=''};
+addEventListener('paste',e=>{if(!$('dlg').open)return;const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();useFile(f)}});
+$('dNo').onclick=async()=>{const w=ed;await putImg(w.k,null).catch(()=>{});S.emo[w.k]='';save();edit(w)};
+$('dE').oninput=async e=>{const w=ed,v=e.target.value.trim();if(!v&&img[w.k])return;if(img[w.k])await putImg(w.k,null).catch(()=>{});S.emo[w.k]=v;save();const d=pic(w);d.id='dp';$('dp').replaceWith(d)};
+$('dOk').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{ed=null;minis()};
+
+async function fillAI(){
+  const s=set(),ws=parse(s.raw),miss=ws.filter(w=>!w.zh||!hasPic(w));if(!miss.length){$('aiMsg').textContent=t('aiAll');return}
+  $('bAI').disabled=true;$('bAI').textContent=t('aiBusy');$('aiMsg').textContent='';
+  const customPrompt=`For each English word or phrase, give its most common meaning for young learners in Taiwan in Traditional Chinese (Taiwan usage, short), its part of speech (n. v. adj. adv. prep. phr.), and the single emoji that best pictures it, or "" if no emoji fits.
+Words: ${JSON.stringify(miss.map(w=>w.en))}
+Return JSON only, no markdown: [{"word":"","zh":"","pos":"","emoji":""}]`;
+  try{
+    const r=await fetch(GATEWAY_URL,{method:'POST',redirect:'follow',body:JSON.stringify({auth:GATEWAY_TOKEN,action:'lab_tool',params:{customPrompt,model:'gemini-2.5-flash',useFreeKey:String(get('newcore_tools_plan')||'').toLowerCase()!=='pro'}})});
+    const g=await r.json();if(!g.ok)throw new Error(g.error||'Gateway');
+    const a=JSON.parse(g.text.slice(g.text.indexOf('['),g.text.lastIndexOf(']')+1)),by={};a.forEach(x=>by[String(x.word).toLowerCase().trim()]=x);let n=0;
+    const now=parse(s.raw);now.forEach(w=>{const x=by[w.k];if(!x)return;let hit=0;if(!w.zh&&x.zh){w.zh=String(x.zh).replace(/[\r\n,，、;；]+/g,'／');if(!w.pos&&/^[a-z]+\.$/.test(x.pos))w.pos=x.pos;hit=1}if(!hasPic(w)&&x.emoji&&!/[a-z<]/i.test(x.emoji)){S.emo[w.k]=String(x.emoji).slice(0,12);hit=1}n+=hit});
+    s.raw=now.map(w=>[w.en,w.pos,w.zh].filter(Boolean).join(' ')).join('\n');changed();if(set()===s)setup();$('aiMsg').textContent=t('aiOk',n);
+  }catch(e){$('aiMsg').textContent=t('aiErr')}
+  $('bAI').disabled=false;$('bAI').textContent=t('ai');
 }
-function fcNav(dir){fcIdx=(fcIdx+dir+fcList.length)%fcList.length;renderFCCard();if(fcGridMode)renderFCGrid();}
-function fcToggleWord(){
-  fcShowWord=!fcShowWord;
-  document.getElementById('tog-word').className='tog'+(fcShowWord?' on':'');
-  setEl('t-tog-word',fcShowWord?'togWord':'hideWord');
-  // Only update blur class — do NOT re-render (avoids card flip reset)
-  const wEl=document.getElementById('fc-word');
-  if(wEl) wEl.className='fc-word'+(fcShowWord?'':' blur');
-  if(fcGridMode) renderFCGrid();
+$('bAI').onclick=fillAI;
+$('raw').oninput=e=>{set().raw=e.target.value;changed();minis()};
+$('name').oninput=e=>{set().name=e.target.value;save();picks()};
+$('bAdd').onclick=()=>{newSet(t('newSet'),'');changed();setup();$('raw').focus()};
+$('bDel').onclick=()=>{if(!armed){armed=true;$('bDel').textContent=t('del2');return}S.sets=S.sets.filter(x=>x!==set());if(!S.sets.length)newSet(t('newSet'),'');S.cur=S.sets[0].id;changed();setup()};
+document.querySelectorAll('#sets,.pickset').forEach(s=>s.onchange=()=>{S.cur=s.value;changed();show(view)});
+$('goCards').onclick=()=>{remember();show('cards')};document.querySelector('.toSetup').onclick=()=>show('setup');
+
+// ── 操作 ──
+$('prev').onclick=$('p2').onclick=()=>go(-1);$('next').onclick=$('n2').onclick=()=>go(1);
+$('bSay').onclick=()=>say(cards[idx].en);
+$('bShuf').onclick=()=>{cards=mix(cards);idx=0;back=false;shown=[];drawCard()};
+$('bOver').onclick=()=>{over=!over;shown=[];drawCard()};
+let sx=null,swiped=false;const cd=$('card');
+cd.onpointerdown=e=>{sx=e.clientX;swiped=false};cd.onpointerup=e=>{if(sx!==null&&Math.abs(e.clientX-sx)>60){swiped=true;go(e.clientX<sx?1:-1)}sx=null};cd.onclick=()=>{if(!swiped)flip();swiped=false};
+addEventListener('keydown',e=>{if(view!=='cards'||over||!cards.length||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(e.key==='ArrowRight'?1:-1)}else if((e.key===' '||e.key==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();flip()}});
+document.querySelectorAll('.full').forEach(b=>b.onclick=()=>{document.fullscreenElement?document.exitFullscreen():b.closest('.stage').requestFullscreen?.().catch(()=>{})});
+$('bStart').onclick=()=>{remember();start()};
+$('pairs').onchange=e=>{S.pairs=+e.target.value;save();if(G)start()};$('tn').onchange=e=>{S.teams=+e.target.value;save();if(G)start()};
+$('bSnd').onclick=()=>{S.snd=!S.snd;if(!S.snd&&'speechSynthesis' in window)speechSynthesis.cancel();save();ui()};
+$('bLang').onclick=()=>{lang=lang==='zh'?'en':'zh';put('jlab_lang',lang);ui();show(view)};
+
+const SEG={front:[1,2,3,4,'f'],type:[1,2,3,4,'t'],lay:[1,2,'l']};
+function ui(){
+  document.documentElement.lang=lang==='en'?'en':'zh-Hant-TW';document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('bLang').textContent=lang==='zh'?'EN':'中文';$('bSnd').textContent=t(S.snd?'snd1':'snd0');if(!$('bAI').disabled)$('bAI').textContent=t('ai');
+  const seg=(id,list,cur,fn)=>$(id).replaceChildren(...list.map(([v,s])=>{const b=el('button',{textContent:s,onclick:()=>fn(v)});b.setAttribute('aria-pressed',v===cur);return b}));
+  seg('view',['setup','cards','match'].map(v=>[v,t(v)]),view,show);
+  for(const k in SEG){const a=[...SEG[k]],p=a.pop();seg(k,a.map(v=>[v,t(p+v)]),S[k],v=>{S[k]=v;save();if(k!=='front')G=null;else{back=false;shown=[]}ui();show(view)})}
+  $('pairs').replaceChildren(...[4,6,8,10,12,15].map(n=>el('option',{value:n,textContent:n,selected:n===S.pairs})));$('tn').replaceChildren(...[1,2,3,4].map(n=>el('option',{value:n,textContent:n,selected:n===S.teams})));
 }
-function fcToggleDef(){
-  fcShowDef=!fcShowDef;
-  document.getElementById('tog-def').className='tog'+(fcShowDef?' on':'');
-  setEl('t-tog-def',fcShowDef?'togDef':'hideDef');
-  // Only update blur class — do NOT re-render
-  const defEl=document.getElementById('fc-def');
-  if(defEl) defEl.className='fc-def'+(fcShowDef?'':' blur');
-  if(fcGridMode) renderFCGrid();
+function show(v){view=v;for(const k of['setup','cards','match'])$(k).hidden=k!==v;[...$('view').children].forEach((b,i)=>b.setAttribute('aria-pressed',['setup','cards','match'][i]===v));picks();if(v==='setup')setup();else if(v==='cards')drawCard();else drawMatch()}
+
+lang=get('jlab_lang')==='en'?'en':'zh';
+try{const o=JSON.parse(get(KEY));if(o&&Array.isArray(o.sets)&&o.sets.length)S={...S,...o}}catch(e){}
+if(!S.sets.length)newSet(t('sample'),SAMPLE);
+if(['#setup','#cards','#match'].includes(location.hash))view=location.hash.slice(1);
+deal();ui();show(view);openDB().then(()=>show(view));document.fonts?.ready.then(()=>show(view));
+let rs;const again=()=>{clearTimeout(rs);rs=setTimeout(()=>{if(view==='cards')drawCard();else if(view==='match'&&G&&!G.lock)drawMatch()},150)};addEventListener('resize',again);document.addEventListener('fullscreenchange',again);
 }
-function fcToggleGrid(){
-  fcGridMode=!fcGridMode;
-  document.getElementById('fc-single-wrap').style.display=fcGridMode?'none':'';
-  document.getElementById('fc-grid-wrap').style.display=fcGridMode?'':'none';
-  document.getElementById('tog-grid').className='tog'+(fcGridMode?' on':'');
-  setEl('t-tog-grid',fcGridMode?'singleView':'togGrid');
-  if(fcGridMode)renderFCGrid();
-}
-function renderFCGrid(){
-  const g=document.getElementById('fc-grid');g.innerHTML='';
-  fcList.forEach((v,i)=>{
-    const d=document.createElement('div');d.className='fcg-card'+(i===fcIdx?' sel':'');
-    d.onclick=()=>{fcIdx=i;fcGridMode=false;document.getElementById('fc-single-wrap').style.display='';document.getElementById('fc-grid-wrap').style.display='none';document.getElementById('tog-grid').className='tog';setEl('t-tog-grid','togGrid');renderFCCard();};
-    const imgH=v.imgSrc?`<div class="fcg-img"><img src="${v.imgSrc}"></div>`:`<div class="fcg-img">🖼️</div>`;
-    d.innerHTML=imgH+`<div class="fcg-body"><div class="fcg-word${fcShowWord?'':' blur'}">${v.word}</div><div class="fcg-def${fcShowDef?'':' blur'}">${v.def||''}</div></div>`;
-    g.appendChild(d);
-  });
-}
-function fcShuffle(){for(let i=fcList.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fcList[i],fcList[j]]=[fcList[j],fcList[i]];}fcIdx=0;if(fcGridMode)renderFCGrid();else renderFCCard();}
-
-// ══════════════════════════════
-// MEMORY MATCH
-// ══════════════════════════════
-function matchSetType(t){
-  matchType=t;
-  ['img-word','img-img','img-def'].forEach(id=>{document.getElementById('mt-'+id).className=id===t?'active':'';});
-}
-function matchSetLayout(l){
-  matchLayout=l;
-  ['mixed','split'].forEach(id=>{document.getElementById('ml-'+id).className=id===l?'active':'';});
-}
-
-function matchStart(){
-  if(!fcList.length){alert(lang==='zh'?'請先套用字彙庫':'Please apply vocab first');return;}
-  clearInterval(matchTimer);matchSeconds=0;matchTries=0;matchMatched=0;matchFlipped=[];matchLocked=false;
-  updateMatchStats(0,fcList.length);
-  // Build card pairs
-  matchCards=buildMatchCards();
-  shuffle(matchCards);
-  renderMatchBoard();
-  matchTimer=setInterval(()=>{matchSeconds++;updateTimer();},1000);
-}
-
-function buildMatchCards(){
-  const cards=[];
-  fcList.forEach((v,i)=>{
-    if(matchType==='img-word'){
-      cards.push({id:i,pair:i,side:'img',v});
-      cards.push({id:i+fcList.length,pair:i,side:'word',v});
-    } else if(matchType==='img-img'){
-      cards.push({id:i,pair:i,side:'img',v});
-      cards.push({id:i+fcList.length,pair:i,side:'img2',v});
-    } else {
-      cards.push({id:i,pair:i,side:'img',v});
-      cards.push({id:i+fcList.length,pair:i,side:'def',v});
-    }
-  });
-  return cards;
-}
-
-function renderMatchBoard(){
-  const area=document.getElementById('match-area');area.innerHTML='';
-  const n=matchCards.length; // total cards = vocab * 2
-
-  if(matchLayout==='mixed'){
-    // Calculate grid cols to fill viewport squarely
-    const cols=Math.ceil(Math.sqrt(n*1.3));
-    const rows=Math.ceil(n/cols);
-    const board=document.createElement('div');
-    board.className='match-board';
-    board.style.gridTemplateColumns=`repeat(${cols},1fr)`;
-    board.style.gridTemplateRows=`repeat(${rows},1fr)`;
-    area.appendChild(board);
-    matchCards.forEach((card,idx)=>{
-      const el=makeCard(card,idx);
-      // No fixed aspect-ratio in mixed — let grid rows determine height
-      el.style.aspectRatio='unset';
-      board.appendChild(el);
-    });
-  } else {
-    // SPLIT: left = image cards, right = text/word/def cards
-    const imgCards=matchCards.filter(cd=>cd.side==='img');
-    const txtCards=matchCards.filter(cd=>cd.side!=='img');
-    shuffle(imgCards);shuffle(txtCards);
-    const half=Math.max(imgCards.length,txtCards.length);
-    const cols=Math.ceil(Math.sqrt(half));
-
-    const container=document.createElement('div');container.className='match-split';area.appendChild(container);
-
-    // Left half
-    const leftHalf=document.createElement('div');
-    leftHalf.className='split-half split-half-img';
-    leftHalf.innerHTML=`<div class="match-half-title mht-img">🖼️ ${lang==='zh'?'圖片':'Images'}</div>`;
-    const leftGrid=document.createElement('div');
-    leftGrid.className='split-grid';
-    leftGrid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
-    leftGrid.style.gridTemplateRows=`repeat(${Math.ceil(imgCards.length/cols)},1fr)`;
-    leftHalf.appendChild(leftGrid);
-    container.appendChild(leftHalf);
-
-    // Right half
-    const rightHalf=document.createElement('div');
-    rightHalf.className='split-half split-half-txt';
-    const rightTitle=lang==='zh'?(matchType==='img-def'?'📖 定義':'🔤 文字'):(matchType==='img-def'?'📖 Definitions':'🔤 Words');
-    rightHalf.innerHTML=`<div class="match-half-title mht-txt">${rightTitle}</div>`;
-    const rightGrid=document.createElement('div');
-    rightGrid.className='split-grid';
-    rightGrid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
-    rightGrid.style.gridTemplateRows=`repeat(${Math.ceil(txtCards.length/cols)},1fr)`;
-    rightHalf.appendChild(rightGrid);
-    container.appendChild(rightHalf);
-
-    imgCards.forEach(card=>{
-      const origIdx=matchCards.indexOf(card);
-      const el=makeCard(card,origIdx);
-      el.style.aspectRatio='unset';el.style.minHeight='70px';
-      leftGrid.appendChild(el);
-    });
-    txtCards.forEach(card=>{
-      const origIdx=matchCards.indexOf(card);
-      const el=makeCard(card,origIdx);
-      el.style.aspectRatio='unset';el.style.minHeight='70px';
-      rightGrid.appendChild(el);
-    });
-  }
-}
-
-function makeCard(card,idx){
-  const el=document.createElement('div');
-  el.className='mcard';el.id='mc'+idx;el.dataset.idx=idx;
-  el.onclick=()=>matchFlipCard(idx);
-
-  const front=document.createElement('div');front.className='mc-front';
-  front.innerHTML=`<div class="mc-cover-icon">?</div>`;
-
-  const back=document.createElement('div');back.className='mc-back';
-  const CC_BACKS=['#EAF3DE','#EEEDFE','#FAEEDA','#FBEAF0','#E6F1FB','#E1F5EE'];
-  const TC_TEXT=['#3B6D11','#3C3489','#633806','#72243E','#0C447C','#085041'];
-  const ci=card.pair%CC_BACKS.length;
-  back.style.background=CC_BACKS[ci];back.style.border=`2px solid ${TC_TEXT[ci]}33`;
-
-  if(card.side==='img'||card.side==='img2'){
-    back.innerHTML=card.v.imgSrc?`<img class="mc-img" src="${card.v.imgSrc}">`:`<div class="mc-img-ph">🖼️</div>`;
-    if(card.side==='img2') back.innerHTML+=`<div class="mc-label" style="color:${TC_TEXT[ci]}">${card.v.word}</div>`;
-  } else if(card.side==='word'){
-    back.innerHTML=`<div class="mc-label" style="color:${TC_TEXT[ci]};font-size:15px;font-weight:600">${card.v.word}</div>`;
-  } else {
-    back.innerHTML=`<div class="mc-label" style="color:${TC_TEXT[ci]}">${card.v.def||card.v.word}</div>${card.v.pos?`<div class="mc-sublabel" style="color:${TC_TEXT[ci]}">${card.v.pos}</div>`:''}`;
-  }
-
-  el.appendChild(front);el.appendChild(back);
-  return el;
-}
-
-function matchFlipCard(idx){
-  if(matchLocked)return;
-  const card=matchCards[idx];
-  const el=document.getElementById('mc'+idx);
-  
-  // 1. 如果卡片已經翻開、已經配對成功，或是正在播放錯誤動畫鎖定中，則不作動
-  if(!el||el.classList.contains('flipped')||el.classList.contains('matched'))return;
-  if(matchFlipped.length>=2)return;
-  
-  // 2. 執行翻牌動作
-  el.classList.add('flipped');
-  matchFlipped.push(idx);
-
-  // 🔊 3. 新增發音功能：唸出該卡片對應的英文單字
-  // (加上防呆判斷，確保 playAudio 函式存在才執行)
-  if (typeof playAudio === 'function') {
-    playAudio(card.v.word);
-  }
-
-  // 4. 配對邏輯判斷
-  if(matchFlipped.length===2){
-    matchTries++;
-    const a=matchCards[matchFlipped[0]], b=matchCards[matchFlipped[1]];
-    
-    if(a.pair===b.pair&&a.side!==b.side||(a.side===b.side&&a.id!==b.id&&matchType==='img-img')){
-      // 答對了 (correct match)
-      setTimeout(()=>{
-        matchFlipped.forEach(i=>{
-          const e=document.getElementById('mc'+i);
-          if(e){
-            e.classList.remove('flipped');
-            e.classList.add('matched');
-          }
-        });
-        matchFlipped=[];
-        matchMatched++;
-        updateMatchStats(matchMatched,fcList.length);
-        if(matchMatched===fcList.length){
-          clearInterval(matchTimer);
-          showMatchComplete();
-        }
-      }, 400);
-    } else {
-      // 答錯了 (wrong match)
-      matchLocked=true;
-      document.querySelectorAll('.mcard.flipped:not(.matched)').forEach(e=>e.classList.add('wrong-flash'));
-      setTimeout(()=>{
-        matchFlipped.forEach(i=>{
-          const e=document.getElementById('mc'+i);
-          if(e){
-            e.classList.remove('flipped');
-            e.classList.remove('wrong-flash');
-          }
-        });
-        matchFlipped=[];
-        matchLocked=false;
-      }, 900);
-    }
-    updateMatchStats(matchMatched,fcList.length);
-  }
-}
-
-function updateMatchStats(matched,total){
-  document.getElementById('match-tries').textContent=T('tries')+matchTries;
-  document.getElementById('match-pairs').textContent=T('pairs')+matched+' / '+total;
-}
-function updateTimer(){
-  const m=Math.floor(matchSeconds/60).toString().padStart(2,'0');const s=(matchSeconds%60).toString().padStart(2,'0');
-  document.getElementById('match-time').textContent=m+':'+s;
-}
-function showMatchComplete(){
-  const area=document.getElementById('match-area');
-  const t=Math.floor(matchSeconds/60).toString().padStart(2,'0')+':'+(matchSeconds%60).toString().padStart(2,'0');
-  area.innerHTML=`<div class="match-complete"><h2>🎉 ${T('complete')}</h2><p>${matchTries} ${T('completeMsg')} ${t}</p><br><button class="btn btn-teal" onclick="matchStart()" style="margin-top:8px">🔄 再玩一次</button></div>`;
-}
-
-function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}}
-
-// ══════════════════════════════
-// INIT
-// ══════════════════════════════
-// Sample vocab
-[{word:'cat',def:'貓',pos:'n.'},{word:'dog',def:'狗',pos:'n.'},{word:'fish',def:'魚',pos:'n.'},{word:'bird',def:'鳥',pos:'n.'}].forEach(v=>vocab.push({...v,imgSrc:''}));
-renderWordRows();applyLangUI();
 </script>
-</body></html>
+</body>
+</html>
