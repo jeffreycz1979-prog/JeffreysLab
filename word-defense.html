@@ -190,9 +190,10 @@ function spawn() {
   G.cols = [...G.cols, col].slice(-Math.min(3, n - 1)); const x = 8 + (col + .5) * (W - 16) / n, base = { x, y: -90, c: pick(COLS), sw: Math.random() * 6, cw };
   if (G.gold > 0) { const w = pick(words); return G.items.push({ ...base, txt: m === 'catch' ? w.en : w.en.replace(/[^a-z]/gi, '')[0], zh: m === 'catch' ? w.zh : '', gold: true, v: 1.7 }); }
   if (m === 'catch') { const w = bag(), bad = Math.random() < .45; return G.items.push({ ...base, w, ok: !bad, txt: bad ? typo(w.en, words) : w.en, zh: w.zh, v: .9 + Math.random() * .25 }); }
-  const good = G.since >= 2 || Math.random() < .58; G.since = good ? 0 : G.since + 1; G.items.push({ ...base, txt: good ? need() : other(need()), v: .9 + Math.random() * .3 });
+  const good = G.since >= 2 || Math.random() < .58; G.since = good ? 0 : G.since + 1; G.items.push({ ...base, y: -50, txt: good ? need() : soon() || other(need()), v: .9 + Math.random() * .3 });
 }
 const NEAR = { a: 'eo', b: 'dp', c: 'ks', d: 'bt', e: 'ai', f: 'vt', g: 'jq', h: 'nk', i: 'ey', j: 'gi', k: 'cx', l: 'ri', m: 'nw', n: 'mh', o: 'au', p: 'bq', q: 'pg', r: 'ln', s: 'cz', t: 'fd', u: 'ov', v: 'wu', w: 'vm', x: 'kz', y: 'iv', z: 'sx' };
+function soon() { const a = [...G.word.en.slice(G.idx + 1)].filter(isL).slice(0, 2).map(c => c.toLowerCase()).filter(c => c !== need()); return a.length && Math.random() < .55 ? pick(a) : ''; }   // 先放接下來的字母，拼得順
 function other(c) { let r; do r = pick([...(NEAR[c] || 'aeiou'), ...G.word.en.toLowerCase().replace(/[^a-z]/g, ''), 'abcdefghijklmnopqrstuvwxyz'[rnd(26)]]); while (r === c); return r; }
 
 // ── 點擊 ──
