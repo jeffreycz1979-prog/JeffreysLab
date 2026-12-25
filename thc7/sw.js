@@ -1,6 +1,6 @@
 // 英文島 Level 7 冰雪極光島 - Service Worker（scope：/JeffreysLab/thc7/）
 // 頁面與程式改成網路優先；改了檔案仍建議把版本號 +1，舊快取會自動清除
-const CACHE_NAME = 'thc7-v5';
+const CACHE_NAME = 'thc7-v6';
 
 const PRECACHE_URLS = [
   '/JeffreysLab/thc7/',
@@ -14,7 +14,7 @@ const PRECACHE_URLS = [
   '/JeffreysLab/island-news.js?v=4',
   '/JeffreysLab/island-gate.js?v=2',
   '/JeffreysLab/island-claw.js?v=8',
-  '/JeffreysLab/thc7/games/sfx.js?v=1.6',
+  '/JeffreysLab/thc7/games/sfx.js?v=1.7',
   '/JeffreysLab/thc7/games/jump.js?v=1.8',
   '/JeffreysLab/thc7/games/blaster.js?v=1.8',
   '/JeffreysLab/thc7/games/run.js?v=1.4',

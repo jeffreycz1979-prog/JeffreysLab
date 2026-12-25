@@ -146,7 +146,7 @@ const GameSfx = (() => {
     if (S2.fx) { const k = S2.fx[i % S2.mel.length]; if (k) gag(k, at, out); }
     const n = S2.mel[i % S2.mel.length];
     if (n != null && S2.inst) {   // 分段換樂器：inst 每小節一個；銅管自動加下面的和弦音
-      const v = S2.inst[Math.floor((i % S2.mel.length) / 8)], vol = (S2.leadVol || 0.1) * ({ brass: 0.55, organ: 0.32 }[v] || 1);
+      const v = S2.inst[Math.floor((i % S2.mel.length) / 8)], vol = (S2.leadVol || 0.1) * ({ brass: 0.4, organ: 0.23 }[v] || 1);
       let len = 1; while (len < 3 && S2.mel[(i + len) % S2.mel.length] == null) len++;
       voice(v, mf(S2.key + n), sd * (len - 0.25), vol, at, out);
       if (v !== 'xylo') { const c3 = [0, q === 'm' ? 3 : 4, 7].map((x) => (x + cr + 24) % 12); let h = n - 3; while (!c3.includes(((h % 12) + 12) % 12)) h--; voice(v, mf(S2.key + h), sd * (len - 0.25), vol * 0.6, at, out); }
