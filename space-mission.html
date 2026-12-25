@@ -83,7 +83,7 @@ function ask() {
   const cols = Lab.shuffle(COLS); g.items = c.map((s, i) => ({ s, ok: s === q.c, col: cols[i], i, ph: rnd() * 6, dead: 0 })); g.lane = Math.min(g.lane, c.length - 1); if (g.mode === 'fly') g.lane = clamp(Math.round(g.x / W * c.length - .5), 0, c.length - 1);
   const y0 = top0() + bh() * .7, order = Lab.shuffle(c.map((_, i) => i));
   if (g.mode === 'shoot') { g.items.forEach(o => { o.y = y0 + (o.i % 2) * 34 * u; }); g.rocks = Array.from({ length: Math.min(2, g.stage) }, (_, i) => ({ x: rnd() * W, v: (90 + 45 * g.stage) * u * (i ? -1 : 1), y: .62 + i * .13, r: (30 + rnd() * 12) * u, a: 0 })); }
-  if (g.mode === 'catch') { const v = (floor() + bh()) / g.T / 1.25; g.items.forEach(o => { o.x = laneX(o.i); o.y = -bh() - order[o.i] * 80 * u; o.vt = v * 1.25; o.vy = o.vt; o.vx = (rnd() - .5) * (30 + g.stage * 22) * u; o.b = 0; }); g.pads = Array.from({ length: Math.min(3, g.stage) }, (_, i) => ({ x: W * (.12 + rnd() * .62), y: y0 + (floor() - y0) * (.32 + i * .17), w: (130 + rnd() * 60) * u })); }
+  if (g.mode === 'catch') { const v = (floor() + bh()) / g.T; g.items.forEach(o => { o.x = laneX(o.i); o.y = -bh() - order[o.i] * 80 * u; o.vt = v * 1.25; o.vy = o.vt; o.vx = (rnd() - .5) * (30 + g.stage * 22) * u; o.b = 0; }); g.pads = Array.from({ length: Math.min(3, g.stage) }, (_, i) => ({ x: W * (.12 + rnd() * .62), y: y0 + (floor() - y0) * (.32 + i * .17), w: (130 + rnd() * 60) * u })); }
   g.phase = 'play';
 }
 function settle(o, why) {                             // o：選到的答案；沒選到是 null
