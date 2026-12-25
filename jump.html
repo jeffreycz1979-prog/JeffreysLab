@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<title>Dino Dash</title>
+<title>Dino Dash 恐龍快跑</title>
 <meta name="claude:search" content="Dino Dash 恐龍快跑：老師貼上英文單字，恐龍往前跑，拼對的字或意思正確的字就撞上去吃掉，不對的跳過去。可以 1 到 4 隊輪流比分。A classroom dinosaur runner for vocabulary: run into the right word, jump over the wrong one, for one player or up to four teams.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1B2340">
@@ -16,7 +16,7 @@
 #pop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);pointer-events:none;font:700 clamp(34px,5.6vw,78px)/1.15 var(--nf);text-align:center;background:#8FE0AE;border-radius:28px;padding:12px 36px 18px;box-shadow:0 8px 0 #4DB57F;max-width:94%;z-index:3}#pop.bad{background:#FFB3A3;box-shadow:0 8px 0 #E2674F}#pop small{display:block;font:400 .5em/1.4 var(--hf)}#pop s{opacity:.6;font-size:.7em}
 .mv{position:absolute;top:50%;width:64px;height:64px;border-radius:50%;background:#ffffffB0;font-size:26px;padding:0;z-index:2}#mL{left:16px}#mR{right:16px}
 .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:560px){.modes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.modes{grid-template-columns:minmax(0,1fr)}#sSpeed button{padding:0 8px}}
 </style>
 </head>
 <body>
@@ -32,9 +32,9 @@
 {
 const { $, el } = Lab, KEY = 'jlab_dino_v1', INK = '#1B2340', MODES = ['spell', 'mean'], TIMES = [60, 120, 180, 0];
 const T = {
-  zh: { title: 'Dino Dash 恐龍快跑', raw: '單字', n: n => n + ' 個', tip: '一行一個，後面加中文，例如：apple 蘋果。想自己指定錯字，就寫成 banana,香蕉,bananna', mode: '選一種玩法', m: { spell: ['拼對就吃', '拼對的字撞上去吃掉，拼錯的跳過去。'], mean: ['意思對就吃', '看中文，英文意思對的吃掉，不對的跳過去。'] }, speed: '速度', V: ['慢', '中', '快'], time: '時間', s: n => n ? n / 60 + ' 分鐘' : '不限時', teams: '幾隊輪流', one: '不分隊', start: '開始', note: '按空白鍵或點畫面跳起來，左右鍵可以移動。3 顆心，路上的愛心可以補。',
+  zh: { title: 'Dino Dash 恐龍快跑', raw: '單字', n: n => n + ' 個', tip: '一行一個，後面加中文，例如：apple 蘋果。想自己指定錯字，就寫成 banana,香蕉,bananna', mode: '選一種玩法', m: { spell: ['拼對就吃', '拼對的字撞上去吃掉，拼錯的跳過去。'], mean: ['意思對就吃', '看中文，英文意思對的吃掉，不對的跳過去。'] }, speed: '速度', V: ['慢', '中', '快', '極限'], time: '時間', s: n => n ? n / 60 + ' 分鐘' : '不限時', teams: '幾隊輪流', one: '不分隊', start: '開始', note: '按空白鍵或點畫面跳起來，左右鍵可以移動。3 顆心，路上的愛心可以補。',
     few: '這種玩法至少要 2 個單字。', listen: '聽一聽', lv: ['白天', '黃昏', '夜晚'], end: '恐龍跑累了！', endT: '時間到！', stat: (a, b) => `答對 ${a} 次，最高連續 ${b} 次`, best: '新紀錄！', miss: '要再練的字（點一下聽發音）', only: '只練這些字', left: '往左', right: '往右', eat: '對的要吃掉！', jump: '不對的要跳過去！' },
-  en: { title: 'Dino Dash', raw: 'Words', n: n => n === 1 ? '1 word' : n + ' words', tip: 'One per line, with the Chinese after it: apple 蘋果. To set your own misspelling, write banana,香蕉,bananna', mode: 'Choose a game', m: { spell: ['Eat the right spelling', 'Run into words spelled correctly. Jump over the rest.'], mean: ['Eat the right meaning', 'See the Chinese. Eat the word that matches. Jump over the rest.'] }, speed: 'Speed', V: ['Slow', 'Medium', 'Fast'], time: 'Time', s: n => n ? n / 60 + ' min' : 'No limit', teams: 'Teams take turns', one: 'None', start: 'Start', note: 'Press space or tap to jump. Arrow keys move left and right. You have 3 hearts and can pick up more.',
+  en: { title: 'Dino Dash', raw: 'Words', n: n => n === 1 ? '1 word' : n + ' words', tip: 'One per line, with the Chinese after it: apple 蘋果. To set your own misspelling, write banana,香蕉,bananna', mode: 'Choose a game', m: { spell: ['Eat the right spelling', 'Run into words spelled correctly. Jump over the rest.'], mean: ['Eat the right meaning', 'See the Chinese. Eat the word that matches. Jump over the rest.'] }, speed: 'Speed', V: ['Slow', 'Medium', 'Fast', 'Extreme'], time: 'Time', s: n => n ? n / 60 + ' min' : 'No limit', teams: 'Teams take turns', one: 'None', start: 'Start', note: 'Press space or tap to jump. Arrow keys move left and right. You have 3 hearts and can pick up more.',
     few: 'This game needs at least 2 words.', listen: 'Listen', lv: ['Day', 'Sunset', 'Night'], end: 'The dino is worn out!', endT: 'Time’s up!', stat: (a, b) => `${a} right, best streak ${b}`, best: 'New record!', miss: 'Practice these (tap to hear)', only: 'Practice these', left: 'Left', right: 'Right', eat: 'Eat the right ones!', jump: 'Jump over the wrong ones!' }
 };
 const t = (k, ...a) => { const v = T[Lab.lang][k]; return typeof v === 'function' ? v(...a) : v; };
@@ -43,7 +43,7 @@ let S = { raw: RAW, mode: 'spell', speed: 1, time: 0, teams: 1, best: {} }, g = 
 const save = () => Lab.put(KEY, JSON.stringify(S)), rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ── 手感（Jeffrey 調過的數字，沿用）：pace 快慢倍數，read 字塊先停幾毫秒讓學生看字；單位 u，速度以 60Hz 一格為準 ──
-const SPEEDS = [{ pace: .6, read: 2000 }, { pace: .8, read: 1200 }, { pace: 1.1, read: 400 }], LEVEL_SPEED = [1.4, 1.65, 1.95], HOVER = 24, GRAVITY = .12, JUMP = 3.2, D = 30;
+const SPEEDS = [{ pace: .6, read: 2000 }, { pace: .8, read: 1200 }, { pace: 1.1, read: 400 }, { pace: 1.45, read: 150 }], LEVEL_SPEED = [1.4, 1.65, 1.95], HOVER = 24, GRAVITY = .12, JUMP = 3.2, D = 30;
 
 // ── 單字；第三欄是老師指定的錯字 ──
 function parse(raw) {
