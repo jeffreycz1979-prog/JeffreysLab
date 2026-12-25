@@ -63,6 +63,7 @@ main{padding:14px}
 #minis b{font:700 18px/1.25 var(--hf);overflow-wrap:anywhere}#minis small{font-size:14px;line-height:1.3}
 .pic{grid-template:minmax(0,1fr)/minmax(0,1fr);display:grid;place-items:center;line-height:1;overflow:hidden}
 .pic img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;border-radius:8px}
+.pic .lib{width:auto;aspect-ratio:1;background:#fff;border-radius:12%}
 .pic.no{color:#59627A;font:500 15px/1.3 'Noto Sans TC',sans-serif!important;border:2px dashed #A9C8FF;border-radius:12px;padding:4px;text-align:center}
 @media(max-width:900px){#setup{grid-template-columns:minmax(0,1fr)}main{padding:10px}.box,.table{border-radius:22px;padding:14px}#raw{height:200px}#minis{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}}
 </style>
@@ -89,10 +90,10 @@ main{padding:14px}
 #card{flex:1;position:relative;perspective:1800px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:32px}
 #flip{position:absolute;inset:0 0 10px;transform-style:preserve-3d;transition:transform .45s ease}
 #flip.back{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;background:#fff;color:var(--ink);border-radius:32px;box-shadow:0 10px 0 #B9C9E8;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;padding:2.5% 4%;overflow:hidden}
+.face{position:absolute;inset:0;background:#fff;color:var(--ink);border-radius:32px;box-shadow:0 10px 0 #B9C9E8;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5%;padding:1.5% 4%;overflow:hidden}
 .face.b{transform:rotateY(180deg);background:var(--gold);box-shadow:0 10px 0 var(--goldE)}
 .face .pic{flex:1 1 0;width:100%;min-height:0;font-size:min(34dvh,24vw)}
-.face .fit{width:100%;flex:none;height:28%;display:grid;place-items:center;font-family:var(--hf);font-weight:700;line-height:1.12;text-align:center}
+.face .fit{width:100%;flex:none;height:23%;display:grid;place-items:center;font-family:var(--hf);font-weight:700;line-height:1.12;text-align:center}
 .face .fit.all{height:86%}.face .fit.zh{height:32%}
 .pos{font:700 22px/1.3 var(--hf);background:#fff;border-radius:10px;padding:3px 14px}
 #dbar{justify-content:center}#num{font:700 22px var(--hf);min-width:90px;text-align:center}
@@ -152,6 +153,7 @@ dialog::backdrop{background:#1B2340B3}
   <div class="row"><label for="dE" data-t="emo"></label><input type="text" id="dE" maxlength="12" autocomplete="off"></div>
 </div></dialog>
 
+<script src="card-pics/list.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='jlab_cards_v1',RECENT='jlab_recent_words';
@@ -183,7 +185,7 @@ const E={};'apple🍎banana🍌orange🍊grape🍇lemon🍋strawberry🍓waterme
 .replace(/([a-z][a-z -]*)([^a-z]+)/g,(m,a,b)=>{E[a.trim()]=b});
 const SAMPLE='apple n. 蘋果\nrabbit n. 兔子\nelephant n. 大象\numbrella n. 雨傘\nbutterfly n. 蝴蝶\nrainbow n. 彩虹\nguitar n. 吉他\npizza n. 披薩';
 const HUE=['#FFC93C','#FF9A85','#8FE0AE','#A9C8FF'];
-let lang='zh',view='cards',S={sets:[],cur:'',emo:{},front:1,type:1,lay:1,pairs:6,teams:1,snd:true},img={},cards=[],idx=0,back=false,over=false,shown=[],G=null,clock=0,armed=false,ed=null;
+let lang='zh',view='cards',S={sets:[],cur:'',emo:{},own:{},front:1,type:1,lay:1,pairs:6,teams:1,snd:true},img={},cards=[],idx=0,back=false,over=false,shown=[],G=null,clock=0,armed=false,ed=null;
 const t=(k,...a)=>{const v=L[lang][k];return typeof v==='function'?v(...a):v};
 const el=(tag,o={},...kids)=>{const e=document.createElement(tag);for(const k in o)k in e?e[k]=o[k]:e.setAttribute(k,o[k]);e.append(...kids);return e};
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -200,7 +202,7 @@ const putImg=(k,v)=>new Promise((ok,no)=>{img[k]=v;if(!v)delete img[k];if(!db)re
 // ── 單字：apple、apple n. 蘋果、apple (n.) 蘋果、apple:蘋果 ──
 function parse(raw){
   const has=new Set();
-  return String(raw).split(/[\r\n,，、;；]+/).map(s=>{
+  return String(raw).split(/[\r\n]+|[,，、;；]+(?=\s*(?:\d+\s*[.)．）]\s*)?[A-Za-z"'(（])/).map(s=>{
     s=s.replace(/^\s*\d+\s*[.)．）]\s*/,'').replace(/\t/g,' ').trim();let en=s,zh='',pos='';
     const m=s.match(/^([^:：=]+)[:：=]\s*(.+)$/),c=s.search(/[\u3400-\u9fff]/);
     if(m){en=m[1];zh=m[2]}else if(c>=0){en=s.slice(0,c);zh=s.slice(c)}
@@ -208,14 +210,20 @@ function parse(raw){
     en=en.replace(/[（(]\s*$/,'').replace(/\s+/g,' ').trim();return{en,zh:zh.trim(),pos,k:en.toLowerCase()};
   }).filter(w=>/[a-z]/i.test(w.en)&&!has.has(w.k)&&has.add(w.k)).slice(0,60);
 }
+// 內建圖庫 card-pics/：順序是 自己的照片 → 自己選的表情符號 → 圖庫 → 自動圖示
+const LIB=new Set(window.CARD_PICS||[]);
+function lib(k){
+  if(S.own[k])return '';
+  const x=[k,k.replace(/^(a|an|the) /,''),k.replace(/ies$/,'y'),k.replace(/es$/,''),k.replace(/s$/,'')].find(x=>LIB.has(x));return x?'card-pics/'+x.replace(/ /g,'-')+'.webp':'';
+}
 function emoji(k){
   if(k in S.emo)return S.emo[k];
   const c=[k,k.replace(/^(a|an|the) /,''),k.replace(/ies$/,'y'),k.replace(/es$/,''),k.replace(/s$/,''),k.replace(/-/g,' ')];for(const x of c)if(Object.hasOwn(E,x))return E[x];return '';
 }
-const hasPic=w=>!!(img[w.k]||emoji(w.k));
+const hasPic=w=>!!(img[w.k]||lib(w.k)||emoji(w.k));
 function pic(w,z){
   const d=el('div',{className:'pic'});
-  if(img[w.k])d.append(el('img',{src:img[w.k],alt:'',draggable:false}));else if(emoji(w.k)){d.textContent=emoji(w.k);if(z)d.style.fontSize=z}else{d.classList.add('no');d.textContent=t('noPic')}
+  if(img[w.k])d.append(el('img',{src:img[w.k],alt:'',draggable:false}));else if(lib(w.k))d.append(el('img',{src:lib(w.k),alt:'',draggable:false,className:'lib'}));else if(emoji(w.k)){d.textContent=emoji(w.k);if(z)d.style.fontSize=z}else{d.classList.add('no');d.textContent=t('noPic')}
   return d;
 }
 function fit(box,text,max){
@@ -314,14 +322,14 @@ function remember(){
   a=a.filter(x=>typeof x==='string'&&x.toUpperCase()!==s.toUpperCase());a.unshift(s);put(RECENT,JSON.stringify(a.slice(0,6)));
 }
 function changed(){G=null;clearInterval(clock);shown=[];deal();save()}
-function edit(w){ed=w;$('dn').textContent=w.en;const d=pic(w);d.id='dp';$('dp').replaceWith(d);$('dE').value=img[w.k]?'':emoji(w.k);if(!$('dlg').open)$('dlg').showModal()}
+function edit(w){ed=w;$('dn').textContent=w.en;const d=pic(w);d.id='dp';$('dp').replaceWith(d);$('dE').value=img[w.k]||lib(w.k)?'':emoji(w.k);if(!$('dlg').open)$('dlg').showModal()}
 function shrink(file){                 // 縮到 640px 再存，省空間
   return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=el('canvas',{width:Math.max(1,i.width*k),height:Math.max(1,i.height*k)});c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);const p=c.toDataURL('image/webp',.85);ok(p)};i.onerror=no;i.src=u})}
 async function useFile(f){if(!f||!ed)return;const w=ed;try{await putImg(w.k,await shrink(f));if(ed===w)edit(w)}catch(e){$('dp').className='pic no';$('dp').textContent=t('full2')}}
 $('dUp').onclick=()=>$('file').click();$('file').onchange=e=>{useFile(e.target.files[0]);e.target.value=''};
 addEventListener('paste',e=>{if(!$('dlg').open)return;const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();useFile(f)}});
-$('dNo').onclick=async()=>{const w=ed;await putImg(w.k,null).catch(()=>{});S.emo[w.k]='';save();edit(w)};
-$('dE').oninput=async e=>{const w=ed,v=e.target.value.trim();if(!v&&img[w.k])return;if(img[w.k])await putImg(w.k,null).catch(()=>{});S.emo[w.k]=v;save();const d=pic(w);d.id='dp';$('dp').replaceWith(d)};
+$('dNo').onclick=async()=>{const w=ed;await putImg(w.k,null).catch(()=>{});S.emo[w.k]='';S.own[w.k]=1;save();edit(w)};
+$('dE').oninput=async e=>{const w=ed,v=e.target.value.trim();if(!v&&(img[w.k]||lib(w.k)))return;if(img[w.k])await putImg(w.k,null).catch(()=>{});S.emo[w.k]=v;S.own[w.k]=1;save();const d=pic(w);d.id='dp';$('dp').replaceWith(d)};
 $('dOk').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{ed=null;minis()};
 
 async function fillAI(){
