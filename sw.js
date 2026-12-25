@@ -1,6 +1,6 @@
 // Jeffrey's Lab - Service Worker
 // 更新快取版本號時，舊快取會自動清除
-const CACHE_NAME = 'jeffreyslab-v24';
+const CACHE_NAME = 'jeffreyslab-v25';
 
 // 預先快取的檔案清單（根目錄為 /JeffreysLab/）
 const PRECACHE_URLS = [
@@ -30,6 +30,9 @@ const PRECACHE_URLS = [
   '/JeffreysLab/word-defense3.html',
 
   // 教學小遊戲
+  '/JeffreysLab/lab-game.css',   // 共用：問答遊戲的外觀
+  '/JeffreysLab/lab-game.js',    // 共用：問答遊戲的題庫、音效、結束畫面
+  '/JeffreysLab/space-mission.html',
   '/JeffreysLab/spaceshuttle.html',
   '/JeffreysLab/jump.html',
   '/JeffreysLab/dragonslayer.html',
