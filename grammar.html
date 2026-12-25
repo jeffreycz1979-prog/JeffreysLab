@@ -71,12 +71,13 @@ function items() {
 async function write() {
   busy = true; $('bAI').disabled = true; $('bAI').textContent = t('busy'); $('msg').textContent = '';
   try {
-    const r = await Lab.ai(`You are an experienced English teacher in Taiwan. Write ${S.num} different sentence correction questions for CEFR ${S.level} students.
+    const r = await Lab.ai(`You are an experienced English teacher in Taiwan. Write ${S.num + 2} different sentence correction questions for CEFR ${S.level} students.
 Grammar to practice: ${S.topics.length ? S.topics.join('; ') + ' (spread the questions evenly)' : 'common mistakes made by Chinese speakers'}.${S.ask.trim() ? '\nTeacher request: ' + S.ask.trim() : ''}
-Rules: each sentence has exactly ONE mistake, a wrong word or short phrase that is present in the sentence (never a missing word). Put that mistake in square brackets. Everything else must be correct. Replacing the bracketed part with "c" must give a correct, natural sentence, and it must be the only correct choice. "d" has 2 choices that are also wrong in that sentence and different from the mistake. The sentence must contain a clue that makes the answer certain.
-"zh": a short reason in Traditional Chinese (Taiwan). "en": the same reason in simple English.
-Format: {"items":[{"s":"He [go] to school every day.","c":"goes","d":["going","gone"],"zh":"","en":""}]}`);
-    const ok = (Array.isArray(r.items) ? r.items : []).map(q => ({ s: String(q.s || ''), c: String(q.c || ''), d: [...new Set((Array.isArray(q.d) ? q.d : []).map(String))].filter(x => x && x !== q.c).slice(0, 2), zh: String(q.zh || ''), en: String(q.en || '') })).filter(q => { const p = cut(q); return p && p.e.toLowerCase() !== p.c.toLowerCase(); });
+Rules: each sentence has exactly ONE mistake, a wrong word or short phrase that is present in the sentence (never a missing word). Put that mistake in square brackets. Everything else must be correct. Replacing the bracketed part with "c" must give a correct, natural sentence, and it must be the only correct choice. "d" has 2 choices that are also wrong in that sentence and different from the mistake. The sentence must contain a clue that makes the answer certain. The brackets hold only the words that change: write "Did you [went] home?" with c "go", never "[Did] you went home?" with c "Did you go".
+"full": the whole corrected sentence. It must be exactly the sentence with the bracketed part replaced by "c".
+"zh": a short reason in Traditional Chinese (Taiwan), under 25 characters. "en": the same reason in simple English, under 12 words.
+Format: {"items":[{"s":"He [go] to school every day.","c":"goes","d":["going","gone"],"full":"He goes to school every day.","zh":"","en":""}]}`), flat = x => String(x || '').replace(/[’‘]/g, "'").toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
+    const ok = (Array.isArray(r.items) ? r.items : []).map(q => ({ s: String(q.s || ''), c: String(q.c || ''), d: [...new Set((Array.isArray(q.d) ? q.d : []).map(String))].filter(x => x && x !== q.c).slice(0, 2), zh: String(q.zh || ''), en: String(q.en || ''), full: q.full })).filter(q => { const p = cut(q); return p && p.e.toLowerCase() !== p.c.toLowerCase() && (!q.full || flat(p.a + p.c + p.z) === flat(q.full)); }).slice(0, S.num).map(({ full, ...q }) => q);  // 換上正確答案後要等於整句正解，框錯位置的題目不用
     if (!ok.length) throw 0; S.prev = S.items; S.items = ok; save(); $('msg').textContent = t('ok', ok.length);
   } catch (e) { $('msg').textContent = t('err'); }
   busy = false; $('bAI').disabled = false; $('bAI').textContent = t('ai'); items();
