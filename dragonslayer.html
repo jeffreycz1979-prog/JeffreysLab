@@ -1,464 +1,174 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Core Grammar Fighter 🧙‍♂️⚔️🐉</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body, html { height: 100vh; overflow: hidden; margin: 0; background: #0f172a; font-family: 'Segoe UI', sans-serif; }
-        
-        /* 戰場背景 (可被 JS 動態修改以營造蓄力效果) */
-        .battleground {
-            background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
-            box-shadow: inset 0 0 100px rgba(0,0,0,0.8);
-            transition: background 0.5s ease;
-        }
-
-        .hp-bar-container { width: 100%; height: 28px; background: #334155; border-radius: 14px; overflow: hidden; border: 3px solid #000; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
-        .hp-bar { height: 100%; transition: width 0.3s ease-out; }
-        .hp-player { background: linear-gradient(90deg, #22c55e, #4ade80); }
-        .hp-boss { background: linear-gradient(90deg, #ef4444, #f87171); }
-
-        .shake { animation: shake 0.4s both; }
-        .shake-heavy { animation: shakeHeavy 0.8s both; }
-        @keyframes shake { 10%, 90% { transform: translate3d(-5px, 0, 0); } 40%, 60% { transform: translate3d(10px, 0, 0); } }
-        @keyframes shakeHeavy { 10%, 90% { transform: translate3d(-15px, 15px, 0) rotate(-2deg); } 40%, 60% { transform: translate3d(20px, -15px, 0) rotate(3deg); } }
-        
-        .attack-pulse { animation: pulseRed 0.5s; }
-        @keyframes pulseRed { 0% { filter: drop-shadow(0 0 0px red); transform: scaleX(-1) scale(1); } 50% { filter: drop-shadow(0 0 50px red); transform: scaleX(-1) scale(1.1); } 100% { filter: drop-shadow(0 0 0px red); transform: scaleX(-1) scale(1); } }
-
-        /* 🔥 純 CSS 等離子能量球 (取代歪斜的 Emoji) */
-        .fireball { position: absolute; transition: all linear; z-index: 20; }
-        .plasma-ball {
-            width: 140px; height: 140px; border-radius: 50%;
-            background: radial-gradient(circle, #ffffff 10%, #fde047 30%, #f97316 60%, #ef4444 100%);
-            box-shadow: 0 0 40px #ef4444, 0 0 80px #f97316, inset 0 0 20px #fff;
-            animation: plasmaPulse 0.3s infinite alternate;
-        }
-        @keyframes plasmaPulse { 
-            from { transform: scale(0.95); filter: drop-shadow(0 0 30px #ef4444); } 
-            to { transform: scale(1.05); filter: drop-shadow(0 0 60px #eab308); } 
-        }
-
-        /* 普攻光束 */
-        .magic-beam {
-            position: absolute; top: 45%; left: 15%;
-            width: 0; height: 25px; background: cyan;
-            box-shadow: 0 0 20px cyan, 0 0 40px blue;
-            border-radius: 10px; z-index: 15; transition: width 0.2s ease-out;
-        }
-
-        /* 終極光束 */
-        .ultimate-beam {
-            position: absolute; top: 40%; left: 15%;
-            width: 0; height: 120px; background: #ffffff;
-            box-shadow: 0 0 40px #fff, 0 0 80px #fde047, 0 0 150px #ef4444;
-            border-radius: 60px; z-index: 25; transition: width 0.3s ease-in;
-        }
-
-        /* ⚡ 閃電白光特效 */
-        .thunder-flash { animation: flash 0.8s ease-out forwards; }
-        @keyframes flash { 0% { background: rgba(255,255,255,1); } 20% { background: rgba(253,224,71,0.8); } 100% { background: transparent; } }
-
-        .magic-btn { transition: all 0.2s; }
-        .magic-btn:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(59, 130, 246, 0.6); border-color: #60a5fa; }
-        .magic-btn:active { transform: scale(0.95); }
-        
-        .combo-text { transition: all 0.2s; }
-        .combo-pop { animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.5); color: #fde047; } 100% { transform: scale(1); } }
-    </style>
+<meta charset="utf-8">
+<title>文法鬥士</title>
+<meta name="claude:search" content="文法鬥士 Grammar Fighter：角色扮演的英文文法冒險，每隊選一位英雄，答對題目就能攻擊怪物、累積能量放絕招，一起打倒最後的火龍。A classroom role-playing game where teams pick heroes and answer grammar questions to defeat monsters together.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1B2340">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lab-sheet.css">
+<link rel="stylesheet" href="lab-game.css">
+<style>
+#game{display:grid;grid-template-rows:minmax(0,1fr) auto;background:#A9D8FF}
+#scene{position:relative;overflow:hidden;min-height:0}#land{position:absolute;inset:0;width:100%;height:100%}
+#party{position:absolute;left:3%;bottom:5%;display:flex;align-items:flex-end;gap:clamp(2px,1vw,16px);height:62%;width:56%}
+.hero{position:relative;height:100%;flex:1 1 0;max-width:200px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;transition:transform .25s}
+.hero svg{width:100%;max-height:calc(100% - 54px);display:block;overflow:visible}.hero.turn{transform:translate(8%,-3%) scale(1.09);z-index:2}.hero.down svg{transform:rotate(-80deg) translate(-18%,0);opacity:.55}
+.tag{background:var(--ink);color:#fff;border-radius:12px;padding:4px 10px 7px;width:100%;font:700 clamp(12px,1.15vw,16px)/1.4 'Noto Sans TC',sans-serif;text-align:center;white-space:nowrap}.turn .tag{background:#fff;color:var(--ink)}
+.hpbar{display:block;height:9px;border-radius:5px;background:#5A668F;overflow:hidden}.hpbar i{display:block;height:100%;background:#5FD08A;border-radius:5px;transition:width .4s}.hpbar i.low{background:#FF7A66}
+.en{display:flex;gap:3px;justify-content:center;margin-top:4px}.en i{width:12px;height:7px;border-radius:4px;background:#8B95B5}.en i.on{background:var(--gold)}
+#foe{position:absolute;right:4%;bottom:6%;height:80%;width:36%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}#foe svg{width:100%;flex:0 1 auto;min-height:0;max-height:calc(100% - 62px);overflow:visible}#foe .tag{font-size:clamp(15px,1.5vw,22px);max-width:380px;order:-1;margin-bottom:8px;padding:6px 14px 10px}#foe .hpbar{height:14px;border-radius:7px}#foe .hpbar i{background:#FF7A66}
+@media (prefers-reduced-motion:no-preference){#foe svg .m{animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%}.hero:not(.down) svg .m{animation:bob 2s ease-in-out infinite;transform-origin:50% 100%}}
+@keyframes bob{50%{transform:scale(1.025,.965)}}
+.lunge{animation:lunge .5s}@keyframes lunge{45%{transform:translate(70%,-6%) scale(1.1)}}.lungeL{animation:lungeL .55s}@keyframes lungeL{45%{transform:translate(-55%,4%) scale(1.08)}}
+.hurt{animation:hurt .45s}@keyframes hurt{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}.dead{transition:all .7s;transform:translateY(40%) scale(.5);opacity:0}
+.num{position:absolute;font:700 clamp(38px,5vw,76px)/1 var(--nf);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;pointer-events:none;animation:num 1.1s forwards;z-index:5;transform:translateX(-50%)}.num.h{color:#8FE0AE}.num.b{color:var(--gold)}@keyframes num{0%{transform:translate(-50%,20px) scale(.6)}20%{transform:translate(-50%,-14px) scale(1.15)}100%{transform:translate(-50%,-60px)}}
+.shot{position:absolute;width:5.5vw;min-width:36px;z-index:4;transition:all .38s cubic-bezier(.5,0,.9,.6)}
+#say{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--gold);border-radius:18px;padding:8px 24px;font:400 clamp(20px,2.4vw,34px)/1.3 var(--hf);z-index:6;white-space:nowrap;max-width:96%}
+#desk{background:#fff;border-radius:30px 30px 0 0;padding:16px 22px 22px;display:grid;gap:14px;justify-items:center;position:relative;min-height:212px;align-content:center}
+#q{font:700 clamp(24px,3.4vw,52px)/1.3 var(--nf);text-align:center}
+#opts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%}#opts button{background:var(--soft);box-shadow:0 5px 0 #A9C8FF;font:700 clamp(21px,2.6vw,40px)/1.2 var(--nf);min-height:72px;padding:0 1em;border-radius:20px;flex:0 1 auto;min-width:min(200px,28%)}#opts button.ok{background:#8FE0AE;box-shadow:0 5px 0 #4DB57F;opacity:1}#opts button.no{background:#FF9A85;box-shadow:0 5px 0 #E2674F;opacity:1}#opts .big,#opts .ult{font-family:'Noto Sans TC',sans-serif;font-size:clamp(18px,2vw,28px)}#opts .ult{background:var(--gold);box-shadow:0 5px 0 var(--goldE)}#opts small{display:block;font-weight:500;font-size:16px}
+#clock{position:absolute;left:0;top:0;right:0;height:9px;overflow:hidden;border-radius:30px 30px 0 0}#clock i{display:block;height:100%;background:#FF7A66;width:100%}
+#heroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.slot{background:var(--sky);border-radius:20px;padding:12px;display:grid;gap:6px;text-align:center;align-content:start}.slot svg{height:132px;width:100%}.slot b{font:400 21px/1.2 var(--hf)}.slot small{font-size:15px;line-height:1.4}.slot .row{gap:6px;flex-wrap:nowrap}.slot .row button{flex:1;background:#fff;font-size:20px;padding:0}
+.gift{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}.gift button{background:var(--c);border-radius:20px;padding:16px 10px;font:400 22px/1.3 var(--hf)}.gift small{display:block;font:500 16px/1.4 'Noto Sans TC',sans-serif;margin-top:4px}
+@media(max-width:900px){#heroes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#desk{padding:14px 12px 16px;min-height:236px}#opts button{min-height:58px}#party{left:1%;width:60%;height:50%;gap:0}#foe{right:1%;height:62%;width:39%}.tag{padding:3px 4px 5px;font-size:12px}#foe .tag{font-size:14px}.en i{width:8px}.gift{grid-template-columns:minmax(0,1fr)}.gift button{padding:10px}}
+</style>
 </head>
-<body class="flex flex-col text-slate-100">
+<body>
+<header class="head"><h1 data-t="title"></h1><div id="hud"><b id="hStage"></b><b id="hCombo"></b></div><button id="bBack"></button><button id="bSnd"></button><button id="bLang"></button><button id="bFull"></button></header>
+<main id="setup"><section class="box" id="bank"></section>
+  <section class="box"><h2><span data-t="who" style="font:inherit"></span><div class="seg" id="sTeams" style="font:700 16px/1 'Noto Sans TC'"></div></h2><div id="heroes"></div>
+    <div class="opt"><div><span data-t="level"></span><div class="seg" id="sLevel"></div></div><div><span data-t="len"></span><div class="seg" id="sLen"></div></div><div><span data-t="time"></span><div class="seg" id="sTime"></div></div></div>
+    <div class="startrow"><button class="big" id="bStart" data-t="start"></button><p id="note"></p></div></section></main>
+<main id="game" hidden><div id="scene"><svg id="land" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div id="party"></div><div id="foe"></div><div id="say" hidden></div></div>
+  <div id="desk"><div id="clock" hidden><i></i></div><div id="q"></div><div id="opts"></div></div></main>
+<script src="lab-sheet.js"></script>
+<script src="lab-game.js"></script>
+<script>
+{
+const { $, el } = Lab, KEY = 'jlab_fighter_v1', INK = '#1B2340', CL = ['knight', 'mage', 'ranger', 'healer'];
+const T = {
+  zh: { title: '文法鬥士', who: '每隊選一位英雄', teams: n => n + ' 隊', level: '難度', L: ['簡單', '普通', '困難'], len: '冒險長度', N: n => n + ' 隻怪物', time: '每題時間', s: n => n ? n + ' 秒' : '不限時', start: '開始冒險', note: '答對就攻擊，答錯換怪物打你。能量滿了可以放絕招。大家一起打，不是互相比賽。', prev: '上一位英雄', nxt: '下一位英雄',
+    c: { knight: ['騎士', '體力最高', '盾牆', '攻擊，全隊擋下一次傷害'], mage: ['魔法師', '絕招最痛', '流星雨', '三倍傷害'], ranger: ['弓箭手', '能量最快滿', '連環箭', '連射三箭'], healer: ['補師', '會幫全隊補血', '治癒之光', '攻擊，全隊補血'] },
+    mon: { slime: '果凍怪', golem: '石頭巨人', ghost: '搗蛋幽靈', bat: '尖牙蝙蝠', dragon: '火龍' }, stage: (a, b) => `第 ${a}／${b} 關`, turn: (n, c) => `${n}${c}，換你了！`, team: i => `第 ${i} 隊`, appear: m => `${m}出現了！`, atk: '攻擊', ult: '放絕招', combo: n => `連續答對 ${n}`, crit: '連擊！', block: '擋住了！', slow: '時間到！', beat: m => `打倒${m}了！`, pick: '選一個寶物',
+    gift: { heal: ['補血藥水', '全隊補一半體力'], sword: ['磨刀石', '全隊攻擊加 6'], shield: ['守護符', '全隊擋下一次傷害'] }, win: '冒險成功！', lose: '全隊倒下了……', wp: '火龍被打倒了，英雄們平安回家。', lp: '休息一下，再挑戰一次吧！', stat: (a, b) => `一共答對 ${a} 題，答錯 ${b} 題`, ok: n => `答對 ${n} 題`, cont: '繼續' },
+  en: { title: 'Grammar Fighter', who: 'One hero per team', teams: n => n === 1 ? '1 team' : n + ' teams', level: 'Level', L: ['Easy', 'Normal', 'Hard'], len: 'Adventure', N: n => n + ' monsters', time: 'Time per question', s: n => n ? n + ' s' : 'No limit', start: 'Start the adventure', note: 'A right answer attacks. A wrong one lets the monster hit you. Fill your energy to use a special move. Everyone fights together.', prev: 'Previous hero', nxt: 'Next hero',
+    c: { knight: ['Knight', 'Most health', 'Shield Wall', 'Attack, and block the next hit for all'], mage: ['Mage', 'Strongest special', 'Meteor Rain', 'Triple damage'], ranger: ['Archer', 'Fastest energy', 'Arrow Storm', 'Three quick arrows'], healer: ['Healer', 'Heals the party', 'Healing Light', 'Attack, and heal everyone'] },
+    mon: { slime: 'Jelly', golem: 'Stone Giant', ghost: 'Naughty Ghost', bat: 'Fang Bat', dragon: 'Fire Dragon' }, stage: (a, b) => `Stage ${a} of ${b}`, turn: (n, c) => `${n}${c}, your turn!`, team: i => `Team ${i} `, appear: m => `${m} appears!`, atk: 'Attack', ult: 'Special move', combo: n => `${n} in a row`, crit: 'Combo!', block: 'Blocked!', slow: 'Time’s up!', beat: m => `${m} is down!`, pick: 'Choose a treasure',
+    gift: { heal: ['Healing potion', 'Everyone gets half their health back'], sword: ['Whetstone', 'Everyone hits 6 harder'], shield: ['Guard charm', 'Block the next hit'] }, win: 'You did it!', lose: 'The party is down…', wp: 'The dragon is beaten and the heroes are home.', lp: 'Take a breath and try again!', stat: (a, b) => `${a} right, ${b} wrong`, ok: n => `${n} right`, cont: 'Go on' }
+};
+const t = (k, ...a) => { const v = T[Lab.lang][k]; return typeof v === 'function' ? v(...a) : v; };
+const CLS = { knight: { hp: 120, need: 3, c: '#7FA6FF' }, mage: { hp: 80, need: 3, c: '#B58CFF' }, ranger: { hp: 90, need: 2, c: '#5FC98A' }, healer: { hp: 95, need: 3, c: '#FF9FB6' } };
+let S = { teams: 2, heroes: ['knight', 'mage', 'ranger', 'healer'], level: 0, len: 3, time: 0 }, g = null, run = 0;
+const save = () => Lab.put(KEY, JSON.stringify(S)), rnd = n => Math.floor(Math.random() * n);
 
-    <header class="h-12 bg-slate-950 text-white flex items-center justify-between px-6 z-50 border-b border-slate-800 shadow-lg">
-        <div class="font-bold tracking-widest text-lg text-blue-400">New Core Grammar Fighter ⚔️</div>
-        <div class="flex gap-4 text-sm font-bold">
-            <button onclick="switchMode('edit')" class="hover:text-blue-300 transition">👨‍🏫 建立魔法書</button>
-            <button onclick="switchMode('game')" class="hover:text-blue-300 transition">🎮 進入戰場</button>
-        </div>
-    </header>
+// ── 角色（原創造型） ──
+function hero(k) {
+  const c = CLS[k].c, L = `stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`, skin = '#FFDDBF', eyes = `<ellipse cx="60" cy="59" rx="3.4" ry="5" fill="${INK}"/><ellipse cx="79" cy="59" rx="3.4" ry="5" fill="${INK}"/><path d="M65 69q5 5 10 0" fill="none" ${L}/><circle cx="52" cy="67" r="4" fill="#FFB3A3"/><circle cx="87" cy="67" r="4" fill="#FFB3A3"/>`;
+  const legs = `<path d="M50 118v18M74 118v18" stroke="${INK}" stroke-width="15" stroke-linecap="round"/>`, head = `<circle cx="66" cy="55" r="30" fill="${skin}" ${L}/>`;
+  const P = {
+    knight: `<path d="M34 88q-16 22-10 44h22" fill="#FF7A66" ${L}/>${legs}<path d="M38 88h48l5 36H33z" fill="#D5DCEC" ${L}/><path d="M36 108h52" ${L}/><path d="M112 38l7 9v52h-14V47z" fill="#fff" ${L}/><path d="M99 99h26M112 99v17" ${L} stroke="#D69A00" style="stroke-width:7"/><path d="M86 94q12 8 24 12" ${L} style="stroke-width:11" stroke="${c}"/>${head}${eyes}<path d="M35 55q-2-37 31-37t31 37q-8-11-14-13H49q-8 3-14 13z" fill="${c}" ${L}/><path d="M66 18q-2-16 16-16-5 8-4 17z" fill="#FF7A66" ${L}/><path d="M12 88q17-2 22-8 5 6 20 8 0 28-20 40-22-12-22-40z" fill="${c}" ${L}/><path d="M34 90v28M22 102h24" stroke="#fff" stroke-width="6"/>`,
+    mage: `${legs}<path d="M44 86h44l14 46H30z" fill="${c}" ${L}/><path d="M52 86l14 16 14-16" fill="#fff" ${L}/><path d="M86 94q10 6 20 6" ${L} stroke="${c}" style="stroke-width:12"/><path d="M110 46v88" stroke="#8A5A33" stroke-width="7" stroke-linecap="round"/><circle cx="110" cy="38" r="13" fill="#FFC93C" ${L}/><circle cx="106" cy="34" r="4" fill="#fff"/><path d="M34 52q-6 34 8 42M97 52q6 34-8 42" fill="none" stroke="#6B4A36" stroke-width="11" stroke-linecap="round"/>${head}${eyes}<path d="M22 42q44-18 88 0-44 10-88 0z" fill="${c}" ${L}/><path d="M36 38Q50 0 82-12q-6 14 0 22 8 12 13 28-30-8-59 0z" fill="${c}" ${L}/><path d="M60 14l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#FFC93C"/>`,
+    ranger: `<path d="M22 84l16-10 8 42-16 6z" fill="#8A5A33" ${L}/><path d="M24 82l-8-14M31 78l-6-16M37 75l-3-15" ${L} stroke="#fff"/>${legs}<path d="M40 88h46l4 36H36z" fill="${c}" ${L}/><path d="M38 108h50" stroke="#8A5A33" stroke-width="7"/><path d="M84 94q10 4 22 2" ${L} style="stroke-width:11" stroke="${c}"/><path d="M104 46q30 48 0 98" fill="none" stroke="#8A5A33" stroke-width="7" stroke-linecap="round"/><path d="M104 46v98" stroke="#fff" stroke-width="2.5"/><path d="M78 96h52M122 90l10 6-10 6" fill="none" ${L}/>${head}${eyes}<path d="M33 66q-10-46 33-48 43 2 33 48-3-20-14-26-20-4-38 0-11 6-14 26z" fill="${c}" ${L}/><path d="M84 22q18-14 26-10-4 14-19 20z" fill="#FFC93C" ${L}/>`,
+    healer: `${legs}<path d="M44 86h44l12 46H32z" fill="#fff" ${L}/><path d="M66 96v22M55 107h22" stroke="${c}" stroke-width="8"/><path d="M86 94q10 4 20 6" ${L} style="stroke-width:11" stroke="#fff"/><path d="M110 60v76" stroke="#FFC93C" stroke-width="7" stroke-linecap="round"/><path d="M110 60c-20-12-14-30 0-22 14-8 20 10 0 22z" fill="${c}" ${L}/><path d="M36 48q-14 40 2 50M96 48q14 40-2 50" fill="none" stroke="#C9713F" stroke-width="15" stroke-linecap="round"/>${head}${eyes}<path d="M35 52q0-36 31-36t31 36q-12-6-18-18-16 16-44 18z" fill="#C9713F" ${L}/><path d="M34 40q32-24 64 0l-3-14q-29-22-58 0z" fill="#fff" ${L}/><path d="M66 16v14M59 23h14" stroke="${c}" stroke-width="5"/>`
+  };
+  return `<svg viewBox="0 -14 138 160" aria-hidden="true"><ellipse cx="64" cy="142" rx="44" ry="7" fill="#1B234033"/><g class="m">${P[k]}</g></svg>`;
+}
+function foe(k) {
+  const L = `stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`, eye = (x, y, r = 13) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${L}/><circle cx="${x - r * .3}" cy="${y + 1}" r="${r * .45}" fill="${INK}"/>`;
+  const P = {
+    slime: `<path d="M22 196q-10-116 98-116t98 116q-8 14-26 6-16 14-34 0-20 14-40 0-20 14-38 0-18 12-34 0-16 8-24-6z" fill="#8FE0AE" ${L}/><path d="M58 128q8-26 34-32" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>${eye(90, 142, 16)}${eye(142, 142, 16)}<path d="M86 172q30 24 60 0-6 26-30 26t-30-26z" fill="#7A2436" ${L}/><path d="M106 180h8v9h-8zM122 180h8v9h-8z" fill="#fff"/><path d="M120 80q-4-24 18-30" fill="none" ${L}/><circle cx="142" cy="46" r="10" fill="#FFC93C" ${L}/>`,
+    golem: `<path d="M70 162h40v40H62zM134 162h40l8 40h-48z" fill="#7C87AB" ${L}/><path d="M54 84l130-8 14 90-150 6z" fill="#9AA5C6" ${L}/><path d="M52 92L18 112l-6 62 34 8 14-50zM186 86l36 22 4 62-34 8-12-50z" fill="#8792B6" ${L}/><path d="M78 30l78-8 16 58-104 8z" fill="#B4BFD8" ${L}/><path d="M80 48l30 8M156 44l-28 10" ${L}/>${eye(100, 62, 9)}${eye(140, 60, 9)}<path d="M104 78h34" ${L}/><path d="M96 24q10-20 30-14 16-10 26 10z" fill="#5FC98A" ${L}/><path d="M80 110l24 14-10 18M160 100l-14 22 18 16" fill="none" stroke="#6D779A" stroke-width="5"/><circle cx="122" cy="128" r="13" fill="#FFC93C" ${L}/>`,
+    ghost: `<path d="M50 190Q30 40 122 34q92 6 70 156-12 18-26 0-12-14-24 2-12 18-26 0-12-14-24 2-20 20-42-4z" fill="#EDE6FF" ${L}/><path d="M54 116q-34 0-36-26 14 6 32-4M190 112q34-4 34-30-14 8-32 0" fill="#EDE6FF" ${L}/><ellipse cx="98" cy="96" rx="13" ry="19" fill="${INK}"/><ellipse cx="146" cy="96" rx="13" ry="19" fill="${INK}"/><circle cx="102" cy="88" r="5" fill="#fff"/><circle cx="150" cy="88" r="5" fill="#fff"/><path d="M98 132q24 16 48 0-4 34-24 34t-24-34z" fill="#7A2436" ${L}/><path d="M116 148q8-6 14 0v24q-7 8-14 0z" fill="#FF9A85" ${L}/><circle cx="80" cy="124" r="8" fill="#D9C2FF"/><circle cx="164" cy="124" r="8" fill="#D9C2FF"/>`,
+    bat: `<path d="M92 110Q50 40 6 62q14 14 8 34 18-6 22 14 16-10 24 8 14-10 32 4zM148 110q42-70 86-48-14 14-8 34-18-6-22 14-16-10-24 8-14-10-32 4z" fill="#8C6BD6" ${L}/><path d="M84 60L78 20l28 22M156 60l6-40-28 22" fill="#8C6BD6" ${L}/><ellipse cx="120" cy="106" rx="52" ry="60" fill="#A98BE8" ${L}/>${eye(100, 90, 15)}${eye(140, 90, 15)}<path d="M92 122q28 14 56 0-2 26-28 26t-28-26z" fill="#7A2436" ${L}/><path d="M100 126l6 14 6-12zM128 128l6 12 6-14z" fill="#fff"/><path d="M104 164l-4 18M136 164l4 18" ${L}/>`,
+    dragon: `<path d="M150 80Q190 0 236 26q-16 14-10 34-18 2-18 24-18-2-26 18z" fill="#FFB05C" ${L}/><path d="M186 190q50 4 44-46l10-16-26 4q6 34-34 26z" fill="#F0604A" ${L}/><path d="M84 112q-24 90 14 92h84q34-8 14-72-20-50-60-44z" fill="#F0604A" ${L}/><path d="M92 124q-14 74 12 78h36q18-40-4-86z" fill="#FFE1A8" ${L}/><path d="M96 142h42M94 160h48M98 178h44" stroke="#E0A85A" stroke-width="5"/><path d="M96 204h-22q-4-16 18-18M176 204h28q2-18-22-18" fill="#F0604A" ${L}/><path d="M124 36l8-34 18 26M94 34L82 4 78 34" fill="#FFE1A8" ${L}/><path d="M18 84q-8-22 18-24 14-32 58-34 60 0 58 52-2 46-54 44-70 4-80-38z" fill="#F0604A" ${L}/><path d="M22 90q36 14 68 2" fill="none" ${L}/><path d="M34 94l5 13 8-11M58 97l6 12 7-13" fill="#fff" ${L} style="stroke-width:3"/><circle cx="30" cy="74" r="4" fill="${INK}"/><path d="M80 40l32 6" ${L}/>${eye(98, 62, 14)}<path d="M146 52l22-8-8 22 18 4-16 14" fill="#FFB05C" ${L}/>`
+  };
+  return `<svg viewBox="0 0 240 212" aria-hidden="true"><ellipse cx="122" cy="204" rx="96" ry="8" fill="#1B234033"/><g class="m">${P[k]}</g></svg>`;
+}
+const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><circle r="30"/><circle cx="36" cy="-12" r="36"/><circle cx="76" r="28"/><rect x="-10" y="0" width="98" height="29" rx="14"/></g>`;
+const LAND = {
+  slime: `<rect width="1200" height="520" fill="#A9D8FF"/>${cloud(180, 100, 1.1)}${cloud(780, 70, .9)}<path d="M0 330q220-120 460-30t740-50v270H0z" fill="#7FD0A0"/><path d="M0 400q400-60 1200-10v130H0z" fill="#5FBF86"/><g fill="#3F9A68"><circle cx="1090" cy="250" r="62"/><circle cx="1040" cy="288" r="44"/><circle cx="60" cy="296" r="56"/></g><path d="M1082 290h18v84h-18zM54 340h14v60H54z" fill="#8A5A33"/>`,
+  golem: `<rect width="1200" height="520" fill="#FFD9A0"/><circle cx="930" cy="110" r="58" fill="#fff"/><path d="M0 330l150-170 120 110 190-210 200 240 170-130 370 170v220H0z" fill="#E0A070"/><path d="M0 396q600-50 1200 0v124H0z" fill="#C98352"/><path d="M90 420l30-34 40 34zM1060 430l44-50 50 50z" fill="#9C6240"/>`,
+  ghost: `<rect width="1200" height="520" fill="#3B3F7D"/><circle cx="210" cy="104" r="58" fill="#FFE9A8"/><path d="M730 400V190l40-60 40 60v50h70v-90l46-66 46 66v90h60v160z" fill="#262A5C"/><path d="M790 280h22v34h-22zM914 190h24v40h-24z" fill="#FFC93C"/><path d="M0 392q600-46 1200 0v128H0z" fill="#53589B"/><path d="M60 400v-56q24-28 48 0v56zM180 410v-42q20-24 40 0v42z" fill="#8B90CC"/>`,
+  bat: `<rect width="1200" height="520" fill="#4A3B6B"/><path d="M0 0h1200v60l-60 90-50-80-70 120-60-130-90 60-70-60-80 110-60-120-110 70-70-60-80 130-60-120-90 60-70-70-80 120L0 90z" fill="#33284F"/><path d="M0 396q600-40 1200 0v124H0z" fill="#6A568F"/><path d="M120 400l26-90 26 90zM1020 400l32-110 34 110z" fill="#7FE0E0"/>`,
+  dragon: `<rect width="1200" height="520" fill="#6B2740"/><path d="M120 400l250-290h90l260 290z" fill="#42182C"/><path d="M370 110h90l-20 50 24 60-44 60-18-70-26-40z" fill="#FF9A4A"/><path d="M0 394q600-40 1200 0v126H0z" fill="#532036"/><path d="M0 470q300-30 600 0t600 0v50H0z" fill="#FF7A3C"/><g fill="#FFC93C"><circle cx="300" cy="80" r="7"/><circle cx="560" cy="60" r="9"/><circle cx="820" cy="120" r="7"/><circle cx="980" cy="60" r="8"/></g>`
+};
 
-    <main class="flex-1 flex overflow-hidden">
-        <section id="pane-edit" class="w-[30%] p-6 bg-slate-900 border-r border-slate-700 shadow-2xl flex flex-col gap-4 z-20">
-            <h2 class="text-xl font-black border-l-4 border-blue-500 pl-3 text-white">咒語與怪物設定</h2>
-            <div class="text-xs text-blue-200 bg-blue-900/30 p-3 rounded-lg border border-blue-800">
-                <p class="font-bold mb-1">✍️ 輸入格式：</p>
-                <p>句子(含___或---) , 正解 , 錯項1 , 錯項2</p>
-            </div>
-            <textarea id="cloze-input" class="flex-1 p-4 bg-slate-800 border border-slate-600 rounded-xl font-mono text-sm leading-relaxed outline-none focus:ring-2 focus:ring-blue-500 resize-none text-green-300 shadow-inner" 
-                placeholder="He ___ to the park yesterday., went, go, goes&#10;They have ___ their homework., finished, finish, finishing"></textarea>
-            <button onclick="saveAndStart()" class="bg-blue-600 font-bold text-white py-4 rounded-xl hover:bg-blue-500 transition-all shadow-lg active:scale-95 text-lg tracking-wide border border-blue-400">💾 儲存並挑戰 Boss</button>
-        </section>
+// ── 冒險 ──
+const wait = ms => { const r = run; return new Promise(ok => setTimeout(() => { if (r === run) ok(); }, ms)); };   // 離開後，舊的流程不會再往下跑
+const name = i => (S.teams > 1 ? t('team', i + 1) : '') + t('c')[g.p[i].k][0], say = s => { $('say').hidden = !s; $('say').textContent = s || ''; };
+function begin(list) {
+  run++; LG.hide(); $('setup').hidden = true; $('game').hidden = false; document.body.classList.add('play-on');
+  const order = S.len === 3 ? ['slime', 'golem', 'dragon'] : ['slime', 'bat', 'golem', 'ghost', 'dragon'];
+  g = { list, feed: LG.feeder(list), order, st: 0, turn: -1, combo: 0, right: 0, wrong: 0, missed: new Set(), atk: 20, wall: 0, p: Array.from({ length: S.teams }, (_, i) => { const k = S.heroes[i]; return { k, hp: CLS[k].hp, max: CLS[k].hp, en: 0, ok: 0 }; }) };
+  stage();
+}
+function bars() {
+  $('party').replaceChildren(...g.p.map((h, i) => { const d = el('div', { className: 'hero' + (i === g.turn ? ' turn' : '') + (h.hp <= 0 ? ' down' : ''), id: 'h' + i }); d.innerHTML = hero(h.k); const pc = Math.max(0, h.hp / h.max * 100); d.append(el('div', { className: 'tag' }, S.teams > 1 ? t('team', i + 1) : t('c')[h.k][0], el('span', { className: 'hpbar' }, el('i', { className: pc < 35 ? 'low' : '', style: `width:${pc}%` })), el('span', { className: 'en' }, ...Array.from({ length: CLS[h.k].need }, (_, j) => el('i', { className: j < h.en ? 'on' : '' }))))); return d; }));
+  $('hStage').textContent = t('stage', g.st + 1, g.order.length); $('hCombo').hidden = g.combo < 2; $('hCombo').textContent = t('combo', g.combo); const f = $('foeHp'); if (f) f.style.width = Math.max(0, g.m.hp / g.m.max * 100) + '%';
+}
+async function stage() {
+  const k = g.order[g.st], hp = { slime: 60, bat: 80, golem: 100, ghost: 120, dragon: S.len === 3 ? 150 : 180 }[k]; g.m = { k, hp, max: hp }; $('land').innerHTML = LAND[k]; desk(); $('foe').innerHTML = foe(k); $('foe').prepend(el('div', { className: 'tag' }, el('span', { id: 'foeName', textContent: t('mon')[k] }), el('span', { className: 'hpbar' }, el('i', { id: 'foeHp', style: 'width:100%' })))); bars(); say(t('appear', t('mon')[k])); LG.fx('level'); await wait(1700); turn();
+}
+function desk(q = [], opts = []) { $('q').replaceChildren(...q); $('opts').replaceChildren(...opts); $('clock').hidden = true; cancelAnimationFrame(g.tick); }
+function turn() {
+  do g.turn = (g.turn + 1) % g.p.length; while (g.p[g.turn].hp <= 0); bars(); say(S.teams > 1 ? t('turn', t('team', g.turn + 1), t('c')[g.p[g.turn].k][0]) : '');
+  const q = g.q = g.feed.next(), h = g.turn; let done = false; if (q.kind === 'listen') LG.say(q.c);
+  const pick = async b => {
+    if (done) return; done = true; cancelAnimationFrame(g.tick); const ok = !!b && b.dataset.v === q.c; [...$('opts').children].forEach(x => { x.disabled = true; if (x.dataset.v === q.c) x.className = 'ok'; else if (x === b) x.className = 'no'; }); $('q').replaceChildren(...LG.show(q, true)); LG.say(LG.spoken(q));
+    if (ok) { g.right++; g.combo++; g.p[h].ok++; g.p[h].en = Math.min(CLS[g.p[h].k].need, g.p[h].en + 1); LG.fx('right'); bars(); await wait(900); if (g.p[h].en >= CLS[g.p[h].k].need) choose(h); else hit(h); }
+    else { g.wrong++; g.combo = 0; g.missed.add(q); g.feed.wrong(q); LG.fx('wrong'); if (!b) say(t('slow')); await wait(900); struck(h); }
+  };
+  desk(LG.show(q), LG.choices(q).map(c => { const b = el('button', { textContent: c, onclick: () => pick(b) }); b.dataset.v = c; return b; })); if (q.kind === 'listen') $('q').append(' ', el('button', { className: 'soft', textContent: LG.t('hear'), onclick: () => LG.say(q.c) }));
+  if (S.time) { $('clock').hidden = false; const t0 = performance.now(), r = run, f = n => { if (r !== run || done) return; const k = 1 - (n - t0) / S.time / 1000; $('clock').firstChild.style.width = Math.max(0, k * 100) + '%'; if (k <= 0) pick(null); else g.tick = requestAnimationFrame(f); }; g.tick = requestAnimationFrame(f); }
+}
+function choose(h) { const c = t('c')[g.p[h].k]; $('opts').replaceChildren(el('button', { textContent: t('atk'), className: 'big', onclick: () => { lock(); hit(h); } }), el('button', { className: 'ult', onclick: () => { lock(); ult(h); } }, `${t('ult')}：${c[2]}`, el('small', { textContent: c[3] }))); }
+const lock = () => [...$('opts').children].forEach(b => b.disabled = true);
+function pop(host, s, cls = '') { const a = host.getBoundingClientRect(), b = $('scene').getBoundingClientRect(), n = el('div', { className: 'num ' + cls, textContent: s, style: `left:${a.left - b.left + a.width / 2}px;top:${Math.max(60, a.top - b.top + a.height * .3)}px` }); $('scene').append(n); setTimeout(() => n.remove(), 1100); }
+const anim = (e, c, ms = 550) => { if (!e) return; e.classList.remove(c); void e.offsetWidth; e.classList.add(c); setTimeout(() => e.classList.remove(c), ms); };
+const SHOT = { knight: '<path d="M10 50q40-50 80-30-30 20-20 60-20-30-60-30z" fill="#fff" stroke="#1B2340" stroke-width="4"/>', mage: '<circle cx="50" cy="50" r="34" fill="#B58CFF" stroke="#1B2340" stroke-width="5"/><circle cx="40" cy="40" r="10" fill="#fff"/>', ranger: '<path d="M4 50h76M66 34l26 16-26 16z" fill="#fff" stroke="#1B2340" stroke-width="7"/>', healer: '<path d="M50 84C4 54 18 14 50 34 82 14 96 54 50 84z" fill="#FF9FB6" stroke="#1B2340" stroke-width="5"/>', foe: '<circle cx="50" cy="50" r="32" fill="#FF7A3C" stroke="#1B2340" stroke-width="5"/><circle cx="50" cy="56" r="17" fill="#FFC93C"/>', star: '<path d="M50 6l12 30 32 2-25 20 9 32-28-18-28 18 9-32L6 38l32-2z" fill="#FFC93C" stroke="#1B2340" stroke-width="5"/>' };
+function shoot(from, to, k) { const s = $('scene').getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), n = el('div', { className: 'shot', style: `left:${a.left - s.left + a.width * .4}px;top:${a.top - s.top + a.height * .35}px` }); n.innerHTML = `<svg viewBox="0 0 100 100">${SHOT[k]}</svg>`; $('scene').append(n); void n.offsetWidth; n.style.left = b.left - s.left + b.width * .4 + 'px'; n.style.top = b.top - s.top + b.height * .5 + 'px'; setTimeout(() => n.remove(), 390); }
+function damage(h, d, big) { g.m.hp -= d; pop($('foe'), d, big ? 'b' : ''); anim($('foe').querySelector('svg'), 'hurt'); LG.fx('hit'); bars(); }
+async function hit(h) {
+  const crit = g.combo >= 3, d = Math.round((g.atk + rnd(7)) * (crit ? 1.5 : 1)); say(crit ? t('crit') : ''); anim($('h' + h), 'lunge'); LG.fx('shoot'); shoot($('h' + h), $('foe'), g.p[h].k); await wait(390); damage(h, d, crit); await wait(900); after();
+}
+async function ult(h) {
+  const k = g.p[h].k, n = { knight: 1, mage: 5, ranger: 3, healer: 1 }[k], base = g.atk + 3, total = { knight: base * 1.2, mage: base * 3, ranger: base * 2.1, healer: base }[k]; g.p[h].en = 0; say(t('c')[k][2] + '！'); LG.fx('level'); $('land').style.filter = 'brightness(.55)'; anim($('h' + h), 'lunge'); await wait(650);
+  for (let i = 0; i < n; i++) { shoot(k === 'mage' ? $('say') : $('h' + h), $('foe'), k === 'mage' ? 'star' : k); await wait(330); damage(h, Math.round(total / n), true); }
+  if (k === 'knight') { g.wall = 1; g.p.forEach((_, i) => anim($('h' + i), 'lunge', 300)); }
+  if (k === 'healer') heal(.4); $('land').style.filter = ''; await wait(1000); after();
+}
+function heal(f) { LG.fx('heal'); g.p.forEach((h, i) => { if (h.hp > 0) { const a = Math.min(h.max - h.hp, Math.round(h.max * f)); h.hp += a; if (a) pop($('h' + i), '+' + a, 'h'); } }); const T = g.turn; bars(); g.turn = T; }
+async function struck(h) {
+  anim($('foe').querySelector('svg'), 'lungeL'); if (g.m.k === 'dragon' || g.m.k === 'ghost') shoot($('foe'), $('h' + h), 'foe'); await wait(380);
+  if (g.wall) { g.wall = 0; say(t('block')); LG.fx('tick'); pop($('h' + h), '0', 'b'); } else { const d = [12, 18, 26][S.level] + g.st * 2 + rnd(4); g.p[h].hp -= d; pop($('h' + h), '-' + d); LG.fx('hit'); bars(); anim($('h' + h), 'hurt'); }
+  await wait(2100); after();
+}
+async function after() {
+  if (g.p.every(h => h.hp <= 0)) return end(false); if (g.m.hp > 0) return turn();
+  $('foe').querySelector('svg').classList.add('dead'); say(t('beat', t('mon')[g.m.k])); LG.fx('boom'); desk(); await wait(1300); if (g.st === g.order.length - 1) return end(true);
+  g.p.forEach(h => { if (h.hp <= 0) h.hp = Math.round(h.max * .4); }); bars(); LG.fx('win');
+  LG.sheet(el('h2', { textContent: t('pick') }), el('div', { className: 'gift' }, ...['heal', 'sword', 'shield'].map((k, i) => { const b = el('button', { style: `--c:${['#8FE0AE', '#FFC93C', '#A9C8FF'][i]}`, onclick: async () => { LG.hide(); if (k === 'heal') heal(.5); if (k === 'sword') g.atk += 6; if (k === 'shield') g.wall = 1; await wait(k === 'heal' ? 1000 : 200); g.st++; stage(); } }, t('gift')[k][0], el('small', { textContent: t('gift')[k][1] })); return b; })));
+}
+function end(win) {
+  desk(); say(''); LG.fx(win ? 'win' : 'lose'); const qs = [...g.missed], btn = (c, s, f) => el('button', { className: c, textContent: s, onclick: f });
+  LG.sheet(el('h2', { textContent: t(win ? 'win' : 'lose') }), el('p', { textContent: t(win ? 'wp' : 'lp') }), el('p', { textContent: t('stat', g.right, g.wrong) }), ...(S.teams > 1 ? [el('ol', { className: 'rank' }, ...g.p.map((h, i) => [h, i]).sort((a, b) => b[0].ok - a[0].ok).map(([h, i]) => el('li', {}, el('span', { textContent: `${t('team', i + 1)} ${t('c')[h.k][0]}` }), el('span', { textContent: t('ok', h.ok) }))))] : []), ...LG.missList(qs), el('div', { className: 'row' }, btn('big', LG.t('again'), () => begin(g.list)), ...(qs.length ? [btn('soft', LG.t('only'), () => begin(qs))] : []), btn('soft', LG.t('back'), home)));
+}
+function home() { run++; g = null; LG.hide(); if ('speechSynthesis' in window) speechSynthesis.cancel(); document.body.classList.remove('play-on'); $('game').hidden = true; $('setup').hidden = false; $('land').style.filter = ''; ui(); }
 
-        <section id="pane-game" class="w-[70%] relative flex flex-col hidden overflow-hidden battleground" id="battleground">
-            
-            <div id="flash-overlay" class="absolute inset-0 pointer-events-none z-50 opacity-0"></div>
-
-            <div class="absolute top-4 inset-x-0 flex justify-between items-start px-10 z-30">
-                <div class="w-1/3 flex flex-col gap-2">
-                    <div class="flex justify-between items-end">
-                        <div class="font-black text-blue-300 text-2xl tracking-wider drop-shadow-md">WIZARD</div>
-                        <div id="ui-combo" class="text-xl font-bold text-slate-400 combo-text">COMBO: 0</div>
-                    </div>
-                    <div class="hp-bar-container"><div id="hp-player" class="hp-bar hp-player" style="width: 100%;"></div></div>
-                </div>
-                
-                <div id="ultimate-alert" class="hidden text-center font-black text-5xl text-yellow-400 drop-shadow-[0_0_20px_rgba(250,204,21,1)] animate-pulse mt-4">
-                    ULTIMATE READY!
-                </div>
-                <div id="vs-text" class="text-center font-black text-4xl text-slate-500 drop-shadow-md mt-4">VS</div>
-
-                <div class="w-1/3 flex flex-col gap-2 items-end">
-                    <div class="font-black text-red-400 text-2xl tracking-wider text-right drop-shadow-md">ANCIENT DRAGON</div>
-                    <div class="hp-bar-container"><div id="hp-boss" class="hp-bar hp-boss" style="width: 100%;"></div></div>
-                </div>
-            </div>
-
-            <div class="flex-1 relative mt-16">
-                <div id="player" class="absolute bottom-[25%] left-[10%] text-9xl z-10 transition-transform drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)]">🧙‍♂️</div>
-                
-                <div id="boss" class="absolute bottom-[20%] right-[5%] text-[12rem] z-10 transition-transform drop-shadow-[0_10px_30px_rgba(0,0,0,1)]" style="transform: scaleX(-1);">🐉</div>
-                
-                <div id="magic-beam" class="magic-beam hidden"></div>
-                <div id="ultimate-beam" class="ultimate-beam hidden"></div>
-
-                <div id="fireball-container" class="fireball hidden flex items-center gap-8">
-                    <div id="ui-question" class="bg-slate-900/90 border-2 border-red-500 text-white px-8 py-5 rounded-3xl text-4xl font-black shadow-[0_0_50px_rgba(239,68,68,0.8)] backdrop-blur-md whitespace-nowrap">
-                        Ready?
-                    </div>
-                    <div class="plasma-ball"></div>
-                </div>
-            </div>
-
-            <div id="options-panel" class="absolute bottom-10 inset-x-0 flex justify-center gap-8 px-10 z-30 opacity-0 transition-opacity duration-300 pointer-events-none">
-                </div>
-
-            <div id="game-over-screen" class="absolute inset-0 bg-slate-950/95 hidden z-50 flex flex-col items-center justify-center text-white backdrop-blur-lg">
-                <h1 id="result-title" class="text-8xl font-black mb-6 tracking-widest drop-shadow-[0_0_20px_rgba(255,255,255,0.5)]">VICTORY</h1>
-                <button onclick="startGame()" class="bg-blue-600 text-white px-10 py-5 rounded-2xl text-2xl font-black hover:bg-blue-500 transition shadow-[0_0_30px_rgba(37,99,235,0.8)] hover:scale-105">🔄 再次挑戰</button>
-            </div>
-        </section>
-    </main>
-
-    <script>
-        let questions = [], currentIdx = 0, isPlaying = false;
-        let playerHp = 100, bossHp = 100, combo = 0;
-        let fireballTimer = null; 
-        let currentCorrectAnswer = "";
-
-        const DMG_PLAYER_TAKES = 20;
-        const DMG_NORMAL_ATK = 15;
-        const DMG_ULTIMATE_ATK = 40;
-
-        window.onload = () => {
-            const saved = localStorage.getItem('fighter_data');
-            if (saved) document.getElementById('cloze-input').value = saved;
-            switchMode('edit');
-        };
-
-        function switchMode(mode) {
-            document.getElementById('pane-edit').classList.toggle('hidden', mode === 'game');
-            document.getElementById('pane-game').classList.toggle('hidden', mode === 'edit');
-            document.getElementById('pane-game').classList.toggle('w-full', mode === 'game');
-            if (mode === 'game' && !isPlaying) startGame();
-        }
-
-        function shuffleArray(array) {
-            for (let i = array.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [array[i], array[j]] = [array[j], array[i]];
-            }
-            return array;
-        }
-
-        function saveAndStart() {
-            const raw = document.getElementById('cloze-input').value;
-            questions = raw.trim().split('\n').map(line => {
-                const firstComma = line.indexOf(',');
-                if (firstComma === -1) return null;
-                const question = line.substring(0, firstComma).trim();
-                const optionsRaw = line.substring(firstComma + 1).split(',').map(s => s.trim()).filter(s => s !== "");
-                if (optionsRaw.length === 0) return null;
-                
-                let options = [...optionsRaw];
-                while(options.length < 3) options.push("???"); 
-                return { question, correct: optionsRaw[0], rawOptions: options.slice(0,3) };
-            }).filter(item => item !== null);
-
-            if(questions.length === 0) return alert('⚠️ 魔法書解析失敗！');
-            localStorage.setItem('fighter_data', raw);
-            switchMode('game');
-        }
-
-        function startGame() {
-            document.getElementById('game-over-screen').classList.add('hidden');
-            isPlaying = true; currentIdx = 0; combo = 0;
-            playerHp = 100; bossHp = 100;
-            
-            updateHPBar();
-            updateComboUI();
-            shuffleArray(questions);
-            setTimeout(nextTurn, 1000);
-        }
-
-        function nextTurn() {
-            if (bossHp <= 0) return endGame(true); 
-            if (playerHp <= 0) return endGame(false); 
-            
-            if (currentIdx >= questions.length) {
-                currentIdx = 0;
-                shuffleArray(questions);
-            }
-
-            const q = questions[currentIdx];
-            currentCorrectAnswer = q.correct;
-            
-            const panel = document.getElementById('options-panel');
-            panel.innerHTML = '';
-            shuffleArray([...q.rawOptions]).forEach(opt => {
-                const btn = document.createElement('button');
-                btn.className = 'magic-btn bg-slate-800 border-4 border-slate-600 text-white px-10 py-6 rounded-3xl text-5xl font-black min-w-[250px] shadow-[0_10px_20px_rgba(0,0,0,0.5)]';
-                btn.innerText = opt;
-                btn.onclick = () => handleAnswer(opt, btn);
-                panel.appendChild(btn);
-            });
-
-            const boss = document.getElementById('boss');
-            boss.classList.add('attack-pulse');
-            setTimeout(() => boss.classList.remove('attack-pulse'), 500);
-
-            const fireball = document.getElementById('fireball-container');
-            const qText = document.getElementById('ui-question');
-            qText.innerText = q.question;
-            qText.className = 'bg-slate-900/90 border-4 border-red-500 text-white px-8 py-5 rounded-3xl text-5xl font-bold shadow-[0_0_50px_rgba(239,68,68,0.9)] backdrop-blur-md whitespace-nowrap';
-            
-            speak(q.question.replace(/[-_]{2,}|\.{3,}/, q.correct));
-
-            fireball.style.transition = 'none';
-            fireball.style.right = '5%';
-            fireball.style.top = '35%';
-            fireball.classList.remove('hidden');
-            panel.classList.remove('opacity-0', 'pointer-events-none');
-
-            const flightTime = 4000; 
-            setTimeout(() => {
-                fireball.style.transition = `right ${flightTime}ms linear, top ${flightTime}ms linear`;
-                fireball.style.right = '70%'; 
-                fireball.style.top = '50%';
-            }, 50);
-
-            fireballTimer = setTimeout(() => { handleTimeout(); }, flightTime);
-        }
-
-        function handleAnswer(selectedOpt, btnElement) {
-            if (!isPlaying) return;
-            clearTimeout(fireballTimer); 
-            document.getElementById('options-panel').classList.add('opacity-0', 'pointer-events-none'); 
-
-            const fireball = document.getElementById('fireball-container');
-            const qText = document.getElementById('ui-question');
-            
-            const currentRight = window.getComputedStyle(fireball).right;
-            const currentTop = window.getComputedStyle(fireball).top;
-            fireball.style.transition = 'none';
-            fireball.style.right = currentRight;
-            fireball.style.top = currentTop;
-
-            if (selectedOpt === currentCorrectAnswer) {
-                btnElement.classList.replace('border-slate-600', 'border-green-400');
-                btnElement.classList.replace('bg-slate-800', 'bg-green-900');
-                
-                qText.innerText = questions[currentIdx].question.replace(/[-_]{2,}|\.{3,}/, currentCorrectAnswer);
-                qText.classList.replace('border-red-500', 'border-green-400');
-                qText.classList.replace('shadow-[0_0_50px_rgba(239,68,68,0.9)]', 'shadow-[0_0_50px_rgba(74,222,128,0.9)]');
-
-                combo++;
-                updateComboUI();
-
-                if (combo >= 3) {
-                    combo = 0; 
-                    setTimeout(() => shootCinematicUltimate(), 500); // 呼叫全新電影級大招
-                } else {
-                    setTimeout(() => shootMagicBeam(), 400);
-                }
-
-            } else {
-                btnElement.classList.replace('border-slate-600', 'border-red-500');
-                btnElement.classList.replace('bg-slate-800', 'bg-red-900');
-                combo = 0; updateComboUI(); takeDamage();
-                
-                setTimeout(() => { fireball.classList.add('hidden'); currentIdx++; nextTurn(); }, 1000);
-            }
-        }
-
-        function handleTimeout() {
-            if (!isPlaying) return;
-            document.getElementById('options-panel').classList.add('opacity-0', 'pointer-events-none');
-            combo = 0; updateComboUI(); takeDamage();
-            setTimeout(() => { document.getElementById('fireball-container').classList.add('hidden'); currentIdx++; nextTurn(); }, 1000);
-        }
-
-        function takeDamage() {
-            playerHp -= DMG_PLAYER_TAKES; 
-            updateHPBar();
-            const pane = document.getElementById('pane-game');
-            pane.classList.add('shake');
-            pane.style.boxShadow = 'inset 0 0 150px rgba(239,68,68,0.9)'; 
-            
-            speak("Wrong. " + currentCorrectAnswer);
-
-            setTimeout(() => { 
-                pane.classList.remove('shake'); 
-                pane.style.boxShadow = 'inset 0 0 100px rgba(0,0,0,0.8)';
-            }, 500);
-            
-            if(playerHp <= 0) setTimeout(() => endGame(false), 500);
-        }
-
-        function shootMagicBeam() {
-            const beam = document.getElementById('magic-beam');
-            const fireball = document.getElementById('fireball-container');
-            beam.classList.remove('hidden');
-            
-            setTimeout(() => { beam.style.width = '65%'; }, 50);
-            setTimeout(() => {
-                fireball.classList.add('hidden'); 
-                beam.classList.add('hidden'); beam.style.width = '0';
-                
-                bossHp -= DMG_NORMAL_ATK; updateHPBar();
-                const boss = document.getElementById('boss');
-                boss.classList.add('shake');
-                setTimeout(() => boss.classList.remove('shake'), 400);
-
-                currentIdx++;
-                if(bossHp <= 0) setTimeout(() => endGame(true), 500);
-                else setTimeout(nextTurn, 1000); 
-            }, 250); 
-        }
-
-        // 🎬 史詩級電影大招展演 (Cinematic Ultimate)
-        function shootCinematicUltimate() {
-            const pane = document.getElementById('pane-game');
-            const boss = document.getElementById('boss');
-            const fireball = document.getElementById('fireball-container');
-            
-            speak("Ultimate Power!"); 
-            
-            // 階段一：戰場變暗，法師蓄力
-            pane.style.background = 'radial-gradient(circle at center, #451a03 0%, #020617 100%)';
-            
-            // 階段二：多角度小型追蹤彈連發 (延遲 0.8 秒開始)
-            setTimeout(() => {
-                for(let i=0; i<6; i++) {
-                    setTimeout(() => {
-                        createMiniLaser(15 + Math.random()*20, 30 + Math.random()*30);
-                        boss.classList.add('shake');
-                        setTimeout(() => boss.classList.remove('shake'), 150);
-                    }, i * 200); // 每 0.2 秒發射一發
-                }
-            }, 800);
-
-            // 階段三：毀滅巨型光束 + 閃電 + 劇烈震動 (延遲 2.5 秒)
-            setTimeout(() => {
-                const mainBeam = document.getElementById('ultimate-beam');
-                mainBeam.classList.remove('hidden');
-                setTimeout(() => { mainBeam.style.width = '70%'; }, 50);
-
-                // 觸發閃電白光
-                const flash = document.getElementById('flash-overlay');
-                flash.classList.remove('opacity-0');
-                flash.classList.add('thunder-flash');
-                setTimeout(() => {
-                    flash.classList.remove('thunder-flash');
-                    flash.classList.add('opacity-0');
-                }, 800);
-
-                // 觸發全螢幕劇震
-                pane.classList.add('shake-heavy');
-                fireball.classList.add('hidden'); // 火球完全蒸發
-                
-                bossHp -= DMG_ULTIMATE_ATK; updateHPBar();
-            }, 2500);
-
-            // 階段四：收招與結算 (延遲 4.5 秒)
-            setTimeout(() => {
-                document.getElementById('ultimate-beam').classList.add('hidden');
-                document.getElementById('ultimate-beam').style.width = '0';
-                pane.classList.remove('shake-heavy');
-                pane.style.background = 'radial-gradient(circle at center, #1e293b 0%, #020617 100%)'; // 恢復原狀
-
-                currentIdx++;
-                if(bossHp <= 0) setTimeout(() => endGame(true), 800);
-                else setTimeout(nextTurn, 1500); // 讓玩家喘口氣再進下一題
-            }, 4500); 
-        }
-
-        // 動態生成小型雷射
-        function createMiniLaser(topOffset, angle) {
-            const pane = document.getElementById('pane-game');
-            const laser = document.createElement('div');
-            laser.className = 'absolute w-0 h-3 bg-yellow-300 rounded-full z-20 shadow-[0_0_20px_#eab308]';
-            laser.style.top = (45 + (Math.random()*10 - 5)) + '%'; // 隨機法師周圍高度
-            laser.style.left = '18%';
-            laser.style.transition = 'width 0.2s ease-in, transform 0.2s';
-            laser.style.transform = `rotate(${Math.random()*15 - 7}deg)`; // 隨機小角度散射
-            
-            pane.appendChild(laser);
-            
-            setTimeout(() => { laser.style.width = '65%'; }, 50);
-            setTimeout(() => { laser.remove(); }, 250);
-        }
-
-        function updateHPBar() {
-            document.getElementById('hp-player').style.width = Math.max(0, playerHp) + '%';
-            document.getElementById('hp-boss').style.width = Math.max(0, bossHp) + '%';
-        }
-
-        function updateComboUI() {
-            const ui = document.getElementById('ui-combo');
-            const alert = document.getElementById('ultimate-alert');
-            ui.innerText = `COMBO: ${combo}`;
-            
-            if (combo > 0) {
-                ui.classList.add('combo-pop');
-                ui.classList.replace('text-slate-400', 'text-yellow-400');
-                setTimeout(() => ui.classList.remove('combo-pop'), 300);
-            } else {
-                ui.classList.replace('text-yellow-400', 'text-slate-400');
-            }
-
-            if (combo === 2) {
-                alert.classList.remove('hidden');
-                document.getElementById('vs-text').classList.add('hidden');
-            } else {
-                alert.classList.add('hidden');
-                document.getElementById('vs-text').classList.remove('hidden');
-            }
-        }
-
-        function endGame(isWin) {
-            isPlaying = false;
-            const screen = document.getElementById('game-over-screen');
-            const title = document.getElementById('result-title');
-            
-            screen.classList.remove('hidden');
-            if (isWin) {
-                title.innerText = "VICTORY 🏆";
-                title.className = "text-[8rem] font-black mb-6 tracking-widest text-yellow-400 drop-shadow-[0_0_50px_rgba(250,204,21,0.8)]";
-            } else {
-                title.innerText = "DEFEATED ☠️";
-                title.className = "text-[8rem] font-black mb-6 tracking-widest text-red-500 drop-shadow-[0_0_50px_rgba(239,68,68,0.8)]";
-            }
-        }
-
-        function speak(text) {
-            window.speechSynthesis.cancel();
-            const msg = new SpeechSynthesisUtterance(text);
-            msg.lang = 'en-US'; msg.rate = 0.9;
-            window.speechSynthesis.speak(msg);
-        }
-    </script>
+// ── 設定頁 ──
+function ui() {
+  document.documentElement.lang = Lab.lang === 'en' ? 'en' : 'zh-Hant-TW'; document.title = t('title'); document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); if (g) { bars(); if ($('foeName')) $('foeName').textContent = t('mon')[g.m.k]; return; }
+  LG.bankBox($('bank'), () => {}); const set = (k, v) => { S[k] = v; save(); ui(); };
+  Lab.seg($('sTeams'), [1, 2, 3, 4].map(n => [n, t('teams', n)]), S.teams, v => set('teams', v)); Lab.seg($('sLevel'), t('L').map((s, i) => [i, s]), S.level, v => set('level', v)); Lab.seg($('sLen'), [3, 5].map(n => [n, t('N', n)]), S.len, v => set('len', v)); Lab.seg($('sTime'), [0, 30, 15].map(n => [n, t('s', n)]), S.time, v => set('time', v)); $('note').textContent = t('note');
+  $('heroes').replaceChildren(...S.heroes.slice(0, S.teams).map((k, i) => { const c = t('c')[k], mv = d => () => { S.heroes[i] = CL[(CL.indexOf(k) + d + 4) % 4]; save(); ui(); }, d = el('div', { className: 'slot' }); d.innerHTML = hero(k); d.prepend(el('small', { textContent: S.teams > 1 ? t('team', i + 1) : '\u00a0' })); d.append(el('b', { textContent: c[0] }), el('small', { textContent: `${c[1]}。${c[2]}：${c[3]}`.replace('。', Lab.lang === 'en' ? '. ' : '。').replace('：', Lab.lang === 'en' ? ': ' : '：') }), el('div', { className: 'row' }, el('button', { textContent: '◀', 'aria-label': t('prev'), onclick: mv(-1) }), el('button', { textContent: '▶', 'aria-label': t('nxt'), onclick: mv(1) }))); return d; }));
+}
+addEventListener('keydown', e => { if (!g || $('sheet') || !/^[1-4]$/.test(e.key)) return; const b = $('opts').children[e.key - 1]; if (b && !b.disabled) b.click(); });
+try { S = { ...S, ...JSON.parse(Lab.get(KEY)) }; } catch (e) {}
+LG.head(() => ui(), home); $('bStart').onclick = () => { const l = LG.parse(LG.raw).list; if (!l.length) { $('note').textContent = LG.t('need'); return; } LG.used(); begin(l); }; ui(); window.labGame = () => g;
+}
+</script>
 </body>
 </html>
