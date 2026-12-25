@@ -1,6 +1,6 @@
 // Jeffrey's Lab - Service Worker
 // 更新快取版本號時，舊快取會自動清除
-const CACHE_NAME = 'jeffreyslab-v21';
+const CACHE_NAME = 'jeffreyslab-v22';
 
 // 預先快取的檔案清單（根目錄為 /JeffreysLab/）
 const PRECACHE_URLS = [
@@ -39,6 +39,8 @@ const PRECACHE_URLS = [
   '/JeffreysLab/melting_iceberg.html',
 
   // AI 出題
+  '/JeffreysLab/lab-sheet.css',   // 共用：出題列印的外觀
+  '/JeffreysLab/lab-sheet.js',    // 共用：單字解析、AI、考卷排版
   '/JeffreysLab/wordsearch.html',
   '/JeffreysLab/connect.html',
   '/JeffreysLab/grammar.html',

@@ -1,853 +1,157 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NewCore Crossword · 填字遊戲</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Noto+Sans+TC:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crossword-layout-generator/1.1.4/crossword-layout-generator.min.js"></script>
+<meta charset="utf-8">
+<title>填字遊戲</title>
+<meta name="claude:search" content="填字遊戲 Crossword：老師貼上英文單字，自動交叉排成填字格，提示可用中文、英文或兩種都有，能投影在螢幕上玩，也能印成考卷附答案。A crossword maker for English classes, with Chinese or English clues, playable on screen or printable with an answer key.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1B2340">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lab-sheet.css">
 <style>
-:root {
-  --bg:#F4F1EB;--white:#FFFFFF;--green-dark:#1a3a1a;--green-mid:#2d5a2d;
-  --yellow:#CCFF00;--coral:#E05C5C;--coral-light:#FFF5F5;
-  --teal:#3BBFAD;--teal-light:#F0FAFA;--text:#1a1a1a;--text-muted:#888;
-  --border:#E5E0D8;--border-dark:#d0c8be;
-  --cell-size: 38px;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-
-/* NAV */
-nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.75rem 2rem;background:rgba(244,241,235,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
-.nav-logo{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--green-dark);text-decoration:none}
-.nav-right{display:flex;align-items:center;gap:.75rem}
-.nav-back{font-size:.82rem;color:var(--text-muted);text-decoration:none}
-.nav-back:hover{color:var(--green-dark)}
-
-/* MODE TABS */
-.mode-bar{display:flex;background:var(--white);border-bottom:1px solid var(--border);padding:0 2rem;overflow-x:auto}
-.mode-tab{display:flex;align-items:center;gap:.4rem;padding:.85rem 1.25rem;border:none;background:none;font-family:'Noto Sans TC',sans-serif;font-size:.85rem;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all .2s}
-.mode-tab:hover{color:var(--green-dark)}
-.mode-tab.active{color:var(--coral);border-bottom-color:var(--coral);font-weight:700}
-
-/* LAYOUT */
-.page{display:none}.page.active{display:block}
-.container{max-width:900px;margin:0 auto;padding:1.5rem 1.5rem 4rem}
-
-/* CARDS */
-.card{background:var(--white);border-radius:16px;border:1px solid var(--border);padding:1.25rem;margin-bottom:1rem}
-.card-label{font-family:'Space Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--coral);margin-bottom:.85rem}
-
-/* FORM */
-textarea.field,input.field{width:100%;border:1px solid var(--border);border-radius:10px;padding:.65rem .85rem;font-size:.875rem;font-family:'Noto Sans TC',sans-serif;color:var(--text);background:var(--bg);transition:border-color .15s}
-textarea.field{resize:vertical;line-height:1.8}
-textarea.field:focus,input.field:focus{outline:none;border-color:var(--coral);background:var(--white)}
-
-/* BUTTONS */
-.btn{border:none;border-radius:10px;padding:.6rem 1.2rem;font-size:.85rem;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif;transition:all .15s;display:inline-flex;align-items:center;gap:.4rem}
-.btn-primary{background:var(--green-dark);color:var(--yellow)}
-.btn-primary:hover{background:var(--green-mid)}
-.btn-teal{background:var(--teal);color:var(--white)}
-.btn-teal:hover{background:#2da898}
-.btn-outline{background:var(--white);border:1px solid var(--border);color:var(--text-muted)}
-.btn-outline:hover{background:var(--bg)}
-.btn-coral{background:var(--coral);color:var(--white)}
-.btn-coral:hover{background:#c94a4a}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-
-/* WORD TABLE */
-.word-table{width:100%;border-collapse:collapse;font-size:.85rem}
-.word-table th{background:var(--bg);padding:.5rem .75rem;text-align:left;font-family:'Space Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border)}
-.word-table td{padding:.4rem .75rem;border-bottom:1px solid var(--border)}
-.word-table tr:last-child td{border-bottom:none}
-.clue-input{width:100%;border:1px dashed transparent;border-radius:6px;padding:.3rem .5rem;font-size:.82rem;font-family:'Noto Sans TC',sans-serif;background:transparent;color:var(--text);transition:.15s}
-.clue-input:focus{outline:none;border-color:var(--teal);background:var(--teal-light)}
-.word-badge{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.2rem .6rem;font-family:'Space Mono',monospace;font-size:.82rem;font-weight:700;color:var(--green-dark);letter-spacing:.05em}
-.del-btn{background:none;border:none;cursor:pointer;color:#ccc;font-size:16px;padding:0 4px;transition:.15s}
-.del-btn:hover{color:var(--coral)}
-
-/* CROSSWORD GRID */
-.cw-wrapper{overflow-x:auto;padding:1rem 0}
-.cw-grid{display:inline-grid;gap:2px;background:#ccc;border:2px solid #999;border-radius:4px}
-.cw-cell{width:var(--cell-size);height:var(--cell-size);background:var(--white);display:flex;align-items:center;justify-content:center;position:relative;font-family:'Space Mono',monospace;font-weight:700;font-size:1rem;cursor:pointer;transition:background .1s;user-select:none}
-.cw-cell.black{background:#2c2c2c;cursor:default}
-.cw-cell.highlighted{background:#fff8dc}
-.cw-cell.correct{background:#d4edda}
-.cw-cell.wrong{background:#f8d7da}
-.cw-cell-num{position:absolute;top:2px;left:3px;font-size:8px;font-weight:700;color:var(--coral);line-height:1;font-family:'Noto Sans TC',sans-serif}
-.cw-cell input{width:100%;height:100%;border:none;background:transparent;text-align:center;font-family:'Space Mono',monospace;font-weight:700;font-size:1rem;color:var(--text);text-transform:uppercase;cursor:pointer;padding:0}
-.cw-cell input:focus{outline:none;background:var(--teal-light)}
-.cw-cell input::selection{background:var(--teal)}
-
-/* CLUES SECTION */
-.clues-wrap{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
-.clue-section h3{font-family:'Space Mono',monospace;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--coral);margin-bottom:.6rem}
-.clue-list{list-style:none}
-.clue-list li{padding:.3rem 0;font-size:.82rem;border-bottom:1px solid var(--border);display:flex;gap:.5rem;cursor:pointer;transition:background .1s;border-radius:4px;padding:.3rem .4rem}
-.clue-list li:hover{background:var(--teal-light)}
-.clue-list li.active{background:var(--teal-light);font-weight:600}
-.clue-num{font-family:'Space Mono',monospace;font-weight:700;color:var(--coral);min-width:28px;flex-shrink:0}
-
-/* SCORE / STATUS */
-.status-bar{display:flex;align-items:center;gap:1rem;padding:.75rem 1rem;background:var(--bg);border-radius:10px;margin-bottom:1rem;flex-wrap:wrap}
-.status-item{font-size:.82rem;color:var(--text-muted)}
-.status-val{font-family:'Space Mono',monospace;font-weight:700;color:var(--text)}
-
-/* PRINT */
-.print-grid-wrap{background:var(--white);padding:2rem;border-radius:16px;border:1px solid var(--border)}
-.print-header{text-align:center;border-bottom:2px solid var(--text);padding-bottom:1rem;margin-bottom:1.5rem}
-.print-title{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800}
-.print-meta{display:flex;justify-content:space-between;margin-top:.75rem;font-size:.8rem}
-
-/* TOAST */
-#toast{display:none;position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#333;color:var(--white);border-radius:100px;padding:.65rem 1.5rem;font-size:.82rem;z-index:600;white-space:nowrap}
-
-/* EMPTY STATE */
-.empty-state{text-align:center;padding:3rem 1rem;color:var(--text-muted)}
-.empty-ico{font-size:2.5rem;margin-bottom:.75rem}
-.empty-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.4rem;color:var(--text)}
-
-.edit-layout{display:grid;grid-template-columns:280px 1fr;gap:1rem;align-items:start}
-
-/* RESPONSIVE */
-@media(max-width:600px){
-  nav{padding:.65rem 1rem}
-  .container{padding:1rem 1rem 4rem}
-  .clues-wrap{grid-template-columns:1fr}
-  :root{--cell-size:32px}
-  .edit-layout{grid-template-columns:1fr}
-}
-
-/* PRINT CSS */
-@media print{
-  nav,.mode-bar,#page-edit,#page-play,.btn,#toast{display:none!important}
-  body{background:var(--white)}
-  .page{display:block!important}
-  #page-print{display:block!important}
-  .container{padding:0;max-width:100%}
-}
+.item{grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,2fr)}
+#pre{background:var(--sky);border-radius:18px;padding:16px;display:grid;place-items:center}#pre svg{width:min(100%,460px);max-height:440px;display:block}
+#wrap{flex:1;display:grid;grid-template-columns:auto minmax(260px,1fr);gap:20px;align-items:start}
+#grid{display:grid;gap:3px;--c:min(calc((100vw - 420px)/var(--n)),calc((100dvh - 170px)/var(--m)),74px);grid-template-columns:repeat(var(--n),var(--c));grid-auto-rows:var(--c)}
+.cell{position:relative;background:#fff;border-radius:6px}.cell small{position:absolute;left:4px;top:1px;font:700 calc(var(--c)*.25)/1.1 var(--nf);color:var(--ink);pointer-events:none}
+.cell input{width:100%;height:100%;min-height:0;border:0;background:none;padding:calc(var(--c)*.12) 0 0;text-align:center;text-transform:uppercase;font:700 calc(var(--c)*.6)/1 var(--nf);color:var(--ink);border-radius:6px;caret-color:transparent}
+.cell.w{background:#CFE0FF}.cell.now{background:var(--gold)}.cell.ok{background:#8FE0AE}.cell.bad{background:#FFB3A3}.cell.ok.now{box-shadow:inset 0 0 0 3px var(--ink)}
+#clues{display:grid;gap:14px;max-height:calc(100dvh - 150px);overflow:auto;padding:4px}#clues h3{margin-bottom:6px}
+#clues button{display:flex;gap:.6em;width:100%;text-align:left;background:#fff;color:var(--ink);font:500 clamp(17px,1.35vw,22px)/1.4 'Noto Sans TC',sans-serif;padding:8px 14px;margin-bottom:6px}#clues button b{font-family:var(--nf)}#clues button.on{background:var(--gold)}#clues button.ok{background:#8FE0AE}
+#clues .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.cw{display:flex;flex-direction:column;gap:calc(var(--u)*6);flex:1}.half .cw{flex-direction:row;gap:calc(var(--u)*7)}
+.cw svg{flex:none;width:calc(var(--u)*180);max-height:calc(var(--u)*150);margin:0 auto}.half .cw svg{width:calc(var(--u)*100);max-height:calc(var(--u)*112);margin:0;align-self:center}
+.cl{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*7);align-content:start;flex:1}.half .cl{grid-template-columns:1fr;gap:calc(var(--u)*3)}.cl h3{font:700 1.1em/1.4 var(--nf)}.cl p{margin:0 0 .25em;display:flex;gap:.5em}.cl p b{font-family:var(--nf);min-width:1.4em}
+@media(max-width:900px){#wrap{grid-template-columns:minmax(0,1fr)}#grid{--c:min(calc((100vw - 40px - var(--n)*3px)/var(--n)),52px);justify-content:center}#clues{max-height:none}.item{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.item .cu{grid-column:1/-1}}
 </style>
 </head>
 <body>
-
-<div id="toast"></div>
-
-<nav>
-  <a href="tools.html" class="nav-logo">NewCore · Jeffrey's Lab</a>
-  <div class="nav-right">
-    <a href="tools.html" class="nav-back">← 工具包</a>
-  </div>
-</nav>
-
-<div class="mode-bar">
-  <button class="mode-tab active" onclick="setMode('edit')" id="tab-edit">✏️ 編輯單字</button>
-  <button class="mode-tab" onclick="setMode('play')" id="tab-play">🎮 數位練習</button>
-  <button class="mode-tab" onclick="setMode('print')" id="tab-print">🖨️ 列印考卷</button>
-</div>
-
-<!-- ══ EDIT PAGE ══ -->
-<div class="page active" id="page-edit">
-  <div class="container">
-
-    <div class="edit-layout">
-
-      <!-- 左側：輸入 -->
-      <div>
-        <div class="card">
-          <div class="card-label">新增單字</div>
-          <input class="field" id="word-input" placeholder="輸入單字（英文）" style="margin-bottom:.5rem" onkeydown="if(event.key==='Enter')addWord()">
-          <input class="field" id="clue-input" placeholder="提示語（可留空讓 AI 生成）" style="margin-bottom:.75rem" onkeydown="if(event.key==='Enter')addWord()">
-          <button class="btn btn-primary" onclick="addWord()" style="width:100%;justify-content:center">➕ 新增單字</button>
-        </div>
-
-        <div class="card">
-          <div class="card-label">快速操作</div>
-          <div style="display:flex;flex-direction:column;gap:.5rem">
-            <button class="btn btn-teal" onclick="buildLayout()" style="width:100%;justify-content:center">🔀 重新排版</button>
-            <button class="btn btn-outline" onclick="generateAllClues()" id="btn-ai-clues" style="width:100%;justify-content:center">✨ AI 生成所有提示語</button>
-            <button class="btn btn-outline" onclick="clearAll()" style="width:100%;justify-content:center;color:var(--coral);border-color:var(--coral)">🗑 全部清空</button>
-          </div>
-        </div>
-
-        <div class="card" style="font-size:.78rem;color:var(--text-muted);line-height:1.7">
-          <div class="card-label">使用說明</div>
-          1. 輸入單字清單<br>
-          2. 按「重新排版」自動生成填字格<br>
-          3. 可手動填提示語，或按 AI 自動生成<br>
-          4. 切換到「數位練習」或「列印考卷」
-        </div>
-      </div>
-
-      <!-- 右側：單字清單 + 預覽 -->
-      <div>
-        <div class="card">
-          <div class="card-label">單字清單 <span id="word-count" style="color:var(--text-muted);font-weight:400">（0 個單字）</span></div>
-          <div id="word-list-wrap">
-            <div class="empty-state" style="padding:1.5rem">
-              <div class="empty-ico">📝</div>
-              <div class="empty-title">尚無單字</div>
-              <p style="font-size:.78rem">在左側輸入單字開始吧</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" id="preview-card" style="display:none">
-          <div class="card-label">填字格預覽</div>
-          <div class="cw-wrapper" id="preview-grid-wrap"></div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<!-- ══ PLAY PAGE ══ -->
-<div class="page" id="page-play">
-  <div class="container">
-    <div id="play-empty" class="empty-state">
-      <div class="empty-ico">🎮</div>
-      <div class="empty-title">尚未建立填字格</div>
-      <p style="font-size:.78rem;margin-top:.25rem">請先到「編輯單字」頁新增單字並排版</p>
-    </div>
-    <div id="play-content" style="display:none">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem">
-        <div class="status-bar" style="flex:1">
-          <div class="status-item">已完成 <span class="status-val" id="play-progress">0 / 0</span></div>
-          <div class="status-item">正確率 <span class="status-val" id="play-accuracy">—</span></div>
-        </div>
-        <div style="display:flex;gap:.5rem">
-          <button class="btn btn-outline" onclick="checkAnswers()">✓ 檢查答案</button>
-          <button class="btn btn-outline" onclick="resetPlay()">🔄 重設</button>
-          <button class="btn btn-teal" onclick="revealAll()">👁 顯示解答</button>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 280px;gap:1rem;align-items:start">
-        <div>
-          <div class="cw-wrapper" id="play-grid-wrap"></div>
-        </div>
-        <div>
-          <div class="clues-wrap" style="grid-template-columns:1fr;margin-top:0">
-            <div>
-              <div class="clue-section"><h3>→ 橫向 Across</h3><ul class="clue-list" id="play-clues-across"></ul></div>
-            </div>
-            <div style="margin-top:.75rem">
-              <div class="clue-section"><h3>↓ 直向 Down</h3><ul class="clue-list" id="play-clues-down"></ul></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══ PRINT PAGE ══ -->
-<div class="page" id="page-print">
-  <div class="container">
-    <div style="display:flex;gap:.5rem;margin-bottom:1rem">
-      <button class="btn btn-primary" onclick="window.print()">🖨️ 列印</button>
-      <button class="btn btn-outline" onclick="togglePrintAnswer()" id="btn-print-ans">👁 顯示解答</button>
-    </div>
-    <div id="print-empty" class="empty-state">
-      <div class="empty-ico">🖨️</div>
-      <div class="empty-title">尚未建立填字格</div>
-    </div>
-    <div id="print-content" style="display:none">
-      <div class="print-grid-wrap">
-        <div class="print-header">
-          <div class="print-title">Crossword Challenge</div>
-          <div class="print-meta">
-            <span>Name: _______________</span>
-            <span>Class: _______________</span>
-            <span>Score: _______________</span>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start">
-          <div class="cw-wrapper" id="print-grid-wrap"></div>
-          <div>
-            <div class="clue-section" style="margin-bottom:1rem"><h3>→ Across</h3><ul class="clue-list" id="print-clues-across" style="cursor:default"></ul></div>
-            <div class="clue-section"><h3>↓ Down</h3><ul class="clue-list" id="print-clues-down" style="cursor:default"></ul></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
+<header class="head"><h1 data-t="title"></h1><div class="seg" id="view"></div><button id="bLang"></button></header>
+<main>
+<section class="edit" id="vEdit">
+  <div class="box"><div><label class="t" for="raw" data-t="raw"></label><textarea id="raw" spellcheck="false"></textarea><p class="tip" data-t="rawT"></p><div id="recent"></div></div>
+    <div><span class="t" data-t="lev"></span><div class="seg" id="level"></div></div>
+    <button class="big" id="bAI"></button><p class="tip" id="msg" role="status" style="margin:0"></p></div>
+  <div class="box"><div class="row"><h2 data-t="grid"></h2><span class="sp"></span><button class="soft" id="bNew" data-t="mix"></button></div><p class="warn" id="lost" hidden></p><div id="pre"></div>
+    <div class="row"><h2 data-t="clue"></h2><span class="sp"></span><div class="seg" id="show"></div></div><div class="items" id="items"></div></div>
+</section>
+<section class="play" id="vPlay"></section>
+<section class="print" id="vPrint"><div class="pbar" id="pbar"></div><p class="warn" id="pw" style="max-width:1000px;margin:0 auto 14px" hidden></p><div id="paper"></div></section>
+</main>
+<script src="lab-sheet.js"></script>
 <script>
-// ══════════════════════════
-// GATEWAY
-// ══════════════════════════
-const GATEWAY_URL = "https://script.google.com/macros/s/AKfycbz0O6eB9fVC3Xp7g0Kt4U-32Inmf9ieDYJygEf3jW78xaWx10glPscEefEQwgB0jCioug/exec";
-const GATEWAY_TOKEN = "MYVIEWBOARDgoogleAPI";
+{
+const { $, el } = Lab, KEY = 'jlab_crossword_v1';
+const T = {
+  zh: { title: '填字遊戲', edit: '出題', play: '線上玩', print: '印考卷', raw: '單字', rawT: '一行一個，或用逗號分開，最多 20 個。後面可以加中文，例如：apple 蘋果', lev: '英文提示的難度', ai: 'AI 寫英文提示', busy: '寫作中…', aiT: '只補還沒有英文提示的字。', ok: '寫好了，可以直接改。', full: '每個字都有英文提示了。', err: 'AI 沒有回應，請稍後再試，或自己填。',
+    grid: '填字格', mix: '換一種排法', clue: '提示', zh: '中文', en: '英文提示', c1: '英文', c2: '中英都有', c3: '中文', lost: s => `這些字和別的字沒有相同字母，放不進去：${s}`, few: '至少要兩個有相同字母的單字，才能排成填字格。', nc: '（還沒有提示）', gone: '去出題', acr: '橫的 Across', dwn: '直的 Down',
+    left: (a, b) => `完成 ${a}／${b}`, chk: '檢查', hint: '提示一個字母', all: '看答案', again: '重玩', fs: '全螢幕', win: '全部填對了！', need: n => `${n} 個字還沒有提示。`, small: '提示比較多，字會縮小。改成一張一份會比較好讀。' },
+  en: { title: 'Crossword', edit: 'Make', play: 'Play', print: 'Print', raw: 'Words', rawT: 'One per line, or separated by commas. 20 at most. You can add Chinese after a word: apple 蘋果', lev: 'Level of the English clues', ai: 'Write clues with AI', busy: 'Writing…', aiT: 'Only fills in clues that are missing.', ok: 'Done. You can edit them.', full: 'Every word already has a clue.', err: 'No answer from AI. Try again later, or write your own.',
+    grid: 'Puzzle', mix: 'Shuffle', clue: 'Clues', zh: 'Chinese', en: 'English clue', c1: 'English', c2: 'Both', c3: '中文', lost: s => `These share no letters with the others, so they are left out: ${s}`, few: 'You need at least two words that share a letter.', nc: '(no clue yet)', gone: 'Make a puzzle', acr: 'Across', dwn: 'Down',
+    left: (a, b) => `${a} of ${b} done`, chk: 'Check', hint: 'Show one letter', all: 'Show answers', again: 'Restart', fs: 'Full screen', win: 'You solved it!', need: n => n === 1 ? '1 word has no clue yet.' : `${n} words have no clue yet.`, small: 'Lots of clues, so the text shrinks. One per page is easier to read.' }
+};
+const t = (k, ...a) => { const v = T[Lab.lang][k]; return typeof v === 'function' ? v(...a) : v; };
+const RAW = 'apple 蘋果\nelephant 大象\nteacher 老師\nrabbit 兔子\nbreakfast 早餐\nkitchen 廚房\nhospital 醫院\nice cream 冰淇淋';
+let S = { raw: RAW, view: 'edit', level: 'A2', show: 2, data: { APPLE: { c: 'A round red or green fruit' }, ELEPHANT: { c: 'A very big gray animal with a long nose' }, TEACHER: { c: 'This person helps you learn at school' }, RABBIT: { c: 'A small animal with long ears' }, BREAKFAST: { c: 'The first meal of the day' }, KITCHEN: { c: 'The room where people cook' }, HOSPITAL: { c: 'Go here when you are very sick' }, ICECREAM: { c: 'A cold, sweet summer treat' } }, puz: null, sig: '', lay: 1, key: true, title: 'Crossword' };
+let list = [], G = null, busy = false, timer;
+const save = () => Lab.put(KEY, JSON.stringify(S)), info = k => S.data[k] || {};
+const word = k => list.find(w => w.k === k) || { k, en: k.toLowerCase(), zh: '' }, zhOf = w => w.zh || info(w.k).zh || '';
+const len = w => `(${w.en.split(/[^A-Za-zÀ-ÿ]+/).filter(Boolean).map(x => x.length).join(', ')})`;
+function clue(k) { const w = word(k), c = (info(k).c || '').replace(/[’‘]/g, "'").trim(), z = zhOf(w), s = S.show === 1 ? c || z : S.show === 3 ? z || c : [c, z].filter(Boolean).join('　'); return s ? s + ' ' + len(w) : ''; }
 
-// ══════════════════════════
-// STATE
-// ══════════════════════════
-let wordList = []; // [{word, clue}]
-let layoutResult = null; // crossword layout
-let printShowAnswer = false;
-let activeCell = null;
-let activeDirection = 'across';
-
-// ══════════════════════════
-// MODE
-// ══════════════════════════
-function setMode(m) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('page-' + m).classList.add('active');
-  document.getElementById('tab-' + m).classList.add('active');
-  if (m === 'play') renderPlay();
-  if (m === 'print') renderPrint();
-}
-
-// ══════════════════════════
-// WORD MANAGEMENT
-// ══════════════════════════
-function addWord() {
-  const wordEl = document.getElementById('word-input');
-  const clueEl = document.getElementById('clue-input');
-  const word = wordEl.value.trim().toUpperCase().replace(/\s+/g, '');
-  const clue = clueEl.value.trim();
-
-  if (!word) { showToast('請輸入單字'); return; }
-  if (word.length < 2) { showToast('單字至少需要 2 個字母'); return; }
-  if (wordList.find(w => w.word === word)) { showToast('此單字已存在'); return; }
-
-  wordList.push({ word, clue });
-  wordEl.value = '';
-  clueEl.value = '';
-  wordEl.focus();
-  renderWordList();
-  if (wordList.length >= 2) buildLayout();
-}
-
-function removeWord(idx) {
-  wordList.splice(idx, 1);
-  renderWordList();
-  if (wordList.length >= 2) buildLayout();
-  else {
-    layoutResult = null;
-    document.getElementById('preview-card').style.display = 'none';
+// ── 排填字格：試很多種排法，留下放進最多字、最緊湊的那一個；相鄰的字不會黏在一起 ──
+function make(ws) {
+  let best = null; const end = performance.now() + 260;
+  for (let go = 0; go < 400 && (go < 30 || performance.now() < end); go++) {
+    const cell = new Map(), pos = [], at = (x, y) => cell.get(x + ',' + y), b = { x0: 0, y0: 0, x1: 0, y1: 0 }; let cross = 0;
+    const put = (k, x, y, d) => { [...k].forEach((c, i) => cell.set((x + d * i) + ',' + (y + (1 - d) * i), c)); pos.push({ k, x, y, d }); b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x + d * (k.length - 1)); b.y1 = Math.max(b.y1, y + (1 - d) * (k.length - 1)); };
+    const can = (k, x, y, d) => { const e = 1 - d; if (at(x - d, y - e) || at(x + d * k.length, y + e * k.length)) return 0; let n = 0; for (let i = 0; i < k.length; i++) { const px = x + d * i, py = y + e * i, c = at(px, py); if (c) { if (c !== k[i]) return 0; n++; } else if (at(px + e, py + d) || at(px - e, py - d)) return 0; } return n === k.length ? 0 : n; };
+    let rest = [...ws].sort((a, c) => c.length - a.length + (Math.random() - .5) * (go ? 7 : 0)); put(rest.shift(), 0, 0, go % 2);
+    for (let moved = true; moved && rest.length;) { moved = false; rest = rest.filter(k => {
+      let top = null; for (const p of pos) for (let i = 0; i < p.k.length; i++) for (let j = 0; j < k.length; j++) if (p.k[i] === k[j]) { const d = 1 - p.d, x = p.x + p.d * i - d * j, y = p.y + (1 - p.d) * i - (1 - d) * j, n = can(k, x, y, d); if (!n) continue;
+        const w = Math.max(b.x1, x + d * (k.length - 1)) - Math.min(b.x0, x) + 1, h = Math.max(b.y1, y + (1 - d) * (k.length - 1)) - Math.min(b.y0, y) + 1; if (w > 20 || h > 20) continue; const s = n * 14 - Math.max(w, h) * 3 - (w + h) + Math.random() * 8; if (!top || s > top.s) top = { s, x, y, d, n }; }
+      if (!top) return true; put(k, top.x, top.y, top.d); cross += top.n; moved = true; return false; }); }
+    const w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1, s = pos.length * 1000 - Math.max(w, h * 1.25) * 12 - w - h + cross * 6; if (!best || s > best.s) best = { s, w, h, pos: pos.map(p => ({ ...p, x: p.x - b.x0, y: p.y - b.y0 })), lost: rest };
   }
+  if (!best || best.pos.length < 2) return null; const num = {}; let n = 0;
+  best.pos.sort((a, c) => a.y - c.y || a.x - c.x).forEach(p => { p.n = num[p.x + ',' + p.y] ??= ++n; }); return best;
 }
-
-function updateClue(idx, val) {
-  wordList[idx].clue = val;
+const cellsOf = p => [...p.k].map((c, i) => ({ c, x: p.x + p.d * i, y: p.y + (1 - p.d) * i, id: (p.x + p.d * i) + ',' + (p.y + (1 - p.d) * i) }));
+function build(force) { const ks = list.map(w => w.k).filter(k => k.length <= 20), sig = ks.join(); if (force || sig !== S.sig || !S.puz && ks.length > 1) { S.sig = sig; S.puz = ks.length > 1 ? make(ks) : null; G = null; save(); } }
+function svg(ans) {
+  const z = S.puz, seen = {}, o = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); o.setAttribute('viewBox', `-.05 -.05 ${z.w + .1} ${z.h + .1}`); let s = '';
+  z.pos.forEach(p => cellsOf(p).forEach((c, i) => { const f = seen[c.id]; if (!f) s += `<rect x="${c.x}" y="${c.y}" width="1" height="1" fill="#fff" stroke="#111" stroke-width=".05"/>` + (ans ? `<text x="${c.x + .5}" y="${c.y + .76}" font-size=".58" text-anchor="middle">${c.c}</text>` : ''); seen[c.id] = 1; if (!i && !seen['n' + c.id]) { seen['n' + c.id] = 1; s += `<!--n--><text class="n" x="${c.x + .08}" y="${c.y + .3}" font-size=".28">${p.n}</text>`; } }));
+  const nums = s.match(/<!--n--><text.*?<\/text>/g) || []; o.innerHTML = `<g font-family="Quicksand,'Noto Sans TC',sans-serif" font-weight="700" fill="#111">${s.replace(/<!--n--><text.*?<\/text>/g, '')}${nums.join('')}</g>`; return o;
 }
+const side = d => S.puz.pos.filter(p => p.d === d).sort((a, b) => a.n - b.n);
 
-function renderWordList() {
-  const wrap = document.getElementById('word-list-wrap');
-  document.getElementById('word-count').textContent = `（${wordList.length} 個單字）`;
-
-  if (!wordList.length) {
-    wrap.innerHTML = `<div class="empty-state" style="padding:1.5rem"><div class="empty-ico">📝</div><div class="empty-title">尚無單字</div><p style="font-size:.78rem">在左側輸入單字開始吧</p></div>`;
-    return;
-  }
-
-  wrap.innerHTML = `<table class="word-table">
-    <thead><tr><th>#</th><th>單字</th><th>提示語</th><th></th></tr></thead>
-    <tbody>
-      ${wordList.map((w, i) => `
-        <tr>
-          <td style="color:var(--text-muted);font-size:.78rem">${i+1}</td>
-          <td><span class="word-badge">${w.word}</span></td>
-          <td><input class="clue-input" value="${escHtml(w.clue)}" placeholder="提示語（可留空）" oninput="updateClue(${i}, this.value)"></td>
-          <td><button class="del-btn" onclick="removeWord(${i})">×</button></td>
-        </tr>
-      `).join('')}
-    </tbody>
-  </table>`;
+// ── 出題 ──
+function drawEdit() {
+  const z = S.puz; $('pre').replaceChildren(z ? svg(true) : t('few')); $('bNew').disabled = !z; $('lost').hidden = !z || !z.lost.length; if (z && z.lost.length) $('lost').textContent = t('lost', z.lost.map(k => word(k).en).join('、'));
 }
-
-function clearAll() {
-  if (!confirm('確定要清空所有單字嗎？')) return;
-  wordList = [];
-  layoutResult = null;
-  renderWordList();
-  document.getElementById('preview-card').style.display = 'none';
+function items() {
+  $('items').replaceChildren(...list.map(w => { const r = el('div', { className: 'item' + (clue(w.k) ? '' : ' need') }), f = (cls, val, ph, key) => { const e = el('input', { type: 'text', className: cls, value: val, placeholder: t(ph), oninput: x => { S.data[w.k] = { ...info(w.k), [key]: x.target.value }; if (key === 'zh') { w.zh = ''; S.raw = list.map(y => y.en + (zhOf(y) ? ' ' + zhOf(y) : '')).join('\n'); $('raw').value = S.raw; } r.classList.toggle('need', !clue(w.k)); save(); } }); e.setAttribute('aria-label', w.en + ' ' + t(ph)); return e; };
+    r.append(el('b', { textContent: w.en }), f('zh', zhOf(w), 'zh', 'zh'), f('cu c', info(w.k).c || '', 'en', 'c')); return r; }));
 }
-
-// ══════════════════════════
-// LAYOUT ENGINE
-// ══════════════════════════
-function buildLayout() {
-  if (wordList.length < 2) { showToast('請至少輸入 2 個單字'); return; }
-
-  const input = wordList.map(w => ({
-    answer: w.word,
-    clue: w.clue || '...'
-  }));
-
+async function write() {
+  const todo = list.filter(w => !info(w.k).c); if (!todo.length) { $('msg').textContent = t(list.length ? 'full' : 'rawT'); return; }
+  busy = true; $('bAI').disabled = true; $('bAI').textContent = t('busy'); $('msg').textContent = '';
   try {
-    // 使用 crossword-layout-generator 或自製簡單引擎
-    layoutResult = simpleCrosswordLayout(input);
-    if (!layoutResult || !layoutResult.result || !layoutResult.result.length) {
-      showToast('排版失敗，請增加單字數量或確保單字之間有共同字母');
-      return;
-    }
-    renderPreviewGrid();
-    document.getElementById('preview-card').style.display = '';
-    showToast('排版完成！共放入 ' + layoutResult.result.length + ' 個單字');
-  } catch(e) {
-    console.error(e);
-    showToast('排版失敗：' + e.message);
-  }
+    const r = await Lab.ai(`You are an experienced English teacher in Taiwan. Write one short crossword clue in simple English (CEFR ${S.level}, under 11 words) for each word below. Never use the word itself or a form of it. Also give its short Traditional Chinese (Taiwan) meaning.
+Words: ${todo.map(w => w.en + (w.zh ? ` (${w.zh})` : '')).join('; ')}
+Format: {"items":[{"w":"word exactly as given","c":"clue","zh":""}]}`), got = Array.isArray(r.items) ? r.items : [];
+    todo.forEach((w, i) => { const g = got.find(x => String(x.w || '').replace(/[^A-Za-z]/g, '').toUpperCase() === w.k) || (got.length === todo.length ? got[i] : null); if (g) S.data[w.k] = { c: String(g.c || ''), zh: zhOf(w) || String(g.zh || '') }; });
+    save(); Lab.remember(list.map(w => ({ ...w, zh: zhOf(w) }))); $('msg').textContent = t('ok');
+  } catch (e) { $('msg').textContent = t('err'); }
+  busy = false; $('bAI').disabled = false; $('bAI').textContent = t('ai'); items(); Lab.recent($('recent'), use);
 }
 
-// 簡易填字排版引擎
-function simpleCrosswordLayout(words) {
-  if (!words.length) return null;
-
-  const sorted = [...words].sort((a, b) => b.answer.length - a.answer.length);
-  const placed = [];
-  const OFFSET = 20;
-
-  // 放第一個單字（橫向）
-  const first = sorted[0];
-  placed.push({
-    answer: first.answer,
-    clue: first.clue,
-    startx: OFFSET,
-    starty: OFFSET,
-    orientation: 'across',
-    position: 1
-  });
-
-  // 嘗試放其餘單字
-  for (let wi = 1; wi < sorted.length; wi++) {
-    const word = sorted[wi];
-    let placed_flag = false;
-
-    for (let pi = 0; pi < placed.length && !placed_flag; pi++) {
-      const ref = placed[pi];
-
-      for (let ci = 0; ci < word.answer.length && !placed_flag; ci++) {
-        const ch = word.answer[ci];
-
-        for (let ri = 0; ri < ref.answer.length && !placed_flag; ri++) {
-          if (ref.answer[ri] !== ch) continue;
-
-          let newWord;
-          if (ref.orientation === 'across') {
-            // 嘗試直向
-            const nx = ref.startx + ri;
-            const ny = ref.starty - ci;
-            newWord = { answer: word.answer, clue: word.clue, startx: nx, starty: ny, orientation: 'down', position: placed.length + 1 };
-          } else {
-            // 嘗試橫向
-            const nx = ref.startx - ci;
-            const ny = ref.starty + ri;
-            newWord = { answer: word.answer, clue: word.clue, startx: nx, starty: ny, orientation: 'across', position: placed.length + 1 };
-          }
-
-          if (canPlace(placed, newWord)) {
-            placed.push(newWord);
-            placed_flag = true;
-          }
-        }
-      }
-    }
-  }
-
-  // 正規化座標（最小為1）
-  const minX = Math.min(...placed.map(p => p.startx));
-  const minY = Math.min(...placed.map(p => p.starty));
-  placed.forEach(p => { p.startx -= minX - 1; p.starty -= minY - 1; });
-
-  // 計算 grid 大小
-  let maxX = 0, maxY = 0;
-  placed.forEach(p => {
-    if (p.orientation === 'across') maxX = Math.max(maxX, p.startx + p.answer.length - 1);
-    else maxX = Math.max(maxX, p.startx);
-    if (p.orientation === 'down') maxY = Math.max(maxY, p.starty + p.answer.length - 1);
-    else maxY = Math.max(maxY, p.starty);
-  });
-
-  // 重新編號
-  const numMap = {};
-  placed.sort((a, b) => a.starty !== b.starty ? a.starty - b.starty : a.startx - b.startx);
-  let num = 1;
-  placed.forEach(p => {
-    const key = p.startx + ',' + p.starty;
-    if (!numMap[key]) { numMap[key] = num++; }
-    p.position = numMap[key];
-  });
-
-  return { result: placed, cols: maxX, rows: maxY };
+// ── 線上玩 ──
+function board() {
+  const P = $('vPlay'), z = S.puz; P.textContent = ''; if (!z) return P.append(el('div', { className: 'none' }, t('few'), el('button', { className: 'big', textContent: t('gone'), onclick: () => go('edit') })));
+  G ??= { v: {}, ok: new Set(), p: 0 }; const cell = {}, by = {}; z.pos.forEach((p, i) => cellsOf(p).forEach((c, j) => { (by[c.id] ??= []).push(i); cell[c.id] ??= { ...c }; if (!j) cell[c.id].n = p.n; }));
+  const g = el('div', { id: 'grid' }), clues = el('div', { id: 'clues' }), title = el('h2'); g.style.setProperty('--n', z.w); g.style.setProperty('--m', z.h); const box = {};
+  // 用實體鍵盤時格子設成唯讀，由按鍵直接填字，中文輸入法就不會攔走字母；用手指點才開放螢幕鍵盤
+  let soft = matchMedia('(pointer:coarse)').matches; const touch = on => { soft = on; for (const id in box) box[id].i.readOnly = !on; };
+  for (const id in cell) { const c = cell[id], i = el('input', { value: G.v[id] || '', autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, inputMode: 'text' }); i.setAttribute('aria-label', `${c.y + 1}-${c.x + 1}`); const d = el('div', { className: 'cell', style: `grid-column:${c.x + 1};grid-row:${c.y + 1}` }, i, ...(c.n ? [el('small', { textContent: c.n })] : [])); box[id] = { d, i }; g.append(d);
+    i.onpointerdown = () => { const same = document.activeElement === i; if (!by[id].includes(G.p) || same && by[id].length > 1) G.p = by[id].find(q => q !== G.p) ?? by[id][0]; setTimeout(mark); };
+    i.onfocus = () => { if (!by[id].includes(G.p)) G.p = by[id][0]; G.at = id; mark(); }; i.readOnly = !soft; i.oninput = () => { if (i.readOnly) { i.value = G.v[id] || ''; return; } const v = (i.value.normalize('NFD').match(/[A-Za-z]/g) || []).pop(); i.value = v ? v.toUpperCase() : ''; type(id, i.value); if (v) step(id, 1); };
+    i.onkeydown = e => { const a = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key]; if (a) { e.preventDefault(); const n = box[(c.x + a[0]) + ',' + (c.y + a[1])]; if (n) { const w = by[id].find(q => z.pos[q].d === (a[0] ? 1 : 0)); if (w != null) G.p = w; n.i.focus(); } } else if (e.key === 'Backspace') { e.preventDefault(); if (i.value && !solved(id)) { i.value = ''; type(id, ''); } else step(id, -1, true); }
+      else if (!e.ctrlKey && !e.metaKey && !e.altKey) { const v = /^[a-z]$/i.test(e.key) ? e.key : (/^Key([A-Z])$/.exec(e.code) || [])[1]; if (!v) return; e.preventDefault(); if (e.key.length > 1 || e.keyCode === 229) touch(false); i.value = v.toUpperCase(); type(id, i.value); step(id, 1); } }; }
+  const step = (id, k, del) => { const cs = cellsOf(z.pos[G.p]), n = cs[cs.findIndex(c => c.id === id) + k]; if (!n) return; if (del && !solved(n.id)) { box[n.id].i.value = ''; type(n.id, ''); } box[n.id].i.focus(); };
+  const solved = id => by[id].some(q => G.ok.has(q));
+  const type = (id, v) => { if (solved(id)) { box[id].i.value = cell[id].c; return; } G.v[id] = v; box[id].d.classList.remove('bad'); by[id].forEach(q => { if (!G.ok.has(q) && cellsOf(z.pos[q]).every(c => G.v[c.id] === c.c)) { G.ok.add(q); Lab.ding(true); Lab.speak(word(z.pos[q].k).en); } }); mark(); };
+  const mark = () => { const cs = cellsOf(z.pos[G.p]).map(c => c.id); for (const id in box) { const c = box[id].d.classList; c.toggle('w', cs.includes(id)); c.toggle('ok', solved(id)); c.toggle('now', id === G.at); } clues.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.p === G.p); b.classList.toggle('ok', G.ok.has(+b.dataset.p)); }); title.textContent = G.ok.size === z.pos.length ? t('win') : t('left', G.ok.size, z.pos.length); };
+  const fillIn = id => { G.v[id] = ''; box[id].i.value = cell[id].c; type(id, cell[id].c); };
+  const col = (k, d) => el('div', {}, el('h3', { textContent: t(k) }), ...side(d).map(p => { const i = z.pos.indexOf(p), b = el('button', {}, el('b', { textContent: p.n }), el('span', { textContent: clue(p.k) || t('nc') + ' ' + len(word(p.k)) })); b.dataset.p = i; b.onclick = () => { G.p = i; const cs = cellsOf(p), n = cs.find(c => !G.v[c.id]) || cs[0]; box[n.id].i.focus(); mark(); }; return b; }));
+  clues.append(el('div', { className: 'g' }, col('acr', 1), col('dwn', 0)));
+  P.append(el('div', { className: 'bar' }, title, el('button', { className: 'soft', textContent: t('chk'), onclick: () => { let n = 0; for (const id in box) { const bad = G.v[id] && G.v[id] !== cell[id].c; box[id].d.classList.toggle('bad', !!bad); n += !!bad; } Lab.ding(!n); } }), el('button', { className: 'soft', textContent: t('hint'), onclick: () => { const c = cellsOf(z.pos[G.p]).find(c => G.v[c.id] !== c.c) || Object.values(cell).find(c => G.v[c.id] !== c.c); if (c) fillIn(c.id); } }),
+    el('button', { className: 'soft', textContent: t('all'), onclick: () => { for (const id in box) { G.v[id] = cell[id].c; box[id].i.value = cell[id].c; } z.pos.forEach((_, i) => G.ok.add(i)); mark(); } }), el('button', { className: 'soft', textContent: t('again'), onclick: () => { G = null; board(); } }), el('button', { className: 'soft', textContent: t('fs'), onclick: () => Lab.full(P) })), el('div', { id: 'wrap', onpointerdown: e => touch(e.pointerType !== 'mouse') }, g, clues)); mark();
 }
 
-function canPlace(placed, newWord) {
-  const newCells = getCells(newWord);
-
-  for (const existing of placed) {
-    const exCells = getCells(existing);
-
-    for (const nc of newCells) {
-      for (const ec of exCells) {
-        if (nc.x === ec.x && nc.y === ec.y) {
-          // 同位置：字母必須相同
-          if (nc.ch !== ec.ch) return false;
-          // 同方向交叉：不允許
-          if (newWord.orientation === existing.orientation) return false;
-        }
-      }
-    }
-
-    // 檢查相鄰衝突（同向相鄰）
-    if (newWord.orientation === existing.orientation) {
-      for (const nc of newCells) {
-        for (const ec of exCells) {
-          if (newWord.orientation === 'across') {
-            if (nc.y === ec.y && Math.abs(nc.x - ec.x) === 0 && nc.ch !== ec.ch) return false;
-          } else {
-            if (nc.x === ec.x && Math.abs(nc.y - ec.y) === 0 && nc.ch !== ec.ch) return false;
-          }
-        }
-      }
-    }
-  }
-
-  // 檢查是否越界（負座標）
-  for (const nc of newCells) {
-    if (nc.x < 1 || nc.y < 1) return false;
-  }
-
-  return true;
+// ── 考卷 ──
+function paper() {
+  const z = S.puz; if (!z) { $('paper').textContent = ''; $('pw').hidden = false; $('pw').textContent = t('few'); return; }
+  const col = (h, d) => el('div', {}, el('h3', { textContent: h }), ...side(d).map(p => el('p', {}, el('b', { textContent: p.n + '.' }), el('span', { textContent: clue(p.k) || '____________ ' + len(word(p.k)) }))));
+  const k = Lab.paper(S, () => [Lab.top(S.title), el('div', { className: 'pbody' }, el('div', { className: 'cw' }, svg(false), el('div', { className: 'cl' }, col('Across', 1), col('Down', 0))))], () => { const o = svg(true); o.style.cssText = 'width:72%;max-height:60%;margin:0 auto;display:block'; return [o, el('ol', { style: 'columns:3;list-style:none;padding:0' }, ...z.pos.map(p => el('li', { textContent: `${p.n} ${p.d ? 'Across' : 'Down'}　${word(p.k).en}` })))]; });
+  const miss = z.pos.filter(p => !clue(p.k)).length; $('pw').textContent = [miss ? t('need', miss) : '', z.lost.length ? t('lost', z.lost.map(x => word(x).en).join('、')) : '', k < .72 ? t('small') : ''].filter(Boolean).join(' '); $('pw').hidden = !$('pw').textContent;
 }
+function bars() { const s = el('div', { className: 'seg' }); Lab.seg(s, [[1, t('c1')], [2, t('c2')], [3, t('c3')]], S.show, v => { S.show = v; save(); bars(); paper(); }); Lab.printBar($('pbar'), S, again => { save(); if (again) bars(); paper(); }, [s, el('button', { className: 'soft', textContent: t('mix'), onclick: () => { build(true); paper(); } })]); }
 
-function getCells(word) {
-  const cells = [];
-  for (let i = 0; i < word.answer.length; i++) {
-    cells.push({
-      x: word.orientation === 'across' ? word.startx + i : word.startx,
-      y: word.orientation === 'down' ? word.starty + i : word.starty,
-      ch: word.answer[i]
-    });
-  }
-  return cells;
+function use(raw) { S.raw = raw; $('raw').value = raw; list = Lab.words(raw, 20); build(); drawEdit(); items(); save(); }
+function go(v) { S.view = v; save(); ui(); }
+function ui() {
+  document.documentElement.lang = Lab.lang === 'en' ? 'en' : 'zh-Hant-TW'; document.title = t('title'); document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); $('bLang').textContent = Lab.lang === 'zh' ? 'EN' : '中文';
+  Lab.seg($('view'), ['edit', 'play', 'print'].map(v => [v, t(v)]), S.view, go); Lab.seg($('level'), ['A1', 'A2', 'B1', 'B2'].map(v => [v, v]), S.level, v => { S.level = v; save(); ui(); }); Lab.seg($('show'), [[1, t('c1')], [2, t('c2')], [3, t('c3')]], S.show, v => { S.show = v; save(); ui(); });
+  $('bAI').textContent = t(busy ? 'busy' : 'ai'); if (!busy) $('msg').textContent = t('aiT'); $('vEdit').hidden = S.view !== 'edit'; $('vPlay').hidden = S.view !== 'play'; $('vPrint').hidden = S.view !== 'print';
+  if (S.view === 'edit') { drawEdit(); items(); Lab.recent($('recent'), use); } if (S.view === 'play') board(); if (S.view === 'print') { bars(); paper(); }
 }
-
-// ══════════════════════════
-// GRID RENDERER
-// ══════════════════════════
-function buildGridHTML(layout, mode='preview') {
-  // mode: 'preview' | 'play' | 'print'
-  const rows = layout.rows;
-  const cols = layout.cols;
-
-  // 建立格子地圖
-  const grid = {};
-  const numMap = {};
-
-  layout.result.forEach(word => {
-    for (let i = 0; i < word.answer.length; i++) {
-      const x = word.orientation === 'across' ? word.startx + i : word.startx;
-      const y = word.orientation === 'down' ? word.starty + i : word.starty;
-      const key = x + ',' + y;
-      if (!grid[key]) grid[key] = { ch: word.answer[i], num: null };
-      if (i === 0) {
-        if (!numMap[key]) numMap[key] = word.position;
-        grid[key].num = word.position;
-      }
-    }
-  });
-
-  let html = `<div class="cw-grid" style="grid-template-columns:repeat(${cols},var(--cell-size));grid-template-rows:repeat(${rows},var(--cell-size))">`;
-
-  for (let y = 1; y <= rows; y++) {
-    for (let x = 1; x <= cols; x++) {
-      const key = x + ',' + y;
-      const cell = grid[key];
-      if (!cell) {
-        html += `<div class="cw-cell black"></div>`;
-      } else {
-        const numHTML = cell.num ? `<span class="cw-cell-num">${cell.num}</span>` : '';
-        if (mode === 'preview' || mode === 'print-answer') {
-          html += `<div class="cw-cell">${numHTML}<span style="font-family:'Space Mono',monospace;font-weight:700">${cell.ch}</span></div>`;
-        } else if (mode === 'print') {
-          html += `<div class="cw-cell">${numHTML}</div>`;
-        } else {
-          // play mode
-          html += `<div class="cw-cell" id="cell-${x}-${y}" data-x="${x}" data-y="${y}" data-ch="${cell.ch}" onclick="cellClick(${x},${y})">${numHTML}<input type="text" maxlength="1" id="inp-${x}-${y}" data-x="${x}" data-y="${y}" onkeydown="cellKeydown(event,${x},${y})" oninput="cellInput(event,${x},${y})"></div>`;
-        }
-      }
-    }
-  }
-  html += '</div>';
-  return html;
+$('raw').oninput = e => { S.raw = e.target.value; clearTimeout(timer); timer = setTimeout(() => { list = Lab.words(S.raw, 20); build(); drawEdit(); items(); save(); }, 400); };
+$('bNew').onclick = () => { build(true); drawEdit(); }; $('bAI').onclick = write; $('bLang').onclick = () => { Lab.swap(); ui(); };
+addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (S.view === 'print') paper(); }, 200); });
+try { const o = JSON.parse(Lab.get(KEY)); if (o && typeof o.raw === 'string') S = { ...S, ...o }; } catch (e) {}
+$('raw').value = S.raw; list = Lab.words(S.raw, 20); build(); ui(); document.fonts?.ready.then(() => { if (S.view === 'print') paper(); });
 }
-
-function renderPreviewGrid() {
-  if (!layoutResult) return;
-  document.getElementById('preview-grid-wrap').innerHTML = buildGridHTML(layoutResult, 'preview');
-}
-
-// ══════════════════════════
-// PLAY MODE
-// ══════════════════════════
-function renderPlay() {
-  if (!layoutResult || !layoutResult.result.length) {
-    document.getElementById('play-empty').style.display = '';
-    document.getElementById('play-content').style.display = 'none';
-    return;
-  }
-  document.getElementById('play-empty').style.display = 'none';
-  document.getElementById('play-content').style.display = '';
-
-  document.getElementById('play-grid-wrap').innerHTML = buildGridHTML(layoutResult, 'play');
-
-  // Clues
-  const across = layoutResult.result.filter(w => w.orientation === 'across').sort((a,b) => a.position - b.position);
-  const down = layoutResult.result.filter(w => w.orientation === 'down').sort((a,b) => a.position - b.position);
-
-  document.getElementById('play-clues-across').innerHTML = across.map(w =>
-    `<li onclick="highlightWord(${w.startx},${w.starty},'across')" id="clue-across-${w.position}">
-      <span class="clue-num">${w.position}.</span>
-      <span>${escHtml(getClue(w.answer)) || w.answer}</span>
-    </li>`
-  ).join('');
-
-  document.getElementById('play-clues-down').innerHTML = down.map(w =>
-    `<li onclick="highlightWord(${w.startx},${w.starty},'down')" id="clue-down-${w.position}">
-      <span class="clue-num">${w.position}.</span>
-      <span>${escHtml(getClue(w.answer)) || w.answer}</span>
-    </li>`
-  ).join('');
-
-  updatePlayProgress();
-}
-
-function getClue(word) {
-  const found = wordList.find(w => w.word === word);
-  return found ? found.clue : '';
-}
-
-function cellClick(x, y) {
-  if (activeCell && activeCell.x === x && activeCell.y === y) {
-    activeDirection = activeDirection === 'across' ? 'down' : 'across';
-  }
-  activeCell = { x, y };
-  highlightActive();
-  document.getElementById('inp-' + x + '-' + y)?.focus();
-}
-
-function highlightActive() {
-  // 清除所有高亮
-  document.querySelectorAll('.cw-cell').forEach(c => c.classList.remove('highlighted'));
-  if (!activeCell || !layoutResult) return;
-
-  // 找到包含此格的單字
-  layoutResult.result.forEach(word => {
-    if (word.orientation !== activeDirection) return;
-    const cells = getCells(word);
-    if (cells.find(c => c.x === activeCell.x && c.y === activeCell.y)) {
-      cells.forEach(c => {
-        const el = document.getElementById('cell-' + c.x + '-' + c.y);
-        if (el) el.classList.add('highlighted');
-      });
-    }
-  });
-}
-
-function highlightWord(sx, sy, dir) {
-  activeDirection = dir;
-  activeCell = { x: sx, y: sy };
-  highlightActive();
-  document.getElementById('inp-' + sx + '-' + sy)?.focus();
-}
-
-function cellInput(e, x, y) {
-  const inp = e.target;
-  inp.value = inp.value.toUpperCase().slice(-1);
-  updatePlayProgress();
-  // 自動移到下一格
-  moveNext(x, y);
-}
-
-function cellKeydown(e, x, y) {
-  if (e.key === 'Backspace') {
-    const inp = document.getElementById('inp-' + x + '-' + y);
-    if (!inp.value) movePrev(x, y);
-  }
-  if (e.key === 'ArrowRight') { e.preventDefault(); activeDirection='across'; moveNext(x,y,true); }
-  if (e.key === 'ArrowLeft') { e.preventDefault(); activeDirection='across'; movePrev(x,y,true); }
-  if (e.key === 'ArrowDown') { e.preventDefault(); activeDirection='down'; moveNext(x,y,true); }
-  if (e.key === 'ArrowUp') { e.preventDefault(); activeDirection='down'; movePrev(x,y,true); }
-}
-
-function moveNext(x, y, noSkip=false) {
-  const nx = activeDirection === 'across' ? x+1 : x;
-  const ny = activeDirection === 'down' ? y+1 : y;
-  const next = document.getElementById('inp-' + nx + '-' + ny);
-  if (next) { activeCell = {x:nx,y:ny}; highlightActive(); next.focus(); }
-}
-function movePrev(x, y) {
-  const px = activeDirection === 'across' ? x-1 : x;
-  const py = activeDirection === 'down' ? y-1 : y;
-  const prev = document.getElementById('inp-' + px + '-' + py);
-  if (prev) { activeCell = {x:px,y:py}; highlightActive(); prev.focus(); prev.select(); }
-}
-
-function checkAnswers() {
-  if (!layoutResult) return;
-  let correct = 0, total = 0;
-
-  layoutResult.result.forEach(word => {
-    getCells(word).forEach(c => {
-      const inp = document.getElementById('inp-' + c.x + '-' + c.y);
-      const cell = document.getElementById('cell-' + c.x + '-' + c.y);
-      if (!inp) return;
-      total++;
-      if (inp.value === c.ch) {
-        correct++;
-        cell.classList.add('correct');
-        cell.classList.remove('wrong');
-      } else if (inp.value) {
-        cell.classList.add('wrong');
-        cell.classList.remove('correct');
-      }
-    });
-  });
-  showToast(`正確 ${correct} / ${total} 格`);
-}
-
-function resetPlay() {
-  document.querySelectorAll('.cw-cell input').forEach(inp => inp.value = '');
-  document.querySelectorAll('.cw-cell').forEach(c => {
-    c.classList.remove('correct','wrong','highlighted');
-  });
-  updatePlayProgress();
-}
-
-function revealAll() {
-  if (!layoutResult) return;
-  layoutResult.result.forEach(word => {
-    getCells(word).forEach(c => {
-      const inp = document.getElementById('inp-' + c.x + '-' + c.y);
-      if (inp) inp.value = c.ch;
-    });
-  });
-  updatePlayProgress();
-}
-
-function updatePlayProgress() {
-  if (!layoutResult) return;
-  const allCells = new Set();
-  layoutResult.result.forEach(w => getCells(w).forEach(c => allCells.add(c.x+','+c.y)));
-  const total = allCells.size;
-  let filled = 0;
-  allCells.forEach(key => {
-    const [x,y] = key.split(',');
-    const inp = document.getElementById('inp-' + x + '-' + y);
-    if (inp && inp.value) filled++;
-  });
-  document.getElementById('play-progress').textContent = filled + ' / ' + total;
-  document.getElementById('play-accuracy').textContent = filled ? Math.round(filled/total*100) + '%' : '—';
-}
-
-// ══════════════════════════
-// PRINT MODE
-// ══════════════════════════
-function renderPrint() {
-  if (!layoutResult || !layoutResult.result.length) {
-    document.getElementById('print-empty').style.display = '';
-    document.getElementById('print-content').style.display = 'none';
-    return;
-  }
-  document.getElementById('print-empty').style.display = 'none';
-  document.getElementById('print-content').style.display = '';
-
-  const mode = printShowAnswer ? 'print-answer' : 'print';
-  document.getElementById('print-grid-wrap').innerHTML = buildGridHTML(layoutResult, mode);
-
-  const across = layoutResult.result.filter(w => w.orientation === 'across').sort((a,b) => a.position - b.position);
-  const down = layoutResult.result.filter(w => w.orientation === 'down').sort((a,b) => a.position - b.position);
-
-  document.getElementById('print-clues-across').innerHTML = across.map(w =>
-    `<li style="cursor:default"><span class="clue-num">${w.position}.</span><span>${escHtml(getClue(w.answer)) || '___'}</span></li>`
-  ).join('');
-  document.getElementById('print-clues-down').innerHTML = down.map(w =>
-    `<li style="cursor:default"><span class="clue-num">${w.position}.</span><span>${escHtml(getClue(w.answer)) || '___'}</span></li>`
-  ).join('');
-}
-
-function togglePrintAnswer() {
-  printShowAnswer = !printShowAnswer;
-  document.getElementById('btn-print-ans').textContent = printShowAnswer ? '🙈 隱藏解答' : '👁 顯示解答';
-  renderPrint();
-}
-
-// ══════════════════════════
-// AI CLUE GENERATION
-// ══════════════════════════
-async function generateAllClues() {
-  if (!wordList.length) { showToast('請先新增單字'); return; }
-
-  const btn = document.getElementById('btn-ai-clues');
-  btn.disabled = true;
-  btn.textContent = '⏳ AI 生成中...';
-
-  const words = wordList.map(w => w.word);
-  const plan = localStorage.getItem('newcore_tools_plan') || 'Free';
-  const useFreeKey = plan !== 'Pro';
-
-  const prompt = `Generate short crossword clues for these English words: ${words.join(', ')}.
-Return ONLY a JSON object where each key is the word (uppercase) and value is a short clue (under 10 words).
-Example: {"APPLE": "A red fruit", "RUN": "Move quickly on foot"}
-No markdown, no backticks, just the JSON.`;
-
-  try {
-    const res = await fetch(GATEWAY_URL, {
-      method: 'POST',
-      redirect: 'follow',
-      body: JSON.stringify({
-        auth: GATEWAY_TOKEN,
-        action: 'lab_tool',
-        params: { customPrompt: prompt, model: 'gemini-2.5-flash', useFreeKey }
-      })
-    });
-    const gwResult = await res.json();
-    if (!gwResult.ok) throw new Error(gwResult.error || 'Gateway 失敗');
-
-    const raw = gwResult.text.replace(/```json|```/g, '').trim();
-    const data = JSON.parse(raw);
-
-    wordList.forEach(w => {
-      const clue = data[w.word] || data[w.word.toLowerCase()];
-      if (clue) w.clue = clue;
-    });
-
-    renderWordList();
-    if (layoutResult) renderPreviewGrid();
-    showToast('提示語生成完成！');
-  } catch(e) {
-    showToast('AI 錯誤：' + e.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '✨ AI 生成所有提示語';
-  }
-}
-
-// ══════════════════════════
-// UTILS
-// ══════════════════════════
-function escHtml(s) {
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.style.display = 'block';
-  setTimeout(() => el.style.display = 'none', 3000);
-}
-
-// 預設範例單字
-['APPLE','BANANA','CHERRY','DRAGON','ELEPHANT'].forEach(w => {
-  wordList.push({ word: w, clue: '' });
-});
-renderWordList();
-buildLayout();
 </script>
 </body>
 </html>
