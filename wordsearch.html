@@ -277,11 +277,13 @@ function cloze(){
   return {parts,ans,bank:Object.keys(c).sort((a,b)=>a.toLowerCase()<b.toLowerCase()?-1:1).map(a=>c[a]>1?`${a} (×${c[a]})`:a),miss:cur.list.filter(w=>!hit.has(w.k)).map(w=>w.en)};
 }
 async function writeAI(){
+  clearTimeout(timer);update();          // 剛打完的字也要算進去
+  const low=w=>w.k.length>2&&w.en===w.en.toUpperCase()?w.en.toLowerCase():w.en;   // 全大寫的單字，文章裡用小寫
   if(!cur.list.length){$('aiMsg').textContent=t('none');return}
   $('bAI').disabled=true;$('bAI').textContent=t('aiBusy');$('aiMsg').textContent='';
   const len={A1:'60-80',A2:'80-120',B1:'120-160'}[S.level];
   const customPrompt=`You are an experienced English teacher in Taiwan. Write one short, natural English passage (${len} words, CEFR ${S.level}) for students${S.topic?` about: ${S.topic}`:''}.
-It must use every one of these words or phrases, in exactly this form, once each: ${cur.list.map(w=>w.en).join(', ')}.
+It must use every one of these words or phrases, in exactly this form, once each: ${cur.list.map(low).join(', ')}.
 The sentence around each word must give enough context to guess it. Do not mark the words in any way.
 Return JSON only, no markdown: {"title":"a short title","text":"the passage"}`;
   try{
