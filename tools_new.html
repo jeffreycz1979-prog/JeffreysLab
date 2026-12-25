@@ -93,7 +93,7 @@
 
 <header class="top"><div class="wrap">
   <a href="#top" class="logo"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 64 64" fill="none"><rect x="2" y="8" width="60" height="54" rx="15" fill="#D69A00"/><rect x="2" y="2" width="60" height="54" rx="15" fill="#FFC93C"/><path d="M18 43V17L27 29.500" stroke="#1B2340" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 29.500L36 42L49 14" stroke="#2459C9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>Jeffrey's Lab</a>
-  <nav class="links"><a data-page href="index.html" data-zh="回官網" data-en="Home">回官網</a></nav>
+  <nav class="links"><a href="index.html" data-zh="回官網" data-en="Home">回官網</a></nav>
   <div class="lang"><button type="button" class="active" id="btnZH" data-lang="zh" aria-label="中文" onclick="setLang('zh')">中</button><button type="button" id="btnEN" data-lang="en" aria-label="English" onclick="setLang('en')">EN</button></div>
 </div></header>
 
@@ -272,7 +272,7 @@
 
 <footer><div class="wrap">
   <span>© 2026 NewCore · Jeffrey's Lab</span>
-  <nav><a data-page href="index.html" data-zh="官網首頁" data-en="Home">官網首頁</a><a href="https://jeffreycz1979-prog.github.io/newcore-pro/" target="_blank" rel="noopener" data-zh="教務系統" data-en="School admin">教務系統</a><a href="https://line.me/ti/p/~@593fbons" target="_blank" rel="noopener">LINE @593fbons</a></nav>
+  <nav><a href="index.html" data-zh="官網首頁" data-en="Home">官網首頁</a><a href="https://jeffreycz1979-prog.github.io/newcore-pro/" target="_blank" rel="noopener" data-zh="教務系統" data-en="School admin">教務系統</a><a href="https://line.me/ti/p/~@593fbons" target="_blank" rel="noopener">LINE @593fbons</a></nav>
 </div></footer>
 
 <script>
@@ -300,11 +300,6 @@ function setLang(lang) {
   document.querySelectorAll('[data-zh]').forEach(el => { el.innerHTML = el.dataset[lang]; });
   document.querySelectorAll('[data-zh-label]').forEach(el => { el.setAttribute('aria-label', el.dataset[lang + 'Label']); });
   if (redrawGate) redrawGate();
-}
-
-// 測試期間（檔名是 _new）：兩頁互相連到新版。改回正式檔名後這段自動失效，不用刪
-if (location.pathname.endsWith('_new.html')) {
-  document.querySelectorAll('a[data-page]').forEach(a => { a.href = a.getAttribute('href').replace('.html', '_new.html'); });
 }
 
 const L = (zh, en) => curLang() === 'en' ? en : zh;

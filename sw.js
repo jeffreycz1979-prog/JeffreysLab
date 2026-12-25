@@ -1,6 +1,6 @@
 // Jeffrey's Lab - Service Worker
 // 更新快取版本號時，舊快取會自動清除
-const CACHE_NAME = 'jeffreyslab-v30';
+const CACHE_NAME = 'jeffreyslab-v31';
 
 // 預先快取的檔案清單（根目錄為 /JeffreysLab/）
 const PRECACHE_URLS = [
@@ -73,7 +73,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter(name => name !== CACHE_NAME)
+          .filter(name => name.startsWith('jeffreyslab-') && name !== CACHE_NAME)   // 同網域還有英文島、教務系統的快取，不能刪
           .map(name => {
             console.log('[SW] 清除舊快取:', name);
             return caches.delete(name);

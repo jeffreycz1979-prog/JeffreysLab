@@ -1,1121 +1,268 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NewCore｜智慧補習班管理系統</title>
+<meta name="description" content="專為英語補習班設計的教務系統：點名、成績單、建班排課，加上 26 個教學工具。">
+<meta name="theme-color" content="#1B2340">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' aria-hidden='true' width='64' height='64' viewBox='0 0 64 64' fill='none'><rect x='2' y='8' width='60' height='54' rx='15' fill='%23D69A00'/><rect x='2' y='2' width='60' height='54' rx='15' fill='%23FFC93C'/><path d='M18 43V17L27 29.500' stroke='%231B2340' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/><path d='M27 29.500L36 42L49 14' stroke='%232459C9' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="apple-touch-icon" href="icons/newcore-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --green-dark: #1a3a1a;
-    --green-mid: #2d5a2d;
-    --green-light: #3d7a3d;
-    --green-accent: #4CAF50;
-    --yellow: #CCFF00;
-    --mint: #4ECDC4;
-    --purple: #6C63FF;
-    --orange: #FF8C42;
-    --white: #F8FAF8;
-    --text-dark: #0f1f0f;
-    --text-muted: #5a7a5a;
-    --card-bg: rgba(255,255,255,0.04);
-    --border: rgba(76,175,80,0.2);
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: 'Noto Sans TC', sans-serif;
-    background: var(--green-dark);
-    color: var(--white);
-    overflow-x: hidden;
-  }
-
-  /* ── NAV ── */
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0.9rem 2rem;
-    background: rgba(26,58,26,0.85);
-    backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .nav-logo {
-    font-family: 'Syne', sans-serif;
-    font-size: 1.5rem; font-weight: 800;
-    color: var(--yellow);
-    letter-spacing: -0.02em;
-  }
-  .nav-logo span { color: var(--white); font-weight: 400; }
-
-  .nav-links {
-    display: flex; gap: 1.2rem; list-style: none;
-    font-size: 0.78rem; font-weight: 500;
-  }
-  .nav-links a {
-    color: rgba(248,250,248,0.7);
-    text-decoration: none;
-    transition: color 0.2s;
-    letter-spacing: 0.02em;
-  }
-  .nav-links a:hover { color: var(--yellow); }
-
-  .nav-cta {
-    background: var(--yellow);
-    color: var(--green-dark);
-    padding: 0.6rem 1.5rem;
-    border-radius: 100px;
-    font-weight: 700;
-    font-size: 0.9rem;
-    text-decoration: none;
-    transition: all 0.2s;
-    letter-spacing: 0.02em;
-  }
-  .nav-cta:hover { background: #e0ff33; transform: translateY(-1px); }
-
-  /* ── HERO ── */
-  .hero {
-    min-height: 100vh;
-    display: flex; flex-direction: column;
-    justify-content: center; align-items: flex-start;
-    padding: 8rem 4rem 4rem;
-    position: relative; overflow: hidden;
-  }
-
-  .hero-bg {
-    position: absolute; inset: 0; z-index: 0;
-    background:
-      radial-gradient(ellipse 80% 60% at 70% 40%, rgba(45,90,45,0.6) 0%, transparent 70%),
-      radial-gradient(ellipse 50% 50% at 20% 80%, rgba(78,205,196,0.1) 0%, transparent 60%),
-      linear-gradient(160deg, #0f2010 0%, #1a3a1a 50%, #0d1f0d 100%);
-  }
-
-  .hero-grid {
-    position: absolute; inset: 0; z-index: 0; opacity: 0.06;
-    background-image:
-      linear-gradient(rgba(204,255,0,0.5) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(204,255,0,0.5) 1px, transparent 1px);
-    background-size: 60px 60px;
-  }
-
-  /* floating orbs */
-  .orb {
-    position: absolute; border-radius: 50%;
-    filter: blur(60px); animation: float 8s ease-in-out infinite;
-  }
-  .orb-1 { width: 400px; height: 400px; top: 10%; right: 5%;
-    background: radial-gradient(circle, rgba(76,175,80,0.3), transparent);
-    animation-delay: 0s; }
-  .orb-2 { width: 300px; height: 300px; bottom: 20%; right: 20%;
-    background: radial-gradient(circle, rgba(78,205,196,0.2), transparent);
-    animation-delay: 3s; }
-  .orb-3 { width: 200px; height: 200px; top: 60%; left: 60%;
-    background: radial-gradient(circle, rgba(204,255,0,0.15), transparent);
-    animation-delay: 5s; }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-30px) scale(1.05); }
-  }
-
-  .hero-content { position: relative; z-index: 1; max-width: 700px; }
-
-  .hero-badge {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    background: rgba(204,255,0,0.1);
-    border: 1px solid rgba(204,255,0,0.3);
-    padding: 0.4rem 1rem;
-    border-radius: 100px;
-    font-size: 0.8rem; font-weight: 500;
-    color: var(--yellow);
-    margin-bottom: 2rem;
-    letter-spacing: 0.05em;
-    animation: fadeUp 0.8s ease both;
-  }
-  .hero-badge::before {
-    content: '●'; font-size: 0.5rem;
-    animation: pulse 2s infinite;
-  }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
-  .hero-title {
-    font-family: 'Syne', sans-serif;
-    font-size: clamp(3rem, 6vw, 5.5rem);
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    margin-bottom: 1.5rem;
-    animation: fadeUp 0.8s ease 0.1s both;
-  }
-  .hero-title .accent { color: var(--yellow); }
-  .hero-title .accent-mint { color: var(--mint); }
-
-  .hero-sub {
-    font-size: 1.15rem;
-    color: rgba(248,250,248,0.65);
-    line-height: 1.7;
-    margin-bottom: 2.5rem;
-    font-weight: 300;
-    max-width: 560px;
-    animation: fadeUp 0.8s ease 0.2s both;
-  }
-
-  .hero-actions {
-    display: flex; gap: 1rem; flex-wrap: wrap;
-    animation: fadeUp 0.8s ease 0.3s both;
-  }
-
-  .btn-primary {
-    background: var(--yellow);
-    color: var(--green-dark);
-    padding: 0.85rem 2rem;
-    border-radius: 100px;
-    font-weight: 700; font-size: 1rem;
-    text-decoration: none;
-    transition: all 0.25s;
-    letter-spacing: 0.01em;
-  }
-  .btn-primary:hover { background: #d9ff1a; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(204,255,0,0.3); }
-
-  .btn-secondary {
-    background: transparent;
-    color: var(--white);
-    padding: 0.85rem 2rem;
-    border-radius: 100px;
-    border: 1px solid rgba(248,250,248,0.25);
-    font-weight: 500; font-size: 1rem;
-    text-decoration: none;
-    transition: all 0.25s;
-  }
-  .btn-secondary:hover { border-color: rgba(248,250,248,0.6); background: rgba(248,250,248,0.05); }
-
-  .hero-stats {
-    position: relative; z-index: 1;
-    display: flex; gap: 3rem; margin-top: 4rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border);
-    animation: fadeUp 0.8s ease 0.4s both;
-  }
-  .stat-item {}
-  .stat-num {
-    font-family: 'Syne', sans-serif;
-    font-size: 2rem; font-weight: 800;
-    color: var(--yellow);
-  }
-  .stat-label { font-size: 0.8rem; color: rgba(248,250,248,0.5); margin-top: 0.2rem; }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* ── SECTION BASE ── */
-  section { padding: 6rem 4rem; }
-  .section-label {
-    font-size: 0.75rem; font-weight: 700;
-    letter-spacing: 0.15em; text-transform: uppercase;
-    color: var(--yellow); margin-bottom: 1rem;
-  }
-  .section-title {
-    font-family: 'Syne', sans-serif;
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 800; line-height: 1.1;
-    letter-spacing: -0.02em;
-    margin-bottom: 1.5rem;
-  }
-  .section-sub {
-    font-size: 1rem; color: rgba(248,250,248,0.6);
-    line-height: 1.7; max-width: 560px;
-    font-weight: 300;
-  }
-
-  /* ── PAIN POINTS ── */
-  .pain-section {
-    background: linear-gradient(180deg, var(--green-dark) 0%, #0d1f0d 100%);
-  }
-  .pain-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem; margin-top: 3rem;
-  }
-  .pain-card {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 16px; padding: 2rem;
-    position: relative; overflow: hidden;
-    transition: all 0.3s;
-  }
-  .pain-card::before {
-    content: ''; position: absolute;
-    top: 0; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, transparent, var(--green-accent), transparent);
-    opacity: 0; transition: opacity 0.3s;
-  }
-  .pain-card:hover { border-color: rgba(76,175,80,0.3); transform: translateY(-4px); }
-  .pain-card:hover::before { opacity: 1; }
-  .pain-emoji { font-size: 2rem; margin-bottom: 1rem; }
-  .pain-q {
-    font-size: 1rem; font-weight: 700;
-    margin-bottom: 0.75rem; color: rgba(248,250,248,0.9);
-    line-height: 1.4;
-  }
-  .pain-a {
-    font-size: 0.875rem; color: rgba(248,250,248,0.45);
-    line-height: 1.6; font-weight: 300;
-  }
-  .pain-a span { color: var(--mint); font-weight: 500; }
-
-  /* ── FEATURES ── */
-  .features-section {
-    background: #0d1f0d;
-    position: relative;
-  }
-  .features-section::before {
-    content: ''; position: absolute; inset: 0;
-    background: radial-gradient(ellipse 60% 40% at 50% 50%, rgba(45,90,45,0.3), transparent);
-    pointer-events: none;
-  }
-
-  .features-header {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 4rem; align-items: end; margin-bottom: 4rem;
-  }
-
-  .features-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-  }
-
-  .feature-card {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 20px; padding: 2rem;
-    transition: all 0.3s; position: relative;
-    overflow: hidden;
-  }
-  .feature-card.highlight {
-    background: linear-gradient(135deg, rgba(45,90,45,0.4), rgba(78,205,196,0.08));
-    border-color: rgba(78,205,196,0.25);
-    grid-column: span 2;
-  }
-  .feature-card:hover { transform: translateY(-4px); border-color: rgba(76,175,80,0.35); }
-
-  .feature-icon {
-    width: 48px; height: 48px;
-    border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.5rem; margin-bottom: 1.25rem;
-  }
-  .icon-green { background: rgba(76,175,80,0.15); }
-  .icon-mint  { background: rgba(78,205,196,0.15); }
-  .icon-yellow{ background: rgba(204,255,0,0.12); }
-  .icon-purple{ background: rgba(108,99,255,0.15); }
-  .icon-orange{ background: rgba(255,140,66,0.15); }
-
-  .feature-title {
-    font-family: 'Syne', sans-serif;
-    font-size: 1.1rem; font-weight: 700;
-    margin-bottom: 0.75rem;
-  }
-  .feature-desc {
-    font-size: 0.875rem; color: rgba(248,250,248,0.5);
-    line-height: 1.7; font-weight: 300;
-  }
-
-  .feature-tag {
-    display: inline-block;
-    background: rgba(204,255,0,0.1);
-    border: 1px solid rgba(204,255,0,0.25);
-    color: var(--yellow);
-    font-size: 0.7rem; font-weight: 700;
-    letter-spacing: 0.1em; text-transform: uppercase;
-    padding: 0.2rem 0.6rem; border-radius: 100px;
-    margin-bottom: 0.75rem;
-  }
-
-  /* ── TOOLS ── */
-  .tools-section { background: var(--green-dark); }
-  .tools-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem; margin-top: 3rem;
-  }
-  .tool-card {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 20px; padding: 2rem;
-    text-decoration: none; color: inherit;
-    transition: all 0.3s; display: block;
-    position: relative; overflow: hidden;
-  }
-  .tool-card::after {
-    content: '→';
-    position: absolute; bottom: 1.5rem; right: 1.5rem;
-    font-size: 1.2rem; color: var(--yellow);
-    opacity: 0; transform: translateX(-8px);
-    transition: all 0.3s;
-  }
-  .tool-card:hover { transform: translateY(-6px); border-color: rgba(204,255,0,0.25); background: rgba(204,255,0,0.04); }
-  .tool-card:hover::after { opacity: 1; transform: translateX(0); }
-
-  .tool-chip {
-    display: inline-block;
-    padding: 0.25rem 0.75rem;
-    border-radius: 100px;
-    font-size: 0.7rem; font-weight: 700;
-    letter-spacing: 0.08em; text-transform: uppercase;
-    margin-bottom: 1rem;
-  }
-  .chip-green  { background: rgba(76,175,80,0.15);  color: #6fcf6f; }
-  .chip-mint   { background: rgba(78,205,196,0.15); color: var(--mint); }
-  .chip-purple { background: rgba(108,99,255,0.15); color: #9d97ff; }
-  .chip-orange { background: rgba(255,140,66,0.15); color: var(--orange); }
-
-  .tool-name {
-    font-family: 'Syne', sans-serif;
-    font-size: 1.2rem; font-weight: 700;
-    margin-bottom: 0.5rem;
-  }
-  .tool-desc { font-size: 0.85rem; color: rgba(248,250,248,0.45); line-height: 1.6; }
-
-  /* ── tool card extras (from Jeffrey's Lab) ── */
-  .tool-icon-wrap { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 1.25rem; flex-shrink: 0; }
-  .icon-bg-green { background: #E6F4EA; } .icon-bg-mint { background: #E0F7F6; } .icon-bg-purple { background: #EDE9FF; }
-  .icon-bg-orange { background: #FFF0E6; } .icon-bg-pink { background: #FFE8F2; } .icon-bg-yellow { background: #F5FFD6; }
-  .icon-bg-dark { background: rgba(204,255,0,0.15); } .icon-bg-red { background: #FFE8E8; }
-  .tool-tag { display: inline-block; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: rgba(248,250,248,0.5); padding: 0.2rem 0.65rem; border-radius: 100px; margin-bottom: 0.75rem; align-self: flex-start; }
-  .tool-footer { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: space-between; }
-  .tool-badge { font-size: 0.7rem; font-weight: 600; display: flex; align-items: center; gap: 0.3rem; }
-  .tool-badge::before { content: '●'; font-size: 0.4rem; animation: pulse 2s infinite; }
-  .tool-badge.free { color: #6fcf6f; } .tool-badge.premium { color: var(--orange); } .tool-badge.ai { color: var(--purple); }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-  .tool-card.featured-tool { grid-column: span 2; background: rgba(26,58,26,0.9); border-color: rgba(204,255,0,0.2); }
-  .tool-card.featured-tool .tool-desc { color: rgba(248,250,248,0.55); }
-  .tool-card.featured-tool .tool-tag { background: rgba(204,255,0,0.1); color: var(--yellow); border-color: rgba(204,255,0,0.2); }
-  .tool-category-label { font-family: 'Syne', sans-serif; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(248,250,248,0.35); margin-bottom: 1.25rem; margin-top: 2.5rem; display: flex; align-items: center; gap: 1rem; }
-  .tool-category-label::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
-  .tools-grid-full { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-
-  /* ── DEMO CTA ── */
-  .demo-section {
-    background: linear-gradient(135deg, #0d1f0d, #1a3a1a);
-    text-align: center;
-    position: relative; overflow: hidden;
-  }
-  .demo-section::before {
-    content: 'NewCore';
-    position: absolute;
-    font-family: 'Syne', sans-serif;
-    font-size: 20vw; font-weight: 800;
-    color: rgba(255,255,255,0.02);
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    white-space: nowrap; pointer-events: none;
-    letter-spacing: -0.05em;
-  }
-  .demo-content { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
-  .demo-title {
-    font-family: 'Syne', sans-serif;
-    font-size: clamp(2.5rem, 5vw, 4rem);
-    font-weight: 800; line-height: 1.1;
-    letter-spacing: -0.03em; margin-bottom: 1.5rem;
-  }
-  .demo-sub { color: rgba(248,250,248,0.55); font-size: 1.1rem; margin-bottom: 2.5rem; font-weight: 300; }
-
-  .demo-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-
-  .btn-line {
-    display: flex; align-items: center; gap: 0.5rem;
-    background: #06C755;
-    color: white;
-    padding: 0.85rem 2rem;
-    border-radius: 100px;
-    font-weight: 700; font-size: 1rem;
-    text-decoration: none;
-    transition: all 0.25s;
-  }
-  .btn-line:hover { background: #05b34b; transform: translateY(-2px); }
-
-  /* ── PRICING ── */
-  .pricing-section { background: #0a180a; }
-  .pricing-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem; margin-top: 3rem;
-  }
-  .price-card {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 24px; padding: 2.5rem 2rem;
-    transition: all 0.3s;
-  }
-  .price-card.popular {
-    background: linear-gradient(135deg, rgba(45,90,45,0.5), rgba(26,58,26,0.8));
-    border-color: rgba(204,255,0,0.4);
-    position: relative;
-  }
-  .price-card.popular::before {
-    content: '最受歡迎 Popular';
-    position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
-    background: var(--yellow); color: var(--green-dark);
-    font-size: 0.7rem; font-weight: 700;
-    padding: 0.3rem 1rem; border-radius: 0 0 12px 12px;
-    letter-spacing: 0.05em;
-  }
-  .price-card:hover { transform: translateY(-4px); }
-
-  .price-name {
-    font-size: 0.8rem; font-weight: 700;
-    letter-spacing: 0.1em; text-transform: uppercase;
-    color: rgba(248,250,248,0.5); margin-bottom: 1rem;
-  }
-  .price-num {
-    font-family: 'Syne', sans-serif;
-    font-size: 3rem; font-weight: 800;
-    color: var(--yellow); line-height: 1;
-  }
-  .price-num span { font-size: 1rem; color: rgba(248,250,248,0.4); font-weight: 400; }
-  .price-period { font-size: 0.8rem; color: rgba(248,250,248,0.4); margin: 0.5rem 0 1.5rem; }
-
-  .price-features {
-    list-style: none; margin-bottom: 2rem;
-    display: flex; flex-direction: column; gap: 0.75rem;
-  }
-  .price-features li {
-    font-size: 0.875rem; color: rgba(248,250,248,0.65);
-    display: flex; gap: 0.5rem; align-items: flex-start;
-  }
-  .price-features li::before { content: '✓'; color: var(--green-accent); flex-shrink: 0; font-weight: 700; }
-
-  .btn-plan {
-    width: 100%; padding: 0.85rem;
-    border-radius: 100px; border: none;
-    font-weight: 700; font-size: 0.95rem;
-    cursor: pointer; transition: all 0.25s;
-    text-decoration: none; display: block; text-align: center;
-  }
-  .btn-plan-primary { background: var(--yellow); color: var(--green-dark); }
-  .btn-plan-primary:hover { background: #d9ff1a; }
-  .btn-plan-ghost { background: rgba(255,255,255,0.07); color: var(--white); }
-  .btn-plan-ghost:hover { background: rgba(255,255,255,0.12); }
-
-  /* ── FOOTER ── */
-  footer {
-    background: #060f06;
-    padding: 3rem 4rem;
-    border-top: 1px solid rgba(255,255,255,0.06);
-    display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: 1rem;
-  }
-  .footer-logo {
-    font-family: 'Syne', sans-serif;
-    font-size: 1.2rem; font-weight: 800;
-    color: var(--yellow);
-  }
-  .footer-logo span { color: rgba(248,250,248,0.4); font-weight: 400; }
-  .footer-text { font-size: 0.8rem; color: rgba(248,250,248,0.3); }
-  .footer-links { display: flex; gap: 1.5rem; }
-  .footer-links a {
-    font-size: 0.8rem; color: rgba(248,250,248,0.4);
-    text-decoration: none; transition: color 0.2s;
-  }
-  .footer-links a:hover { color: var(--yellow); }
-
-  /* ── APPLY TRIAL ── */
-  .apply-section {
-    background: linear-gradient(180deg, #0a180a 0%, #0d1f0d 100%);
-    position: relative;
-  }
-  .apply-inner {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 5rem; align-items: center; max-width: 1100px; margin: 0 auto;
-  }
-  .apply-perks {
-    list-style: none; display: flex; flex-direction: column; gap: 0.75rem;
-  }
-  .apply-perks li {
-    font-size: 0.9rem; color: rgba(248,250,248,0.65);
-    display: flex; gap: 0.5rem;
-  }
-  .apply-perks li::first-letter { color: var(--green-accent); font-weight: 700; }
-
-  .apply-form-box {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(76,175,80,0.2);
-    border-radius: 24px; padding: 2.5rem;
-  }
-  .form-step-label {
-    font-size: 0.7rem; font-weight: 700;
-    letter-spacing: 0.12em; text-transform: uppercase;
-    color: rgba(248,250,248,0.4); margin-bottom: 1.5rem;
-  }
-  .apply-steps {
-    display: flex; align-items: center; gap: 0.75rem;
-    margin-bottom: 2rem;
-  }
-  .apply-step {
-    flex: 1; text-align: center;
-  }
-  .step-num {
-    width: 36px; height: 36px;
-    background: var(--yellow); color: var(--green-dark);
-    border-radius: 50%; font-family: 'Syne', sans-serif;
-    font-weight: 800; font-size: 1rem;
-    display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 0.5rem;
-  }
-  .step-text {
-    font-size: 0.8rem; color: rgba(248,250,248,0.7); line-height: 1.4;
-  }
-  .step-text span { font-size: 0.7rem; color: rgba(248,250,248,0.35); }
-  .step-arrow { color: rgba(248,250,248,0.25); font-size: 1.2rem; flex-shrink: 0; }
-
-  .btn-apply {
-    display: block; width: 100%;
-    background: var(--yellow); color: var(--green-dark);
-    padding: 1rem; border-radius: 100px;
-    font-weight: 700; font-size: 1rem;
-    text-decoration: none; text-align: center;
-    transition: all 0.25s; margin-bottom: 1rem;
-    letter-spacing: 0.01em;
-  }
-  .btn-apply:hover { background: #d9ff1a; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(204,255,0,0.25); }
-
-  .apply-note {
-    font-size: 0.8rem; color: rgba(248,250,248,0.35);
-    text-align: center;
-  }
-
-  @media (max-width: 900px) {
-    .apply-inner { grid-template-columns: 1fr; gap: 2rem; }
-  }
-
-  /* ── SCROLL REVEAL ── */
-  .reveal {
-    opacity: 0; transform: translateY(32px);
-    transition: opacity 0.7s ease, transform 0.7s ease;
-  }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 900px) {
-    nav { padding: 1rem 1.5rem; }
-    .nav-links { display: none; }
-    section { padding: 4rem 1.5rem; }
-    .hero { padding: 7rem 1.5rem 3rem; }
-    .pain-grid, .tools-grid, .tools-grid-full, .pricing-grid { grid-template-columns: 1fr; }
-    .features-header { grid-template-columns: 1fr; gap: 1.5rem; }
-    .features-grid { grid-template-columns: 1fr; }
-    .feature-card.highlight { grid-column: span 1; }
-    .tools-grid-full { grid-template-columns: 1fr; }
-    .tool-card.featured-tool { grid-column: span 1; }
-    .hero-stats { gap: 2rem; flex-wrap: wrap; }
-    footer { flex-direction: column; text-align: center; }
-  }
+  :root { --sky:#E6F1FF; --ink:#1B2340; --blue:#2459C9; --blue-deep:#173F94; --yellow:#FFC93C; --yellow-edge:#D69A00; --coral:#FF9A85; --mint:#8FE0AE; --pale:#A9C8FF; --soft:#CFE0FF; --grey:#59627A;
+    --head:'Huninn',sans-serif; --head-w:400; }
+  html.en { --head:'Quicksand','Huninn',sans-serif; --head-w:700; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--sky); color:var(--ink); font-family:'Noto Sans TC',sans-serif; font-size:17px; line-height:1.65; }
+  h1,h2,h3,p,ul,ol { margin:0; }
+  h1,h2,h3 { font-family:var(--head); font-weight:var(--head-w); line-height:1.3; }
+  h2 { font-size:clamp(32px,4vw,44px); }
+  a { color:inherit; } button { font-family:inherit; cursor:pointer; border:0; }
+  a:focus-visible, button:focus-visible { outline:3px solid #6F9BFF; outline-offset:3px; }
+  .wrap { max-width:1160px; margin:0 auto; padding:0 24px; }
+  /* 表頭 */
+  .top { background:var(--ink); color:#fff; }
+  .top .wrap { display:flex; flex-wrap:wrap; align-items:center; gap:4px 24px; padding-top:12px; padding-bottom:12px; }
+  .logo { display:flex; align-items:center; gap:12px; min-height:48px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:25px; text-decoration:none; }
+  .links { margin-left:auto; display:flex; flex-wrap:wrap; align-items:center; gap:6px 20px; }
+  .links a { display:flex; align-items:center; min-height:44px; text-decoration:none; }
+  .links a:hover { text-decoration:underline; text-underline-offset:5px; }
+  .links .enter { padding:0 18px; border-radius:12px; background:#fff; color:var(--ink); font-weight:500; }
+  .lang { display:flex; padding:3px; border-radius:12px; background:#34406B; }
+  .lang button { min-width:44px; height:40px; border-radius:9px; background:transparent; color:#fff; font-size:16px; font-weight:500; }
+  .lang button.active { background:#fff; color:var(--ink); }
+  /* 共用 */
+  .hero { display:flex; flex-wrap:wrap; gap:44px 56px; align-items:center; padding-top:64px; }
+  .hero > .say { flex:1 1 400px; min-width:0; } .hero > .play { flex:1 1 480px; min-width:0; }
+  .lead { font-size:19px; margin:20px 0 32px; max-width:24em; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:56px; padding:0 30px; border-radius:16px; font-weight:700; font-size:18px; text-decoration:none; }
+  .btn.main { background:var(--yellow); box-shadow:0 6px 0 var(--yellow-edge); } .btn.main:active { transform:translateY(4px); box-shadow:0 2px 0 var(--yellow-edge); }
+  .btn.dark { background:var(--ink); color:#fff; } .btn.white { background:#fff; }
+  .play { background:var(--blue); color:#fff; border-radius:28px; padding:32px; }
+  .play h2 { font-size:24px; }
+  section { margin-top:104px; }
+  footer { margin-top:48px; padding-bottom:40px; font-size:15px; }
+  footer .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 32px; }
+  footer nav { display:flex; flex-wrap:wrap; gap:0 22px; } footer nav a { display:flex; align-items:center; min-height:44px; }
+  @media (max-width:760px) { .links { order:2; width:100%; } .lang { margin-left:auto; } section { margin-top:80px; } .hero { padding-top:44px; } }
+  @media (max-width:420px) { .play { padding:24px 20px; } }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .addon a { transition:none; } }
+  /* 首頁 */
+  h1 { font-size:clamp(44px,5.6vw,72px); line-height:1.18; } html.en h1 { font-size:clamp(40px,5vw,64px); }
+  .acts { display:flex; flex-wrap:wrap; gap:16px 24px; align-items:center; }
+  .acts .txt { display:inline-flex; align-items:center; min-height:44px; font-weight:500; text-underline-offset:5px; }
+  .hint { font-size:15px; margin:4px 0 16px; }
+  .lines { display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+  .line { min-height:48px; padding:8px 18px; border-radius:12px; background:var(--blue-deep); color:#fff; font-size:17px; font-weight:500; text-align:left; line-height:1.4; } .line.on { background:#fff; color:var(--ink); }
+  .kids { padding:16px; border-radius:18px; background:var(--blue-deep); display:grid; grid-template-columns:repeat(auto-fill,minmax(115px,1fr)); gap:12px 8px; }
+  .kid { min-height:58px; padding:8px 12px; border-radius:12px; background:#fff; box-shadow:0 4px 0 #B9C9E8; color:var(--ink); display:flex; justify-content:space-between; align-items:center; gap:6px; }
+  .kid b { font-family:'Quicksand',sans-serif; font-size:18px; } .kid span { display:none; font-size:14px; font-weight:700; }
+  .kid.here { background:var(--yellow); box-shadow:0 4px 0 var(--yellow-edge); } .kid.off { background:var(--coral); box-shadow:0 4px 0 #D9654C; }
+  .kid.here .m-here, .kid.off .m-off { display:block; }
+  .table { background:#fff; border-radius:28px; padding:12px 32px; margin-top:28px; }
+  .row { display:flex; flex-wrap:wrap; gap:4px 32px; padding:20px 0; } .row + .row { border-top:2px solid var(--sky); }
+  .row h3 { flex:0 0 132px; font-size:23px; } .row p { flex:1.3 1 320px; min-width:0; font-weight:500; } .row .old { flex:1 1 270px; color:var(--grey); font-weight:400; }
+  /* 還可以搭配：深色底＋白卡，和上下區塊分開 */
+  .more { margin-top:48px; background:var(--ink); color:#fff; border-radius:32px; padding:clamp(28px,4.5vw,52px); }
+  .morelead { font-size:19px; margin:8px 0 28px; }
+  .addon { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:18px; }
+  .addon a { background:#fff; color:var(--ink); border-radius:24px; padding:26px; text-decoration:none; display:flex; flex-direction:column; align-items:flex-start; transition:transform .15s; } .addon a:hover { transform:translateY(-4px); }
+  .addon .ic { display:grid; place-items:center; width:72px; height:72px; border-radius:20px; margin-bottom:18px; }
+  .addon h3 { font-size:29px; margin-bottom:6px; } .addon p { margin-bottom:22px; }
+  .addon b { margin-top:auto; display:flex; align-items:center; justify-content:center; width:100%; min-height:52px; border-radius:14px; background:var(--blue); color:#fff; }
+  .split { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px 40px; margin-bottom:28px; }
+  .cats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:16px; } .cats > div { border-radius:28px; padding:24px; } .cats h3 { font-size:27px; margin-bottom:10px; } .cats p { font-weight:500; line-height:1.9; }
+  .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; margin-top:28px; }
+  .plan { background:#fff; border-radius:28px; padding:30px 28px; display:flex; flex-direction:column; } .plan h3 { font-size:26px; }
+  .price { font-family:'Quicksand','Huninn',sans-serif; font-weight:700; font-size:46px; line-height:1.2; margin:10px 0 2px; } .price small { font-family:'Noto Sans TC',sans-serif; font-size:17px; font-weight:500; }
+  .size { font-weight:500; margin-bottom:18px; } .plan ul { padding-left:1.2em; margin-bottom:24px; font-size:16px; line-height:1.6; } .plan li + li { margin-top:8px; }
+  .plan .btn { margin-top:auto; min-height:52px; font-size:17px; background:var(--soft); color:var(--ink); } .plan.hot { background:var(--blue); color:#fff; } .plan.hot .btn { background:var(--yellow); }
+  .apply { background:var(--yellow); border-radius:32px; padding:clamp(28px,5vw,56px); display:flex; flex-wrap:wrap; gap:36px 56px; } .apply > div { flex:1 1 380px; min-width:0; } .apply p { margin:14px 0 28px; max-width:26em; }
+  .apply ol { flex:1 1 320px; min-width:0; padding:0; list-style:none; display:flex; flex-direction:column; justify-content:center; gap:18px; } .apply li { display:flex; gap:16px; align-items:baseline; } .apply i { font:700 30px/1 'Quicksand',sans-serif; width:22px; flex:none; }
+  @media (max-width:420px) { .table { padding:8px 22px; } .kids { padding:12px; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); } }
 </style>
 </head>
 <body>
+<header class="top"><div class="wrap">
+  <a href="#top" class="logo"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 64 64" fill="none"><rect x="2" y="8" width="60" height="54" rx="15" fill="#D69A00"/><rect x="2" y="2" width="60" height="54" rx="15" fill="#FFC93C"/><path d="M18 43V17L27 29.500" stroke="#1B2340" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 29.500L36 42L49 14" stroke="#2459C9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>NewCore</a>
+  <nav class="links">
+    <a href="#features" data-zh="功能" data-en="Features">功能</a>
+    <a href="#tools" data-zh="教學工具" data-en="Tools">教學工具</a>
+    <a href="#pricing" data-zh="方案" data-en="Pricing">方案</a>
+    <a class="enter" href="https://jeffreycz1979-prog.github.io/newcore-pro/" data-zh="進入系統" data-en="Sign in">進入系統</a>
+  </nav>
+  <div class="lang"><button type="button" class="active" id="btnZH" aria-label="中文" onclick="setLang('zh')">中</button><button type="button" id="btnEN" aria-label="English" onclick="setLang('en')">EN</button></div>
+</div></header>
 
-<!-- NAV -->
-<nav>
-  <div class="nav-logo">New<span>Core</span></div>
-  <ul class="nav-links">
-    <li><a href="#features">功能 Features</a></li>
-    <li><a href="#tools">工具 Tools</a></li>
-    <li><a href="#pricing">方案 Pricing</a></li>
-    <li><a href="#contact">聯絡 Contact</a></li>
-    <li><a href="https://jeffreycz1979-prog.github.io/JeffreysLab/guide.html">語音系統說明</a></li>
-    <li><a href="https://jeffreycz1979-prog.github.io/newcore-pro/" target="_blank" style="color:#4ECDC4;">🎙️ 語音點名系統</a></li>
-    <li><a href="https://jeffreycz1979-prog.github.io/JeffreysLab/schedule_guide.html" target="_blank" style="color:#60a5fa;">📅 月排課</a></li>
-    <li><a href="https://jeffreycz1979-prog.github.io/JeffreysLab/retention_guide.html" target="_blank" style="color:#f472b6;">💗 續讀分析</a></li>
-    <li><a href="https://jeffreycz1979-prog.github.io/JeffreysLab/pickup_guide.html" target="_blank" style="color:#FDE68A;">🚌 安親接車系統</a></li>
-  </ul>
-</nav>
-  <a href="#contact" class="nav-cta">免費試用 Try Free</a>
-</nav>
-
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-bg"></div>
-  <div class="hero-grid"></div>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-
-  <div class="hero-content">
-    <div class="hero-badge">專為英語補習班設計 · Made for Cram Schools</div>
-    <h1 class="hero-title">
-      讓教學更<span class="accent">聰明</span><br>
-      讓管理更<span class="accent-mint">簡單</span>
-    </h1>
-    <p class="hero-sub">
-      NewCore 整合語音點名、成績管理、教學工具，<br>
-      讓老師從繁瑣行政中解脫，專注在真正重要的事。<br>
-      <em style="color:rgba(248,250,248,0.4);font-style:normal;">AI-powered attendance · grade management · teaching tools for modern cram schools.</em>
-    </p>
-    <div class="hero-actions">
-      <a href="#contact" class="btn-primary">立即免費試用 →</a>
-      <a href="#features" class="btn-secondary">了解更多功能</a>
+<main class="wrap" id="top">
+  <div class="hero">
+    <div class="say">
+      <h1><span data-zh="讓教學更聰明" data-en="Teach smarter.">讓教學更聰明</span><br><span data-zh="讓管理更簡單" data-en="Manage less.">讓管理更簡單</span></h1>
+      <p class="lead" data-zh="專為英語補習班設計。點名直覺快速，有 AI 幫忙更輕鬆。成績單自動算好，直接傳給家長。" data-en="Built for English cram schools. Roll call is quick, and AI makes it easier. Report cards add themselves up, ready to send to parents.">專為英語補習班設計。點名直覺快速，有 AI 幫忙更輕鬆。成績單自動算好，直接傳給家長。</p>
+      <div class="acts"><a class="btn main" href="#apply" data-zh="免費試用 30 天" data-en="Try free for 30 days">免費試用 30 天</a><a class="txt" href="#pricing" data-zh="看方案和價格" data-en="See pricing">看方案和價格</a></div>
     </div>
-
-    <div class="hero-stats">
-      <div class="stat-item">
-        <div class="stat-num">5分</div>
-        <div class="stat-label">語音點名完成時間</div>
+    <div class="play">
+      <h2 data-zh="說一句，就點好名" data-en="Say it. Roll call’s done.">說一句，就點好名</h2>
+      <p class="hint" data-zh="示範：點一句話看看" data-en="Demo: tap a sentence">示範：點一句話看看</p>
+      <div class="lines">
+        <button type="button" class="line" data-here="Amy Ben Cindy David Emma Leo" data-off="" aria-pressed="false"><span data-zh="「全班都到」" data-en="“Everyone’s here”">「全班都到」</span></button>
+        <button type="button" class="line on" data-here="Amy Cindy David Emma Leo" data-off="Ben" aria-pressed="true"><span data-zh="「除了 Ben 缺席，其他都到」" data-en="“Everyone’s here except Ben”">「除了 Ben 缺席，其他都到」</span></button>
+        <button type="button" class="line" data-here="Emma" data-off="" aria-pressed="false"><span data-zh="「Emma 到了」" data-en="“Emma’s here”">「Emma 到了」</span></button>
       </div>
-      <div class="stat-item">
-        <div class="stat-num">AI</div>
-        <div class="stat-label">Gemini 語音辨識驅動</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num">零</div>
-        <div class="stat-label">安裝需求，開啟即用</div>
+      <div class="kids" aria-live="polite">
+        <div class="kid here" data-name="Amy"><b>Amy</b><span class="m-here" data-zh="到" data-en="Here">到</span><span class="m-off" data-zh="缺" data-en="Absent">缺</span></div>
+        <div class="kid off" data-name="Ben"><b>Ben</b><span class="m-here" data-zh="到" data-en="Here">到</span><span class="m-off" data-zh="缺" data-en="Absent">缺</span></div>
+        <div class="kid here" data-name="Cindy"><b>Cindy</b><span class="m-here" data-zh="到" data-en="Here">到</span><span class="m-off" data-zh="缺" data-en="Absent">缺</span></div>
+        <div class="kid here" data-name="David"><b>David</b><span class="m-here" data-zh="到" data-en="Here">到</span><span class="m-off" data-zh="缺" data-en="Absent">缺</span></div>
+        <div class="kid here" data-name="Emma"><b>Emma</b><span class="m-here" data-zh="到" data-en="Here">到</span><span class="m-off" data-zh="缺" data-en="Absent">缺</span></div>
+        <div class="kid here" data-name="Leo"><b>Leo</b><span class="m-here" data-zh="到" data-en="Here">到</span><span class="m-off" data-zh="缺" data-en="Absent">缺</span></div>
       </div>
     </div>
   </div>
-</section>
 
-<!-- PAIN POINTS -->
-<section class="pain-section reveal" id="pain">
-  <div class="section-label">痛點 Pain Points</div>
-  <h2 class="section-title">你還在這樣做嗎？</h2>
-  <p class="section-sub">補習班老師每週花在行政作業的時間，遠多於你以為的。</p>
+  <section id="features">
+    <h2 data-zh="這些事，交給 NewCore" data-en="Leave these to NewCore">這些事，交給 NewCore</h2>
+    <div class="table">
+      <div class="row"><h3 data-zh="點名" data-en="Roll call">點名</h3><p class="old" data-zh="紙本點完，還要再謄一次。" data-en="Mark it on paper, then copy it out again.">紙本點完，還要再謄一次。</p><p data-zh="點一下就登記，用說的也行，AI 幫你認名字，直接存進雲端。" data-en="Tap to mark, or just say it. AI recognises the names and saves to the cloud.">點一下就登記，用說的也行，AI 幫你認名字，直接存進雲端。</p></div>
+      <div class="row"><h3 data-zh="成績單" data-en="Report cards">成績單</h3><p class="old" data-zh="出席率、作業、考試成績都要手動算。" data-en="Work out attendance, homework and tests by hand.">出席率、作業、考試成績都要手動算。</p><p data-zh="自動統計，附雷達圖和 AI 評語，一鍵產生 PDF。" data-en="Totals add up by themselves, with a radar chart, AI comments and a PDF.">自動統計，附雷達圖和 AI 評語，一鍵產生 PDF。</p></div>
+      <div class="row"><h3 data-zh="回覆家長" data-en="Parents">回覆家長</h3><p class="old" data-zh="家長問成績，還要翻 LINE、翻紙本。" data-en="Dig through LINE and paper to find a score.">家長問成績，還要翻 LINE、翻紙本。</p><p data-zh="成績單可以做成圖片分享到 LINE，或用 Email 寄出。" data-en="Share the report card to LINE as a picture, or send it by email.">成績單可以做成圖片分享到 LINE，或用 Email 寄出。</p></div>
+      <div class="row"><h3 data-zh="補課" data-en="Make-ups">補課</h3><p class="old" data-zh="誰缺席、誰補過課，很難記清楚。" data-en="Hard to remember who missed what.">誰缺席、誰補過課，很難記清楚。</p><p data-zh="全期出缺席一張表看完，沒補課、缺作業的馬上篩出來。" data-en="See the whole term in one table and filter who still owes a class or homework.">全期出缺席一張表看完，沒補課、缺作業的馬上篩出來。</p></div>
+      <div class="row"><h3 data-zh="考試成績" data-en="Test scores">考試成績</h3><p class="old" data-zh="一科一科慢慢抄。" data-en="Copy them out one at a time.">一科一科慢慢抄。</p><p data-zh="選好班級和考試，按 Tab 一路輸入，整批儲存。" data-en="Pick the class and test, press Tab to move along, and save them all at once.">選好班級和考試，按 Tab 一路輸入，整批儲存。</p></div>
+      <div class="row"><h3 data-zh="建班排課" data-en="New classes">建班排課</h3><p class="old" data-zh="哪幾天上課、共幾堂，都要自己數。" data-en="Count the days and lessons yourself.">哪幾天上課、共幾堂，都要自己數。</p><p data-zh="設好上課日和老師，自動算出結束日期和完整課程表。" data-en="Set the days and teacher to get the end date and full timetable.">設好上課日和老師，自動算出結束日期和完整課程表。</p></div>
+    </div>
+    <div class="more">
+      <h2 data-zh="還可以搭配" data-en="Works well with">還可以搭配</h2>
+      <p class="morelead" data-zh="排課、續讀、接車，也有專門的系統。" data-en="Scheduling, retention and pickup each have their own system.">排課、續讀、接車，也有專門的系統。</p>
+      <div class="addon">
+        <a href="schedule_guide.html">
+          <span class="ic" style="background:#FFC93C"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#1B2340" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="36" height="32" rx="6"/><path d="M6 20H42M16 5V14M32 5V14"/><path d="M15 28H18M24 28H27M15 35H18"/></svg></span>
+          <h3 data-zh="月排課" data-en="Scheduling">月排課</h3>
+          <p data-zh="整月課表一次看完。自動算好每位老師的時數，月報一鍵寄出。" data-en="See the whole month at a glance. Teaching hours add up by themselves, and monthly reports go out in one click.">整月課表一次看完。自動算好每位老師的時數，月報一鍵寄出。</p>
+          <b data-zh="看說明" data-en="Read the guide">看說明</b>
+        </a>
+        <a href="retention_guide.html">
+          <span class="ic" style="background:#8FE0AE"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#1B2340" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6V41H43"/><path d="M14 31L22 22L29 28L41 13"/><path d="M33 12H41V20"/></svg></span>
+          <h3 data-zh="續讀分析" data-en="Retention">續讀分析</h3>
+          <p data-zh="每班續讀率和離開原因都畫成圖表。低於 80% 的班級會標出來。" data-en="Charts show each class’s retention rate and why students leave. Classes under 80% are flagged.">每班續讀率和離開原因都畫成圖表。低於 80% 的班級會標出來。</p>
+          <b data-zh="看說明" data-en="Read the guide">看說明</b>
+        </a>
+        <a href="pickup_guide.html">
+          <span class="ic" style="background:#FF9A85"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#1B2340" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="38" height="27" rx="6"/><path d="M5 23H43M24 9V23"/><circle cx="14" cy="38" r="4" fill="#fff"/><circle cx="34" cy="38" r="4" fill="#fff"/></svg></span>
+          <h3 data-zh="安親接車" data-en="School pickup">安親接車</h3>
+          <p data-zh="到學校接學生，用手機點名。家長電話點一下就撥，假日自動跳過。" data-en="Check students off on your phone at pickup. Call parents with one tap, and holidays are skipped.">到學校接學生，用手機點名。家長電話點一下就撥，假日自動跳過。</p>
+          <b data-zh="看說明" data-en="Read the guide">看說明</b>
+        </a>
+      </div>
+    </div>
+  </section>
 
-  <div class="pain-grid">
-    <div class="pain-card">
-      <div class="pain-emoji">📋</div>
-      <div class="pain-q">還在用紙本點名表？</div>
-      <div class="pain-a">點完名還要手動謄寫，一堂課 15 分鐘就這樣不見。<br><span>NewCore 語音點名，說完即錄。</span></div>
+  <section id="tools">
+    <div class="split"><div><h2 data-zh="讓課堂活起來" data-en="Bring your class to life">讓課堂活起來</h2><p data-zh="Jeffrey&#x27;s Lab 有 26 個教學工具，優惠期間免費使用。" data-en="Jeffrey’s Lab has 26 teaching tools, free during our launch offer.">Jeffrey's Lab 有 26 個教學工具，優惠期間免費使用。</p></div><a class="btn dark" href="tools_new.html" data-zh="看全部工具" data-en="See all tools">看全部工具</a></div>
+    <div class="cats">
+      <div style="background:#FFC93C"><h3 data-zh="帶動課堂" data-en="Classroom">帶動課堂</h3><p data-zh="獎勵樂透大富翁" data-en="Reward Lottery">獎勵樂透大富翁</p><p data-zh="分數紀錄器" data-en="Score Tracker">分數紀錄器</p><p data-zh="多組計時器" data-en="Multi-Group Timer">多組計時器</p></div>
+      <div style="background:#FF9A85"><h3 data-zh="練單字" data-en="Vocabulary">練單字</h3><p data-zh="閃示卡＋配對" data-en="Flashcards">閃示卡＋配對</p><p data-zh="重組句子" data-en="Sentence Unscramble">重組句子</p><p data-zh="單字防禦戰" data-en="Word Defense">單字防禦戰</p></div>
+      <div style="background:#8FE0AE"><h3 data-zh="玩遊戲" data-en="Mini-games">玩遊戲</h3><p data-zh="文法鬥士" data-en="Grammar Fighter">文法鬥士</p><p data-zh="太空任務" data-en="Space Mission">太空任務</p><p data-zh="解碼拼字" data-en="Word Decoder">解碼拼字</p></div>
+      <div style="background:#A9C8FF"><h3 data-zh="出題列印" data-en="Worksheets">出題列印</h3><p data-zh="智慧出題系統" data-en="Smart Quiz">智慧出題系統</p><p data-zh="文法改錯訓練" data-en="Error Correction">文法改錯訓練</p><p data-zh="填字遊戲" data-en="Crossword">填字遊戲</p></div>
     </div>
-    <div class="pain-card">
-      <div class="pain-emoji">📊</div>
-      <div class="pain-q">每次出成績單要花半天？</div>
-      <div class="pain-a">手動計算出席率、作業均分、考試成績，錯了還要重來。<br><span>NewCore 自動統計，一鍵生成 PDF。</span></div>
-    </div>
-    <div class="pain-card">
-      <div class="pain-emoji">📧</div>
-      <div class="pain-q">家長問成績還要自己查？</div>
-      <div class="pain-a">翻 Line、翻紙本、翻記憶……效率極低。<br><span>NewCore 直接 Email 發送成績單給家長。</span></div>
-    </div>
-    <div class="pain-card">
-      <div class="pain-emoji">🎮</div>
-      <div class="pain-q">課堂互動只靠嘴巴說？</div>
-      <div class="pain-a">學生注意力分散，獎勵機制缺乏工具支援。<br><span>NewCore 教學工具包讓課堂動起來。</span></div>
-    </div>
-    <div class="pain-card">
-      <div class="pain-emoji">🗓️</div>
-      <div class="pain-q">建班排課還在手動算？</div>
-      <div class="pain-a">哪幾天上課、哪幾堂、哪個老師，全都要自己一一設定。<br><span>NewCore 建班系統自動生成課程表。</span></div>
-    </div>
-    <div class="pain-card">
-      <div class="pain-emoji">🔁</div>
-      <div class="pain-q">補課管理一片混亂？</div>
-      <div class="pain-a">誰缺席、誰補課、補了幾次，根本搞不清楚。<br><span>NewCore 總表一眼掌握所有狀況。</span></div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<!-- FEATURES -->
-<section class="features-section reveal" id="features">
-  <div class="features-header">
+  <section id="pricing">
+    <h2 data-zh="方案和價格" data-en="Plans and pricing">方案和價格</h2>
+    <div class="plans">
+      <div class="plan">
+        <h3 data-zh="免費試用" data-en="Free trial">免費試用</h3>
+        <p class="price"><span data-zh="NT$0" data-en="NT$0">NT$0</span><small data-zh=" ／月" data-en=" / month"> ／月</small></p>
+        <p class="size" data-zh="最多 3 個班級" data-en="Up to 3 classes">最多 3 個班級</p>
+        <ul>
+          <li data-zh="Jeffrey 協助開班" data-en="Jeffrey sets up your classes">Jeffrey 協助開班</li>
+          <li data-zh="語音點名、基本成績管理" data-en="Voice roll call and basic grades">語音點名、基本成績管理</li>
+          <li data-zh="教學工具優惠期間完整開放" data-en="All teaching tools during the launch offer">教學工具優惠期間完整開放</li>
+          <li data-zh="試用期原則上一個月，可視情況調整" data-en="Usually one month, adjustable if needed">試用期原則上一個月，可視情況調整</li>
+          <li data-zh="AI 用免費額度，偶爾需要稍候重試" data-en="AI runs on a free quota, so you may need to retry at times">AI 用免費額度，偶爾需要稍候重試</li>
+          <li data-zh="LINE、Email 技術支援" data-en="Support by LINE and email">LINE、Email 技術支援</li>
+        </ul>
+        <a class="btn" href="#apply" data-zh="申請試用" data-en="Apply for a trial">申請試用</a>
+      </div>
+      <div class="plan hot">
+        <h3 data-zh="標準方案" data-en="Standard">標準方案</h3>
+        <p class="price"><span data-zh="NT$99" data-en="NT$99">NT$99</span><small data-zh=" ／月，期間特惠" data-en=" / month, launch price"> ／月，期間特惠</small></p>
+        <p class="size" data-zh="最多 10 個班級，自己建班管理" data-en="Up to 10 classes, set up by you">最多 10 個班級，自己建班管理</p>
+        <ul>
+          <li data-zh="語音點名、成績管理不限次數" data-en="Unlimited voice roll call and grades">語音點名、成績管理不限次數</li>
+          <li data-zh="完整成績單，Email 自動寄給家長" data-en="Full report cards, emailed to parents automatically">完整成績單，Email 自動寄給家長</li>
+          <li data-zh="考試成績輸入、建班管理" data-en="Test scores and class setup">考試成績輸入、建班管理</li>
+          <li data-zh="教學工具完整使用" data-en="All teaching tools">教學工具完整使用</li>
+          <li data-zh="可加購月排課、續讀系統（限 10 個班級規模）" data-en="Add Scheduling or Retention (for up to 10 classes)">可加購月排課、續讀系統（限 10 個班級規模）</li>
+          <li data-zh="AI 用免費額度，偶爾需要稍候重試" data-en="AI runs on a free quota, so you may need to retry at times">AI 用免費額度，偶爾需要稍候重試</li>
+          <li data-zh="LINE 優先支援" data-en="Priority support on LINE">LINE 優先支援</li>
+        </ul>
+        <a class="btn" href="#apply" data-zh="選擇標準方案" data-en="Choose Standard">選擇標準方案</a>
+      </div>
+      <div class="plan">
+        <h3 data-zh="進階方案" data-en="Pro">進階方案</h3>
+        <p class="price"><span data-zh="洽談" data-en="Let’s talk">洽談</span></p>
+        <p class="size" data-zh="班級數不限，多位老師帳號" data-en="Unlimited classes, multiple teacher accounts">班級數不限，多位老師帳號</p>
+        <ul>
+          <li data-zh="付費 AI，點名和出題更快、更穩定" data-en="Paid AI: faster, steadier roll call and quizzes">付費 AI，點名和出題更快、更穩定</li>
+          <li data-zh="AI 生圖、進階語音合成全部開放" data-en="AI images and advanced voices included">AI 生圖、進階語音合成全部開放</li>
+          <li data-zh="依補習班需求客製功能" data-en="Custom features for your school">依補習班需求客製功能</li>
+          <li data-zh="專屬客服和教育訓練" data-en="Dedicated support and training">專屬客服和教育訓練</li>
+          <li data-zh="月排課、續讀系統優先加購" data-en="First access to Scheduling and Retention add-ons">月排課、續讀系統優先加購</li>
+        </ul>
+        <a class="btn" href="https://line.me/ti/p/~@593fbons" target="_blank" rel="noopener" data-zh="用 LINE 洽談" data-en="Message us on LINE">用 LINE 洽談</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="apply" class="apply">
     <div>
-      <div class="section-label">核心功能 Core Features</div>
-      <h2 class="section-title">一套系統<br>解決所有教務需求</h2>
+      <h2 data-zh="先免費用一個月" data-en="Try it free for a month">先免費用一個月</h2>
+      <p data-zh="不需信用卡，也不會自動扣款。有問題直接用 LINE 找 Jeffrey，通常 24 小時內回覆。" data-en="No credit card and no automatic charges. Message Jeffrey on LINE with any questions. He usually replies within 24 hours.">不需信用卡，也不會自動扣款。有問題直接用 LINE 找 Jeffrey，通常 24 小時內回覆。</p>
+      <div class="acts"><a class="btn dark" href="https://docs.google.com/forms/d/e/1FAIpQLSehipP-EsjiB4jTM2YuwQ6ir7vjsYYLzo_YczmFnZQsulU99A/viewform" target="_blank" rel="noopener" data-zh="填寫申請表單" data-en="Fill in the form">填寫申請表單</a><a class="btn white" href="https://line.me/ti/p/~@593fbons" target="_blank" rel="noopener">LINE @593fbons</a></div>
     </div>
-    <p class="section-sub" style="align-self:start;margin-top:3.5rem;">
-      從點名到成績單、從建班到考試，NewCore 覆蓋補習班完整教務流程。不需要安裝任何軟體，開啟瀏覽器即可使用。
-    </p>
-  </div>
+    <ol>
+        <li><i>1</i><span><b data-zh="填表單" data-en="Fill in the form">填表單</b><span data-zh="，大約 2 分鐘" data-en=", about 2 minutes">，大約 2 分鐘</span></span></li>
+        <li><i>2</i><span><b data-zh="等通知" data-en="Wait for approval">等通知</b><span data-zh="，1 個工作天" data-en=", 1 working day">，1 個工作天</span></span></li>
+        <li><i>3</i><span><b data-zh="收到 Email 就能開始" data-en="Get your email and start">收到 Email 就能開始</b><span data-zh="，Jeffrey 會協助開班" data-en=". Jeffrey helps set up your classes">，Jeffrey 會協助開班</span></span></li>
+    </ol>
+  </section>
+</main>
 
-  <div class="features-grid">
-    <div class="feature-card highlight">
-      <div class="feature-tag">AI 驅動 · Gemini</div>
-      <div class="feature-icon icon-mint">🎙️</div>
-      <div class="feature-title">語音點名系統 Voice Attendance</div>
-      <div class="feature-desc">
-        說出學生名字，Gemini AI 自動辨識並記錄出缺席。支援全班點名、例外情況、單人指定，以及手動分數轉盤輸入。點名結果即時寫入雲端，不怕資料遺失。
-      </div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon icon-green">📊</div>
-      <div class="feature-title">出缺席總表 Attendance Overview</div>
-      <div class="feature-desc">全期出缺席一目瞭然，直接點格修改，快速篩選未補課、缺作業學生。</div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon icon-yellow">📄</div>
-      <div class="feature-title">智慧成績單 Smart Report Card</div>
-      <div class="feature-desc">雷達圖視覺化、Gemini 自動生成個人化評語、PDF 下載、Email 一鍵寄送家長。</div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon icon-purple">✏️</div>
-      <div class="feature-title">考試成績輸入 Exam Scores</div>
-      <div class="feature-desc">按班級選考試類型（小考/大考），逐人輸入成績，Tab 鍵快速跳格，批次儲存。</div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon icon-orange">🏗️</div>
-      <div class="feature-title">建班管理系統 Class Builder</div>
-      <div class="feature-desc">設定班級名稱、課程規格、上課日、授課老師，自動計算總堂次與預計結束日期。</div>
-    </div>
-  </div>
-</section>
-
-<!-- TOOLS -->
-<section class="tools-section reveal" id="tools">
-  <div class="section-label">教學工具 Teaching Tools</div>
-  <h2 class="section-title">讓課堂活起來</h2>
-  <p class="section-sub">Jeffrey's Lab 教學工具包，讓老師輕鬆製作互動教材，讓學生愛上學習。<br>免費註冊後即可使用全部 25+ 套工具。</p>
-
-  <!-- 教務管理 -->
-  <div class="tool-category-label">📋 教務管理 School Administration</div>
-  <div class="tools-grid-full">
-    <div class="tool-card featured-tool">
-      <div class="tool-icon-wrap icon-bg-dark">🎙️</div>
-      <div class="tool-tag">核心系統 · AI 驅動</div>
-      <div class="tool-name">NewCore 教務系統｜語音點名 · 成績管理</div>
-      <div class="tool-desc">整合語音點名（Gemini AI 辨識）、出缺席總表、智慧成績單、考試成績輸入。一套系統解決補習班完整教務需求，支援 PDF 成績單與 Email 自動發送。</div>
-      <div class="tool-footer"><span class="tool-badge premium">● 需授權使用</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-green">🏗️</div>
-      <div class="tool-tag">教務管理</div>
-      <div class="tool-name">NewCore 建班系統</div>
-      <div class="tool-desc">設定班級名稱、課程規格、上課日、授課老師，自動計算總堂次與預計結束日期，生成完整課程表。</div>
-      <div class="tool-footer"><span class="tool-badge premium">● Standard / Pro 方案</span></div>
-    </div>
-  </div>
-
-  <!-- 課堂互動 -->
-  <div class="tool-category-label">🎮 課堂互動 Classroom Engagement</div>
-  <div class="tools-grid-full">
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-orange">🎰</div>
-      <div class="tool-tag">課堂互動</div>
-      <div class="tool-name">獎勵樂透大富翁</div>
-      <div class="tool-desc">大富翁格式的獎勵抽籤系統，擲骰子或隨機選格，給學生驚喜感。支援加分、扣分、神秘獎勵等多種格子設定。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-mint">🎯</div>
-      <div class="tool-tag">課堂互動</div>
-      <div class="tool-name">分數紀錄器</div>
-      <div class="tool-desc">個人或分組計分，支援動物頭像、即時排行榜。點擊學生名字即可加分或扣分，分數傳送整合教務系統。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-pink">⏱️</div>
-      <div class="tool-tag">課堂互動 · 多組計時</div>
-      <div class="tool-name">多組計時器</div>
-      <div class="tool-desc">倒數＋正數雙模式，最多 10 組同時進行。全螢幕投影、角落浮動、視覺警示、音效、隨機點名，一頁搞定所有計時需求。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-dark">🎱</div>
-      <div class="tool-tag">課堂管理 · 噪音控制</div>
-      <div class="tool-name">課室安靜挑戰</div>
-      <div class="tool-desc">麥克風即時偵測課室音量，越吵球越多越大，填滿畫面就宣告失敗！安靜夠久自動倒數計時並彈出獎勵。內建學生隨機抽籤器，帶動課堂秩序管理。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-yellow">🎰</div>
-      <div class="tool-tag">課堂互動 · 隨機點名</div>
-      <div class="tool-name">隨機點名工具</div>
-      <div class="tool-desc">轉盤或數字滾動雙模式，最多 4 組面板同時運作。點轉盤直接啟動，支援不重複抽、點名字臨時排除學生，中獎時 confetti 彩帶特效。名單自動記憶，下次開直接用。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>   
-  </div>
-  <!-- 字彙練習 -->
-  <div class="tool-category-label">📚 字彙練習 Vocabulary Practice</div>
-  <div class="tools-grid-full">
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-purple">🃏</div>
-      <div class="tool-tag">字彙練習 · AI 圖片 · 語音</div>
-      <div class="tool-name">閃示卡 ＋ 配對記憶遊戲</div>
-      <div class="tool-desc">自訂字彙庫，Gemini AI 自動生成配圖閃示卡。點擊卡片自動朗讀英文發音，幫助學生建立字音連結。支援閃示卡練習、測驗模式，以及翻牌配對遊戲，支援計時與分數。</div>
-      <div class="tool-footer"><span class="tool-badge ai">● AI 驅動 · 語音輸出</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-yellow">🔤</div>
-      <div class="tool-tag">字彙練習</div>
-      <div class="tool-name">重組單字遊戲</div>
-      <div class="tool-desc">打亂字母讓學生重組，支援點擊、拖拉等互動模式。答對即時反饋，可連結分數紀錄器，自動傳送答題分數至教務系統。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-mint">🔀</div>
-      <div class="tool-tag">字彙練習 · 句型訓練</div>
-      <div class="tool-name">重組句子遊戲</div>
-      <div class="tool-desc">將句子打散成單字卡，學生點選重組成正確語序。支援中文提示翻譯、練習與測驗雙模式，適合句型練習與文法課使用。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-  </div>
-
-  <!-- 單字防禦戰 -->
-  <div class="tool-category-label">🛡️ 單字防禦戰 Word Defense</div>
-  <div class="tools-grid-full">
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-red">🏰</div>
-      <div class="tool-tag">字彙遊戲 · 三種玩法</div>
-      <div class="tool-name">單字防禦戰</div>
-      <div class="tool-desc">三種玩法：接對字、拼單字、跟拍子。單字輸入一次都能用，可以 1 到 4 隊輪流比分。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-  </div>
-
-  <!-- 教學小遊戲 -->
-  <div class="tool-category-label">🕹️ 教學小遊戲 Learning Mini-Games</div>
-  <div class="tools-grid-full">
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-mint">🚀</div>
-      <div class="tool-tag">文法 · 單字 · 三種玩法</div>
-      <div class="tool-name">太空任務 Space Mission</div>
-      <div class="tool-desc">貼上填空題或單字，開太空船選航道、射擊或接球來作答，一站一站飛過太陽系。1 到 4 隊輪流比分，也能請 AI 出題。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-yellow">🦕</div>
-      <div class="tool-tag">字彙遊戲 · 跑酷闖關</div>
-      <div class="tool-name">Dino Dash 恐龍快跑</div>
-      <div class="tool-desc">單字追著恐龍跑：拼對的撞上去吃掉，拼錯的跳過去；也可以看中文，吃掉意思對的英文。1 到 4 隊輪流比分。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-mint">⚔️</div>
-      <div class="tool-tag">文法 · 角色扮演</div>
-      <div class="tool-name">文法鬥士 Grammar Fighter</div>
-      <div class="tool-desc">每隊選一位英雄：騎士、魔法師、弓箭手或補師。答對就攻擊，能量滿了放絕招，大家一起打倒火龍。可以請 AI 出題。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-mint">🎈</div>
-      <div class="tool-tag">單字 · 拼字</div>
-      <div class="tool-name">解碼拼字 Word Decoder</div>
-      <div class="tool-desc">看提示猜字母，猜錯破一顆氣球，幫小機器人平安降落。提示可用英文、中文或發音，1 到 4 隊輪流猜。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-  </div>
-
-  <!-- AI 出題 -->
-  <div class="tool-category-label">🤖 AI 出題 AI-Generated Worksheets</div>
-  <div class="tools-grid-full">
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-green">🔍</div>
-      <div class="tool-tag">AI 出題 · 可列印</div>
-      <div class="tool-name">找字遊戲產生器</div>
-      <div class="tool-desc">輸入測驗單字，自動生成找字方格考卷。支援一頁兩份排版，一鍵列印，省去備課時間。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-purple">🧩</div>
-      <div class="tool-tag">AI 出題 · Gemini · 可列印</div>
-      <div class="tool-name">AI 定義配對挑戰</div>
-      <div class="tool-desc">貼上單字，AI 依難度寫好英文定義，也可以自己寫。提示可用英文、中文或兩種都有；線上連線配對，或印成 A、B 兩種順序的考卷附答案。</div>
-      <div class="tool-footer"><span class="tool-badge ai">● AI 驅動</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-mint">✏️</div>
-      <div class="tool-tag">AI 出題 · Gemini · 可列印</div>
-      <div class="tool-name">AI 克漏字挑戰</div>
-      <div class="tool-desc">每個單字一句例句，挖空讓學生填。線上可以點單字或自己打字，也能印成考卷附答案。</div>
-      <div class="tool-footer"><span class="tool-badge ai">● AI 驅動</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-yellow">🔎</div>
-      <div class="tool-tag">AI 出題 · Gemini · 可列印</div>
-      <div class="tool-name">AI 文法改錯訓練</div>
-      <div class="tool-desc">選要練的文法，AI 出好有錯的句子，也可以自己出題。學生先點出錯的字，再選正確答案，答對後顯示說明；也能印成考卷附答案。</div>
-      <div class="tool-footer"><span class="tool-badge ai">● AI 驅動</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-orange">📝</div>
-      <div class="tool-tag">AI 出題 · CEFR · 可列印</div>
-      <div class="tool-name">AI 智慧出題系統</div>
-      <div class="tool-desc">拍課文照片、上傳 PDF 或貼上文字，請 AI 依 CEFR 難度出選擇、聽力、問答和圖片配對。每題都能修改或換一題，可以投影在螢幕上玩，也能印成考卷附答案。</div>
-      <div class="tool-footer"><span class="tool-badge ai">● AI 驅動 · 試卷列印</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-mint">🔠</div>
-      <div class="tool-tag">字彙練習 · AI 提示語 · 可列印</div>
-      <div class="tool-name">填字遊戲產生器</div>
-      <div class="tool-desc">貼上單字自動排成填字格，提示可用英文、中文或兩種都有，自己寫或交給 AI。直接在螢幕上打字作答，或印成考卷附答案。</div>
-      <div class="tool-footer"><span class="tool-badge ai">● AI 提示語 · 自動排版</span></div>
-    </div>
-  </div>
-
-  <!-- 視覺教學 -->
-  <div class="tool-category-label">🖼️ 視覺教學 Visual Learning</div>
-  <div class="tools-grid-full">
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-mint">🧩</div>
-      <div class="tool-tag">視覺教學 · 互動搶答</div>
-      <div class="tool-name">視覺圖卡偵探｜拼圖模式</div>
-      <div class="tool-desc">圖片切成小塊打亂，點兩塊互換，邊拼邊猜是哪個單字。可以四選一、拼單字，或用說的由老師判斷，1 到 4 隊搶答。內建節慶和常用單字的圖，也能放自己的照片。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-    <div class="tool-card">
-      <div class="tool-icon-wrap icon-bg-purple">🔍</div>
-      <div class="tool-tag">視覺教學 · 互動搶答</div>
-      <div class="tool-name">視覺圖卡偵探｜馬賽克模式</div>
-      <div class="tool-desc">圖片從馬賽克慢慢變清楚，越早猜對分數越高。另有掀格子玩法：一次掀開一格，掀越少分數越高。</div>
-      <div class="tool-footer"><span class="tool-badge free">● 免費使用</span></div>
-    </div>
-  </div>
-
-  <div style="margin-top:2.5rem;text-align:center;">
-    <a href="https://jeffreycz1979-prog.github.io/JeffreysLab/tools_new.html" target="_blank" class="btn-primary" style="display:inline-flex;align-items:center;gap:0.5rem;font-size:0.9rem;padding:0.7rem 1.5rem;">🧪 前往 Jeffrey's Lab 使用所有工具 →</a>
-  </div>
-</section>
-
-<!-- APPLY TRIAL -->
-<section class="apply-section reveal" id="apply">
-  <div class="apply-inner">
-    <div>
-      <div class="section-label">免費試用申請 Free Trial</div>
-      <h2 class="section-title">優惠期間<br><span style="color:var(--mint)">免費開始使用</span></h2>
-      <p class="section-sub" style="margin-bottom:2rem;">
-        優惠期間免費試用教學小工具，並享有 <strong style="color:var(--yellow)">30 天免費試用</strong>成績管理系統。<br>
-        <em style="color:rgba(248,250,248,0.35);font-style:normal;font-size:0.85rem;">Free access to teaching tools + 30-day trial of the grade management system during our launch period.</em>
-      </p>
-      <ul class="apply-perks">
-        <li>✓ 教學小工具優惠期間完全免費</li>
-        <li>✓ 成績管理系統 30 天完整試用</li>
-        <li>✓ 不需信用卡，不自動扣款</li>
-        <li>✓ 有問題直接 LINE 聯繫 Jeffrey</li>
-      </ul>
-    </div>
-
-    <div class="apply-form-box">
-      <div class="form-step-label">申請步驟 How it works</div>
-      <div class="apply-steps">
-        <div class="apply-step">
-          <div class="step-num">1</div>
-          <div class="step-text">填寫申請表單<br><span>約 2 分鐘</span></div>
-        </div>
-        <div class="step-arrow">→</div>
-        <div class="apply-step">
-          <div class="step-num">2</div>
-          <div class="step-text">等待審核通知<br><span>1 個工作天</span></div>
-        </div>
-        <div class="step-arrow">→</div>
-        <div class="apply-step">
-          <div class="step-num">3</div>
-          <div class="step-text">收到 Email 開始使用<br><span>30 天試用</span></div>
-        </div>
-      </div>
-
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSehipP-EsjiB4jTM2YuwQ6ir7vjsYYLzo_YczmFnZQsulU99A/viewform" target="_blank" class="btn-apply" id="applyBtn">
-        📋 立即填寫申請表單
-      </a>
-      <p class="apply-note">或直接透過 LINE 聯繫：<a href="https://line.me/ti/p/~@593fbons" style="color:var(--mint);">@593fbons</a></p>
-    </div>
-  </div>
-</section>
-
-<!-- CTA DEMO -->
-<section class="demo-section reveal" id="contact">
-  <div class="demo-content">
-    <div class="section-label">聯絡我們 Contact</div>
-    <h2 class="demo-title">還有問題？<br><span style="color:var(--yellow)">隨時找我們</span></h2>
-    <p class="demo-sub">預約 Demo 或直接用 LINE 聯繫，通常 24 小時內回覆。<br>
-    <em style="color:rgba(248,250,248,0.35);font-style:normal;">Book a demo or reach out via LINE — we reply within 24 hours.</em></p>
-    <div class="demo-actions">
-      <a href="https://line.me/ti/p/~@593fbons" target="_blank" class="btn-line">
-        <span style="font-size:1.2rem;">💬</span> LINE @593fbons
-      </a>
-      <a href="#apply" class="btn-primary">📋 申請試用</a>
-    </div>
-  </div>
-</section>
-
-<!-- PRICING -->
-<section class="pricing-section reveal" id="pricing">
-  <div class="section-label">方案 Pricing</div>
-  <h2 class="section-title">透明定價<br>沒有隱藏費用</h2>
-
- <div class="pricing-grid">
-    <div class="price-card">
-      <div class="price-name">免費試用 Free Trial</div>
-      <div class="price-num">$0 <span>/ 月</span></div>
-      <div class="price-period">優惠期間完全免費 · 體驗核心功能</div>
-      <ul class="price-features">
-        <li>最多 3 個班級，由 Jeffrey 協助開班（請依 Google Form 提供班級資訊）</li>
-        <li>語音點名、基本成績管理</li>
-        <li>教學工具包優惠期間完整開放</li>
-        <li>AI 功能採 Free Tier API，穩定性視流量而定，偶爾需稍候重試</li>
-        <li>試用期原則上一個月，視使用情況彈性調整</li>
-        <li>Line/Email技術支援</li>
-      </ul>
-      <a href="#apply" class="btn-plan btn-plan-ghost">立即申請 Apply Free</a>
-    </div>
-
-    <div class="price-card popular">
-      <div class="price-name">標準方案 Standard</div>
-      <div class="price-num">$99 <span>/ 月</span></div>
-      <div class="price-period">🎉 期間特惠價 · 最多 10 個班級</div>
-      <ul class="price-features">
-        <li>最多 10 個班級，透過 Admin 系統自主建班管理</li>
-        <li>無限語音點名與成績管理</li>
-        <li>完整成績單系統，家長 Email 自動發送</li>
-        <li>考試成績輸入與建班管理系統</li>
-        <li>教學工具包完整使用</li>
-        <li>可加購月排課系統、續讀系統，但僅限10個班級規模</li>
-        <li>AI 功能採 Free Tier API，穩定性視流量而定，偶爾需稍候重試</li>
-        <li>LINE 優先支援</li>
-      </ul>
-      <a href="#apply" class="btn-plan btn-plan-primary">選擇此方案</a>
-    </div>
-
-    <div class="price-card">
-      <div class="price-name">進階方案 Pro</div>
-      <div class="price-num">聯絡<span> 洽談</span></div>
-      <div class="price-period">無限班級 · 付費 API · 最佳效能</div>
-      <ul class="price-features">
-        <li>無限班級數量，多老師帳號管理</li>
-        <li>升級付費 API，AI 語音點名與出題反應速度更快、更穩定</li>
-        <li>升級付費 API，AI 生圖、進階語音合成等高階功能全面解鎖</li>
-        <li>客製化功能開發，配合補習班特殊需求</li>
-        <li>專屬客服支援與系統教育訓練</li>
-        <li>月排課系統（時數統計、月報發送）續讀系統 (老師、流失原因分析)已上線，Pro 用戶優先加購</li>
-      </ul>
-      <a href="#contact" class="btn-plan btn-plan-ghost">聯絡洽談 Contact</a>
-    </div>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-logo">New<span>Core</span> · Jeffrey's Lab</div>
-  <div class="footer-text">© 2025 NewCore. All rights reserved. 專為補習班老師設計。</div>
-  <div class="footer-links">
-    <a href="https://jeffreycz1979-prog.github.io/newcore-pro/" target="_blank">教務系統</a>
-    <a href="https://jeffreycz1979-prog.github.io/JeffreysLab/" target="_blank">教學工具</a>
-    <a href="https://jeffreycz1979-prog.github.io/JeffreysLab/pickup_guide.html">安親接車系統</a>
-    <a href="#contact">聯絡我們</a>
-  </div>
-</footer>
+<footer><div class="wrap">
+  <span>© 2026 NewCore · Jeffrey's Lab</span>
+  <nav><a href="https://jeffreycz1979-prog.github.io/newcore-pro/" data-zh="語音點名系統" data-en="Voice roll call">語音點名系統</a><a href="guide.html" data-zh="語音系統說明" data-en="Roll call guide">語音系統說明</a><a href="tools_new.html" data-zh="教學工具" data-en="Teaching tools">教學工具</a></nav>
+</div></footer>
 
 <script>
-  // Scroll reveal
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        // stagger children
-        e.target.querySelectorAll('.pain-card, .feature-card, .tool-card, .price-card').forEach((el, i) => {
-          el.style.transitionDelay = `${i * 0.08}s`;
-          el.style.opacity = '0';
-          el.style.transform = 'translateY(20px)';
-          setTimeout(() => {
-            el.style.transition = 'opacity 0.5s ease, transform 0.5s ease, border-color 0.3s, background 0.3s';
-            el.style.opacity = '1';
-            el.style.transform = 'translateY(0)';
-          }, i * 80 + 100);
-        });
-      }
-    });
- }, { threshold: 0.01 });
+// ── 中英切換：和其他頁面共用 jlab_lang，切一次全站記住 ──
+function curLang() { return localStorage.getItem('jlab_lang') === 'en' ? 'en' : 'zh'; }
+function setLang(lang) {
+  localStorage.setItem('jlab_lang', lang);
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant-TW';
+  document.documentElement.classList.toggle('en', lang === 'en');
+  document.getElementById('btnZH').classList.toggle('active', lang === 'zh');
+  document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+  document.getElementById('btnZH').setAttribute('aria-pressed', lang === 'zh');
+  document.getElementById('btnEN').setAttribute('aria-pressed', lang === 'en');
+  document.querySelectorAll('[data-zh]').forEach(el => { el.innerHTML = el.dataset[lang]; });
+  document.querySelectorAll('[data-zh-label]').forEach(el => { el.setAttribute('aria-label', el.dataset[lang + 'Label']); });
+}
 
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+// ── 點名示範 ──
+document.querySelectorAll('.line').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.line').forEach(b => { b.classList.toggle('on', b === btn); b.setAttribute('aria-pressed', b === btn); });
+  const here = btn.dataset.here.split(' '), off = btn.dataset.off.split(' ');
+  document.querySelectorAll('.kid').forEach(k => {
+    k.classList.toggle('here', here.includes(k.dataset.name));
+    k.classList.toggle('off', off.includes(k.dataset.name));
+  });
+}));
+
+setLang(curLang());
 </script>
 </body>
 </html>
