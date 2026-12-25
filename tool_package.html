@@ -399,7 +399,7 @@ function applyStudents(){
 
   // render chips
   const chips=document.getElementById('stu-chips');
-  chips.innerHTML=students.length?students.map(s=>`<span class="stu-chip">${s.emoji} ${s.name}</span>`).join(''):'';
+  chips.innerHTML=stuChips();
 
   document.getElementById('stu-count').textContent=students.length;
   scLogs=[];scAddLog('📋 '+T('logApplied')+' '+students.length+' '+T('logStu'));
@@ -423,7 +423,16 @@ function updateAllStudentSelects(){
 // ════════════════════════════════════════
 // SCORE TRACKER
 // ════════════════════════════════════════
-function scRenderAll(){scRenderInd();scRenderTeams();scRenderRank();}
+// 記住分數：每次分數變動就存起來，重新整理或關掉再開都還在（只存在這台裝置）
+const SC_KEY='jlab_toolkit_scores';let scReady=false;
+function scSave(){if(!scReady)return;try{localStorage.setItem(SC_KEY,JSON.stringify({students,teams,scLogs:scLogs.slice(0,30)}));}catch(e){}}
+function scLoad(){
+  try{const d=JSON.parse(localStorage.getItem(SC_KEY));if(!d||!Array.isArray(d.students)||!d.students.length||!Array.isArray(d.teams))return false;students=d.students;teams=d.teams;scLogs=d.scLogs||[];}catch(e){return false;}
+  document.getElementById('stu-chips').innerHTML=stuChips();document.getElementById('stu-count').textContent=students.length;
+  scShowLog();applyLang();return true;
+}
+const stuChips=()=>students.map(s=>`<span class="stu-chip">${s.emoji} ${s.name}</span>`).join('');
+function scRenderAll(){scRenderInd();scRenderTeams();scRenderRank();scSave();}
 function scRenderInd(){
   const g=document.getElementById('sc-students-grid');
   if(!students.length){g.innerHTML=`<div class="empty-state">${T('emptyInd')}<button class="big" onclick="openStu()">${Z('輸入學生名單','Add students')}</button></div>`;return;}
@@ -482,7 +491,8 @@ function scAddScore(delta){
 }
 function scAddCustom(sign){const v=parseInt(document.getElementById('sc-cval').value);if(isNaN(v)||v===0)return;scAddScore(sign*Math.abs(v));}
 function scFlashDelta(i,delta,color){const el=document.getElementById('scd'+i);if(!el)return;el.textContent=(delta>0?'+':'')+delta;el.style.color=delta>0?color:'#A32D2D';el.className='sc-delta show';setTimeout(()=>{if(el){el.textContent='';el.className='sc-delta';}},1300);}
-function scAddLog(msg){scLogs.unshift(msg);const list=document.getElementById('sc-log-list');list.innerHTML=scLogs.slice(0,30).map(m=>`<div class="log-item ${m[0]==='+'?'lp':m[0]==='-'?'lm':'ln'}">${m}</div>`).join('');}
+function scAddLog(msg){scLogs.unshift(msg);scShowLog();}
+function scShowLog(){const list=document.getElementById('sc-log-list');list.innerHTML=scLogs.slice(0,30).map(m=>`<div class="log-item ${m[0]==='+'?'lp':m[0]==='-'?'lm':'ln'}">${m}</div>`).join('');}
 function scResetAll(){students.forEach(s=>s.score=0);teams.forEach(t=>t.score=0);scAddLog(T('logReset'));scRenderAll();}
 function scClearAll(){students=[];teams=[];scSelected=null;scSelType=null;scLogs=[];document.getElementById('stu-ta').value='';document.getElementById('stu-chips').innerHTML='';document.getElementById('sc-log-list').innerHTML=noLog();document.getElementById('stu-count').textContent=0;scUpdateSelLabel();scRenderAll();updateAllStudentSelects();}
 function scSetView(v){scView=v;if((v==='ind'&&scSelType==='team')||(v==='team'&&scSelType==='stu')){scSelected=null;scSelType=null;scUpdateSelLabel();scRenderAll();}
@@ -859,8 +869,8 @@ applyLang();
 // 網址加 #lottery、#anagram、#sentence 可以直接開到那個工具
 function openHash(){const id=location.hash.slice(1);if(document.getElementById('pane-'+id))showPane(id);}
 addEventListener('hashchange',openHash);openHash();
-// 上次輸入過的名單自動套用（lab-memory.js 會先把內容放回來）
-addEventListener('load',()=>{if(!students.length&&document.getElementById('stu-ta').value.trim())applyStudents();});
+// 先放回上次的分數；沒有的話，上次輸入過的名單自動套用（lab-memory.js 會先把內容放回來）
+addEventListener('load',()=>{const back=scLoad();scReady=true;if(!back&&!students.length&&document.getElementById('stu-ta').value.trim())applyStudents();});
 document.addEventListener('click',e=>{document.querySelectorAll('.drop').forEach(d=>{if(d.contains(e.target))return;const p=d.querySelector('.panel');if(p.id==='ag-log-wrap'){if(agLogOpen)agToggleLog();}else if(p.id==='ss-log-wrap'){if(ssLogOpen)ssToggleLog();}else p.hidden=true;});});
 </script>
 <script src="lab-memory.js" data-fields="stu-ta,ag-vocab-ta,ss-sent-ta"></script>
