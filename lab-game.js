@@ -64,8 +64,8 @@ const LG = (() => {
       try {
         const r = await Lab.ai(`You are an experienced English teacher in Taiwan. Write 12 different fill-in-the-blank questions for CEFR ${B.level} students.
 What to practice: ${B.ask.trim() || 'mixed grammar that Chinese speakers often get wrong'}.
-Rules: each sentence has exactly one blank written as ___ and is under 14 words. "c" is the only correct answer. "d" has 2 choices of the same type that are clearly wrong in this sentence. The sentence must contain a clue that makes the answer certain. "full" is the whole sentence with the blank replaced by "c".
-Format: {"items":[{"s":"She ___ to school every day.","c":"goes","d":["go","going"],"full":"She goes to school every day."}]}`), flat = x => String(x || '').replace(/[’‘]/g, "'").toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
+Rules: each sentence has exactly one blank written as ___ and is under 14 words. "c" is the only correct answer. "d" has 3 different choices of the same type that are clearly wrong in this sentence. The sentence must contain a clue that makes the answer certain. "full" is the whole sentence with the blank replaced by "c".
+Format: {"items":[{"s":"She ___ to school every day.","c":"goes","d":["go","going","gone"],"full":"She goes to school every day."}]}`), flat = x => String(x || '').replace(/[’‘]/g, "'").toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
         const ok = (Array.isArray(r.items) ? r.items : []).map(q => ({ s: String(q.s || '').replace(/_{2,}/g, '___'), c: String(q.c || '').trim(), d: (Array.isArray(q.d) ? q.d : []).map(x => String(x).trim()), full: q.full })).filter(q => q.s.split('___').length === 2 && q.c && q.d.some(x => x && x !== q.c) && (!q.full || flat(q.s.replace('___', q.c)) === flat(q.full))).slice(0, 10);
         if (!ok.length) throw 0; note = t('okAI', ok.length); busy = false; put2(ok.map(q => line(q.s, q.c, q.d)).join('\n')); used(); return;
       } catch (e) { note = t('err'); }
