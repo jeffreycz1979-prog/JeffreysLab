@@ -70,3 +70,4 @@ textarea{resize:vertical;line-height:1.6}#raw{height:230px;font:700 18px/1.65 va
   .print{display:block!important;padding:0;background:none;min-height:0}#paper{container-type:normal;max-width:none;margin:0}
   .sheet{--u:1mm;margin:0;break-after:page}.sheet:last-child{break-after:auto}
 }
+@media(max-width:700px){.head h1{flex:1 0 calc(100% - 90px);order:0}.head #bLang{order:1}.head .seg{order:2}}
