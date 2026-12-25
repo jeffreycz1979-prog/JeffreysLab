@@ -1,523 +1,147 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NewCore Vision Pro: 教案編輯器</title>
-    <style>
-        :root { --primary: #4361ee; --secondary: #f72585; --bg-dark: #0f172a; --panel-bg: #1e293b; --text: #f8fafc; }
-        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg-dark); color: var(--text); font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; overflow-x: hidden; }
-        
-        #dashboard { display: flex; flex-direction: column; align-items: center; padding: 20px; width: 100%; box-sizing: border-box; }
-        .header { text-align: center; margin-bottom: 20px; }
-        .header h1 { margin: 0; color: #48cae4; letter-spacing: 2px; }
-
-        .global-settings { background: var(--panel-bg); padding: 20px; border-radius: 12px; width: 100%; max-width: 900px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; border-left: 4px solid var(--primary); }
-        .setting-group { display: flex; align-items: center; gap: 10px; }
-        input, select { padding: 10px 15px; background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 6px; font-size: 15px; }
-        input:focus, select:focus { outline: none; border-color: var(--primary); }
-
-        .resource-links { background: rgba(16, 185, 129, 0.1); padding: 10px 20px; border-radius: 8px; width: 100%; max-width: 900px; margin-bottom: 20px; border: 1px solid rgba(16, 185, 129, 0.3); display: flex; align-items: center; gap: 15px; font-size: 14px; flex-wrap: wrap; }
-        .resource-links a { color: #34d399; text-decoration: none; font-weight: bold; background: rgba(52, 211, 153, 0.1); padding: 5px 10px; border-radius: 4px; transition: 0.2s; }
-        .resource-links a:hover { background: rgba(52, 211, 153, 0.3); }
-
-        #question-list { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px; }
-        
-        /* 題目卡：只剩單字 + 圖片來源 + 預覽 + 刪除 */
-        .q-card { background: var(--panel-bg); padding: 20px; border-radius: 10px; display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 15px; align-items: center; border: 1px solid #334155; }
-        .q-card.local-mode { border-color: #10b981; }
-        .img-preview { width: 50px; height: 50px; background: #0f172a; border-radius: 5px; object-fit: cover; border: 1px solid #475569; }
-        .btn-remove { background: #ef4444; border: none; color: white; padding: 8px 12px; border-radius: 5px; cursor: pointer; }
-        .btn-add { background: #10b981; border: none; color: white; padding: 15px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; max-width: 900px; margin-bottom: 20px; }
-        .btn-launch { background: var(--primary); border: none; color: white; padding: 18px 40px; border-radius: 8px; cursor: pointer; font-size: 20px; font-weight: bold; box-shadow: 0 4px 15px rgba(67, 97, 238, 0.4); transition: 0.2s; width: 100%; max-width: 900px; }
-        .btn-launch:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(67, 97, 238, 0.6); }
-        .btn-clear-cache { background: transparent; border: 1px solid #475569; color: #64748b; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; width: 100%; max-width: 900px; margin-bottom: 10px; }
-        .btn-clear-cache:hover { border-color: #ef4444; color: #ef4444; }
-
-        .hidden { display: none !important; }
-
-        /* 遊戲畫布區 */
-        #game-stage { display: none; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 100vh; position: relative; padding: 20px; box-sizing: border-box; }
-        #canvas-container { position: relative; width: 450px; height: 450px; border: 4px solid #334155; border-radius: 8px; background: #000; overflow: hidden; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        
-        #puzzle-board { display: grid; width: 100%; height: 100%; grid-template-columns: repeat(var(--size), 1fr); gap: 1px; background: #222; }
-        .piece { cursor: pointer; background-size: 450px 450px; transition: transform 0.1s; }
-        .piece.selected { outline: 4px solid #fff; outline-offset: -4px; transform: scale(0.92); z-index: 10; box-shadow: 0 0 15px rgba(255,255,255,0.5); }
-        #detective-img { width: 100%; height: 100%; object-fit: cover; }
-
-        /* 拼字輸入區 */
-        #spelling-area { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 90%; max-width: 500px; }
-        .hint-text { font-size: 28px; letter-spacing: 8px; font-family: monospace; color: #38bdf8; font-weight: bold; }
-        .hint-label { font-size: 13px; color: #64748b; margin-top: -6px; }
-        #spelling-input { font-size: 26px; text-align: center; letter-spacing: 4px; padding: 12px 20px; width: 100%; box-sizing: border-box; background: #0f172a; border: 2px solid #475569; border-radius: 8px; color: #fff; font-family: monospace; text-transform: uppercase; }
-        #spelling-input:focus { border-color: var(--primary); outline: none; }
-        #btn-submit { background: var(--primary); border: none; color: white; padding: 14px 40px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: bold; width: 100%; transition: 0.2s; }
-        #btn-submit:hover { background: #2563eb; }
-        #answer-feedback { font-size: 20px; font-weight: bold; min-height: 30px; }
-
-        #score-display { margin-top: 12px; font-size: 22px; color: #38bdf8; font-weight: bold; font-family: monospace; }
-        
-        #teacher-controls { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
-        .control-btn { padding: 10px 20px; background: rgba(30, 41, 59, 0.8); border: 1px solid #475569; color: #cbd5e1; cursor: pointer; border-radius: 5px; }
-        .control-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
-
-        #status-bar { color: #f59e0b; font-weight: bold; margin-bottom: 10px; min-height: 24px; }
-
-        /* ── 響應式 ── */
-        @media (max-width: 600px) {
-            #dashboard { padding: 12px; }
-            .global-settings { flex-direction: column; }
-            .q-card { grid-template-columns: 1fr auto; grid-template-rows: auto auto; }
-            .q-card > div:nth-child(2) { grid-column: 1 / -1; }
-            .img-preview { display: none; }
-            #canvas-container { width: 320px; height: 320px; }
-            .hint-text { font-size: 22px; letter-spacing: 5px; }
-            #spelling-input { font-size: 20px; }
-            .resource-links { flex-direction: column; gap: 8px; }
-        }
-    </style>
+<meta charset="utf-8">
+<title>圖卡偵探</title>
+<meta name="claude:search" content="圖卡偵探 Picture Detective：圖片先切成拼圖、打上馬賽克或蓋住，學生搶答是哪個英文單字，越早答對分數越高。內建節慶與常用單字圖片，也能放自己的照片，可以 1 到 4 隊搶答。A classroom picture-guessing game with jigsaw, mosaic and peek modes, for one group or up to four teams.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1B2340">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lab-sheet.css">
+<link rel="stylesheet" href="lab-game.css">
+<style>
+.modes button{padding-bottom:12px}
+#sets{width:100%}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;max-height:300px;overflow:auto;padding:2px}
+#pics>div{position:relative}#pics .p{width:100%;background:var(--sky);border-radius:16px;padding:8px 4px 6px;display:grid;justify-items:center;gap:2px;font:700 14px/1.2 var(--nf);overflow-wrap:anywhere;border:2px solid transparent}#pics .p span{display:grid;place-items:center;width:64px;height:64px;font-size:46px;line-height:1}#pics img{width:64px;height:64px;object-fit:cover;border-radius:10px}#pics .no{border:2px dashed #FF9A85;background:#FFF6F4}#pics .no span{font:500 13px/1.3 'Noto Sans TC',sans-serif}
+#pics .x{position:absolute;right:-2px;top:-2px;min-height:30px;width:30px;padding:0;border-radius:50%;background:var(--ink);color:#fff;font-size:14px}
+#game{background:var(--blue);color:#fff;display:grid;grid-template-columns:auto minmax(300px,1fr);gap:24px;padding:18px 22px;align-items:center;justify-content:center}
+#cv{display:block;width:var(--z);height:var(--z);--z:min(calc(100dvh - 104px),58vw);border-radius:26px;background:#fff;box-shadow:0 8px 0 var(--deep);touch-action:manipulation;cursor:pointer}
+#side{display:grid;gap:clamp(12px,2.4vh,24px);align-content:center;justify-items:center;text-align:center}
+#pts{font:700 clamp(54px,9vw,130px)/1 var(--nf)}#pts small{display:block;font:500 18px/1.4 'Noto Sans TC',sans-serif}
+#msg{font:400 clamp(22px,2.4vw,36px)/1.35 var(--hf);margin:0}#msg b{display:block;font:700 clamp(38px,5vw,80px)/1.15 var(--nf);overflow-wrap:anywhere}
+#ans{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%;max-width:640px}#ans button{font:700 clamp(20px,2.2vw,34px)/1.2 var(--nf);min-height:66px;border-radius:18px}#ans .c{flex:1 1 40%;background:#fff;color:var(--ink);box-shadow:0 5px 0 #A9C8FF}#ans .c.no{background:#FF9A85;box-shadow:0 5px 0 #E2674F;opacity:1}
+#ans form{display:flex;gap:10px;width:100%}#ans input{font:700 clamp(22px,2.4vw,36px)/1.2 var(--nf);color:var(--ink);text-align:center;min-height:66px;border-radius:18px}#game .big,#ans .soft{color:var(--ink)}
+#hint{font:700 clamp(24px,2.8vw,44px)/1.2 var(--nf);letter-spacing:.12em;margin:0;overflow-wrap:anywhere}
+#buzz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:640px}#buzz button{background:var(--c);color:var(--ink);border-radius:20px;min-height:84px;font:700 clamp(19px,1.9vw,28px)/1.25 'Noto Sans TC',sans-serif;box-shadow:0 6px 0 #00000040}#buzz button b{display:block;font:700 1.3em/1.1 var(--nf)}#buzz button:disabled{opacity:.35}#buzz button.on{outline:5px solid #fff;opacity:1}
+#nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#nav .soft{background:var(--deep);color:#fff}
+.opt .seg{flex-wrap:wrap}
+@media(max-width:860px){#game{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;overflow:auto;padding:12px;gap:14px}#cv{--z:min(92vw,46dvh)}#pts{font-size:46px}#pts small{display:inline;margin-left:8px}#buzz button{min-height:62px}#ans button,#ans input{min-height:54px}.asked #buzz{display:none}}
+</style>
 </head>
 <body>
-
-    <div id="dashboard">
-        <div class="header">
-            <h1>NewCore Vision Pro</h1>
-            <p style="color:#94a3b8; margin-top:5px;">互動視覺圖卡教案編輯器（拼字克漏字版）</p>
-        </div>
-
-        <div class="global-settings">
-            <div class="setting-group">
-                <select id="grid-size">
-                    <option value="2">2x2 拼圖（極簡）</option>
-                    <option value="3" selected>3x3 拼圖（標準）</option>
-                    <option value="4">4x4 拼圖（挑戰）</option>
-                </select>
-                <select id="game-mode">
-                    <option value="puzzle">🧩 拼圖模式</option>
-                    <option value="detective">🔍 馬賽克搶答</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="resource-links">
-            <span>🎁 推薦免費圖庫：</span>
-            <a href="https://pixabay.com/" target="_blank">Pixabay</a>
-            <a href="https://www.pexels.com/" target="_blank">Pexels</a>
-            <a href="https://www.freepik.com/" target="_blank">Freepik</a>
-            <span style="color:#64748b; font-size:12px;">(下載後用「📁 上傳本機圖片」最穩定)</span>
-        </div>
-
-        <div id="status-bar"></div>
-        <div id="question-list"></div>
-
-        <button class="btn-add" onclick="addQuestionCard()">+ 新增題目卡</button>
-        <button class="btn-launch" onclick="launchGame()">🚀 啟動無盡課堂遊戲</button>
-        <button class="btn-clear-cache" onclick="clearSavedData()">🗑 清除已儲存的題庫，重新開始</button>
-    </div>
-
-    <div id="game-stage">
-        <div id="canvas-container">
-            <div id="puzzle-board" class="hidden"></div>
-            <img id="detective-img" class="hidden" alt="Game Image">
-        </div>
-
-        <div id="spelling-area">
-            <div class="hint-label">看圖拼字 — 依提示輸入完整單字</div>
-            <div class="hint-text" id="hint-display"></div>
-            <input type="text" id="spelling-input" placeholder="輸入完整單字..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
-            <button id="btn-submit" onclick="checkSpelling()">✅ 確認答案</button>
-            <div id="answer-feedback"></div>
-        </div>
-
-        <div id="score-display"></div>
-
-        <div id="teacher-controls">
-            <button class="control-btn" onclick="exitGame()">⏹ 結束課堂</button>
-            <button class="control-btn" onclick="drawNextQuestion()" style="border-color: #10b981; color: #10b981;">⏭ 隨機下一題</button>
-            <button class="control-btn" onclick="revealAnswer()" style="border-color: #f59e0b; color: #f59e0b;">👁 顯示答案</button>
-        </div>
-    </div>
-
+<header class="head"><h1 data-t="title"></h1><div id="hud"><b id="hNo"></b><b id="hScore"></b></div><button id="bBack"></button><button id="bSnd"></button><button id="bLang"></button><button id="bFull"></button></header>
+<main id="setup"><section class="box"><h2><label for="raw" data-t="raw"></label><span id="cnt"></span></h2><select id="sets"></select><textarea id="raw" spellcheck="false" autocapitalize="off" style="height:170px"></textarea><p class="tip" style="margin:0" data-t="tip"></p><div class="row"><button class="soft" id="bMany" data-t="many"></button></div><input type="file" id="file" accept="image/*" hidden></section>
+  <section class="box"><h2 data-t="mode"></h2><div class="modes" id="modes"></div>
+    <div class="opt"><div><span data-t="how"></span><div class="seg" id="sHow"></div></div><div><span data-t="level"></span><div class="seg" id="sLevel"></div></div><div><span data-t="teams"></span><div class="seg" id="sTeams"></div></div></div>
+    <div class="startrow"><button class="big" id="bStart" data-t="start"></button><p id="note"></p></div>
+    <h2 style="font-size:20px"><span data-t="pics" style="font:inherit"></span></h2><p class="tip" style="margin:0" data-t="picT"></p><div id="pics"></div></section></main>
+<main id="game" hidden><canvas id="cv" width="960" height="960"></canvas><div id="side"><div id="pts"></div><p id="msg"></p><p id="hint"></p><div id="ans"></div><div id="buzz"></div><div id="nav"></div></div></main>
+<script src="lab-sheet.js"></script>
+<script src="lab-game.js"></script>
+<script src="card-pics/list.js?v=2"></script>
+<script src="card-pics/decks.js?v=2"></script>
+<script src="lab-pics.js"></script>
 <script>
-    const GATEWAY_URL = "https://script.google.com/macros/s/AKfycbz0O6eB9fVC3Xp7g0Kt4U-32Inmf9ieDYJygEf3jW78xaWx10glPscEefEQwgB0jCioug/exec";
-    const GATEWAY_TOKEN = "MYVIEWBOARDgoogleAPI";
-    const STORAGE_KEY = "nc_vision_questions";
+{
+const { $, el } = Lab, KEY = 'jlab_detect_v1', INK = '#1B2340', MODES = ['jigsaw', 'mosaic', 'peek'], TC = ['#FFC93C', '#8FE0AE', '#FF9A85', '#D9C2FF'];
+const T = {
+  zh: { title: '圖卡偵探', raw: '單字', n: n => n + ' 個', tip: '一行一個，後面可以加中文。常見的字會自動配圖。', sets: '選一組現成的單字…', mine: '我的閃示卡', fest: '節慶', basic: '常用主題', many: '一次放多張照片（檔名當單字）', mode: '選一種玩法', m: { jigsaw: ['拼圖', '點兩塊互換，邊拼邊猜。'], mosaic: ['馬賽克', '圖片慢慢變清楚，越早猜對分數越高。'], peek: ['掀格子', '一次掀開一格，掀越少分數越高。'] },
+    how: '怎麼回答', H: ['四選一', '拼單字', '用說的，老師判斷'], level: '難度', L: ['簡單', '普通', '困難'], teams: '搶答', one: '不分隊', T: n => n + ' 隊', start: '開始', note: ['全班一起猜。', '按隊名搶答（電腦也可以按 1～4）。答錯，這張圖就不能再搶。'], pics: '這次的圖片', picT: '點圖片可以換成自己的照片。照片存在這台裝置，閃示卡也會用到同一張。', noPic: '還沒有圖，點這裡放', rm: '拿掉自己的照片', need: '至少要一個有圖片的單字。', skip: n => `${n} 個字沒有圖，不會出現。`, big: '這張照片存不下，請換一張。',
+    pt: '分', no: (a, b) => `第 ${a}／${b} 張`, what: '這是什麼？', buzz: '知道就搶答！', turn: i => `第 ${i} 隊請回答`, team: i => `第 ${i} 隊`, yes: '答對', nope: '答錯', show: '看答案', next: '下一張', end: '看結果', ok: g => g ? `答對了！+${g} 分` : '答對了！', wrong: '不對喔，再想想！', out: '沒有隊伍可以搶了', type: '拼出單字', guess: '回答', pause: '暫停', go: '繼續', solved: '拼好了！快回答！', done: '全部看完了！', stat: (a, b) => `${b} 張圖，猜對 ${a} 張`, miss: '沒猜出來的字（點一下聽發音）', only: '只玩這些字' },
+  en: { title: 'Picture Detective', raw: 'Words', n: n => n === 1 ? '1 word' : n + ' words', tip: 'One per line. You can add Chinese after a word. Common words get a picture automatically.', sets: 'Choose a ready-made set…', mine: 'My flashcards', fest: 'Holidays', basic: 'Everyday topics', many: 'Add many photos (file names become words)', mode: 'Choose a game', m: { jigsaw: ['Jigsaw', 'Tap two pieces to swap them. Guess as you go.'], mosaic: ['Mosaic', 'The picture slowly sharpens. Guess early for more points.'], peek: ['Peek', 'Open one square at a time. Fewer squares, more points.'] },
+    how: 'How to answer', H: ['4 choices', 'Spell it', 'Say it, teacher decides'], level: 'Level', L: ['Easy', 'Normal', 'Hard'], teams: 'Buzz in', one: 'No teams', T: n => n + ' teams', start: 'Start', note: ['Everyone guesses together.', 'Tap your team to buzz in (or press 1 to 4). A wrong answer locks your team out of that picture.'], pics: 'Pictures', picT: 'Tap a picture to use your own photo. Photos stay on this device and also show up in Flashcards.', noPic: 'No picture yet. Tap to add', rm: 'Remove my photo', need: 'You need at least one word with a picture.', skip: n => `${n} without a picture will be left out.`, big: 'That photo could not be saved. Try another.',
+    pt: 'points', no: (a, b) => `Picture ${a} of ${b}`, what: 'What is it?', buzz: 'Know it? Buzz in!', turn: i => `Team ${i}, your answer?`, team: i => `Team ${i}`, yes: 'Right', nope: 'Wrong', show: 'Show the answer', next: 'Next picture', end: 'See results', ok: g => g ? `Right! +${g}` : 'Right!', wrong: 'Not quite. Try again!', out: 'No teams left', type: 'Spell the word', guess: 'Answer', pause: 'Pause', go: 'Go on', solved: 'Solved! Now answer!', done: 'All done!', stat: (a, b) => `Guessed ${a} of ${b}`, miss: 'Missed words (tap to hear)', only: 'Play these' }
+};
+const t = (k, ...a) => { const v = T[Lab.lang][k]; return typeof v === 'function' ? v(...a) : v; };
+let S = { raw: '', mode: 'mosaic', how: 0, level: 0, teams: 1 }, list = [], g = null, raf = 0, last = 0, target = null; const Z = 960, cv = $('cv'), cx = cv.getContext('2d');
+const save = () => Lab.put(KEY, JSON.stringify(S)), words = () => Lab.words(S.raw, 60), sayName = w => LG.say(w.en);
 
-    let questionsData = [];
-    let currentQuestion = null;
-    let gameActive = false;
-    let piecesArray = [];
-    let firstSelected = null;
-    let activeTimer;
-    let currentScore = 1000;
-    let isPuzzleSolved = false;
-    let answerRevealed = false;
+// ── 把單字的圖畫成 960×960；表情符號放在放射狀的底色上，拼圖才分得出每一塊 ──
+async function picture(w) {
+  const p = LabPics.of(w.en), c = el('canvas'); c.width = c.height = Z; const x = c.getContext('2d', { willReadFrequently: true });
+  if (p.src) { const i = new Image(); await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = p.src; }); const m = Math.min(i.width, i.height); x.fillStyle = '#fff'; x.fillRect(0, 0, Z, Z); x.drawImage(i, (i.width - m) / 2, (i.height - m) / 2, m, m, 0, 0, Z, Z); return c; }
+  const h = [...w.k].reduce((a, b) => a * 31 + b.charCodeAt(0) >>> 0, 7) % 4, [a, b] = [['#CFE8FF', '#A9D3FF'], ['#FFE9A8', '#FFD98A'], ['#D3F5DF', '#AEE8C4'], ['#FFDCD3', '#FFC2B3']][h]; x.fillStyle = a; x.fillRect(0, 0, Z, Z); x.fillStyle = b; for (let i = 0; i < 12; i++) { const r = i * Math.PI / 6 + .13; x.beginPath(); x.moveTo(Z / 2, Z / 2); x.lineTo(Z / 2 + Math.cos(r) * Z, Z / 2 + Math.sin(r) * Z); x.lineTo(Z / 2 + Math.cos(r + .26) * Z, Z / 2 + Math.sin(r + .26) * Z); x.fill(); }
+  x.font = '600px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; const s = x.measureText(p.emoji).width; x.save(); x.translate(Z / 2, Z / 2 + 40); if (s > 780) x.scale(780 / s, 780 / s); x.fillStyle = INK; x.fillText(p.emoji, 0, 0); x.restore(); return c;
+}
 
-    // ── 題庫持久化 ──────────────────────────────────────────────
+// ── 一局 ──
+function begin(l) { cancelAnimationFrame(raf); LG.hide(); $('setup').hidden = true; $('game').hidden = false; document.body.classList.add('play-on'); g = { all: l, list: Lab.shuffle(l), i: -1, score: Array(S.teams).fill(0), ok: 0, missed: [] }; next(); }
+async function next() {
+  const me = g, i = ++g.i, w = g.w = g.list[i]; Object.assign(g, { ph: 'load', pts: 100, t: 0, team: -1, out: new Set(), sel: -1, open: new Set(), paused: false, solved: false, bad: new Set(), msg: '' }); g.n = S.mode === 'jigsaw' ? 2 + S.level : 3 + S.level; side();
+  let c; try { c = await picture(w); } catch (e) { if (g === me) { g.missed.push(w); g.i < g.list.length - 1 ? next() : result(); } return; } if (g !== me || g.i !== i) return; g.pic = c;
+  const other = Lab.shuffle(g.all.length > 3 ? g.all : [...g.all, ...LabPics.DECKS.filter(d => d.group === 'basic').flatMap(d => Lab.words(d.raw, 99))]).filter((x, j, a) => x.k !== w.k && a.findIndex(y => y.k === x.k) === j).slice(0, 3); g.opts = Lab.shuffle([w, ...other]).map(x => x.en);
+  if (S.mode === 'jigsaw') { const n = g.n * g.n, id = [...Array(n).keys()]; g.sig = id.map(sig); g.order = id; for (let k = 0; k < 30 && fine(); k++) g.order = Lab.shuffle(id); } g.ph = 'play'; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); side();
+}
+const tile = i => { const s = Z / g.n; return [i % g.n * s, Math.floor(i / g.n) * s, s]; };
+function sig(i) { const [x, y, s] = tile(i), c = el('canvas'); c.width = c.height = 8; const k = c.getContext('2d'); k.drawImage(g.pic, x, y, s, s, 0, 0, 8, 8); return k.getImageData(0, 0, 8, 8).data; }
+const same = (a, b) => a === b || g.sig[a].every((v, i) => Math.abs(v - g.sig[b][i]) < 5), fine = () => g.order.every((p, i) => same(p, i));   // 兩塊都是空白背景時，放哪邊都算對
+function loop(now) {
+  raf = requestAnimationFrame(loop); const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now; if (!g || document.hidden) return;
+  if (g.ph === 'play' && !g.paused && g.team < 0 && !g.solved) { g.t += dt; const full = [36, 26, 17][S.level]; let p = g.pts; if (S.mode === 'mosaic') p = Math.max(10, Math.round(100 - 90 * Math.min(1, g.t / full))); if (S.mode === 'jigsaw') p = Math.max(20, 100 - Math.floor(g.t * [1, 1, 1.2][S.level])); if (p !== g.pts) { g.pts = p; points(); } } draw();
+}
+function draw() {
+  cx.clearRect(0, 0, Z, Z); if (g.ph === 'load' || !g.pic) return; if (g.ph === 'done') return void cx.drawImage(g.pic, 0, 0);
+  if (S.mode === 'mosaic') { const full = [36, 26, 17][S.level], R = [5, 7, 9, 12, 16, 21, 28, 38, 52, 72, 110], k = Math.min(R.length, Math.floor(g.t / full * (R.length + 1))); if (k >= R.length) return void cx.drawImage(g.pic, 0, 0); const n = R[k], c = g.small ??= el('canvas'); if (c.key !== g.w.k + n) { c.width = c.height = n; c.key = g.w.k + n; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; let src = g.pic, z = Z; while (z / 2 > n) { const h = el('canvas'); h.width = h.height = z / 2; h.getContext('2d').drawImage(src, 0, 0, z / 2, z / 2); src = h; z /= 2; } x.drawImage(src, 0, 0, n, n); } cx.imageSmoothingEnabled = false; cx.drawImage(c, 0, 0, Z, Z); cx.imageSmoothingEnabled = true; return; }
+  if (S.mode === 'jigsaw') { g.order.forEach((p, i) => { const [sx, sy, s] = tile(p), [x, y] = tile(i), d = i === g.sel ? s * .06 : g.solved ? 0 : 3; cx.drawImage(g.pic, sx, sy, s, s, x + d, y + d, s - d * 2, s - d * 2); if (i === g.sel) { cx.strokeStyle = '#FFC93C'; cx.lineWidth = 16; cx.strokeRect(x + d, y + d, s - d * 2, s - d * 2); } }); return; }
+  cx.drawImage(g.pic, 0, 0); for (let i = 0; i < g.n * g.n; i++) { if (g.open.has(i)) continue; const [x, y, s] = tile(i); cx.fillStyle = (i % g.n + Math.floor(i / g.n)) % 2 ? '#2F6BDD' : '#A9C8FF'; cx.fillRect(x - .5, y - .5, s + 1, s + 1); cx.fillStyle = (i % g.n + Math.floor(i / g.n)) % 2 ? '#fff' : INK; cx.font = `700 ${s * .36}px Quicksand,sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(i + 1, x + s / 2, y + s / 2 + s * .02); }
+}
+cv.onclick = e => {
+  if (!g || g.ph !== 'play' || g.team >= 0 || g.solved) return; const b = cv.getBoundingClientRect(), i = Math.min(g.n - 1, Math.floor((e.clientX - b.left) / b.width * g.n)) + g.n * Math.min(g.n - 1, Math.floor((e.clientY - b.top) / b.height * g.n));
+  if (S.mode === 'peek' && !g.open.has(i)) { g.open.add(i); g.pts = Math.max(10, Math.round(100 - 90 * (g.open.size - 1) / (g.n * g.n - 1))); LG.fx('pop'); points(); }
+  if (S.mode === 'jigsaw') { if (g.sel < 0) { g.sel = i; LG.fx('tick'); } else { [g.order[i], g.order[g.sel]] = [g.order[g.sel], g.order[i]]; g.sel = -1; LG.fx('tick'); if (fine()) { g.solved = true; g.msg = t('solved'); LG.fx('level'); side(); } } }
+};
+const points = () => { $('pts').replaceChildren(g.ph === 'done' ? '' : String(g.pts), g.ph === 'done' ? '' : el('small', { textContent: t('pt') })); };
+function side() {
+  const w = g.w, done = g.ph === 'done', T2 = S.teams > 1, can = g.ph === 'play' && (!T2 || g.team >= 0), btn = (c, s, f) => el('button', { className: c, textContent: s, onclick: f }); points();
+  $('side').className = g.team >= 0 ? 'asked' : ''; $('hNo').textContent = t('no', g.i + 1, g.list.length); $('hScore').hidden = T2; $('hScore').textContent = g.score[0] + ' ' + t('pt'); $('pts').hidden = done;
+  $('msg').replaceChildren(...(done ? [g.msg, el('b', { textContent: w.en }), w.zh] : [g.team >= 0 ? t('turn', g.team + 1) : g.msg || t(T2 ? 'buzz' : 'what')]));
+  $('hint').hidden = done || S.how !== 1; $('hint').textContent = [...w.en].map((c, i) => i && /[A-Za-z]/.test(c) ? '_' : c).join('');
+  const A = $('ans'); A.replaceChildren(); if (can && S.how === 0) A.append(...g.opts.map(s => { const b = btn('c' + (g.bad.has(s) ? ' no' : ''), s, () => answer(s === w.en, s)); b.disabled = g.bad.has(s); return b; }));
+  if (can && S.how === 1) { const i = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: t('type') }); i.setAttribute('aria-label', t('type')); A.append(el('form', { onsubmit: e => { e.preventDefault(); const v = i.value.normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase(); if (v) answer(v === w.k); } }, i, el('button', { className: 'big', textContent: t('guess') }))); if (T2 || matchMedia('(pointer:fine)').matches) setTimeout(() => i.isConnected && i.focus({ preventScroll: true })); }
+  if (can && S.how === 2) A.append(btn('big', t('yes'), () => answer(true)), btn('soft', t('nope'), () => answer(false)));
+  $('buzz').hidden = !T2; $('buzz').replaceChildren(...g.score.slice(0, T2 ? 4 : 0).map((s, i) => { const b = el('button', { style: `--c:${TC[i]}`, className: i === g.team || done && g.by === i ? 'on' : '', disabled: g.ph !== 'play' || g.team >= 0 || g.out.has(i), onclick: () => buzz(i) }, t('team', i + 1), el('b', { textContent: s })); return b; }));
+  const lastOne = g.i === g.list.length - 1; $('nav').replaceChildren(...(done ? [btn('big', t(lastOne ? 'end' : 'next'), lastOne ? result : next)] : g.ph === 'play' ? [...(S.mode === 'mosaic' && g.team < 0 ? [btn('soft', t(g.paused ? 'go' : 'pause'), () => { g.paused = !g.paused; side(); })] : []), btn('soft', t('show'), () => finish(false))] : []));
+}
+function buzz(i) { if (g.ph !== 'play' || g.team >= 0 || g.out.has(i)) return; g.team = i; g.msg = ''; LG.fx('level'); side(); }
+function answer(ok, s) {
+  if (g.ph !== 'play') return; if (ok) return finish(true); LG.fx('wrong'); if (s) g.bad.add(s); if (S.teams > 1) { g.out.add(g.team); g.team = -1; if (g.out.size === S.teams) { g.msg = t('out'); return finish(false, true); } } else { g.t += S.mode === 'peek' ? 0 : 3; g.pts = Math.max(10, g.pts - 10); } g.msg = t('wrong'); side(); if (S.teams < 2) Lab.shake($('msg'));
+}
+function finish(ok, keep) { if (g.ph !== 'play') return; g.by = ok ? Math.max(0, g.team) : -1; if (ok) { g.score[g.by] += g.pts; g.ok++; LG.fx('win'); g.msg = t('ok', g.pts); } else { g.missed.push(g.w); if (!keep) g.msg = ''; } g.team = -1; g.ph = 'done'; side(); setTimeout(() => { if (g && g.ph === 'done') sayName(g.w); }, ok ? 1000 : 200); $('nav').firstChild.focus({ preventScroll: true }); }
+function result() {
+  LG.fx('win'); const btn = (c, s, f) => el('button', { className: c, textContent: s, onclick: f }), m = g.missed;
+  LG.sheet(el('h2', { textContent: t('done') }), ...(S.teams > 1 ? [el('ol', { className: 'rank' }, ...g.score.map((s, i) => [s, i]).sort((a, b) => b[0] - a[0]).map(([s, i]) => el('li', {}, el('span', { textContent: t('team', i + 1) }), el('span', { textContent: s }))))] : [el('div', { className: 'pts', textContent: g.score[0] })]), el('p', { textContent: t('stat', g.ok, g.list.length) }),
+    ...(m.length ? [el('p', { textContent: t('miss') }), el('ul', { className: 'miss' }, ...m.map(w => el('li', {}, el('button', { textContent: `${w.en}　${w.zh}`, onclick: () => Lab.speak(w.en) }))))] : []), el('div', { className: 'row' }, btn('big', LG.t('again'), () => begin(g.all)), ...(m.length ? [btn('soft', t('only'), () => begin(m))] : []), btn('soft', LG.t('back'), home)));
+}
+function home() { cancelAnimationFrame(raf); g = null; LG.hide(); if ('speechSynthesis' in window) speechSynthesis.cancel(); document.body.classList.remove('play-on'); $('game').hidden = true; $('setup').hidden = false; ui(); }
+addEventListener('keydown', e => { if (!g || $('sheet') || e.target.tagName === 'INPUT' || S.teams < 2 || !/^[1-4]$/.test(e.key) || +e.key > S.teams) return; e.preventDefault(); buzz(e.key - 1); });
 
-    function saveQuestionsToStorage() {
-        // 本機圖片的 base64 也一起存（可能很大，但 localStorage 通常 5MB 夠用）
-        const data = questionsData.map(q => ({
-            correct: q.correct,
-            source: q.source,
-            localImgData: q.localImgData || ""
-        }));
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch(e) {
-            console.warn("localStorage 儲存失敗（可能是本機圖片太大）", e);
-        }
-    }
-
-    function loadQuestionsFromStorage() {
-        try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? JSON.parse(raw) : null;
-        } catch(e) { return null; }
-    }
-
-    function clearSavedData() {
-        if (!confirm("確定要清除所有已儲存的題目並重新開始嗎？")) return;
-        localStorage.removeItem(STORAGE_KEY);
-        document.getElementById('question-list').innerHTML = '';
-        questionsData = [];
-        addQuestionCard();
-        document.getElementById('status-bar').innerText = "✅ 題庫已清除";
-        setTimeout(() => document.getElementById('status-bar').innerText = "", 2000);
-    }
-
-    // ── 初始化 ──────────────────────────────────────────────────
-
-    window.onload = () => {
-        const saved = loadQuestionsFromStorage();
-        if (saved && saved.length > 0) {
-            saved.forEach(q => addQuestionCard(q));
-            document.getElementById('status-bar').innerText = `✅ 已載入上次題庫（${saved.length} 題）`;
-            setTimeout(() => document.getElementById('status-bar').innerText = "", 3000);
-        } else {
-            addQuestionCard();
-        }
-    };
-
-    // ── 題目卡管理 ──────────────────────────────────────────────
-
-    function addQuestionCard(prefill) {
-        const id = Date.now() + Math.random();
-        const safeId = id.toString().replace('.', '_');
-        const card = document.createElement('div');
-        card.className = 'q-card' + (prefill && prefill.source === 'local' ? ' local-mode' : '');
-        card.id = `card-${safeId}`;
-
-        const sourceVal = prefill ? prefill.source : 'unsplash-cartoon';
-        const correctVal = prefill ? prefill.correct : '';
-
-        card.innerHTML = `
-            <div style="display:flex; flex-direction:column; gap:8px;">
-                <input type="text" class="q-correct" placeholder="*單字 (例: Banana)" value="${correctVal}">
-            </div>
-
-            <div style="display:flex; flex-direction:column; gap:8px;">
-                <select class="q-source" onchange="handleSourceChange(this, '${safeId}')">
-                    <option value="unsplash-cartoon" ${sourceVal==='unsplash-cartoon'?'selected':''}>AI 繪圖（卡通風格）</option>
-                    <option value="unsplash-real" ${sourceVal==='unsplash-real'?'selected':''}>AI 繪圖（寫實風格）</option>
-                    <option value="local" ${sourceVal==='local'?'selected':''}>📁 上傳本機圖片</option>
-                </select>
-                <input type="file" id="file-${safeId}" class="${sourceVal==='local'?'':'hidden'}" accept="image/*" onchange="handleLocalFile(this, '${safeId}')">
-            </div>
-
-            <div style="display:flex; align-items:center; justify-content:center;">
-                <img id="preview-${safeId}" class="img-preview ${prefill && prefill.localImgData ? '' : 'hidden'}" alt="預覽">
-            </div>
-
-            <button class="btn-remove" onclick="document.getElementById('card-${safeId}').remove()">刪除</button>
-        `;
-        document.getElementById('question-list').appendChild(card);
-
-        // 如果有本機圖片資料，還原預覽
-        if (prefill && prefill.localImgData) {
-            const preview = card.querySelector('.img-preview');
-            preview.src = prefill.localImgData;
-            preview.setAttribute('data-base64', prefill.localImgData);
-        }
-    }
-
-    function handleSourceChange(selectEl, safeId) {
-        const fileInput = document.getElementById(`file-${safeId}`);
-        const card = fileInput.closest('.q-card');
-        if (selectEl.value === 'local') {
-            fileInput.classList.remove('hidden');
-            card.classList.add('local-mode');
-        } else {
-            fileInput.classList.add('hidden');
-            card.classList.remove('local-mode');
-            const preview = document.getElementById(`preview-${safeId}`);
-            preview.classList.add('hidden');
-            preview.removeAttribute('data-base64');
-        }
-    }
-
-    function handleLocalFile(input, safeId) {
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const preview = document.getElementById(`preview-${safeId}`);
-                preview.src = e.target.result;
-                preview.setAttribute('data-base64', e.target.result);
-                preview.classList.remove('hidden');
-            };
-            reader.readAsDataURL(input.files[0]);
-        }
-    }
-
-    // ── 啟動遊戲 ─────────────────────────────────────────────────
-
-    function launchGame() {
-        const cards = document.querySelectorAll('.q-card');
-        questionsData = [];
-        document.getElementById('status-bar').innerText = "⏳ 整理題庫中...";
-
-        for (let card of cards) {
-            const correct = card.querySelector('.q-correct').value.trim();
-            if (!correct) continue;
-            const source = card.querySelector('.q-source').value;
-            let localImgData = "";
-            if (source === 'local') {
-                const preview = card.querySelector('.img-preview');
-                localImgData = preview.getAttribute('data-base64') || "";
-                if (!localImgData) { alert(`題目 "${correct}" 選擇了上傳圖片卻未選擇檔案！`); return; }
-            }
-            questionsData.push({ correct, source, localImgData });
-        }
-
-        if (questionsData.length === 0) {
-            document.getElementById('status-bar').innerText = "❌ 請至少輸入一題單字！";
-            return;
-        }
-
-        // 儲存題庫到 localStorage
-        saveQuestionsToStorage();
-
-        document.getElementById('dashboard').style.display = 'none';
-        document.getElementById('game-stage').style.display = 'flex';
-        drawNextQuestion();
-    }
-
-    function exitGame() {
-        // 回到編輯頁，不清除 questionsData，下次進入遊戲還能繼續
-        document.getElementById('game-stage').style.display = 'none';
-        document.getElementById('dashboard').style.display = 'flex';
-        clearInterval(activeTimer);
-    }
-
-    // ── 遊戲邏輯 ─────────────────────────────────────────────────
-
-    function drawNextQuestion() {
-        if (questionsData.length === 0) return;
-        const randIdx = Math.floor(Math.random() * questionsData.length);
-        currentQuestion = questionsData[randIdx];
-
-        gameActive = false;
-        isPuzzleSolved = false;
-        answerRevealed = false;
-        clearInterval(activeTimer);
-        currentScore = 1000;
-
-        // 重設 UI
-        document.getElementById('spelling-input').value = '';
-        document.getElementById('answer-feedback').innerText = '';
-        document.getElementById('answer-feedback').style.color = '';
-        document.getElementById('score-display').innerText = '';
-        document.getElementById('score-display').style.color = '#38bdf8';
-        document.getElementById('spelling-input').disabled = false;
-        document.getElementById('btn-submit').disabled = false;
-        setHint(currentQuestion.correct);
-
-        document.getElementById('detective-img').src = "";
-        document.getElementById('answer-feedback').innerText = "⏳ 圖片載入中...";
-
-        let finalImgUrl = "";
-        if (currentQuestion.source === 'local') {
-            finalImgUrl = currentQuestion.localImgData;
-        } else {
-            const seed = Math.floor(Math.random() * 1000000);
-            const styleTag = currentQuestion.source === 'unsplash-cartoon'
-                ? 'cute, colorful, cartoon-style illustration, vibrant colors, simple background, educational art for kids'
-                : 'clear, high-resolution, photorealistic, bright lighting, plain background, educational';
-            const prompt = encodeURIComponent(`${styleTag} of a ${currentQuestion.correct}`);
-            finalImgUrl = `https://image.pollinations.ai/prompt/${prompt}?width=500&height=500&nologo=true&seed=${seed}`;
-        }
-
-        const img = new Image();
-        if (!finalImgUrl.startsWith('data:')) img.crossOrigin = "Anonymous";
-        let fallbackTriggered = false;
-
-        const triggerFallback = () => {
-            if (fallbackTriggered) return;
-            fallbackTriggered = true;
-            const fb = new Image();
-            fb.crossOrigin = "Anonymous";
-            fb.onload = () => { currentQuestion.activeImgUrl = fb.src; setupStage(); };
-            fb.onerror = () => { document.getElementById('answer-feedback').innerText = "❌ 網路異常，請點「隨機下一題」"; };
-            fb.src = `https://loremflickr.com/500/500/${currentQuestion.correct}?lock=${Math.floor(Math.random()*100)}`;
-        };
-
-        const loadTimeout = setTimeout(triggerFallback, 8000);
-        img.onload = () => {
-            if (fallbackTriggered) return;
-            clearTimeout(loadTimeout);
-            currentQuestion.activeImgUrl = finalImgUrl;
-            setupStage();
-        };
-        img.onerror = () => { clearTimeout(loadTimeout); triggerFallback(); };
-        img.src = finalImgUrl;
-    }
-
-    // 產生提示：顯示字首 + 底線
-    function setHint(word) {
-        const hint = word[0].toUpperCase() + ' ' + '_ '.repeat(word.length - 1).trim();
-        document.getElementById('hint-display').innerText = hint;
-    }
-
-    function setupStage() {
-        gameActive = true;
-        document.getElementById('answer-feedback').innerText = '';
-        const mode = document.getElementById('game-mode').value;
-        const size = parseInt(document.getElementById('grid-size').value);
-        if (mode === 'puzzle') startPuzzle(currentQuestion.activeImgUrl, size);
-        else startDetective(currentQuestion.activeImgUrl);
-        document.getElementById('spelling-input').focus();
-    }
-
-    // ── 拼字判斷 ─────────────────────────────────────────────────
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && document.getElementById('game-stage').style.display === 'flex') {
-            checkSpelling();
-        }
-    });
-
-    function checkSpelling() {
-        if (!gameActive && !isPuzzleSolved) return;
-        if (answerRevealed) { drawNextQuestion(); return; }
-
-        const input = document.getElementById('spelling-input').value.trim().toLowerCase();
-        const correct = currentQuestion.correct.toLowerCase();
-        const fb = document.getElementById('answer-feedback');
-
-        if (input === correct) {
-            clearInterval(activeTimer);
-            gameActive = false;
-            fb.innerText = `🎯 完全正確！積分：${currentScore}`;
-            fb.style.color = '#10b981';
-            document.getElementById('score-display').innerText = `🏆 得分：${currentScore}`;
-            document.getElementById('score-display').style.color = '#10b981';
-            document.getElementById('spelling-input').disabled = true;
-            document.getElementById('btn-submit').disabled = true;
-            // 顯示完整圖片
-            revealImage();
-        } else {
-            currentScore = Math.max(0, currentScore - 150);
-            fb.innerText = `❌ 再試一次！（扣 150 分）`;
-            fb.style.color = '#ef4444';
-            document.getElementById('score-display').innerText = `目前積分：${currentScore}`;
-            document.getElementById('spelling-input').value = '';
-            document.getElementById('spelling-input').focus();
-        }
-    }
-
-    function revealAnswer() {
-        clearInterval(activeTimer);
-        answerRevealed = true;
-        const fb = document.getElementById('answer-feedback');
-        fb.innerText = `答案：${currentQuestion.correct}`;
-        fb.style.color = '#f59e0b';
-        document.getElementById('spelling-input').disabled = true;
-        document.getElementById('btn-submit').disabled = true;
-        revealImage();
-    }
-
-    function revealImage() {
-        const imgEl = document.getElementById('detective-img');
-        const board = document.getElementById('puzzle-board');
-        board.style.display = 'none';
-        imgEl.classList.remove('hidden');
-        imgEl.style.display = 'block';
-        imgEl.style.filter = 'none';
-        imgEl.src = currentQuestion.activeImgUrl;
-    }
-
-    // ── 拼圖模式 ─────────────────────────────────────────────────
-
-    function startPuzzle(url, size) {
-        const board = document.getElementById('puzzle-board');
-        const imgEl = document.getElementById('detective-img');
-        board.classList.remove('hidden');
-        board.style.display = 'grid';
-        imgEl.classList.add('hidden');
-        imgEl.style.display = 'none';
-
-        board.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-        board.style.setProperty('--size', size);
-        piecesArray = Array.from({length: size * size}, (_, i) => i).sort(() => Math.random() - 0.5);
-        firstSelected = null;
-
-        const pSize = 450 / size;
-        const render = () => {
-            board.innerHTML = '';
-            piecesArray.forEach((pos, idx) => {
-                const div = document.createElement('div');
-                div.className = 'piece' + (idx === firstSelected ? ' selected' : '');
-                div.style.backgroundImage = `url(${url})`;
-                div.style.backgroundPosition = `-${(pos % size) * pSize}px -${Math.floor(pos / size) * pSize}px`;
-                div.onclick = () => {
-                    if (!gameActive || isPuzzleSolved) return;
-                    if (firstSelected === null) { firstSelected = idx; render(); }
-                    else {
-                        [piecesArray[firstSelected], piecesArray[idx]] = [piecesArray[idx], piecesArray[firstSelected]];
-                        firstSelected = null; render();
-                        if (piecesArray.every((val, i) => val === i)) {
-                            isPuzzleSolved = true;
-                            clearInterval(activeTimer);
-                            document.getElementById('score-display').innerText = `✅ 拼圖完成！鎖定積分：${currentScore}`;
-                            document.getElementById('score-display').style.color = '#10b981';
-                        }
-                    }
-                };
-                board.appendChild(div);
-            });
-        };
-        render();
-
-        activeTimer = setInterval(() => {
-            if (!gameActive || isPuzzleSolved) return;
-            currentScore = Math.max(100, currentScore - 10);
-            document.getElementById('score-display').innerText = `🕒 計時中... 剩餘積分：${currentScore}`;
-        }, 1000);
-    }
-
-    // ── 馬賽克模式 ───────────────────────────────────────────────
-
-    function startDetective(url) {
-        const board = document.getElementById('puzzle-board');
-        const imgEl = document.getElementById('detective-img');
-        board.classList.add('hidden');
-        board.style.display = 'none';
-        imgEl.classList.remove('hidden');
-        imgEl.style.display = 'block';
-        imgEl.src = url;
-
-        let b = 45;
-        imgEl.style.filter = `blur(${b}px) contrast(1.2)`;
-
-        activeTimer = setInterval(() => {
-            if (!gameActive) return;
-            b -= 2.5;
-            currentScore = Math.max(0, currentScore - 50);
-            if (b <= 0) { b = 0; clearInterval(activeTimer); }
-            imgEl.style.filter = `blur(${b}px) contrast(1.2)`;
-            document.getElementById('score-display').innerText = `🔍 搶答中！目前積分：${currentScore}`;
-        }, 500);
-    }
+// ── 設定頁 ──
+function pics() {
+  list = words(); const have = list.filter(w => LabPics.of(w.en)), miss = list.length - have.length; $('cnt').textContent = t('n', list.length); $('note').textContent = (miss ? t('skip', miss) + ' ' : '') + t('note')[S.teams > 1 ? 1 : 0];
+  $('pics').replaceChildren(...list.map(w => { const p = LabPics.of(w.en), d = el('div', {}, el('button', { className: 'p' + (p ? '' : ' no'), onclick: () => { target = w; $('file').multiple = false; $('file').click(); } }, el('span', {}, p ? p.src ? el('img', { src: p.src, alt: '', loading: 'lazy' }) : p.emoji : t('noPic')), w.en)); if (p && p.own) d.append(el('button', { className: 'x', textContent: '✕', 'aria-label': t('rm') + ' ' + w.en, onclick: async () => { await LabPics.put(w.en.toLowerCase(), ''); pics(); } })); return d; }));
+}
+$('bMany').onclick = () => { target = null; $('file').multiple = true; $('file').click(); };
+$('file').onchange = async e => {
+  const fs = [...e.target.files]; e.target.value = ''; let bad = false;
+  for (const f of fs) { const w = target || Lab.words(f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s*\(?\d+\)?$/, ''))[0]; if (!w) { bad = true; continue; } try { await LabPics.put(w.en.toLowerCase(), await LabPics.shrink(f)); if (!words().some(x => x.k === w.k)) S.raw = (S.raw.trim() + '\n' + w.en + (w.zh ? ' ' + w.zh : '')).trim(); } catch (err) { bad = true; } }
+  $('raw').value = S.raw; save(); pics(); if (bad) $('note').textContent = t('big');
+};
+const PIC = { jigsaw: '<g transform="translate(46 6)"><path d="M0 0h52v44H0z" fill="#FFC93C"/><path d="M56 0h52v44H56z" fill="#FF9A85"/><path d="M0 48h52v44H0z" fill="#A9C8FF"/><path d="M56 48h52v44H56z" fill="#fff"/><path d="M26 92a30 30 0 0 1 26-30v30zM56 14a30 30 0 0 1 24 30H56z" fill="#1B2340"/></g>', mosaic: '<g transform="translate(52 4)">' + [...'0110012332101233332112333321023332200022200'].map((c, i) => `<rect x="${i % 8 * 12}" y="${Math.floor(i / 8) * 16}" width="12.4" height="16.4" fill="${['#CFE8FF', '#FFE08A', '#FFC93C', '#E0A21C'][c]}"/>`).join('') + '</g>', peek: '<g transform="translate(46 6)"><rect width="108" height="92" fill="#fff"/><circle cx="54" cy="46" r="32" fill="#8FE0AE"/>' + [0, 1, 2, 3, 5, 6, 8].map(i => `<rect x="${i % 3 * 36}" y="${Math.floor(i / 3) * 31}" width="36" height="31" fill="${i % 2 ? '#2F6BDD' : '#A9C8FF'}"/>`).join('') + '</g>' };
+function ui() {
+  document.documentElement.lang = Lab.lang === 'en' ? 'en' : 'zh-Hant-TW'; document.title = t('title'); document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); if (g) { side(); return; } const set = (k, v) => { S[k] = v; save(); ui(); };
+  const G = {}; LabPics.DECKS.forEach(d => (G[{ fest: t('fest'), basic: t('basic') }[d.group] || d.group] ??= []).push([d[Lab.lang], d.raw])); const all = [...(LabPics.sets.length ? [[t('mine'), LabPics.sets.map(s => [s.name, s.raw])]] : []), ...Object.entries(G)], flat = []; $('sets').replaceChildren(el('option', { value: '', textContent: t('sets') }), ...all.map(([n, a]) => el('optgroup', { label: n }, ...a.map(([s, r]) => el('option', { value: flat.push(r) - 1, textContent: s }))))); $('sets').setAttribute('aria-label', t('sets')); $('sets').onchange = e => { if (e.target.value === '') return; S.raw = Lab.words(flat[e.target.value], 60).map(w => (w.en + ' ' + w.zh).trim()).join('\n'); $('raw').value = S.raw; save(); pics(); };
+  $('modes').replaceChildren(...MODES.map((m, i) => { const b = el('button', { type: 'button', style: `--c:${['#FFC93C', '#A9C8FF', '#8FE0AE'][i]}`, onclick: () => { history.replaceState(null, '', '#' + m); set('mode', m); }, innerHTML: `<svg viewBox="0 0 200 104" aria-hidden="true"><rect width="200" height="104" fill="#2459C9"/>${PIC[m]}</svg>` }); b.append(el('strong', { textContent: t('m')[m][0] }), el('small', { textContent: t('m')[m][1] })); b.setAttribute('aria-pressed', S.mode === m); return b; }));
+  Lab.seg($('sHow'), t('H').map((s, i) => [i, s]), S.how, v => set('how', v)); Lab.seg($('sLevel'), t('L').map((s, i) => [i, s]), S.level, v => set('level', v)); Lab.seg($('sTeams'), [1, 2, 3, 4].map(n => [n, n < 2 ? t('one') : t('T', n)]), S.teams, v => set('teams', v)); pics();
+}
+let tm; $('raw').oninput = e => { S.raw = e.target.value; save(); clearTimeout(tm); tm = setTimeout(pics, 300); };
+$('bStart').onclick = () => { const l = words().filter(w => LabPics.of(w.en)); if (!l.length) { $('note').textContent = t('need'); return; } begin(l); };
+(async () => {
+  await LabPics.ready; let o; try { o = JSON.parse(Lab.get(KEY)); } catch (e) {} if (o && typeof o.raw === 'string') S = { ...S, ...o };
+  else { const d = LabPics.DECKS.find(d => d.group === 'basic'); S.raw = d ? d.raw : 'apple 蘋果\ncat 貓\ndog 狗\nsun 太陽'; try { const q = JSON.parse(Lab.get('nc_vision_questions')).filter(x => x && x.correct && Lab.words(x.correct).length); if (q.length) { S.raw = q.map(x => x.correct).join('\n'); for (const x of q) { const w = Lab.words(x.correct)[0], p = LabPics.of(w.en); if (/^data:image/.test(x.localImgData) && !(p && p.own)) await LabPics.put(w.en.toLowerCase(), await LabPics.shrink(await (await fetch(x.localImgData)).blob())); } } } catch (e) {} save(); }   // 帶入舊版題目和照片
+  const hash = () => { const h = location.hash.slice(1); if (MODES.includes(h)) S.mode = h; }; hash(); addEventListener('hashchange', () => { hash(); if (!g) ui(); }); $('raw').value = S.raw; LG.head(() => ui(), home); ui(); window.labGame = () => g;
+})();
+}
 </script>
 </body>
 </html>

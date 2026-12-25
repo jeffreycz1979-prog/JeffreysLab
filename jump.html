@@ -1,458 +1,175 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NewCore Dino Dash - Optimized</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        :root {
-            /* 預設白天主題 */
-            --sky-top: #a1c4fd; --sky-bottom: #c2e9fb;
-            --mountain: #4ade80;
-            --ground-1: #65a30d; --ground-2: #84cc16;
-            --text-color: #1e293b;
-            /* 遊戲尺寸單位：恐龍、字塊、跳躍、速度都用它，螢幕大小不同也一樣好跳（JS 的 unit() 要一致） */
-            --u: min(1vh, 0.55vw);
-        }
-        body, html { height: 100vh; overflow: hidden; margin: 0; touch-action: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .no-scroll { height: 100vh; display: flex; flex-direction: column; }
-        
-        /* 動態場景變色過渡 */
-        #game-bg { transition: background 2s ease; background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom)); }
-        .mountain { border-bottom-color: var(--mountain) !important; transition: border-color 2s ease; }
-        .ground-stripe { background: repeating-linear-gradient(45deg, var(--ground-1), var(--ground-1) calc(10 * var(--u)), var(--ground-2) calc(10 * var(--u)), var(--ground-2) calc(20 * var(--u))); transition: background 2s ease; }
-        
-        /* 恐龍與字塊尺寸設定 */
-        #dino { 
-            height: calc(30 * var(--u)); width: calc(30 * var(--u)); 
-            z-index: 50; 
-        }
-        
-        /* 跑步的晃動放在內層，不影響碰撞判定 */
-        #dino-body {
-            width: 100%; height: 100%; transform-origin: 50% 90%;
-            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="80" x="10" font-size="80" transform="scale(-1, 1) translate(-100, 0)">🦖</text></svg>');
-            background-size: contain; background-repeat: no-repeat; background-position: center;
-            filter: drop-shadow(5px 10px 5px rgba(0,0,0,0.2));
-        }
-        
-        /* 優化2：字塊呈現加大且更清晰 */
-        .obstacle { 
-            height: calc(16 * var(--u)); min-width: calc(18 * var(--u)); max-width: calc(36 * var(--u)); padding: 0 calc(1.5 * var(--u)); box-sizing: border-box; width: max-content;
-            background: white; color: var(--text-color);
-            display: flex; align-items: center; justify-content: center;
-            border-radius: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            font-size: calc(8 * var(--u)); line-height: 1.05; text-align: center; text-wrap: balance; font-weight: 900; letter-spacing: 1px;
-            z-index: 40; border: 5px solid #1e293b;
-        }
-
-        /* 愛心道具樣式 */
-        .heart-item {
-            position: absolute; font-size: calc(7 * var(--u)); z-index: 45;
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
-        }
-
-        /* 優化2：中文釋義字體加大，加入重描邊對抗亮色天空 */
-        .float-text { 
-            animation: floatUp 1s ease-out forwards; position: absolute; 
-            font-weight: 900; font-size: 6vh; color: #fbbf24; /* 金黃色 */
-            text-shadow: 0 4px 8px rgba(0,0,0,0.8), -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
-            z-index: 60; pointer-events: none; white-space: nowrap;
-        }
-        @keyframes floatUp { 
-            0% { transform: translateY(0) scale(0.8); opacity: 1; } 
-            100% { transform: translateY(-120px) scale(1.2); opacity: 0; } 
-        }
-        
-        .shake { animation: shake 0.4s; }
-        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-15px); } 75% { transform: translateX(15px); } }
-    </style>
+<meta charset="utf-8">
+<title>Dino Dash</title>
+<meta name="claude:search" content="Dino Dash 恐龍快跑：老師貼上英文單字，恐龍往前跑，拼對的字或意思正確的字就撞上去吃掉，不對的跳過去。可以 1 到 4 隊輪流比分。A classroom dinosaur runner for vocabulary: run into the right word, jump over the wrong one, for one player or up to four teams.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1B2340">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lab-sheet.css">
+<link rel="stylesheet" href="lab-game.css">
+<style>
+#game{background:#A9D8FF;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ask{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#fff;border-radius:22px;box-shadow:0 6px 0 #8FB4DC;padding:8px 28px 12px;text-align:center;font:400 clamp(24px,3.6vw,50px)/1.3 var(--hf);max-width:calc(100% - 24px);z-index:2;min-height:0}
+#pop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);pointer-events:none;font:700 clamp(34px,5.6vw,78px)/1.15 var(--nf);text-align:center;background:#8FE0AE;border-radius:28px;padding:12px 36px 18px;box-shadow:0 8px 0 #4DB57F;max-width:94%;z-index:3}#pop.bad{background:#FFB3A3;box-shadow:0 8px 0 #E2674F}#pop small{display:block;font:400 .5em/1.4 var(--hf)}#pop s{opacity:.6;font-size:.7em}
+.mv{position:absolute;top:50%;width:64px;height:64px;border-radius:50%;background:#ffffffB0;font-size:26px;padding:0;z-index:2}#mL{left:16px}#mR{right:16px}
+.modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.modes{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
-<body class="bg-slate-900 no-scroll select-none">
+<body>
+<header class="head"><h1 data-t="title"></h1><div id="hud"><b class="team" id="hTeam"></b><b id="hScore">0</b><b class="hp" id="hLife"></b><b id="hTime"></b></div><button id="bBack"></button><button id="bSnd"></button><button id="bLang"></button><button id="bFull"></button></header>
+<main id="setup"><section class="box"><h2><label for="raw" data-t="raw"></label><span id="cnt"></span></h2><textarea id="raw" spellcheck="false" autocapitalize="off"></textarea><p class="tip" style="margin:0" data-t="tip"></p><div id="recent"></div></section>
+  <section class="box"><h2 data-t="mode"></h2><div class="modes" id="modes"></div>
+    <div class="opt"><div><span data-t="speed"></span><div class="seg" id="sSpeed"></div></div><div><span data-t="time"></span><div class="seg" id="sTime"></div></div><div><span data-t="teams"></span><div class="seg" id="sTeams"></div></div></div>
+    <div class="startrow"><button class="big" id="bStart" data-t="start"></button><p id="note"></p></div></section></main>
+<main id="game" hidden><canvas id="cv"></canvas><div id="ask" hidden></div><div id="pop" hidden></div><button class="mv" id="mL">◀</button><button class="mv" id="mR">▶</button></main>
+<script src="lab-sheet.js"></script>
+<script src="lab-game.js"></script>
+<script>
+{
+const { $, el } = Lab, KEY = 'jlab_dino_v1', INK = '#1B2340', MODES = ['spell', 'mean'], TIMES = [60, 120, 180, 0];
+const T = {
+  zh: { title: 'Dino Dash 恐龍快跑', raw: '單字', n: n => n + ' 個', tip: '一行一個，後面加中文，例如：apple 蘋果。想自己指定錯字，就寫成 banana,香蕉,bananna', mode: '選一種玩法', m: { spell: ['拼對就吃', '拼對的字撞上去吃掉，拼錯的跳過去。'], mean: ['意思對就吃', '看中文，英文意思對的吃掉，不對的跳過去。'] }, speed: '速度', V: ['慢', '中', '快'], time: '時間', s: n => n ? n / 60 + ' 分鐘' : '不限時', teams: '幾隊輪流', one: '不分隊', start: '開始', note: '按空白鍵或點畫面跳起來，左右鍵可以移動。3 顆心，路上的愛心可以補。',
+    few: '這種玩法至少要 2 個單字。', listen: '聽一聽', lv: ['白天', '黃昏', '夜晚'], end: '恐龍跑累了！', endT: '時間到！', stat: (a, b) => `答對 ${a} 次，最高連續 ${b} 次`, best: '新紀錄！', miss: '要再練的字（點一下聽發音）', only: '只練這些字', left: '往左', right: '往右', eat: '對的要吃掉！', jump: '不對的要跳過去！' },
+  en: { title: 'Dino Dash', raw: 'Words', n: n => n === 1 ? '1 word' : n + ' words', tip: 'One per line, with the Chinese after it: apple 蘋果. To set your own misspelling, write banana,香蕉,bananna', mode: 'Choose a game', m: { spell: ['Eat the right spelling', 'Run into words spelled correctly. Jump over the rest.'], mean: ['Eat the right meaning', 'See the Chinese. Eat the word that matches. Jump over the rest.'] }, speed: 'Speed', V: ['Slow', 'Medium', 'Fast'], time: 'Time', s: n => n ? n / 60 + ' min' : 'No limit', teams: 'Teams take turns', one: 'None', start: 'Start', note: 'Press space or tap to jump. Arrow keys move left and right. You have 3 hearts and can pick up more.',
+    few: 'This game needs at least 2 words.', listen: 'Listen', lv: ['Day', 'Sunset', 'Night'], end: 'The dino is worn out!', endT: 'Time’s up!', stat: (a, b) => `${a} right, best streak ${b}`, best: 'New record!', miss: 'Practice these (tap to hear)', only: 'Practice these', left: 'Left', right: 'Right', eat: 'Eat the right ones!', jump: 'Jump over the wrong ones!' }
+};
+const t = (k, ...a) => { const v = T[Lab.lang][k]; return typeof v === 'function' ? v(...a) : v; };
+const RAW = 'banana 香蕉\napple 蘋果\nelephant 大象\nrabbit 兔子\nteacher 老師\nwindow 窗戶\nbreakfast 早餐\numbrella 雨傘';
+let S = { raw: RAW, mode: 'spell', speed: 1, time: 0, teams: 1, best: {} }, g = null, W = 0, H = 0, u = 1, cx, raf = 0, last = 0, match = null;
+const save = () => Lab.put(KEY, JSON.stringify(S)), rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-    <!-- 頂部導航 -->
-    <header class="h-12 bg-slate-900 text-white flex items-center justify-between px-4 z-[100] shadow-md">
-        <div class="flex items-center gap-2">
-            <span class="font-bold tracking-widest text-sm">NewCore Dino Dash 🦖</span>
-            <span id="level-badge" class="bg-blue-600 px-2 py-0.5 rounded text-xs font-bold">LV.1 白天</span>
-        </div>
-        <div class="flex gap-4 text-xs font-bold">
-            <button onclick="switchMode('edit')" class="hover:text-blue-400">👨‍🏫 老師編輯</button>
-            <button onclick="saveAndStart()" class="hover:text-blue-400">🎓 學生挑戰</button>
-        </div>
-    </header>
+// ── 手感（Jeffrey 調過的數字，沿用）：pace 快慢倍數，read 字塊先停幾毫秒讓學生看字；單位 u，速度以 60Hz 一格為準 ──
+const SPEEDS = [{ pace: .6, read: 2000 }, { pace: .8, read: 1200 }, { pace: 1.1, read: 400 }], LEVEL_SPEED = [1.4, 1.65, 1.95], HOVER = 24, GRAVITY = .12, JUMP = 3.2, D = 30;
 
-    <main class="flex-1 flex overflow-hidden">
-        <!-- 編輯區 -->
-        <section id="pane-edit" class="w-1/3 p-4 bg-white flex flex-col gap-2 z-[100]">
-            <h2 class="font-bold border-l-4 border-blue-500 pl-2 text-lg">單字題庫 (單字,中文,自訂錯字)</h2>
-            <textarea id="word-input" class="flex-1 p-3 border-2 border-slate-200 rounded-xl font-mono text-base bg-slate-50 focus:outline-none focus:border-blue-400 transition" placeholder="banana,香蕉,banan&#10;apple,蘋果,aple"></textarea>
-            <label class="flex items-center gap-2 font-bold">速度
-                <select id="dino-speed" class="flex-1 p-2 border-2 border-slate-200 rounded-xl text-base bg-white">
-                    <option value="slow">慢 Slow</option>
-                    <option value="normal" selected>中 Normal</option>
-                    <option value="fast">快 Fast</option>
-                </select>
-            </label>
-            <button onclick="saveAndStart()" class="bg-blue-600 text-white py-4 rounded-xl font-black text-xl hover:bg-blue-700 shadow-lg active:scale-95 transition">儲存並開始</button>
-        </section>
+// ── 單字；第三欄是老師指定的錯字 ──
+function parse(raw) {
+  const out = [], has = new Set();
+  String(raw).split(/\r?\n/).forEach(l => {
+    const p = l.split(/[,，]/).map(x => x.trim()), own = p.length > 1 && /[^\x00-\x7F]/.test(p[1]) && /^[A-Za-z]/.test(p[0]), a = own ? Lab.words(p[0] + ':' + p[1]) : Lab.words(l);
+    a.forEach(w => { if (has.has(w.k)) return; has.add(w.k); out.push({ ...w, bad: own ? p.slice(2).filter(x => /^[A-Za-z]/.test(x) && x.toLowerCase() !== w.en.toLowerCase()) : [] }); });
+  });
+  return out;
+}
+// 拼錯的版本（同單字防禦戰）：母音換掉、相鄰字母對調、重複字母、少一個字母、常見混淆
+function typo(w) {
+  if (w.bad.length) return pick(w.bad); const bad = new Set(g.list.map(x => x.en.toLowerCase())), V = 'aeiou', s = w.en.toLowerCase();
+  for (let k = 0; k < 40; k++) {
+    const i = 1 + rnd(Math.max(1, s.length - 1)); let r = s;
+    switch (rnd(5)) {
+      case 0: { const at = [...s].map((c, j) => V.includes(c) ? j : -1).filter(j => j >= 0); if (at.length) { const j = pick(at); r = s.slice(0, j) + pick([...V].filter(c => c !== s[j])) + s.slice(j + 1); } break; }
+      case 1: if (i + 1 < s.length && s[i] !== ' ' && s[i + 1] !== ' ') r = s.slice(0, i) + s[i + 1] + s[i] + s.slice(i + 2); break;
+      case 2: if (/[a-z]/.test(s[i] || '') && s[i] !== s[i - 1] && s[i] !== s[i + 1]) r = s.slice(0, i) + s[i] + s.slice(i); break;
+      case 3: if (s.length > 3 && s[i] !== ' ') r = s.slice(0, i) + s.slice(i + 1); break;
+      case 4: { const p = pick([['ie', 'ei'], ['ei', 'ie'], ['ph', 'f'], ['ck', 'k'], ['c', 'k'], ['k', 'c'], ['s', 'z'], ['b', 'd'], ['d', 'b'], ['m', 'n'], ['n', 'm'], ['l', 'r'], ['r', 'l'], ['th', 's'], ['y', 'i']]); r = s.replace(p[0], p[1]); }
+    }
+    if (r !== s && !bad.has(r)) return w.en[0] === s[0] ? r : r[0].toUpperCase() + r.slice(1);
+  }
+  return s + s.slice(-1);
+}
 
-        <!-- 遊戲區 -->
-        <section id="pane-game" class="flex-1 relative flex flex-col hidden">
-            <div id="game-bg" class="absolute inset-0 z-0 overflow-hidden">
-                <div id="mountains" class="absolute bottom-[10vh] left-0 w-full h-[15vh] flex"></div>
-            </div>
+// ── 畫圖 ──
+const path = {}, P = (d, f, st = 4) => { const p = path[d] ??= new Path2D(d); if (f) { cx.fillStyle = f; cx.fill(p); } if (st) { cx.strokeStyle = INK; cx.lineWidth = st; cx.lineJoin = cx.lineCap = 'round'; cx.stroke(p); } };
+const R = (f, x, y, w, h, r) => { cx.fillStyle = f; cx.beginPath(); cx.roundRect(x, y, w, h, r); cx.fill(); }, O = (f, x, y, a, b = a) => { cx.fillStyle = f; cx.beginPath(); cx.ellipse(x, y, a, b, 0, 0, 7); cx.fill(); };
+const at = (x, y, s, f, rot = 0) => { cx.save(); cx.translate(x, y); cx.scale(s, s); cx.rotate(rot); f(); cx.restore(); };
+function dino(run, air, face) {                       // 100×100，腳底 y=97，臉朝右
+  const a = air ? .5 : Math.sin(run) * .55, G = '#5FC98A', GD = '#3FA66E'; const leg = (x, r, c) => { cx.save(); cx.translate(x, 72); cx.rotate(r); P('M-8 -4h17l-1 18h9q3 0 3 5v3H-6z', c); cx.restore(); };
+  leg(41, -a, GD); P('M6 58q-8-20 2-26 4 20 24 20z', G); P('M27 44l-9-7 1 13M36 36l-7-9-2 13M45 28l-3-12-7 10', '#FFC93C');
+  P('M24 66q-6-26 16-38 4-22 26-22h16q14 0 14 14v10q0 9-9 9H68l-2 22q-2 19-22 19-16 0-20-14z', G); P('M47 45q14 0 17-5l-1 21q-2 15-17 15-6-12 1-31z', '#D8F5C9', 0);
+  P('M70 33q12 3 25-3', null, 3.5); O('#fff', 72, 17, 7.5); cx.strokeStyle = INK; cx.lineWidth = 3; cx.stroke(); O(INK, 74.5, 17, 3.4); O(GD, 91, 15, 2); if (face === 'eat') { P('M68 28h27q1 14-13 14-12 0-14-14z', '#7A2436', 3.5); P('M74 28l3 6 4-6 3 6 4-6', '#fff', 2.5); } if (face === 'sad') P('M65 7l13 4', null, 4);
+  leg(47, a, G); P('M62 50q9-1 12 4l-3 5q-5-3-11-1z', G);
+}
+const SKY = [['#A9D8FF', '#7FD0A0', '#5FBF86', '#4AA873'], ['#FFCF9A', '#D9905F', '#B96F47', '#9E5A37'], ['#2B3263', '#46519A', '#3A447F', '#6673C4']];
+function scene() {
+  const c = SKY[g.level], gy = H - g.gh, m = g.run; cx.fillStyle = c[0]; cx.fillRect(0, 0, W, H);
+  if (g.level === 2) { for (let i = 0; i < 40; i++) O('#fff', (i * 97.3) % W, (i * 53.7) % (gy * .7), i % 3 ? 1.6 : 2.6); O('#FFE9A8', W * .82, H * .2, 7 * u); O(c[0], W * .82 - 3 * u, H * .2 - 1.6 * u, 6 * u); } else O(g.level ? '#FF9A6B' : '#FFE08A', W * .82, H * (g.level ? .42 : .2), 8 * u);
+  cx.globalAlpha = g.level === 2 ? .18 : .9; for (let i = 0; i < 4; i++) { const w = W + 60 * u, x = ((i * w / 4 - m * .08) % w + w) % w - 30 * u, y = H * (.14 + (i % 3) * .09); O('#fff', x, y, 7 * u, 4.4 * u); O('#fff', x + 7 * u, y - 2 * u, 7 * u, 6 * u); O('#fff', x + 14 * u, y, 7 * u, 4.4 * u); } cx.globalAlpha = 1;
+  cx.fillStyle = c[1]; { const w = 70 * u, o = m * .2 % w; cx.beginPath(); cx.moveTo(-w, gy); for (let x = -w - o; x < W + w; x += w) { cx.quadraticCurveTo(x + w * .25, gy - 30 * u, x + w * .5, gy - 6 * u); cx.quadraticCurveTo(x + w * .75, gy - 20 * u, x + w, gy); } cx.lineTo(W + w, gy); cx.fill(); }
+  { const w = 52 * u, o = m * .5 % (w * 2); for (let i = -1, x = -o; x < W + w; x += w, i++) { const k = Math.round((x + o) / w) % 2, y = gy; if (k) { R('#8A5A33', x - u, y - 9 * u, 2 * u, 9 * u, 1); O(c[3], x, y - 12 * u, 5.5 * u, 6.5 * u); } else { O(c[3], x, y, 7 * u, 4 * u); } } }
+  cx.fillStyle = c[2]; cx.fillRect(0, gy, W, g.gh); cx.fillStyle = c[3]; cx.fillRect(0, gy, W, 1.6 * u); const w = 24 * u; for (let x = -(m % w); x < W; x += w) { R(c[3], x, gy + g.gh * .42, 9 * u, 1.3 * u, u); R(c[3], x + 13 * u, gy + g.gh * .72, 6 * u, 1.3 * u, u); }
+}
+function heart(x, y, s) { at(x, y, s / 24, () => P('M12 21C2 14 0 9 2 5q4-6 10 0 6-6 10 0 2 4-10 16z', '#FF7A66', 2)); }
 
-            <!-- UI 介面層 -->
-            <div class="absolute top-4 left-6 right-6 flex justify-between items-start z-[100]">
-                <div class="text-[6vh] font-black text-white drop-shadow-md" style="text-shadow: 2px 2px 0 #000;">SCORE: <span id="ui-score">0</span></div>
-                <div id="ui-hearts" class="text-[5vh] drop-shadow-md tracking-widest">❤️❤️❤️</div>
-            </div>
+// ── 一局 ──
+function size() { const b = $('game').getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), c = $('cv'); W = b.width; H = b.height; c.width = W * d; c.height = H * d; cx = c.getContext('2d'); cx.setTransform(d, 0, 0, d, 0, 0); u = Math.min(innerHeight * .01, innerWidth * .0055); if (g) { g.gh = innerHeight * .1; if (g.o) fit(g.o); } }
+function begin(list, no) {
+  cancelAnimationFrame(raf); LG.hide(); $('setup').hidden = true; $('game').hidden = false; document.body.classList.add('play-on'); g = { list, no, score: 0, hearts: 3, level: 0, run: 0, x: 12, y: 0, vy: 0, o: null, items: [], fx: [], left: S.time, keys: {}, combo: 0, best: 0, right: 0, missed: new Set(), next: 500, bag: [], on: false, face: '', faceT: 0, ...SPEEDS[S.speed] }; size();
+  $('ask').hidden = $('pop').hidden = true; $('hTeam').hidden = S.teams < 2; $('hTeam').textContent = LG.t('team', no + 1); $('hTime').hidden = !S.time; hud(); last = 0; raf = requestAnimationFrame(loop); const go = () => { LG.hide(); g.on = true; };
+  if (S.teams > 1) LG.sheet(el('h2', { textContent: LG.t(no ? 'ready' : 'team', no + 1) }), el('p', { textContent: t('m')[S.mode][1] }), el('div', { className: 'row' }, el('button', { className: 'big', textContent: LG.t('go'), onclick: go }))); else go();
+}
+function hud() { $('hScore').textContent = g.score; $('hLife').textContent = '♥'.repeat(Math.max(0, g.hearts)); const s = Math.max(0, Math.ceil(g.left)); $('hTime').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+function fit(o) {                                     // 長片語折成兩行並縮小，字塊不會寬到跳不過
+  const f = z => { cx.font = `700 ${z}px Quicksand,"Noto Sans TC",sans-serif`; }, wd = a => Math.max(...a.map(x => cx.measureText(x).width)), a = o.s.split(' '); o.lines = [o.s]; let z = 8;
+  f(8 * u); if (a.length > 1 && wd([o.s]) > 32 * u) { let best = 1e9; for (let i = 1; i < a.length; i++) { const p = [a.slice(0, i).join(' '), a.slice(i).join(' ')], m = wd(p); if (m < best) { best = m; o.lines = p; } } }
+  for (; z > 3; z -= .25) { f(z * u); if (wd(o.lines) <= 32 * u && o.lines.length * z * 1.05 <= 13.5) break; } o.z = z * u; o.bw = Math.max(18 * u, wd(o.lines) + 4 * u); o.h = 16 * u;
+}
+function spawn() {
+  if (!g.bag.length) g.bag = Lab.shuffle(g.list); const w = g.bag.pop(), ok = Math.random() > .5, others = g.list.filter(x => x !== w), s = ok ? w.en : S.mode === 'spell' ? typo(w) : pick(others).en;
+  g.o = { w, ok, s, x: W, wait: g.read, lift: HOVER, st: 0, t: 0 }; fit(g.o); const A = $('ask'); A.textContent = w.zh || t('listen'); A.hidden = false; $('pop').hidden = true; if (S.mode === 'spell' || !w.zh) LG.say(w.en); if (Math.random() < .25) g.items.push({ x: W + 40 * u, hi: Math.random() > .5 });
+}
+function judge(hit) {                                 // hit：恐龍撞到字塊；沒撞到＝跳過去了
+  const o = g.o, good = hit === o.ok; o.st = good ? 1 : 2; o.t = hit ? .22 : 0; const p = $('pop');
+  if (good) { g.right++; g.combo++; g.best = Math.max(g.best, g.combo); g.score += hit ? 15 : 10; LG.fx('right'); g.face = hit ? 'eat' : ''; g.faceT = .4; if (hit) for (let i = 0; i < 14; i++) g.fx.push({ x: o.x + o.bw / 2, y: H - g.gh - 8 * u, vx: (Math.random() - .3) * 60 * u, vy: -Math.random() * 60 * u, l: .7, c: ['#FFC93C', '#8FE0AE', '#fff'][i % 3] }); g.next = (500 + Math.random() * 600) / g.pace; if (S.mode === 'mean' && hit) LG.say(o.w.en); if (hit) { p.className = ''; p.replaceChildren(o.w.en, el('small', { textContent: o.w.zh })); p.hidden = !o.w.zh; } }
+  else { g.combo = 0; g.hearts--; g.missed.add(o.w); LG.fx('wrong'); g.face = 'sad'; g.faceT = 1.2; if (!calm) g.quake = .4; p.className = 'bad'; p.replaceChildren(...(o.ok ? [] : [el('s', { textContent: o.s }), ' ']), o.w.en, el('small', { textContent: [o.w.zh, t(o.ok ? 'eat' : 'jump')].filter(Boolean).join('　') })); p.hidden = false; LG.say(o.w.en); g.next = 2000; }
+  const lv = g.score > 350 ? 2 : g.score > 150 ? 1 : 0; if (lv > g.level) { g.level = lv; LG.fx('level'); } hud(); if (!hit) g.o = null;
+}
+function step(ms) {
+  const k = ms / (1000 / 60) * g.pace, mv = LEVEL_SPEED[g.level] * u * k, dt = ms / 1000; g.run += g.on ? mv : 0; g.quake = Math.max(0, (g.quake || 0) - dt); if ((g.faceT -= dt) < 0) g.face = ''; g.fx = g.fx.filter(p => (p.l -= dt) > 0); g.fx.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * u * dt; }); if (!g.on) return;
+  if (S.time && (g.left -= dt) <= 0) return end(true); if (S.time && Math.ceil(g.left) !== g.shown) { g.shown = Math.ceil(g.left); hud(); }
+  if (g.keys.l) g.x = Math.max(0, g.x - 1.5 * k); if (g.keys.r) g.x = Math.min(W / 2 / u, g.x + 1.5 * k);
+  g.y += g.vy * k - .5 * GRAVITY * k * k; g.vy -= GRAVITY * k; if (g.y <= 0) { g.y = 0; g.vy = 0; }
+  const dl = (g.x + 9) * u, dr = (g.x + D - 9) * u, db = (g.y + 5) * u, dt2 = (g.y + D - 5) * u, o = g.o;
+  if (o && !o.st) {
+    if (o.wait > 0 && o.x <= W - o.bw - 88 - 2 * u) o.wait -= ms; else o.x -= mv; if (o.wait <= 0) o.lift = Math.max(0, o.lift - ms / 250 * HOVER);
+    if (dr > o.x && dl < o.x + o.bw && db < o.lift * u + o.h && dt2 > o.lift * u) judge(true); else if (o.x < -o.bw) judge(false);
+  } else if (o) { if ((o.t -= dt) <= 0) g.o = null; } else if ((g.next -= ms) <= 0) { if (g.hearts <= 0) return end(false); spawn(); }
+  g.items = g.items.filter(h => { h.x -= mv; const y = h.hi ? 34 * u : 2 * u, s = 7 * u; if ((g.x + D - 3) * u > h.x && (g.x + 3) * u < h.x + s && (g.y + 3) * u < y + s && (g.y + D - 3) * u > y) { g.hearts = Math.min(5, g.hearts + 1); LG.fx('heal'); hud(); return false; } return h.x > -100; });
+}
+function draw(now) {
+  cx.save(); if (g.quake) cx.translate(Math.sin(g.quake * 60) * 14 * g.quake, 0); scene(); const gy = H - g.gh, o = g.o;
+  g.items.forEach(h => heart(h.x, gy - (h.hi ? 41 : 9) * u + Math.sin(now / 300) * u, 7 * u));
+  if (o) { const y = gy - (o.lift + (o.lift === HOVER ? Math.sin(now / 250) * .8 : 0)) * u - o.h; cx.fillStyle = '#1B234030'; cx.beginPath(); cx.ellipse(o.x + o.bw / 2, gy + 1.5 * u, o.bw * .45, 1.4 * u, 0, 0, 7); cx.fill(); R(INK, o.x, y, o.bw, o.h, 3 * u); R(o.st === 1 ? '#8FE0AE' : o.st ? '#FF9A85' : '#fff', o.x + .7 * u, y + .7 * u, o.bw - 1.4 * u, o.h - 1.4 * u, 2.4 * u); cx.font = `700 ${o.z}px Quicksand,"Noto Sans TC",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = INK; o.lines.forEach((s, i) => cx.fillText(s, o.x + o.bw / 2, y + o.h / 2 + (i - (o.lines.length - 1) / 2) * o.z * 1.05 + o.z * .04)); }
+  const run = g.run / u / 5, air = g.y > 0; O('#1B234030', (g.x + 14) * u, gy + 1.5 * u, (10 - g.y * .1) * u, 1.4 * u); at(g.x * u + D * u / 2, gy - g.y * u - (air || calm ? 0 : Math.abs(Math.sin(run)) * 1.2 * u), D * u / 100, () => { cx.translate(-50, -97); dino(run, air, g.face); }, air ? -.1 : Math.sin(run) * .03);
+  g.fx.forEach(p => { cx.globalAlpha = Math.min(1, p.l * 2); O(p.c, p.x, p.y, 1.3 * u); }); cx.globalAlpha = 1; cx.restore();
+}
+function loop(now) { raf = requestAnimationFrame(loop); const ms = last ? Math.min(50, now - last) : 0; last = now; if (document.hidden) return; step(ms); if (g) draw(now); }
+const jump = () => { if (g && g.on && g.y === 0) { g.vy = JUMP; LG.fx('tick'); } };
+function end(time) {
+  g.on = false; g.o = null; $('ask').hidden = $('pop').hidden = true; LG.fx(time ? 'win' : 'lose'); match.scores.push(g.score); g.missed.forEach(w => match.missed.add(w)); const more = match.scores.length < S.teams, key = S.mode + S.speed + S.time, rec = S.teams < 2 && g.score > (S.best[key] || 0); if (rec) { S.best[key] = g.score; save(); }
+  const btn = (c, s, f) => el('button', { className: c, textContent: s, onclick: f }), m = [...match.missed], h = el('h2', { textContent: t(time ? 'endT' : 'end') }), pts = el('div', { className: 'pts', textContent: g.score }), st = el('p', { textContent: (rec ? t('best') + ' ' : '') + t('stat', g.right, g.best) });
+  const tail = [...(m.length ? [el('p', { textContent: t('miss') }), el('ul', { className: 'miss' }, ...m.map(w => el('li', {}, el('button', { textContent: `${w.en}　${w.zh}`, onclick: () => Lab.speak(w.en) }))))] : [el('p', { textContent: LG.t('none') })]), el('div', { className: 'row' }, btn('big', LG.t('again'), () => go(match.list)), ...(m.length > 1 || m.length && S.mode === 'spell' ? [btn('soft', t('only'), () => go(m))] : []), btn('soft', LG.t('back'), home))];
+  if (more) LG.sheet(h, pts, st, el('div', { className: 'row' }, btn('big', LG.t('next'), () => begin(match.list, match.scores.length))));
+  else if (S.teams > 1) LG.sheet(el('h2', { textContent: LG.t('rank') }), el('ol', { className: 'rank' }, ...match.scores.map((s, i) => [s, i]).sort((a, b) => b[0] - a[0]).map(([s, i]) => el('li', {}, el('span', { textContent: LG.t('team', i + 1) }), el('span', { textContent: s })))), ...tail);
+  else LG.sheet(h, pts, st, ...tail);
+}
+function go(l) { match = { list: l, scores: [], missed: new Set() }; begin(l, 0); }
+function home() { cancelAnimationFrame(raf); g = null; LG.hide(); if ('speechSynthesis' in window) speechSynthesis.cancel(); document.body.classList.remove('play-on'); $('game').hidden = true; $('setup').hidden = false; ui(); }
 
-            <!-- 觸控按鈕 (支援平板) -->
-            <button class="absolute left-6 top-1/2 -translate-y-1/2 w-16 h-16 bg-white/40 hover:bg-white/60 rounded-full flex items-center justify-center text-3xl font-black z-[100] shadow-lg backdrop-blur-sm transition" onpointerdown="keys['ArrowLeft']=true" onpointerup="keys['ArrowLeft']=false">❮</button>
-            <button class="absolute right-6 top-1/2 -translate-y-1/2 w-16 h-16 bg-white/40 hover:bg-white/60 rounded-full flex items-center justify-center text-3xl font-black z-[100] shadow-lg backdrop-blur-sm transition" onpointerdown="keys['ArrowRight']=true" onpointerup="keys['ArrowRight']=false">❯</button>
+// ── 操作 ──
+$('game').onpointerdown = e => { if (!e.target.closest('.sheet2,.mv')) jump(); };
+[['mL', 'l'], ['mR', 'r']].forEach(([id, k]) => { const b = $(id), off = () => { if (g) g.keys[k] = false; }; b.onpointerdown = e => { b.setPointerCapture(e.pointerId); if (g) g.keys[k] = true; }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = off; });
+addEventListener('keydown', e => { if (!g || $('sheet')) return; const j = e.key === ' ' || e.key === 'ArrowUp' || e.code === 'KeyW', l = e.key === 'ArrowLeft' || e.code === 'KeyA', r = e.key === 'ArrowRight' || e.code === 'KeyD'; if (!j && !l && !r) return; e.preventDefault(); if (j) jump(); if (l) g.keys.l = true; if (r) g.keys.r = true; });
+addEventListener('keyup', e => { if (!g) return; if (e.key === 'ArrowLeft' || e.code === 'KeyA') g.keys.l = false; if (e.key === 'ArrowRight' || e.code === 'KeyD') g.keys.r = false; });
+addEventListener('resize', () => { if (g) size(); }); document.addEventListener('visibilitychange', () => { last = 0; });
 
-            <!-- 遊戲互動區 -->
-            <div id="game-area" class="flex-1 relative z-10" onpointerdown="handleJump()">
-                <div id="ground" class="ground-stripe absolute bottom-0 left-0 h-[10vh]" style="width: calc(100% + 30 * var(--u)); will-change: transform;"></div>
-                <!-- 恐龍 -->
-                <div id="dino" class="absolute bottom-[10vh]"><div id="dino-body"></div></div>
-            </div>
-        </section>
-    </main>
-
-    <script src="lab-memory.js" data-fields="word-input=nc_dino_words,dino-speed"></script>
-    <script>
-        // 核心狀態
-        let wordList = [];
-        let score = 0, hearts = 3, level = 1;
-        let isPlaying = false;
-        let gameLoop = null;
-        // 想調速度改這裡：pace 是快慢倍數，read 是字塊進場後先停幾毫秒讓學生看字
-        const SPEEDS = {
-            slow:   { pace: 0.6, read: 2000 },
-            normal: { pace: 0.8, read: 1200 },
-            fast:   { pace: 1.1, read: 400 }
-        };
-        let pace = 0.8, readTime = 1200;
-        let lastTime = 0;      // 上一格的時間，用來算實際經過多久
-        let spawnTimer = null, heartTimer = null;
-        let travelled = 0;     // 已經跑了多遠（px），地面和山照這個往後捲
-        const HOVER = 24;      // 看字時字塊懸在空中的高度（u）
-
-        // 以下數字的單位是 u（見 CSS 的 --u），速度以 60Hz 的一格為準
-        const LEVEL_SPEED = [0, 1.4, 1.65, 1.95];
-        const unit = () => Math.min(window.innerHeight * 0.01, window.innerWidth * 0.0055);
-        
-        // 物理與位置狀態
-        let currentObstacle = null;
-        let activeHearts = []; // 優化1：管理畫面上的愛心
-        let dino = { x: 12, y: 0, vy: 0 };   // 單位 u
-        const gravity = 0.12, jumpForce = 3.2;
-        let keys = { 'ArrowLeft': false, 'ArrowRight': false, 'Space': false };
-
-        window.onload = () => {
-            const saved = localStorage.getItem('nc_dino_words');
-            if (saved) document.getElementById('word-input').value = saved;
-            generateScenery();
-            switchMode('edit');
-        };
-
-        function switchMode(mode) {
-            document.getElementById('pane-edit').style.display = (mode === 'edit' ? 'flex' : 'none');
-            document.getElementById('pane-game').style.display = (mode === 'game' ? 'flex' : 'none');
-            if (mode === 'game') startGame(); else stopGame();
-        }
-
-        function saveAndStart() {
-            const raw = document.getElementById('word-input').value.trim();
-            if (!raw) return alert("請輸入單字");
-            wordList = raw.split('\n').map(l => {
-                const p = l.split(',');
-                return { w: p[0]?.trim(), m: p[1]?.trim(), t: p[2]?.trim() };
-            }).filter(x => x.w);
-            localStorage.setItem('nc_dino_words', raw);
-            switchMode('game');
-        }
-
-        function speak(text) {
-            window.speechSynthesis.cancel();
-            const msg = new SpeechSynthesisUtterance(text);
-            msg.lang = 'en-US'; msg.rate = 1.0;
-            window.speechSynthesis.speak(msg);
-        }
-
-        function startGame() {
-            isPlaying = true; score = 0; hearts = 3; level = 1;
-            ({ pace, read: readTime } = SPEEDS[document.getElementById('dino-speed').value] || SPEEDS.normal);
-            lastTime = 0;
-            clearTimeout(spawnTimer); clearTimeout(heartTimer);
-            dino.x = 12; dino.y = 0; dino.vy = 0;
-            keys.ArrowLeft = keys.ArrowRight = false;
-            activeHearts.forEach(h => h.el.remove());
-            activeHearts = [];
-            updateUI(); updateTheme();
-            
-            if(currentObstacle) currentObstacle.el.remove();
-            currentObstacle = null;
-            
-            if (gameLoop) cancelAnimationFrame(gameLoop);
-            gameLoop = requestAnimationFrame(frame);
-            spawnTimer = setTimeout(spawnObstacle, 500);
-        }
-
-        function stopGame() { isPlaying = false; clearTimeout(spawnTimer); clearTimeout(heartTimer); }
-
-        function spawnObstacle() {
-            if (!isPlaying) return;
-            const target = wordList[Math.floor(Math.random() * wordList.length)];
-            const isCorrect = Math.random() > 0.5;
-            const displayText = isCorrect ? target.w : (target.t || target.w.slice(0, -1));
-
-            const el = document.createElement('div');
-            el.className = 'obstacle absolute';
-            el.innerText = displayText;
-            
-            const startX = document.getElementById('game-area').offsetWidth;
-            el.style.left = startX + 'px';
-            el.style.bottom = `calc(10vh + ${HOVER * unit()}px)`;
-            document.getElementById('game-area').appendChild(el);
-            fitText(el);
-
-            currentObstacle = { el, x: startX, wait: readTime, lift: HOVER, isCorrect, targetObj: target, checked: false };
-            speak(target.w);
-
-            // 優化1：25% 機率生成愛心補給，稍微延後生成錯開重疊
-            if(Math.random() < 0.25) {
-                heartTimer = setTimeout(spawnHeartItem, 400 / pace);
-            }
-        }
-
-        // 長片語自動折成兩行並縮小字級，字塊不會寬到跳不過
-        function fitText(el) {
-            for (let size = 8; size >= 3; size -= 0.25) {
-                el.style.fontSize = `calc(${size} * var(--u))`;
-                const text = document.createRange(); text.selectNodeContents(el);
-                const t = text.getBoundingClientRect();
-                if (t.width <= 32 * unit() && t.height <= 13.5 * unit()) break;
-            }
-        }
-
-        function spawnHeartItem() {
-            if (!isPlaying) return;
-            const containerW = document.getElementById('game-area').offsetWidth;
-            const el = document.createElement('div');
-            el.className = 'heart-item absolute';
-            el.innerText = '❤️';
-            
-            // 隨機高空或低空 (高的需要跳躍，低的走過去就能吃)
-            const isHigh = Math.random() > 0.5;
-            el.style.bottom = isHigh ? 'calc(10vh + 34 * var(--u))' : 'calc(10vh + 2 * var(--u))';
-            el.style.left = containerW + 'px';
-            
-            document.getElementById('game-area').appendChild(el);
-            activeHearts.push({ el, x: containerW, checked: false });
-        }
-
-        function frame(now) {
-            if (!isPlaying) return;
-            // 照實際經過的時間移動，60Hz、144Hz 螢幕速度才會一樣（上限避免切換視窗後暴衝）
-            const elapsed = lastTime ? Math.min(now - lastTime, 50) : 0;
-            const step = elapsed / (1000 / 60) * pace;
-            lastTime = now;
-            const u = unit();
-            const move = LEVEL_SPEED[level] * u * step;
-            const containerW = document.getElementById('game-area').offsetWidth;
-            
-            // 0. 地面和山往後捲，才有往前跑的感覺（山比較遠，捲得比較慢）
-            travelled += move;
-            const groundLoop = 20 * u * Math.SQRT2, hillLoop = window.innerWidth * 0.08;
-            document.getElementById('ground').style.transform = `translateX(${-(travelled % groundLoop)}px)`;
-            document.getElementById('mountains').style.transform = `translateX(${-(travelled * 0.2 % hillLoop)}px)`;
-
-            // 1. 恐龍左右移動
-            if (keys['ArrowLeft']) dino.x = Math.max(0, dino.x - 1.5 * step);
-            if (keys['ArrowRight']) dino.x = Math.min(containerW / 2 / u, dino.x + 1.5 * step);
-
-            // 2. 恐龍跳躍物理
-            dino.y += dino.vy * step - 0.5 * gravity * step * step;
-            dino.vy -= gravity * step;
-            if (dino.y <= 0) { dino.y = 0; dino.vy = 0; }
-
-            const dinoEl = document.getElementById('dino');
-            dinoEl.style.left = dino.x * u + 'px';
-            dinoEl.style.bottom = `calc(10vh + ${dino.y * u}px)`;
-            const stride = travelled / u / 5;   // 每跑一段距離邁一步，越快腳步越快
-            document.getElementById('dino-body').style.transform = dino.y > 0 ? 'rotate(-6deg)'
-                : `translateY(${-Math.abs(Math.sin(stride)) * 1.6 * u}px) rotate(${Math.sin(stride) * 3}deg)`;
-            const dRect = dinoEl.getBoundingClientRect();
-
-            // 3. 處理字塊
-            if (currentObstacle) {
-                // 字塊先懸在空中讓學生看字，時間到才落地，跟著地面過來
-                const o = currentObstacle;
-                const stopX = containerW - o.el.offsetWidth - 88 - 2 * u;   // 88：避開右邊的 ❯ 按鈕
-                if (o.wait > 0 && o.x <= stopX) o.wait -= elapsed;
-                else o.x -= move;
-                if (o.wait <= 0) o.lift = Math.max(0, o.lift - elapsed / 250 * HOVER);
-                const bob = o.lift === HOVER ? Math.sin(now / 250) * 0.8 : 0;
-                o.el.style.bottom = `calc(10vh + ${(o.lift + bob) * u}px)`;
-                currentObstacle.el.style.left = currentObstacle.x + 'px';
-                const oRect = currentObstacle.el.getBoundingClientRect();
-
-                // 稍微縮小碰撞判定框 (讓玩家感覺比較公平)
-                const isHit = !(dRect.right - 9 * u < oRect.left || dRect.left + 9 * u > oRect.right || dRect.bottom - 5 * u < oRect.top || dRect.top + 5 * u > oRect.bottom);
-
-                if (!currentObstacle.checked && isHit) {
-                    currentObstacle.checked = true;
-                    if (currentObstacle.isCorrect) {
-                        score += 15;
-                        showFloatingText(currentObstacle.targetObj.m || "Great!", dRect.left, dRect.top - 50);
-                        currentObstacle.el.style.background = '#4ade80';
-                        currentObstacle.el.style.color = '#fff';
-                        currentObstacle.el.style.borderColor = '#14532d';
-                    } else {
-                        takeDamage();
-                        currentObstacle.el.style.background = '#ef4444';
-                        currentObstacle.el.style.color = '#fff';
-                    }
-                    setTimeout(() => removeObstacle(), 150);
-                } 
-                else if (!currentObstacle.checked && currentObstacle.x < -oRect.width) {
-                    currentObstacle.checked = true;
-                    if (currentObstacle.isCorrect) takeDamage();
-                    else score += 10;
-                    removeObstacle();
-                }
-            }
-
-            // 4. 處理愛心道具
-            for (let i = activeHearts.length - 1; i >= 0; i--) {
-                let h = activeHearts[i];
-                h.x -= move;
-                h.el.style.left = h.x + 'px';
-                const hRect = h.el.getBoundingClientRect();
-                
-                const isHitHeart = !(dRect.right - 3 * u < hRect.left || dRect.left + 3 * u > hRect.right || dRect.bottom - 3 * u < hRect.top || dRect.top + 3 * u > hRect.bottom);
-
-                if (!h.checked && isHitHeart) {
-                    h.checked = true;
-                    hearts = Math.min(hearts + 1, 5); // 最多 5 顆愛心
-                    showFloatingText("+1 ❤️", dRect.left, dRect.top - 50);
-                    h.el.remove();
-                    activeHearts.splice(i, 1);
-                    updateUI();
-                } else if (h.x < -100) {
-                    h.el.remove();
-                    activeHearts.splice(i, 1);
-                }
-            }
-
-            checkLevelUp();
-            updateUI();
-            
-            if (hearts > 0) gameLoop = requestAnimationFrame(frame);
-            else gameOver();
-        }
-
-        function removeObstacle() {
-            if (currentObstacle) currentObstacle.el.remove();
-            currentObstacle = null;
-            if (hearts > 0) spawnTimer = setTimeout(spawnObstacle, (500 + Math.random() * 600) / pace);
-        }
-
-        function takeDamage() {
-            hearts--;
-            document.getElementById('pane-game').classList.add('shake');
-            setTimeout(() => document.getElementById('pane-game').classList.remove('shake'), 400);
-            if (window.navigator.vibrate) window.navigator.vibrate([200, 100, 200]);
-        }
-
-        function showFloatingText(text, x, y) {
-            const el = document.createElement('div');
-            el.className = 'float-text';
-            el.innerText = text;
-            el.style.left = x + 'px';
-            el.style.top = y + 'px';
-            document.getElementById('pane-game').appendChild(el);
-            setTimeout(() => el.remove(), 1000);
-        }
-
-        function updateUI() {
-            document.getElementById('ui-score').innerText = score;
-            // 動態繪製愛心，若為0顆就不畫
-            let heartStr = '';
-            for(let i = 0; i < hearts; i++) heartStr += '❤️';
-            document.getElementById('ui-hearts').innerText = heartStr;
-        }
-
-        function checkLevelUp() {
-            if (score > 150 && level === 1) { level = 2; updateTheme(); }
-            if (score > 350 && level === 2) { level = 3; updateTheme(); }
-        }
-
-        function updateTheme() {
-            const root = document.documentElement;
-            const badge = document.getElementById('level-badge');
-            if (level === 1) {
-                badge.innerText = "LV.1 白天"; badge.className = "bg-blue-500 px-3 py-1 rounded text-xs font-bold";
-                root.style.setProperty('--sky-top', '#a1c4fd'); root.style.setProperty('--sky-bottom', '#c2e9fb');
-                root.style.setProperty('--mountain', '#4ade80');
-                root.style.setProperty('--ground-1', '#65a30d'); root.style.setProperty('--ground-2', '#84cc16');
-            } else if (level === 2) {
-                badge.innerText = "LV.2 黃昏"; badge.className = "bg-orange-500 px-3 py-1 rounded text-xs font-bold";
-                root.style.setProperty('--sky-top', '#f6d365'); root.style.setProperty('--sky-bottom', '#fda085');
-                root.style.setProperty('--mountain', '#d97706');
-                root.style.setProperty('--ground-1', '#b45309'); root.style.setProperty('--ground-2', '#92400e');
-            } else {
-                badge.innerText = "LV.3 夜晚"; badge.className = "bg-indigo-700 px-3 py-1 rounded text-xs font-bold";
-                root.style.setProperty('--sky-top', '#1e1b4b'); root.style.setProperty('--sky-bottom', '#312e81');
-                root.style.setProperty('--mountain', '#3730a3');
-                root.style.setProperty('--ground-1', '#064e3b'); root.style.setProperty('--ground-2', '#022c22');
-            }
-        }
-
-        function gameOver() {
-            isPlaying = false;
-            updateUI(); // 確保顯示 0 顆愛心
-            stopGame();
-            setTimeout(() => LabMemory.endScreen({
-                title: 'Game Over! 🦖',
-                score: score,
-                spaceKeyGame: true,
-                onAgain: () => switchMode('game'),
-                onEdit: () => switchMode('edit')
-            }), 500);
-        }
-
-        function handleJump() {
-            if (dino.y === 0 && isPlaying) dino.vy = jumpForce;
-        }
-        
-        window.addEventListener('keydown', e => { 
-            if (keys.hasOwnProperty(e.code)) keys[e.code] = true; 
-            if (e.code === 'Space' || e.code === 'ArrowUp') handleJump();
-        });
-        window.addEventListener('keyup', e => { 
-            if (keys.hasOwnProperty(e.code)) keys[e.code] = false; 
-        });
-
-        function generateScenery() {
-            const m = document.getElementById('mountains');
-            m.innerHTML = '';
-            for(let i=0; i<15; i++) {
-                const tri = document.createElement('div');
-                tri.className = 'mountain';
-                tri.style.width = '0'; tri.style.height = '0';
-                tri.style.borderLeft = '5vw solid transparent';
-                tri.style.borderRight = '5vw solid transparent';
-                tri.style.borderBottom = '15vh solid var(--mountain)';
-                tri.style.marginRight = '-2vw';
-                m.appendChild(tri);
-            }
-        }
-    </script>
+// ── 設定頁 ──
+const thumb = (a, b) => `<svg viewBox="0 0 220 96" aria-hidden="true"><rect width="220" height="96" fill="#A9D8FF"/><path d="M0 70q40-36 84-10t136-16v52H0z" fill="#7FD0A0"/><rect y="78" width="220" height="18" fill="#5FBF86"/><g transform="translate(20 22) scale(.58)" stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M34 70h16v26H34zM52 70h16v26H52z" fill="#3FA66E"/><path d="M6 58q-8-20 2-26 4 20 24 20z" fill="#5FC98A"/><path d="M24 66q-6-26 16-38 4-22 26-22h16q14 0 14 14v10q0 9-9 9H68l-2 22q-2 19-22 19-16 0-20-14z" fill="#5FC98A"/><circle cx="72" cy="17" r="7" fill="#fff"/></g><g font-family="Quicksand" font-weight="700" font-size="16" text-anchor="middle"><rect x="104" y="48" width="66" height="30" rx="8" fill="#fff" stroke="${INK}" stroke-width="2.5"/><text x="137" y="69" fill="${INK}">${b}</text>${a ? `<rect x="104" y="8" width="66" height="26" rx="10" fill="#fff"/><text x="137" y="27" fill="${INK}" font-family="Huninn">${a}</text>` : ''}</g></svg>`;
+const words = () => parse(S.raw);
+function use(raw) { S.raw = raw; $('raw').value = raw; save(); $('cnt').textContent = t('n', words().length); }
+function ui() {
+  document.documentElement.lang = Lab.lang === 'en' ? 'en' : 'zh-Hant-TW'; document.title = t('title'); document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); $('mL').setAttribute('aria-label', t('left')); $('mR').setAttribute('aria-label', t('right')); if (g) { hud(); $('hTeam').textContent = LG.t('team', g.no + 1); return; }
+  const set = (k, v) => { S[k] = v; save(); ui(); }; $('cnt').textContent = t('n', words().length); Lab.recent($('recent'), use);
+  $('modes').replaceChildren(...MODES.map((m, i) => { const b = el('button', { type: 'button', style: `--c:${['#FFC93C', '#8FE0AE'][i]}`, onclick: () => set('mode', m), innerHTML: thumb(i ? '蘋果' : '', i ? 'apple' : 'banana') }); b.append(el('strong', { textContent: t('m')[m][0] }), el('small', { textContent: t('m')[m][1] })); b.setAttribute('aria-pressed', S.mode === m); return b; }));
+  Lab.seg($('sSpeed'), t('V').map((s, i) => [i, s]), S.speed, v => set('speed', v)); Lab.seg($('sTime'), TIMES.map(n => [n, t('s', n)]), S.time, v => set('time', v)); Lab.seg($('sTeams'), [1, 2, 3, 4].map(n => [n, n < 2 ? t('one') : String(n)]), S.teams, v => set('teams', v)); $('note').textContent = t('note');
+}
+$('raw').oninput = e => { S.raw = e.target.value; save(); $('cnt').textContent = t('n', words().length); };
+$('bStart').onclick = () => { const l = words(); if (!l.length) { $('note').textContent = LG.t('need'); return; } if (S.mode === 'mean' && l.length < 2) { $('note').textContent = t('few'); return; } if (S.raw !== RAW) Lab.remember(l); go(l); };
+try { const o = JSON.parse(Lab.get(KEY)); if (o && typeof o.raw === 'string') S = { ...S, ...o }; else { const old = Lab.get('nc_dino_words'), sp = ['slow', 'normal', 'fast'].indexOf(Lab.get('jlab_field_jump_dino-speed')); if (old && parse(old).length) S.raw = old; if (sp >= 0) S.speed = sp; } } catch (e) {}   // 帶入舊版單字
+$('raw').value = S.raw; LG.head(() => ui(), home); ui(); window.labGame = () => g;
+}
+</script>
 </body>
 </html>
