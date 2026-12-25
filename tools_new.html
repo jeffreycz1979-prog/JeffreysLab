@@ -74,12 +74,14 @@
   .gate-msg { margin-bottom:20px; } .gate-msg.error { color:#B3261E; font-weight:500; } .gate-msg.success { font-weight:500; }
   .gate-btn { display:inline-flex; align-items:center; min-height:48px; padding:0 22px; margin:5px; border-radius:14px; font-weight:700; text-decoration:none; background:var(--soft); } .gate-btn-primary { background:var(--yellow); }
   .gate-name-badge { display:inline-block; background:var(--soft); padding:4px 18px; border-radius:12px; font-weight:500; } .gate-expiry { font-size:15px; color:var(--grey); margin-top:10px; } .gate-help { margin-top:16px; font-size:15px; color:var(--grey); }
+  .gate-lang { width:max-content; margin:0 auto 20px; } .gate-lang button { padding:0 16px; }
   .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:9998; width:min(340px,calc(100% - 32px)); background:var(--ink); color:#fff; padding:14px 20px; border-radius:14px; font-size:15px; text-align:center; }
 </style>
 </head>
 <body>
 <div id="authGate">
   <div class="gate-box">
+    <div class="lang gate-lang"><button type="button" data-lang="zh" aria-label="中文" onclick="setLang('zh')">中文</button><button type="button" data-lang="en" aria-label="English" onclick="setLang('en')">English</button></div>
     <div class="gate-logo"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 64 64" fill="none"><rect x="2" y="8" width="60" height="54" rx="15" fill="#D69A00"/><rect x="2" y="2" width="60" height="54" rx="15" fill="#FFC93C"/><path d="M18 43V17L27 29.500" stroke="#1B2340" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 29.500L36 42L49 14" stroke="#2459C9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>Jeffrey's Lab</div>
     <div class="gate-sub" data-zh="教學工具 · 授權驗證" data-en="Teaching tools · License check">教學工具 · 授權驗證</div>
     <div class="gate-spinner" id="gateSpinner"></div>
@@ -92,7 +94,7 @@
 <header class="top"><div class="wrap">
   <a href="#top" class="logo"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 64 64" fill="none"><rect x="2" y="8" width="60" height="54" rx="15" fill="#D69A00"/><rect x="2" y="2" width="60" height="54" rx="15" fill="#FFC93C"/><path d="M18 43V17L27 29.500" stroke="#1B2340" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 29.500L36 42L49 14" stroke="#2459C9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>Jeffrey's Lab</a>
   <nav class="links"><a data-page href="index.html" data-zh="回官網" data-en="Home">回官網</a></nav>
-  <div class="lang"><button type="button" class="active" id="btnZH" aria-label="中文" onclick="setLang('zh')">中</button><button type="button" id="btnEN" aria-label="English" onclick="setLang('en')">EN</button></div>
+  <div class="lang"><button type="button" class="active" id="btnZH" data-lang="zh" aria-label="中文" onclick="setLang('zh')">中</button><button type="button" id="btnEN" data-lang="en" aria-label="English" onclick="setLang('en')">EN</button></div>
 </div></header>
 
 <main class="wrap" id="top">
@@ -307,17 +309,27 @@
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/JeffreysLab/sw.js');
 
 // ── 中英切換：和其他頁面共用 jlab_lang，切一次全站記住 ──
+// 連結帶 ?lang=en 或 ?lang=zh 就直接用那個語言，記住後從網址拿掉（token 留給下面的授權驗證處理）
+(function() {
+  const url = new URL(location.href), want = url.searchParams.get('lang');
+  if (!want) return;
+  if (want === 'en' || want === 'zh') localStorage.setItem('jlab_lang', want);
+  url.searchParams.delete('lang');
+  history.replaceState({}, '', url);
+})();
+let redrawGate = null; // 擋門畫面現在顯示的內容，切換語言時重畫
 function curLang() { return localStorage.getItem('jlab_lang') === 'en' ? 'en' : 'zh'; }
 function setLang(lang) {
   localStorage.setItem('jlab_lang', lang);
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant-TW';
   document.documentElement.classList.toggle('en', lang === 'en');
-  document.getElementById('btnZH').classList.toggle('active', lang === 'zh');
-  document.getElementById('btnEN').classList.toggle('active', lang === 'en');
-  document.getElementById('btnZH').setAttribute('aria-pressed', lang === 'zh');
-  document.getElementById('btnEN').setAttribute('aria-pressed', lang === 'en');
+  document.querySelectorAll('.lang button').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+    b.setAttribute('aria-pressed', b.dataset.lang === lang);
+  });
   document.querySelectorAll('[data-zh]').forEach(el => { el.innerHTML = el.dataset[lang]; });
   document.querySelectorAll('[data-zh-label]').forEach(el => { el.setAttribute('aria-label', el.dataset[lang + 'Label']); });
+  if (redrawGate) redrawGate();
 }
 
 // 測試期間（檔名是 _new）：兩頁互相連到新版。改回正式檔名後這段自動失效，不用刪
@@ -332,7 +344,20 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbyF9mEn3_pijcuQaZgGI1gu
 const STORAGE_KEY = 'newcore_tools_token';
 const STORAGE_INFO = 'newcore_tools_info';
 
+// 後台的訊息只有中文，英文模式換成對應的英文
+function gateError(msg) {
+  if (curLang() !== 'en') return msg || '授權無效';
+  if (/到期|過期/.test(msg)) return 'Your license has expired. Please contact Jeffrey to renew it.';
+  if (/無效/.test(msg)) return 'This link isn’t valid. Please check that you opened the full link.';
+  return 'This license isn’t active. Please contact Jeffrey.';
+}
+
+// msg、extra 傳函式進來，切換語言時才能重畫
 function showGate(type, msg, extra) {
+  redrawGate = () => drawGate(type, msg(), extra ? extra() : '');
+  redrawGate();
+}
+function drawGate(type, msg, extra) {
   document.getElementById('gateSpinner').style.display = 'none';
   document.getElementById('gateMsg').className = 'gate-msg ' + (type || '');
   document.getElementById('gateMsg').textContent = msg;
@@ -340,13 +365,18 @@ function showGate(type, msg, extra) {
   document.getElementById('gateExpiry').textContent = '';
 }
 
-function showSuccess(name, plan, expiry) {
-  localStorage.setItem('newcore_tools_plan', plan || 'Free'); // 各工具用這個判斷方案，不要刪
+function drawSuccess(name, plan, expiry) {
   document.getElementById('gateSpinner').style.display = 'none';
   document.getElementById('gateMsg').className = 'gate-msg success';
   document.getElementById('gateMsg').textContent = L('驗證成功，正在載入工具…', 'You’re in. Loading your tools…');
   document.getElementById('gateActions').innerHTML = '<div class="gate-name-badge">' + L('歡迎回來，', 'Welcome back, ') + name + '</div>';
   document.getElementById('gateExpiry').textContent = L('方案：', 'Plan: ') + plan + L(' · 試用到期：', ' · Trial ends: ') + expiry;
+}
+
+function showSuccess(name, plan, expiry) {
+  redrawGate = () => drawSuccess(name, plan, expiry);
+  localStorage.setItem('newcore_tools_plan', plan || 'Free'); // 各工具用這個判斷方案，不要刪
+  drawSuccess(name, plan, expiry);
   if (!localStorage.getItem('newcore_bookmark_hint')) {
     localStorage.setItem('newcore_bookmark_hint', '1');
     setTimeout(() => {
@@ -378,7 +408,7 @@ function checkToken(token, saveToStorage) {
     } else {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(STORAGE_INFO);
-      showGate('error', data.message || L('授權無效', 'This license isn’t valid'), `
+      showGate('error', () => gateError(data.message), () => `
         <a href="index.html#apply" class="gate-btn gate-btn-primary">${L('申請試用', 'Apply for a trial')}</a>
         <a href="https://line.me/ti/p/~@593fbons" target="_blank" class="gate-btn gate-btn-line">${L('LINE 聯繫', 'Message us on LINE')}</a>
       `);
@@ -386,7 +416,7 @@ function checkToken(token, saveToStorage) {
   })
   .catch(function(e){
     console.error('checkToken error:', e);
-    showGate('error', L('連不上網路，請稍後再試', 'Can’t connect. Please try again later'), '');
+    showGate('error', () => L('連不上網路，請稍後再試', 'Can’t connect. Please try again later'));
   });
 }
 
@@ -404,13 +434,14 @@ function checkToken(token, saveToStorage) {
     if (savedInfo) {
       try {
         const info = JSON.parse(savedInfo);
-        document.getElementById('gateMsg').textContent = L('歡迎回來，' + info.name + '！驗證授權中…', 'Welcome back, ' + info.name + '. Checking your license…');
+        redrawGate = () => { document.getElementById('gateMsg').textContent = L('歡迎回來，' + info.name + '！驗證授權中…', 'Welcome back, ' + info.name + '. Checking your license…'); };
+        redrawGate();
       } catch(e) {}
     }
     checkToken(savedToken, true);
     return;
   }
-  showGate('', L('您尚未取得試用授權，或連結已過期。', 'You don’t have a trial license yet, or your link has expired.'), `
+  showGate('', () => L('您尚未取得試用授權，或連結已過期。', 'You don’t have a trial license yet, or your link has expired.'), () => `
     <a href="index.html#apply" class="gate-btn gate-btn-primary">${L('申請免費試用', 'Apply for a free trial')}</a>
     <a href="https://line.me/ti/p/~@593fbons" target="_blank" class="gate-btn gate-btn-line">LINE @593fbons</a>
     <div class="gate-help">${L('已有帳號？請點 Email 中的連結，或聯繫 Jeffrey 重新寄送。', 'Already registered? Use the link in your email, or ask Jeffrey to send it again.')}</div>

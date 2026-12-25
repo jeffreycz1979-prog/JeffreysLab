@@ -17,6 +17,8 @@
 #authGate.hidden{display:none}
 .gate-box{background:white;border-radius:20px;padding:3rem 2.5rem;max-width:480px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3)}
 .gate-logo{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:#1a3a1a;margin-bottom:.5rem}
+.gate-lang{width:max-content;margin:0 auto 1.25rem}
+.gate-lang button{padding:.5rem 1rem;font-size:.9rem}
 .gate-sub{font-size:.85rem;color:#888;margin-bottom:2rem}
 .gate-spinner{width:40px;height:40px;border:3px solid #e0e0e0;border-top-color:#1a3a1a;border-radius:50%;animation:spin .8s linear infinite;margin:1rem auto}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -195,8 +197,12 @@ textarea.field:focus,select.field:focus,input.field:focus{outline:none;border-co
 <!-- AUTH GATE -->
 <div id="authGate">
   <div class="gate-box">
+    <div class="lang-seg gate-lang">
+      <button data-l="zh" onclick="setLang('zh')">中文</button>
+      <button data-l="en" onclick="setLang('en')">English</button>
+    </div>
     <div class="gate-logo">📝 NewCore Quiz</div>
-    <div class="gate-sub">AI 智慧出題系統 · 授權驗證</div>
+    <div class="gate-sub" data-en="AI quiz maker · License check">AI 智慧出題系統 · 授權驗證</div>
     <div class="gate-spinner" id="gateSpinner"></div>
     <div class="gate-msg" id="gateMsg">驗證授權中，請稍候…</div>
     <div id="gateActions"></div>
@@ -207,8 +213,8 @@ textarea.field:focus,select.field:focus,input.field:focus{outline:none;border-co
 <!-- LOADING -->
 <div id="loadingOverlay">
   <div class="load-spinner"></div>
-  <div class="load-txt" id="loadTxt">AI 出題中…</div>
-  <div class="load-sub">Gemini 正在閱讀您的內容並生成題目</div>
+  <div class="load-txt" id="loadTxt" data-en="Writing your quiz…">AI 出題中…</div>
+  <div class="load-sub" data-en="Gemini is reading your content and writing questions">Gemini 正在閱讀您的內容並生成題目</div>
 </div>
 
 <div id="toast"></div>
@@ -219,8 +225,8 @@ textarea.field:focus,select.field:focus,input.field:focus{outline:none;border-co
     <h3 id="overlayTitle">編輯</h3>
     <textarea id="overlayTa" rows="4"></textarea>
     <div class="overlay-row">
-      <button class="o-btn" onclick="closeOverlay()">取消</button>
-      <button class="o-btn save" onclick="saveOverlay()">✓ 儲存</button>
+      <button class="o-btn" onclick="closeOverlay()" data-en="Cancel">取消</button>
+      <button class="o-btn save" onclick="saveOverlay()" data-en="✓ Save">✓ 儲存</button>
     </div>
   </div>
 </div>
@@ -229,10 +235,10 @@ textarea.field:focus,select.field:focus,input.field:focus{outline:none;border-co
 <nav>
   <a href="tools.html" class="nav-logo">NewCore · Jeffrey's Lab</a>
   <div class="nav-right">
-    <a href="tools.html" class="nav-back">← 工具包</a>
+    <a href="tools.html" class="nav-back" data-en="← Tools">← 工具包</a>
     <div class="lang-seg">
-      <button class="on" onclick="setLang('zh')">中文</button>
-      <button onclick="setLang('en')">EN</button>
+      <button class="on" data-l="zh" onclick="setLang('zh')">中文</button>
+      <button data-l="en" onclick="setLang('en')">EN</button>
     </div>
   </div>
 </nav>
@@ -256,7 +262,7 @@ textarea.field:focus,select.field:focus,input.field:focus{outline:none;border-co
     <div class="card">
       <div class="card-label" id="lbl-input">輸入內容</div>
       <textarea class="field" id="promptInput" rows="4"
-        placeholder="描述你想出的題目，或貼上課文內容…&#10;例：出5題關於過去式動詞的選擇題，配合4組動物配合題"></textarea>
+        placeholder="描述你想出的題目，或貼上課文內容…&#10;例：出5題關於過去式動詞的選擇題，配合4組動物配合題" data-en-ph="Describe the questions you want, or paste a text…&#10;e.g. 5 multiple-choice questions on past tense verbs and 4 animal matching pairs"></textarea>
       <div style="display:flex;gap:.5rem;margin-top:.6rem">
         <button class="upload-btn" onclick="mockUpload()">📷 <span id="lbl-upload">上傳照片 / PDF</span></button>
       </div>
@@ -280,18 +286,18 @@ textarea.field:focus,select.field:focus,input.field:focus{outline:none;border-co
       </div>
       <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:.4rem" id="lbl-cefr">難度（CEFR）</div>
       <div class="chip-row" id="cefr-chips">
-        <button class="chip" data-cefr="A1" onclick="setCefr(this)">A1 入門</button>
-        <button class="chip on" data-cefr="A2" onclick="setCefr(this)">A2 基礎</button>
-        <button class="chip" data-cefr="B1" onclick="setCefr(this)">B1 進階</button>
-        <button class="chip" data-cefr="B2" onclick="setCefr(this)">B2 中高</button>
+        <button class="chip" data-cefr="A1" onclick="setCefr(this)" data-en="A1 Beginner">A1 入門</button>
+        <button class="chip on" data-cefr="A2" onclick="setCefr(this)" data-en="A2 Elementary">A2 基礎</button>
+        <button class="chip" data-cefr="B1" onclick="setCefr(this)" data-en="B1 Intermediate">B1 進階</button>
+        <button class="chip" data-cefr="B2" onclick="setCefr(this)" data-en="B2 Upper-int.">B2 中高</button>
       </div>
       <div class="cefr-info" id="cefrInfo"></div>
       <button class="cefr-toggle" onclick="toggleCefrInfo()" id="cefrToggleBtn">ⓘ 查看 CEFR 難度說明</button>
       <div style="font-size:.75rem;color:var(--text-muted);margin:.85rem 0 .4rem" id="lbl-outlang">題目語言</div>
       <div class="chip-row" id="lang-chips">
         <button class="chip on" data-lang="English" onclick="setOutLang(this)">English</button>
-        <button class="chip" data-lang="中文" onclick="setOutLang(this)">中文</button>
-        <button class="chip" data-lang="English + 中文" onclick="setOutLang(this)">雙語</button>
+        <button class="chip" data-lang="中文" data-en="Chinese" onclick="setOutLang(this)">中文</button>
+        <button class="chip" data-lang="English + 中文" onclick="setOutLang(this)" data-en="Bilingual">雙語</button>
       </div>
     </div>
     <button class="gen-btn" id="genBtn" onclick="generate()">
@@ -301,22 +307,22 @@ textarea.field:focus,select.field:focus,input.field:focus{outline:none;border-co
 
     <!-- 手動新增區塊 -->
     <div class="card" style="margin-top:1rem;">
-      <div class="card-label">手動新增題目</div>
+      <div class="card-label" data-en="Add questions yourself">手動新增題目</div>
       <div style="display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap;">
-        <button class="act-btn" onclick="showManualForm('mc')">➕ 選擇題</button>
-        <button class="act-btn" onclick="showManualForm('sa')">➕ 書寫題</button>
-        <button class="act-btn" onclick="showManualForm('match')">➕ 配合題</button>
+        <button class="act-btn" onclick="showManualForm('mc')" data-en="➕ Multiple choice">➕ 選擇題</button>
+        <button class="act-btn" onclick="showManualForm('sa')" data-en="➕ Short answer">➕ 書寫題</button>
+        <button class="act-btn" onclick="showManualForm('match')" data-en="➕ Matching">➕ 配合題</button>
       </div>
 
       <!-- 選擇題表單 -->
       <div id="form-mc" style="display:none;">
-        <div style="font-size:.78rem;font-weight:700;color:var(--coral);margin-bottom:.5rem;">選擇題</div>
-        <textarea class="field" id="mc-q" rows="2" placeholder="題目內容" style="margin-bottom:.5rem;"></textarea>
-        <input class="field" id="mc-opt0" placeholder="選項 A" style="margin-bottom:.35rem;">
-        <input class="field" id="mc-opt1" placeholder="選項 B" style="margin-bottom:.35rem;">
-        <input class="field" id="mc-opt2" placeholder="選項 C" style="margin-bottom:.35rem;">
-        <input class="field" id="mc-opt3" placeholder="選項 D" style="margin-bottom:.5rem;">
-        <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:.35rem;">正確答案：</div>
+        <div style="font-size:.78rem;font-weight:700;color:var(--coral);margin-bottom:.5rem;" data-en="Multiple choice">選擇題</div>
+        <textarea class="field" id="mc-q" rows="2" placeholder="題目內容" data-en-ph="Question" style="margin-bottom:.5rem;"></textarea>
+        <input class="field" id="mc-opt0" placeholder="選項 A" data-en-ph="Option A" style="margin-bottom:.35rem;">
+        <input class="field" id="mc-opt1" placeholder="選項 B" data-en-ph="Option B" style="margin-bottom:.35rem;">
+        <input class="field" id="mc-opt2" placeholder="選項 C" data-en-ph="Option C" style="margin-bottom:.35rem;">
+        <input class="field" id="mc-opt3" placeholder="選項 D" data-en-ph="Option D" style="margin-bottom:.5rem;">
+        <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:.35rem;" data-en="Correct answer:">正確答案：</div>
         <div style="display:flex;gap:.5rem;margin-bottom:.75rem;">
           <button class="chip" onclick="selectMcAns(0)" id="mc-ans-0">A</button>
           <button class="chip" onclick="selectMcAns(1)" id="mc-ans-1">B</button>
@@ -324,38 +330,38 @@ textarea.field:focus,select.field:focus,input.field:focus{outline:none;border-co
           <button class="chip" onclick="selectMcAns(3)" id="mc-ans-3">D</button>
         </div>
         <div style="display:flex;gap:.5rem;">
-          <button class="act-btn teal" onclick="submitManualMC()">✓ 新增</button>
-          <button class="act-btn" onclick="hideManualForms()">取消</button>
+          <button class="act-btn teal" onclick="submitManualMC()" data-en="✓ Add">✓ 新增</button>
+          <button class="act-btn" onclick="hideManualForms()" data-en="Cancel">取消</button>
         </div>
       </div>
 
       <!-- 書寫題表單 -->
       <div id="form-sa" style="display:none;">
-        <div style="font-size:.78rem;font-weight:700;color:var(--coral);margin-bottom:.5rem;">書寫題</div>
-        <textarea class="field" id="sa-q" rows="2" placeholder="題目內容" style="margin-bottom:.5rem;"></textarea>
-        <textarea class="field" id="sa-ans" rows="2" placeholder="參考答案" style="margin-bottom:.75rem;"></textarea>
+        <div style="font-size:.78rem;font-weight:700;color:var(--coral);margin-bottom:.5rem;" data-en="Short answer">書寫題</div>
+        <textarea class="field" id="sa-q" rows="2" placeholder="題目內容" data-en-ph="Question" style="margin-bottom:.5rem;"></textarea>
+        <textarea class="field" id="sa-ans" rows="2" placeholder="參考答案" data-en-ph="Sample answer" style="margin-bottom:.75rem;"></textarea>
         <div style="display:flex;gap:.5rem;">
-          <button class="act-btn teal" onclick="submitManualSA()">✓ 新增</button>
-          <button class="act-btn" onclick="hideManualForms()">取消</button>
+          <button class="act-btn teal" onclick="submitManualSA()" data-en="✓ Add">✓ 新增</button>
+          <button class="act-btn" onclick="hideManualForms()" data-en="Cancel">取消</button>
         </div>
       </div>
 
       <!-- 配合題表單 -->
       <div id="form-match" style="display:none;">
-        <div style="font-size:.78rem;font-weight:700;color:var(--coral);margin-bottom:.5rem;">配合題</div>
-        <input class="field" id="match-word" placeholder="單字 (例: apple)" style="margin-bottom:.35rem;">
-        <input class="field" id="match-def" placeholder="定義 / 中文解釋" style="margin-bottom:.35rem;">
-        <input class="field" id="match-img-prompt" placeholder="AI 生圖描述（選填，英文）" style="margin-bottom:.75rem;">
+        <div style="font-size:.78rem;font-weight:700;color:var(--coral);margin-bottom:.5rem;" data-en="Matching">配合題</div>
+        <input class="field" id="match-word" placeholder="單字 (例: apple)" data-en-ph="Word (e.g. apple)" style="margin-bottom:.35rem;">
+        <input class="field" id="match-def" placeholder="定義 / 中文解釋" data-en-ph="Definition" style="margin-bottom:.35rem;">
+        <input class="field" id="match-img-prompt" placeholder="AI 生圖描述（選填，英文）" data-en-ph="Picture description for AI (optional)" style="margin-bottom:.75rem;">
         <div style="display:flex;gap:.5rem;">
-          <button class="act-btn teal" onclick="submitManualMatch()">✓ 新增</button>
-          <button class="act-btn" onclick="hideManualForms()">取消</button>
+          <button class="act-btn teal" onclick="submitManualMatch()" data-en="✓ Add">✓ 新增</button>
+          <button class="act-btn" onclick="hideManualForms()" data-en="Cancel">取消</button>
         </div>
       </div>
 
       <div id="manual-added-list" style="margin-top:.75rem;font-size:.78rem;color:var(--text-muted);"></div>
 
       <div style="margin-top:.75rem;border-top:1px solid var(--border);padding-top:.75rem;">
-        <button class="act-btn" onclick="setMode('print')" style="background:var(--teal);color:white;border-color:var(--teal);">👁 預覽考卷</button>
+        <button class="act-btn" onclick="setMode('print')" style="background:var(--teal);color:white;border-color:var(--teal);" data-en="👁 Preview quiz">👁 預覽考卷</button>
       </div>
     </div>
 
@@ -380,7 +386,7 @@ textarea.field:focus,select.field:focus,input.field:focus{outline:none;border-co
       <div class="empty-state">
         <div class="empty-ico">📄</div>
         <div class="empty-title" id="lbl-empty-print">尚未生成考卷</div>
-        <p style="font-size:.8rem;margin-top:.25rem">請先到「編輯內容」頁填寫設定，按下生成考卷</p>
+        <p style="font-size:.8rem;margin-top:.25rem" data-en="Fill in the settings on the Edit tab, then press Generate Quiz">請先到「編輯內容」頁填寫設定，按下生成考卷</p>
       </div>
     </div>
   </div>
@@ -397,19 +403,43 @@ textarea.field:focus,select.field:focus,input.field:focus{outline:none;border-co
       <div class="empty-state">
         <div class="empty-ico">🎮</div>
         <div class="empty-title" id="lbl-empty-dig">尚未生成題目</div>
-        <p style="font-size:.8rem;margin-top:.25rem">請先到「編輯內容」頁生成考卷</p>
+        <p style="font-size:.8rem;margin-top:.25rem" data-en="Generate a quiz on the Edit tab first">請先到「編輯內容」頁生成考卷</p>
       </div>
     </div>
   </div>
 </div>
 
 <script>
+// ── 語言：和總覽頁共用 jlab_lang；連結帶 ?lang=en 就直接用英文 ──
+(function(){
+  var url=new URL(location.href),want=url.searchParams.get('lang');
+  if(!want)return;
+  if(want==='en'||want==='zh')localStorage.setItem('jlab_lang',want);
+  url.searchParams.delete('lang');
+  history.replaceState({},'',url);
+})();
+var lang=localStorage.getItem('jlab_lang')==='en'?'en':'zh';
+function tr(zh,en){return lang==='en'?en:zh;}
+var redrawGate=null; // 擋門畫面現在顯示的內容，切換語言時重畫
+
 // ── AUTH ──
 var AUTH_GAS='https://script.google.com/macros/s/AKfycbyF9mEn3_pijcuQaZgGI1gug1Pxrrh3c7WhBHMHLvMdLk00dkpPfKc0bvsLUlDfRhF8/exec';
 var GATEWAY_URL = "https://script.google.com/macros/s/AKfycbz0O6eB9fVC3Xp7g0Kt4U-32Inmf9ieDYJygEf3jW78xaWx10glPscEefEQwgB0jCioug/exec";
 var GATEWAY_TOKEN = "MYVIEWBOARDgoogleAPI";
 var STORAGE_KEY='newcore_tools_token';
+// 後台的訊息只有中文，英文模式換成對應的英文
+function gateError(msg){
+  if(lang!=='en')return msg||'授權無效';
+  if(/到期|過期/.test(msg))return 'Your license has expired. Please contact Jeffrey to renew it.';
+  if(/無效/.test(msg))return 'This link isn’t valid. Please check that you opened the full link.';
+  return 'This license isn’t active. Please contact Jeffrey.';
+}
+// msg、extra 傳函式進來，切換語言時才能重畫
 function showGate(type,msg,extra){
+  redrawGate=function(){drawGate(type,msg(),extra());};
+  redrawGate();
+}
+function drawGate(type,msg,extra){
   document.getElementById('gateSpinner').style.display='none';
   document.getElementById('gateMsg').className='gate-msg '+(type||'');
   document.getElementById('gateMsg').textContent=msg;
@@ -423,27 +453,28 @@ function checkToken(token,save){
     if(data.valid){
       if(save){localStorage.setItem(STORAGE_KEY,token);localStorage.setItem('newcore_tools_info',JSON.stringify({name:data.name,plan:data.plan,expiry:data.expiry}));}
       document.getElementById('gateMsg').className='gate-msg success';
-      document.getElementById('gateMsg').textContent='✅ 驗證成功，載入中…';
+      redrawGate=function(){document.getElementById('gateMsg').textContent=tr('✅ 驗證成功，載入中…','✅ You’re in. Loading…');};redrawGate();
       document.getElementById('gateActions').innerHTML='<div class="gate-name-badge">👋 '+data.name+'</div>';
       setTimeout(function(){document.getElementById('authGate').classList.add('hidden');},900);
     }else{
       localStorage.removeItem(STORAGE_KEY);
-      showGate('error','❌ '+(data.message||'授權無效'),'<a href="https://jeffreycz1979-prog.github.io/JeffreysLab/index.html#apply" class="gate-btn gate-btn-primary">📋 申請試用</a>');
+      showGate('error',function(){return '❌ '+gateError(data.message);},function(){return '<a href="https://jeffreycz1979-prog.github.io/JeffreysLab/index.html#apply" class="gate-btn gate-btn-primary">'+tr('📋 申請試用','📋 Apply for a trial')+'</a>';});
     }
   };
   s.src=AUTH_GAS+'?action=checkToolsToken&token='+encodeURIComponent(token)+'&callback='+cb;
   document.head.appendChild(s);
 }
+redrawGate=function(){document.getElementById('gateMsg').textContent=tr('驗證授權中，請稍候…','Checking your license…');};
 (function(){
   var urlToken=new URLSearchParams(window.location.search).get('token');
   if(urlToken){checkToken(urlToken,true);history.replaceState({},'','quiz.html');return;}
   var saved=localStorage.getItem(STORAGE_KEY);
   if(saved){checkToken(saved,true);return;}
-  showGate('','尚未取得授權。','<a href="https://jeffreycz1979-prog.github.io/JeffreysLab/index.html#apply" class="gate-btn gate-btn-primary">📋 申請試用</a><a href="https://line.me/ti/p/~@593fbons" target="_blank" class="gate-btn gate-btn-line">💬 LINE</a>');
+  showGate('',function(){return tr('尚未取得授權。','You don’t have a license yet.');},function(){return '<a href="https://jeffreycz1979-prog.github.io/JeffreysLab/index.html#apply" class="gate-btn gate-btn-primary">'+tr('📋 申請試用','📋 Apply for a trial')+'</a><a href="https://line.me/ti/p/~@593fbons" target="_blank" class="gate-btn gate-btn-line">💬 LINE</a>';});
 })();
 
 // ── STATE ──
-var lang='zh', showAns=false, printTab='student';
+var showAns=false, printTab='student';
 var digAnswers={}, quizData={mc:[],sa:[],match:[]};
 var counts={mc:5,sa:3,match:4};
 var cefrShown=false, editCtx={};
@@ -509,9 +540,9 @@ function t(){return T[lang];}
 // ── LANG ──
 function setLang(l){
   lang=l;
-  document.querySelectorAll('.lang-seg button').forEach(function(b,i){
-    b.classList.toggle('on',(l==='zh'&&i===0)||(l==='en'&&i===1));
-  });
+  localStorage.setItem('jlab_lang',l);
+  document.documentElement.lang=l==='en'?'en':'zh-Hant-TW';
+  document.querySelectorAll('.lang-seg button').forEach(function(b){b.classList.toggle('on',b.dataset.l===l);});
   applyLang();
   if(quizData.mc.length||quizData.sa.length||quizData.match.length){renderPaper();renderDigital();}
 }
@@ -525,7 +556,12 @@ function applyLang(){
     'lbl-empty-print':'emptyPrint','lbl-empty-dig':'emptyDig','cefrToggleBtn':'cefrToggle'};
   Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=T2[map[id]]||'';});
   document.getElementById('lbl-ans-toggle').textContent=showAns?T2.lblAnsHide:T2.lblAnsShow;
-  updateCefrInfo();
+  if(cefrShown)document.getElementById('cefrToggleBtn').textContent=T2.cefrHide;
+  // 寫在 HTML 裡的文字：中文是原文，英文放 data-en／data-en-ph
+  document.querySelectorAll('[data-en]').forEach(function(el){if(!el.dataset.zh)el.dataset.zh=el.textContent;el.textContent=tr(el.dataset.zh,el.dataset.en);});
+  document.querySelectorAll('[data-en-ph]').forEach(function(el){if(!el.dataset.zhPh)el.dataset.zhPh=el.placeholder;el.placeholder=tr(el.dataset.zhPh,el.dataset.enPh);});
+  updateManualList();
+  if(redrawGate)redrawGate();
 }
 
 // ── MODE ──
@@ -553,9 +589,9 @@ function mockUpload(){document.getElementById('promptInput').value='[照片已�
 // ── GENERATE ──
 async function generate(){
   var types=getTypes();
-  if(!types.mc&&!types.sa&&!types.match){showToast('請至少選擇一種題型');return;}
+  if(!types.mc&&!types.sa&&!types.match){showToast(tr('請至少選擇一種題型','Choose at least one question type'));return;}
   var prompt=document.getElementById('promptInput').value.trim();
-  if(!prompt){showToast('請填寫題目內容或描述');return;}
+  if(!prompt){showToast(tr('請填寫題目內容或描述','Enter some content or a description'));return;}
   document.getElementById('loadingOverlay').classList.add('show');
 
   var plan=localStorage.getItem('newcore_tools_plan')||'Free';
@@ -574,14 +610,14 @@ async function generate(){
       })
     });
     var gwResult=await res.json();
-    if(!gwResult.ok){showToast('錯誤：'+(gwResult.error||'Gateway 失敗'));return;}
+    if(!gwResult.ok){showToast(tr('錯誤：','Error: ')+(gwResult.error||'Gateway 失敗'));return;}
     var raw=gwResult.text.replace(/```json|```/g,'').trim();
     var data=JSON.parse(raw);
-    if(data.error){showToast('錯誤：'+data.error);return;}
+    if(data.error){showToast(tr('錯誤：','Error: ')+data.error);return;}
     quizData={mc:data.mc||[],sa:data.sa||[],match:data.match||[]};
     digAnswers={};matchSel={left:null,right:null};matchPairs={};
     setMode('print');
-  }catch(e){showToast('網路錯誤，請稍後再試');}
+  }catch(e){showToast(tr('網路錯誤，請稍後再試','Network error. Please try again later'));}
   finally{document.getElementById('loadingOverlay').classList.remove('show');}
 }
 
@@ -618,7 +654,7 @@ function renderPaper(){
       qn++;
       h+='<div class="q-item"><div class="q-stem"><span class="q-num">'+qn+'.</span><span>'+escHtml(q.q)+'</span>';
       h+='<button class="edit-ico" onclick="openEdit(\'mc\','+i+',\'q\')">✎</button>';
-      h+='<button class="edit-ico" onclick="openEditOpts('+i+')" title="編輯選項">☰</button></div>';
+      h+='<button class="edit-ico" onclick="openEditOpts('+i+')" title="'+tr('編輯選項','Edit options')+'">☰</button></div>';
       h+='<div class="opts-g">';
       ['A','B','C','D'].forEach(function(l,j){
         var isA=(showAns&&j===q.ans);
@@ -670,7 +706,7 @@ function renderPaper(){
       h+='<div class="match-row-p">';
       // 左：圖片 + 圖片操作按鈕
       h+='<div class="match-img-cell">';
-      h+='<div class="img-slot" onclick="promptImg('+i+')" id="imgSlot'+i+'" title="點擊換圖">';
+      h+='<div class="img-slot" onclick="promptImg('+i+')" id="imgSlot'+i+'" title="'+tr('點擊換圖','Click to change the picture')+'">';
       if(m.imgData){
         h+='<img src="'+m.imgData+'" alt="'+escHtml(m.word)+'">';
         h+='<div class="img-dl"><button onclick="event.stopPropagation();dlImg('+i+')">⬇</button></div>';
@@ -691,16 +727,16 @@ function renderPaper(){
       if(showAns)h+='<span style="font-size:.78rem;color:var(--teal);font-weight:700">→ '+escHtml(m.word)+' / '+escHtml(m.definition)+'</span>';
       h+='</div>';
       h+='<div class="match-edit-btns" style="display:flex;gap:4px;margin-top:.35rem;flex-wrap:wrap">';
-      h+='<button class="img-act-btn" onclick="openEdit(\'match\','+i+',\'word\')">✎ 單字</button>';
-      h+='<button class="img-act-btn" onclick="openEdit(\'match\','+i+',\'definition\')">✎ 定義</button>';
-      h+='<button class="img-act-btn" onclick="openEdit(\'match\','+i+',\'imagePrompt\')" title="AI 生圖描述">✎ 生圖描述</button>';
+      h+='<button class="img-act-btn" onclick="openEdit(\'match\','+i+',\'word\')">✎ '+tr('單字','Word')+'</button>';
+      h+='<button class="img-act-btn" onclick="openEdit(\'match\','+i+',\'definition\')">✎ '+tr('定義','Definition')+'</button>';
+      h+='<button class="img-act-btn" onclick="openEdit(\'match\','+i+',\'imagePrompt\')" title="'+tr('AI 生圖描述','Picture description for AI')+'">✎ '+tr('生圖描述','Picture description')+'</button>';
       h+='</div>';
       h+='</div>';
       h+='</div>';
     });
     // 選項清單：放在圖片配對表格旁邊（列印版右側）
     h+='<div class="match-options-bar" style="margin-top:.65rem;background:var(--bg);border-radius:10px;padding:.65rem .85rem">';
-    h+='<div style="font-size:.72rem;color:var(--text-muted);margin-bottom:.4rem;font-weight:600">選項 Options</div>';
+    h+='<div style="font-size:.72rem;color:var(--text-muted);margin-bottom:.4rem;font-weight:600">'+tr('選項 Options','Options')+'</div>';
     h+='<div style="display:flex;flex-wrap:wrap;gap:.5rem">';
     rightShuffled.forEach(function(r,j){
       h+='<span style="font-size:.8rem;background:white;border:1px solid var(--border);border-radius:8px;padding:.3rem .85rem;font-weight:500">'+ltrs[j]+'. '+escHtml(r.m.word)+'</span>';
@@ -740,9 +776,9 @@ function renderDigital(){
     h+='<div class="dig-card">';
     // edit bar
     h+='<div style="display:flex;gap:.4rem;margin-bottom:.6rem;flex-wrap:wrap">';
-    h+='<button class="edit-script-btn" style="color:var(--coral)" onclick="openEdit(\'mc\','+i+',\'q\')">✎ 題目</button>';
-    h+='<button class="edit-script-btn" style="color:var(--coral)" onclick="openEditOpts('+i+')">✎ 選項／答案</button>';
-    if(q.listeningScript) h+='<button class="edit-script-btn" onclick="openEdit(\'script-mc\','+i+',\'script\')">✎ 聽力稿</button>';
+    h+='<button class="edit-script-btn" style="color:var(--coral)" onclick="openEdit(\'mc\','+i+',\'q\')">✎ '+tr('題目','Question')+'</button>';
+    h+='<button class="edit-script-btn" style="color:var(--coral)" onclick="openEditOpts('+i+')">✎ '+tr('選項／答案','Options / answer')+'</button>';
+    if(q.listeningScript) h+='<button class="edit-script-btn" onclick="openEdit(\'script-mc\','+i+',\'script\')">✎ '+tr('聽力稿','Listening script')+'</button>';
     h+='</div>';
     if(q.listeningScript){
       h+='<div class="listen-box">';
@@ -772,14 +808,14 @@ function renderDigital(){
     qn++;var key='sa_'+i;
     h+='<div class="dig-card">';
     h+='<div style="display:flex;gap:.4rem;margin-bottom:.6rem">';
-    h+='<button class="edit-script-btn" style="color:var(--coral)" onclick="openEdit(\'sa\','+i+',\'q\')">✎ 題目</button>';
-    h+='<button class="edit-script-btn" style="color:var(--coral)" onclick="openEdit(\'sa\','+i+',\'ref\')">✎ 參考答案</button>';
+    h+='<button class="edit-script-btn" style="color:var(--coral)" onclick="openEdit(\'sa\','+i+',\'q\')">✎ '+tr('題目','Question')+'</button>';
+    h+='<button class="edit-script-btn" style="color:var(--coral)" onclick="openEdit(\'sa\','+i+',\'ref\')">✎ '+tr('參考答案','Sample answer')+'</button>';
     h+='<button class="tts-btn" style="margin-left:auto" onclick="speakText(\''+escJs(q.q)+'\')">▶ '+T2.playBtn+'</button>';
     h+='</div>';
     h+='<div class="dig-q-stem"><span class="q-num">'+qn+'.</span><span>'+escHtml(q.q)+'</span></div>';
     h+='<div class="dig-write"><textarea rows="2" placeholder="Type your answer here..." oninput="digAnswers[\''+key+'\']=this.value;updateScore()">'+escHtml(digAnswers[key]||'')+'</textarea></div>';
     if(digAnswers[key]){
-      h+='<div class="ans-ref" style="margin:.5rem 0 0">參考：'+escHtml(q.sampleAnswer)+'</div>';
+      h+='<div class="ans-ref" style="margin:.5rem 0 0">'+tr('參考：','Sample: ')+escHtml(q.sampleAnswer)+'</div>';
     }
     h+='</div>';
   });
@@ -791,7 +827,7 @@ function renderDigital(){
     var secScript=quizData.match[0]&&quizData.match[0].listeningScript?quizData.match[0].listeningScript:'';
     // edit bar
     h+='<div style="display:flex;gap:.4rem;margin-bottom:.6rem;flex-wrap:wrap">';
-    if(secScript) h+='<button class="edit-script-btn" onclick="openEdit(\'match-script\',0,\'script\')">✎ 聽力稿</button>';
+    if(secScript) h+='<button class="edit-script-btn" onclick="openEdit(\'match-script\',0,\'script\')">✎ '+tr('聽力稿','Listening script')+'</button>';
     h+='</div>';
     if(secScript){
       h+='<div class="listen-box">';
@@ -940,7 +976,7 @@ function aiGenImg(i){
   var prompt=m.imagePrompt||m.word||'object';
   var plan=localStorage.getItem('newcore_tools_plan')||'Free';
   var useFreeKey=plan!=='Pro';
-  showToast('AI 生圖中，請稍候…');
+  showToast(tr('AI 生圖中，請稍候…','Making the picture…'));
   fetch(GATEWAY_URL,{
     method:'POST',
     redirect:'follow',
@@ -952,19 +988,19 @@ function aiGenImg(i){
   })
   .then(function(r){return r.json();})
   .then(function(data){
-    if(!data.ok){showToast('生圖失敗：'+(data.error||''));return;}
+    if(!data.ok){showToast(tr('生圖失敗：','Picture failed: ')+(data.error||''));return;}
     if(data.imageBase64){
       quizData.match[i].imgData='data:'+data.mimeType+';base64,'+data.imageBase64;
-      showToast('生圖完成！');
+      showToast(tr('生圖完成！','Picture ready!'));
       if(document.getElementById('page-print').classList.contains('active')) renderPaper();
       if(document.getElementById('page-digital').classList.contains('active')) renderDigital();
     }
   })
-  .catch(function(e){showToast('網路錯誤：'+e.message);});
+  .catch(function(e){showToast(tr('網路錯誤：','Network error: ')+e.message);});
 }
 function dlImg(i){
   var data=quizData.match[i].imgData;
-  if(!data){showToast('尚未有圖片可下載');return;}
+  if(!data){showToast(tr('尚未有圖片可下載','No picture to download yet'));return;}
   var a=document.createElement('a');
   a.href=data;a.download='match_'+(i+1)+'_'+quizData.match[i].word+'.png';a.click();
 }
@@ -976,7 +1012,7 @@ function openEditOpts(i){
   var optsWithMark=q.opts.map(function(o,j){
     return o+(j===q.ans?' ✓':'');
   });
-  document.getElementById('overlayTitle').textContent='編輯選項（每行一個，正確答案後面加 ✓）';
+  document.getElementById('overlayTitle').textContent=tr('編輯選項（每行一個，正確答案後面加 ✓）','Edit options (one per line, add ✓ after the correct answer)');
   document.getElementById('overlayTa').value=optsWithMark.join('\n');
   document.getElementById('editOverlay').classList.add('show');
 }
@@ -995,8 +1031,8 @@ function openEdit(section,idx,field){
   var title=T2.editQ;
   if(field==='ref') title=T2.editRef;
   else if(field==='script') title=T2.editScript;
-  else if(field==='definition') title='編輯定義 / 答案選項';
-  else if(field==='imagePrompt') title='編輯 AI 生圖描述（英文，簡短）';
+  else if(field==='definition') title=tr('編輯定義 / 答案選項','Edit definition / answer option');
+  else if(field==='imagePrompt') title=tr('編輯 AI 生圖描述（英文，簡短）','Edit picture description for AI (short, in English)');
   document.getElementById('overlayTitle').textContent=title;
   document.getElementById('editOverlay').classList.add('show');
 }
@@ -1065,8 +1101,8 @@ function submitManualMC() {
     document.getElementById('mc-opt2').value.trim(),
     document.getElementById('mc-opt3').value.trim(),
   ];
-  if (!q) { showToast('請填寫題目內容'); return; }
-  if (!opts[0] || !opts[1]) { showToast('請至少填寫選項 A 和 B'); return; }
+  if (!q) { showToast(tr('請填寫題目內容','Enter the question')); return; }
+  if (!opts[0] || !opts[1]) { showToast(tr('請至少填寫選項 A 和 B','Fill in at least options A and B')); return; }
   quizData.mc.push({ q: q, opts: opts, ans: manualMcAns, listeningScript: '' });
   updateManualList();
   hideManualForms();
@@ -1074,42 +1110,45 @@ function submitManualMC() {
   ['mc-opt0','mc-opt1','mc-opt2','mc-opt3'].forEach(function(id){
     document.getElementById(id).value = '';
   });
-  showToast('選擇題已新增！');
+  showToast(tr('選擇題已新增！','Multiple-choice question added!'));
 }
 
 function submitManualSA() {
   var q = document.getElementById('sa-q').value.trim();
   var ans = document.getElementById('sa-ans').value.trim();
-  if (!q) { showToast('請填寫題目內容'); return; }
+  if (!q) { showToast(tr('請填寫題目內容','Enter the question')); return; }
   quizData.sa.push({ q: q, sampleAnswer: ans });
   updateManualList();
   hideManualForms();
   document.getElementById('sa-q').value = '';
   document.getElementById('sa-ans').value = '';
-  showToast('書寫題已新增！');
+  showToast(tr('書寫題已新增！','Short-answer question added!'));
 }
 
 function submitManualMatch() {
   var word = document.getElementById('match-word').value.trim();
   var def = document.getElementById('match-def').value.trim();
   var imgPrompt = document.getElementById('match-img-prompt').value.trim();
-  if (!word) { showToast('請填寫單字'); return; }
+  if (!word) { showToast(tr('請填寫單字','Enter a word')); return; }
   quizData.match.push({ word: word, definition: def, imagePrompt: imgPrompt, listeningScript: '', imgData: '' });
   updateManualList();
   hideManualForms();
   document.getElementById('match-word').value = '';
   document.getElementById('match-def').value = '';
   document.getElementById('match-img-prompt').value = '';
-  showToast('配合題已新增！');
+  showToast(tr('配合題已新增！','Matching pair added!'));
 }
 
 function updateManualList() {
   var el = document.getElementById('manual-added-list');
   var total = quizData.mc.length + quizData.sa.length + quizData.match.length;
   if (!total) { el.textContent = ''; return; }
-  el.textContent = '已新增：選擇題 ' + quizData.mc.length + ' 題　書寫題 ' + quizData.sa.length + ' 題　配合題 ' + quizData.match.length + ' 題';
+  el.textContent = tr('已新增：選擇題 ' + quizData.mc.length + ' 題　書寫題 ' + quizData.sa.length + ' 題　配合題 ' + quizData.match.length + ' 題',
+    'Added: ' + quizData.mc.length + ' multiple choice, ' + quizData.sa.length + ' short answer, ' + quizData.match.length + ' matching');
 }
 applyLang();
+
+setLang(lang); // 開頁先套用記住的語言
 </script>
 </body>
 </html>
