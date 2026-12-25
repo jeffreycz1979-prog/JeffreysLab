@@ -1,752 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>隨機點名</title>
+<meta name="claude:search" content="隨機點名 Random Picker：課堂用的抽籤轉盤與抽字卡。老師貼上班級名單、點名字標記今天請假的學生，再轉轉盤或翻字卡抽人，可同時開 1 到 4 個。A classroom name picker with a colourful wheel, a flash card mode, saved class lists and absences.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1B2340">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1B2340;--sky:#E6F1FF;--blue:#2459C9;--deep:#173F94;--gold:#FFC93C;--goldE:#D69A00;--soft:#CFE0FF;--hf:Quicksand,Huninn,'Noto Sans TC',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.5 'Noto Sans TC',sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:12px;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid #6F9BFF;outline-offset:2px}
+h1,h2,h3{font-family:var(--hf);font-weight:700;margin:0;line-height:1.25}
+.big{background:var(--gold);color:var(--ink);box-shadow:0 5px 0 var(--goldE);padding:0 24px;min-height:54px;font-weight:700;font-size:20px;border-radius:16px}
+.big:not(:disabled):active{transform:translateY(4px);box-shadow:0 1px 0 var(--goldE)}
+.soft{background:var(--soft);color:var(--ink);padding:0 16px;font-weight:700}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:var(--font-sans);}
-.app{padding:4px 0;}
-.topbar{display:flex;align-items:center;gap:5px;margin-bottom:5px;flex-wrap:wrap;}
-.seg{display:flex;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);overflow:hidden;}
-.seg button{padding:4px 10px;border:none;background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;font-size:12px;font-family:var(--font-sans);}
-.seg button.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500;}
-.seg button+button{border-left:0.5px solid var(--color-border-secondary);}
-.tbtn{padding:4px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;font-size:12px;font-family:var(--font-sans);}
-.tbtn:hover{background:var(--color-background-secondary);color:var(--color-text-primary);}
-.spacer{flex:1;}
-
-.hrow{display:flex;align-items:center;gap:7px;margin-bottom:5px;padding:4px 8px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);}
-.hrow label{font-size:11px;color:var(--color-text-secondary);white-space:nowrap;}
-.hrow input[type=range]{flex:1;}
-.hrow input[type=number]{width:58px;padding:2px 4px;border:0.5px solid var(--color-border-tertiary);border-radius:4px;font-size:12px;font-family:var(--font-mono);background:var(--color-background-primary);color:var(--color-text-primary);text-align:center;}
-.hrow input[type=number]:focus{outline:none;}
-.hrow span{font-size:11px;color:var(--color-text-tertiary);}
-@media(max-width:600px){.hrow{display:none;}}
-
-.grid{display:grid;gap:6px;}
-.grid.g1{grid-template-columns:1fr;}
-.grid.g2{grid-template-columns:1fr 1fr;}
-.grid.g3{grid-template-columns:1fr 1fr 1fr;}
-.grid.g4{grid-template-columns:1fr 1fr;}
-
-.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:6px;display:flex;flex-direction:column;gap:4px;overflow:hidden;position:relative;}
-.card-top{display:flex;align-items:center;gap:4px;flex-shrink:0;}
-.card-title{font-size:11px;font-weight:500;color:var(--color-text-primary);flex:1;}
-.card-mode{display:flex;border:0.5px solid var(--color-border-tertiary);border-radius:4px;overflow:hidden;flex-shrink:0;}
-.card-mode button{padding:2px 6px;border:none;background:transparent;color:var(--color-text-secondary);font-size:10px;cursor:pointer;font-family:var(--font-sans);}
-.card-mode button.active{background:var(--color-background-secondary);color:var(--color-text-primary);}
-.card-mode button+button{border-left:0.5px solid var(--color-border-tertiary);}
-
-/* Settings icon */
-.settings-btn{background:none;border:none;color:var(--color-text-tertiary);cursor:pointer;padding:0 2px;font-size:13px;line-height:1;flex-shrink:0;}
-.settings-btn:hover{color:var(--color-text-secondary);}
-
-/* Settings panel */
-.settings-panel{display:none;flex-direction:column;gap:0;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);flex-shrink:0;overflow:hidden;}
-.settings-panel.open{display:flex;}
-/* each row */
-.setting-row{display:flex;align-items:center;gap:8px;padding:5px 8px;font-size:11px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);}
-.setting-row:last-child{border-bottom:none;}
-.setting-row .sr-label{flex:1;color:var(--color-text-secondary);}
-.setting-row .sr-hint{font-size:10px;color:var(--color-text-tertiary);}
-.copy-btn{display:none;}
-/* toggle switch — pure div, no checkbox */
-.sw{position:relative;width:30px;height:16px;flex-shrink:0;cursor:pointer;border-radius:8px;background:var(--color-border-secondary);transition:background .2s;}
-.sw.on{background:#5DCAA5;}
-.sw::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.2);}
-.sw.on::after{transform:translateX(14px);}
-/* reset pool link-style */
-.reset-pool-btn{font-size:10px;color:var(--color-text-tertiary);background:none;border:none;cursor:pointer;padding:0;font-family:var(--font-sans);text-decoration:underline;text-underline-offset:2px;}
-.reset-pool-btn:hover{color:var(--color-text-secondary);}
-
-.wheel-wrap{position:relative;display:flex;justify-content:center;align-items:flex-start;padding-top:11px;flex-shrink:0;cursor:pointer;}
-.wheel-wrap:hover canvas{filter:brightness(1.04);}
-.wheel-wrap:active canvas{filter:brightness(0.97);}
-.pointer{position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:13px solid #D85A30;z-index:3;}
-/* spin pulse ring when hovering wheel */
-.wheel-wrap::after{content:'';position:absolute;inset:11px 50%;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s;}
-.wheel-wrap:hover::after{opacity:0;}
-
-.digi-section{cursor:pointer;}
-.digi{font-weight:500;text-align:center;font-family:var(--font-mono);background:var(--color-background-secondary);border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);letter-spacing:2px;flex-shrink:0;width:100%;transition:background .15s;}
-.digi:hover{background:var(--color-border-tertiary);}
-.digi.done{color:#3B6D11;background:#EAF3DE;}
-.digi.done:hover{background:#d5ebca;}
-
-.result{display:flex;align-items:center;justify-content:center;border-radius:var(--border-radius-md);font-weight:500;background:var(--color-background-secondary);color:var(--color-text-secondary);flex-shrink:0;transition:all .3s;}
-.result.win{background:#EAF3DE;color:#3B6D11;}
-
-.go{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500;cursor:pointer;font-family:var(--font-sans);flex-shrink:0;}
-.go:hover{background:var(--color-background-secondary);}
-.go:disabled{opacity:0.3;cursor:not-allowed;}
-
-.tog{background:none;border:none;color:var(--color-text-tertiary);cursor:pointer;padding:0;font-family:var(--font-sans);flex-shrink:0;}
-.tog:hover{color:var(--color-text-secondary);}
-
-.input-area{display:flex;flex-direction:column;gap:3px;overflow:hidden;transition:max-height 0.28s ease,opacity 0.22s ease;opacity:1;}
-.input-area.hidden{max-height:0!important;opacity:0;pointer-events:none;}
-textarea{width:100%;resize:none;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:4px 6px;font-family:var(--font-sans);background:var(--color-background-secondary);color:var(--color-text-primary);line-height:1.5;display:block;}
-textarea:focus{outline:none;border-color:var(--color-border-primary);}
-.tags{display:flex;flex-wrap:wrap;gap:2px;}
-.tag{padding:1px 5px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:20px;color:var(--color-text-primary);cursor:pointer;transition:all .15s;user-select:none;}
-.tag:hover{border-color:var(--color-border-secondary);}
-.tag.win{background:#EAF3DE;border-color:#97C459;color:#3B6D11;}
-.tag.used{background:var(--color-background-primary);color:var(--color-text-tertiary);text-decoration:line-through;border-color:var(--color-border-tertiary);}
-.tag.excluded{background:var(--color-background-primary);color:var(--color-text-tertiary);border-style:dashed;opacity:.6;}
-
-
-
-/* confetti canvas */
-.confetti-canvas{position:absolute;inset:0;pointer-events:none;border-radius:var(--border-radius-lg);z-index:10;}
-
-/* pool indicator */
-.pool-badge{font-size:10px;color:var(--color-text-tertiary);font-family:var(--font-mono);}
-
-@media(max-width:600px){
-  .topbar{gap:3px;}
-  .tbtn,.seg button{font-size:11px;padding:3px 8px;}
-  .grid.g2,.grid.g3,.grid.g4{grid-template-columns:1fr;}
-}
+header{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 20px}
+header h1{font-size:26px;margin-right:auto}
+header h1 small{font-size:15px;margin-left:8px}
+header button{background:#34406B;color:#fff;padding:0 16px;font-weight:500}
+#bList,#bAll{background:var(--gold);color:var(--ink);font-weight:700}
+#count span{margin-right:10px}
+#count{display:flex;align-items:center;gap:2px;background:#34406B;border-radius:12px;padding-left:14px}
+#count button{min-width:44px;padding:0;background:none;font:700 18px var(--hf)}
+#count button[aria-pressed=true]{background:#fff;color:var(--ink)}
+@media(max-width:820px){header{padding:8px 12px}header h1{width:100%;font-size:22px}header button{padding:0 12px;font-size:15px}#count{padding:0}#count span{display:none}}
 </style>
+<header>
+  <h1><span data-t="title"></span><small data-t="sub"></small></h1>
+  <button id="bAll" data-t="all"></button>
+  <div id="count" role="group"><span data-t="wheels"></span></div>
+  <button id="bSnd"></button>
+  <button id="bLang"></button>
+  <button id="bList" data-t="lists"></button>
+</header>
 
-<h2 class="sr-only">自適應多面板隨機點名工具</h2>
-<div class="app">
-  <div class="topbar">
-    <div class="seg" id="count-seg">
-      <button class="active" onclick="setCount(1)">1</button>
-      <button onclick="setCount(2)">2</button>
-      <button onclick="setCount(3)">3</button>
-      <button onclick="setCount(4)">4</button>
-    </div>
-    <button class="tbtn" id="btn-hide" onclick="toggleAllInput()">隱藏輸入</button>
-    <button class="tbtn" onclick="spinAll()">全部抽籤</button>
-    <div class="spacer"></div>
-    <button class="tbtn" id="lang-btn" onclick="toggleLang()">EN</button>
+<style>
+main{display:grid;gap:14px;padding:14px;height:calc(100dvh - 60px);min-height:480px}
+main.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+main.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+main.n4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.panel{position:relative;background:var(--blue);color:#fff;border-radius:28px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar select{flex:0 1 220px;min-height:44px;border:0;border-radius:12px;background:#fff;color:var(--ink);padding:0 10px;font-weight:700;text-overflow:ellipsis}
+.seg{display:flex;background:var(--deep);border-radius:12px}
+.seg button{padding:0 14px;background:none;color:#fff;font-weight:500}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--gold);margin:0}
+.body{flex:1;min-height:0;container-type:size}
+.in{height:100%;display:flex;flex-direction:column;gap:12px}
+.stage{flex:1 1 0;min-height:0;display:grid;place-items:center;position:relative;cursor:pointer}
+.stage canvas{display:block}
+.info{display:flex;flex-direction:column;gap:12px;min-height:0;flex:none}
+.pick{height:84px;border-radius:20px;display:grid;place-items:center;overflow:hidden;font:700 40px/1.1 var(--hf);padding:0 14px;text-align:center;background:var(--deep);color:#A9C8FF}
+.pick span,.flash span{white-space:nowrap}
+.pick.hint{font-size:22px}
+.pick.won,.flash.won{background:#fff;color:var(--ink);box-shadow:0 6px 0 #B9C9E8;animation:deal .45s cubic-bezier(.3,1.6,.6,1)}
+@keyframes deal{from{transform:rotateX(80deg) scale(.7)}to{transform:none}}
+.flash{width:min(94%,820px);height:min(92%,440px);border-radius:32px;background:#fff;color:#59627A;box-shadow:0 10px 0 #B9C9E8;display:grid;place-items:center;overflow:hidden;padding:0 20px;font:700 60px/1.1 var(--hf);text-align:center}
+.tray{display:flex;flex-direction:column;gap:6px;min-height:0}
+.tray p{margin:0;display:flex;align-items:center;gap:10px;justify-content:space-between;font-weight:500}
+.tray p button{flex:none;background:var(--deep);color:#fff;padding:0 14px}
+.done{display:flex;flex-wrap:wrap;gap:6px;overflow:auto;align-content:flex-start;max-height:50px}
+.done button{background:#fff;color:var(--ink);padding:0 12px;font:700 17px var(--hf)}
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.empty h2{font-size:clamp(26px,4vw,40px)}.empty p{margin:0}
+.empty div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@container (min-aspect-ratio:13/10){
+  .in{flex-direction:row;gap:3cqw}
+  .stage{flex:0 0 min(100cqh,60cqw)}
+  .info{flex:1;justify-content:center}
+  .pick{height:min(34cqh,240px)}
+  .done{max-height:none}
+  .in.card .stage{flex:1 1 0}.in.card .info{flex:0 0 min(34cqw,340px)}
+}
+@media(max-width:820px){main,main.n2,main.n3,main.n4{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto;padding:10px}.panel{height:calc(100dvh - 130px);min-height:540px;border-radius:22px;padding:12px}}
+</style>
+<main id="main"></main>
+<p id="say" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+
+<style>
+dialog{border:0;padding:0;width:min(980px,calc(100vw - 24px));height:min(700px,calc(100dvh - 24px));max-width:none;max-height:none;border-radius:28px;color:var(--ink);background:#fff;overflow:hidden}
+dialog::backdrop{background:#1B2340B3}
+.dlg{height:100%;display:grid;grid-template:auto minmax(0,1fr)/230px minmax(0,1fr)}
+.dtop{grid-column:1/-1;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 24px}
+.dtop h2{font-size:24px}
+#classes{background:var(--sky);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#classes button{flex:none;min-height:52px;padding:4px 14px;background:#fff;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+#classes button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#classes button[aria-current=true]{background:var(--blue);color:#fff}
+#classes #bNew{background:var(--soft);justify-content:center}
+#edit{padding:18px 24px;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px;align-content:start}
+#edit label,#edit h3{font:700 17px/1.4 'Noto Sans TC',sans-serif;display:block;margin-bottom:6px}
+#edit small{display:block;font-size:14px;line-height:1.5;margin-top:6px}
+#edit input,#edit textarea{width:100%;border:2px solid #A9C8FF;border-radius:12px;padding:8px 12px;background:#fff}
+#edit input{height:48px}
+#raw{height:300px;resize:vertical;display:block;line-height:1.7}
+.seat{display:flex;align-items:center;gap:8px;margin-top:10px}
+#edit .seat input{width:72px;text-align:center;padding:0}
+.nm{display:flex;gap:10px;align-items:end;grid-column:1/-1}.nm div{flex:1}
+#bDel{background:#FFE1DB;color:#8C1D10;padding:0 16px;min-height:48px;font-weight:700}
+#chips{display:flex;flex-wrap:wrap;gap:8px}
+#chips button{background:var(--gold);padding:0 14px;font:700 17px var(--hf)}
+#chips button[aria-pressed=true]{background:#fff;color:#59627A;text-decoration:line-through;box-shadow:inset 0 0 0 2px #A9B4CC}
+@media(max-width:760px){.dlg{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}.dtop{padding:10px 16px}#classes{flex-direction:row;padding:10px 16px}#classes button{min-height:44px;max-width:180px}#edit{grid-template-columns:minmax(0,1fr);padding:14px 16px}#raw{height:170px}}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="dlg">
+  <div class="dtop"><h2 id="dt" data-t="lists"></h2><button class="big" id="bOk" data-t="ok"></button></div>
+  <nav id="classes"></nav>
+  <div id="edit">
+    <div class="nm"><div><label for="cname" data-t="cname"></label><input id="cname" maxlength="24" autocomplete="off"></div><button id="bDel"></button></div>
+    <div><label for="raw" data-t="paste"></label><textarea id="raw" spellcheck="false"></textarea><small data-t="pasteTip"></small>
+      <div class="seat"><span data-t="seat"></span><input id="s1" type="number" value="1" min="0" max="999" aria-label="from"><span>–</span><input id="s2" type="number" value="30" min="0" max="999" aria-label="to"><button class="soft" id="bSeat" data-t="make"></button></div></div>
+    <div><h3 id="who"></h3><div id="chips"></div><small data-t="absTip"></small></div>
   </div>
-
-  <div class="hrow">
-    <label id="lbl-h">目標高度：</label>
-    <input type="range" id="h-slider" min="300" max="1200" step="5" value="600" oninput="setH(+this.value,false)">
-    <input type="number" id="h-num" min="300" max="1200" step="5" value="600" onchange="setH(+this.value,true)">
-    <span>px</span>
-  </div>
-
-  <div class="grid g1" id="main-grid"></div>
-</div>
+</div></dialog>
 
 <script>
-const COLORS=['#9FE1CB','#AFA9EC','#FAC775','#F4C0D1','#B5D4F4','#C0DD97','#F5C4B3','#D3D1C7','#5DCAA5','#7F77DD'];
-let lang='zh', count=1, allHidden=false, panels=[], targetH=600;
-
+{
+const $=i=>document.getElementById(i), KEY='jlab_picker_v1';
 const L={
-  zh:{panel:'面板',wheel:'轉盤',digi:'數字',go:'抽籤',again:'再抽',hide:'隱藏輸入',show:'顯示輸入',all:'全部抽籤',hint:'名單（每行一個，支援逗號分隔）',exp:'▼ 展開名單',col:'▲ 收起',empty:'輸入名單',lbl:'目標高度：',norepeat:'不重複抽',exclude:'排除學生',resetPool:'重置已抽',remaining:'剩'},
-  en:{panel:'Panel',wheel:'Wheel',digi:'Num',go:'Draw',again:'Again',hide:'Hide inputs',show:'Show inputs',all:'Draw all',hint:'Names (one per line, comma ok)',exp:'▼ show names',col:'▲ hide',empty:'Enter names',lbl:'Target height:',norepeat:'No repeat',exclude:'Exclude student',resetPool:'Reset pool',remaining:'left'}
-};
-const T=k=>L[lang][k]||'';
+ zh:{title:'隨機點名',sub:'Random Picker',all:'全部一起抽',wheels:'轉盤數',lists:'名單與請假',ok:'完成',cname:'班級名稱',paste:'貼上名單',
+  pasteTip:'一行一個，或用逗號分開。從 Excel 整欄貼上也可以，前面的編號會自動去掉。',seat:'或用座號',make:'產生',absTip:'請假只記今天，明天會自動恢復。',
+  wheel:'轉盤',card:'字卡',norep:'不重複',draw:'抽一個',spin:'抽籤中…',again:'全部重抽',left:(a,b)=>`還有 ${a} 人沒抽到（共 ${b} 人）`,out:'大家都抽過了',
+  who:(a,b)=>b?`今天誰沒來？點一下名字（出席 ${a}／${b}）`:'名單預覽',none:'貼上名單後，名字會出現在這裡。',add:'新增班級',del:'刪除',del2:'再按一次刪除',nc:'新班級',
+  e1:'先放一份名單進來',e2:'貼一次就會記住，下次打開直接抽。',e3:'貼上名單',e4:'用範例試試',eAbs:'今天沒有人可以抽',sample:'範例班級',old:'名單',other:'課堂名單',snd1:'音效：開',snd0:'音效：關',back:'放回去',ready:'準備好了',cls:'選擇班級',edit:'編輯名單',count:'人數'},
+ en:{title:'Random Picker',sub:'隨機點名',all:'Draw all',wheels:'Wheels',lists:'Lists & absences',ok:'Done',cname:'Class name',paste:'Paste names',
+  pasteTip:'One per line, or separated by commas. A column from Excel works too; leading numbers are removed.',seat:'Or use numbers',make:'Create',absTip:'Absences are for today only and clear tomorrow.',
+  wheel:'Wheel',card:'Card',norep:'No repeats',draw:'Draw',spin:'Drawing…',again:'Start over',left:(a,b)=>`${a} of ${b} still to go`,out:'Everyone has had a turn',
+  who:(a,b)=>b?`Who’s away? Tap a name (${a} of ${b} here)`:'Preview',none:'Names show up here once you paste them.',add:'Add a class',del:'Delete',del2:'Tap again to delete',nc:'New class',
+  e1:'Add your class list',e2:'Paste it once. It will be here next time.',e3:'Paste names',e4:'Try a sample',eAbs:'Nobody to draw today',sample:'Sample class',old:'List',other:'Class list',snd1:'Sound: on',snd0:'Sound: off',back:'put back',ready:'Ready',cls:'Choose a class',edit:'Edit list',count:'people'}};
+const COLS=['#FFC93C','#FF9A85','#8FE0AE','#FFFFFF','#A9C8FF'];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let lang='zh', S={lists:[],panels:[],count:1,snd:true}, run=[], cur=null, from=null, armed=false;
+const t=(k,...a)=>{const v=L[lang][k];return typeof v==='function'?v(...a):v};
+const el=(tag,o={},...kids)=>{const e=document.createElement(tag);for(const k in o)k in e?e[k]=o[k]:e.setAttribute(k,o[k]);e.append(...kids);return e};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const uid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-// ── Audio ──────────────────────────────────────────────
-const AC=new(window.AudioContext||window.webkitAudioContext||function(){})();
-function beep(freq,dur,vol,type){
-  if(!AC||AC.state==='suspended') return;
+// ── 名單解析：換行、逗號、頓號、Excel 貼上；去掉「1.」「2、」這類編號；同名自動加號碼 ──
+function parse(raw){
+  const lines=String(raw||'').split(/[\r\n]+/), out=[];
+  for(let s of lines){
+    s=s.replace(/^\s*\d+\s*[.、．)）]\s*(?=\S)/,'');
+    if(s.includes('\t')){
+      const c=s.split('\t').map(x=>x.trim()).filter(Boolean);
+      if(lines.filter(x=>x.trim()).length===1) out.push(...c);          // 橫的一整列
+      else out.push(c.filter(x=>!/^\d+$/.test(x)).join(' ')||c[0]||'');  // 一列一位學生
+    } else out.push(...s.split(/[,，、;；]/));
+  }
+  const names=out.map(x=>x.trim()).filter(Boolean), used=new Set();
+  return names.map(n=>{let k=n,i=2;while(used.has(k))k=n+' '+i++;used.add(k);return k});
+}
+
+// ── 儲存（含舊版 nc_picker_v6、課室安靜挑戰的名單）──
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const newList=(name,raw)=>{const l={id:uid(),name,raw,away:[],day:today()};S.lists.push(l);return l};
+const newPanel=()=>({list:S.lists[0]?.id||null,mode:'wheel',norep:true,used:[]});
+function load(){
+  try{lang=localStorage.getItem('jlab_lang')==='en'?'en':'zh'}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.lists)&&Array.isArray(o.panels)){S=o;return}}catch(e){}
   try{
-    const o=AC.createOscillator(), g=AC.createGain();
-    o.connect(g); g.connect(AC.destination);
-    o.type=type||'sine'; o.frequency.value=freq;
-    g.gain.setValueAtTime(vol||0.08,AC.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+dur);
-    o.start(); o.stop(AC.currentTime+dur);
+    const o=JSON.parse(localStorage.getItem('nc_picker_v6'));
+    if(o)(o.panels||[]).forEach(p=>{
+      if(!(p.rawText||'').trim())return;
+      const l=S.lists.find(x=>x.raw===p.rawText)||newList(t('old')+' '+(S.lists.length+1),p.rawText);
+      S.panels.push({list:l.id,mode:p.mode==='digi'?'card':'wheel',norep:!!p.noRepeat,used:p.usedPool||[]});
+    });
+    if(S.panels.length)S.count=Math.min(4,S.panels.length);
+    const c=localStorage.getItem('classroom_names');
+    if(c&&c.trim()&&!S.lists.some(x=>x.raw===c))newList(t('other'),c);
   }catch(e){}
 }
-function playTick(){ beep(880+Math.random()*200,0.06,0.06,'square'); }
-function playWin(){
-  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.18,0.1,'sine'),i*80));
-}
-function resumeAC(){ if(AC&&AC.state==='suspended') AC.resume(); }
+const listOf=p=>S.lists.find(l=>l.id===p.list);
+function here(l){ if(!l)return[]; if(l.day!==today()){l.day=today();l.away=[]} return parse(l.raw).filter(n=>!l.away.includes(n)) }
+function pool(p){const h=here(listOf(p));return p.norep?h.filter(n=>!p.used.includes(n)):h}
 
-// ── LocalStorage ──────────────────────────────────────
-function saveToStorage(){
-  const data=panels.map(p=>({rawText:p.rawText,mode:p.mode,inputVisible:p.inputVisible,noRepeat:p.noRepeat,excludedSet:[...p.excludedSet],usedPool:[...p.usedPool]}));
-  try{localStorage.setItem('nc_picker_v6',JSON.stringify({count,targetH,lang,panels:data}));}catch(e){}
+// ── 音效 ──
+let AC;
+function wake(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function beep(f,d,v,type='sine',at=0){
+  if(!S.snd||!AC||AC.state!=='running')return;
+  const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+at;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);
+  o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d);
 }
-function loadFromStorage(){
-  try{
-    const raw=localStorage.getItem('nc_picker_v6');
-    if(!raw) return false;
-    const d=JSON.parse(raw);
-    lang=d.lang||'zh'; count=d.count||1; targetH=d.targetH||600;
-    panels=(d.panels||[]).map((p,i)=>({
-      id:i, names:parseName(p.rawText||''), rawText:p.rawText||'',
-      mode:p.mode||'wheel', angle:0, spinning:false,
-      inputVisible:p.inputVisible!==false,
-      noRepeat:p.noRepeat||false,
-      excludedSet:new Set(p.excludedSet||[]),
-      usedPool:new Set(p.usedPool||[]),
-      settingsOpen:false
-    }));
-    return true;
-  }catch(e){return false;}
-}
+const tick=()=>beep(900+Math.random()*150,.05,.05,'square');
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,.12,'triangle',i*.09));
 
-// ── Name parsing ───────────────────────────────────────
-function parseName(raw){
-  if(!raw) return [];
-  // Support newline, comma, full-width comma
-  return raw.split(/[\n,，]/).map(s=>s.trim()).filter(Boolean);
+// ── 畫面 ──
+function fit(box,name,max){          // 名字字級：塞得進卡片的最大字
+  const m=el('span',{textContent:name});box.replaceChildren(m);let s=max;box.style.fontSize=s+'px';   // offset 尺寸不受翻牌動畫影響
+  while(s>18&&(m.offsetWidth>box.clientWidth-28||m.scrollWidth>box.clientWidth-28||m.offsetHeight>box.clientHeight-8)){s-=Math.max(2,s*.06);box.style.fontSize=s+'px'}
 }
+function render(){
+  document.documentElement.lang=lang==='en'?'en':'zh-Hant-TW';document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('bLang').textContent=lang==='zh'?'EN':'中文';$('bSnd').textContent=t(S.snd?'snd1':'snd0');$('bAll').hidden=S.count<2;
+  document.querySelectorAll('#count button').forEach(b=>b.setAttribute('aria-pressed',+b.textContent===S.count));
+  while(S.panels.length<S.count)S.panels.push(newPanel());
+  S.panels.forEach(p=>{if(!listOf(p)){p.list=S.lists[0]?.id||null;p.used=[]}});
+  run.forEach(r=>{r.dead=true;r.ro?.disconnect()});
+  $('main').className='n'+S.count;$('main').textContent='';
+  run=S.panels.slice(0,S.count).map(build);save();
+}
+function build(p){
+  const r={p,ang:-Math.PI/2,busy:false,win:null,names:pool(p)}, root=r.root=el('section',{className:'panel'});
+  $('main').append(root);
+  if(!S.lists.some(l=>parse(l.raw).length)){
+    root.append(el('div',{className:'empty'},el('h2',{textContent:t('e1')}),el('p',{textContent:t('e2')}),
+      el('div',{},el('button',{className:'big',textContent:t('e3'),onclick:()=>openLists()}),
+      el('button',{className:'soft',textContent:t('e4'),onclick:()=>{const l=newList(t('sample'),'Amy\nBen\nCindy\nDavid\nEmma\nFrank\nGrace\nHenry\nIvy\nJack\nKelly\nLeo');S.panels.forEach(x=>{x.list=l.id});render()}}))));
+    return r;
+  }
+  const sel=el('select',{onchange:()=>{p.list=sel.value;p.used=[];render()}},...S.lists.map(l=>el('option',{value:l.id,textContent:l.name,selected:l.id===p.list})));
+  sel.setAttribute('aria-label',t('cls'));
+  const mode=m=>{const b=el('button',{textContent:t(m),onclick:()=>{p.mode=m;render()}});b.setAttribute('aria-pressed',p.mode===m);return b};
+  r.bar=el('fieldset',{className:'bar',style:'border:0;margin:0;padding:0'},sel,el('button',{className:'soft',textContent:t('edit'),onclick:()=>openLists(p)}),el('div',{className:'seg'},mode('wheel'),mode('card')),
+    el('label',{className:'chk'},el('input',{type:'checkbox',checked:p.norep,onchange:e=>{p.norep=e.target.checked;p.used=[];render()}}),t('norep')));
+  r.stage=el('div',{className:'stage',onclick:()=>draw(r)});
+  if(p.mode==='wheel')r.stage.append(r.cv=el('canvas'));else r.stage.append(r.flash=el('div',{className:'flash'}));
+  r.pick=el('div',{className:'pick hint'});r.pick.hidden=p.mode==='card';
+  r.go=el('button',{className:'big',onclick:()=>draw(r)});
+  r.tray=el('div',{className:'tray'});
+  root.append(r.bar,el('div',{className:'body'},el('div',{className:'in '+p.mode},r.stage,el('div',{className:'info'},r.pick,r.go,r.tray))),r.fx=el('canvas',{className:'fx'}));
+  r.ro=new ResizeObserver(()=>{paint(r);show(r)});r.ro.observe(r.stage);
+  status(r);return r;
+}
+function show(r){                     // 顯示抽到的人
+  const b=r.flash||r.pick, none=!here(listOf(r.p)).length;
+  if(r.busy&&r.flash)return;
+  const won=!!r.win&&!r.busy;
+  b.classList.toggle('won',won);b.classList.toggle('hint',!won);
+  fit(b,won?r.win:r.busy?t('spin'):none?t('eAbs'):r.p.norep&&!pool(r.p).length?t('out'):t('ready'),won||r.flash?Math.min(200,b.clientHeight*.62):22);
+}
+function status(r){
+  const {p}=r,all=here(listOf(p)),left=pool(p).length;
+  r.go.textContent=r.busy?t('spin'):p.norep&&all.length&&!left?t('again'):t('draw');
+  r.go.disabled=r.busy||!all.length;r.bar.disabled=r.busy;
+  r.tray.textContent='';r.tray.hidden=!p.norep||!all.length;
+  if(r.tray.hidden)return;
+  const line=el('p',{},el('span',{textContent:left?t('left',left,all.length):t('out')}));
+  if(p.used.length&&left)line.append(el('button',{textContent:t('again'),disabled:r.busy,onclick:()=>reset(r)}));
+  const done=el('div',{className:'done'},...p.used.filter(n=>all.includes(n)).reverse().map(n=>el('button',{textContent:n,title:t('back'),disabled:r.busy,'aria-label':n+' · '+t('back'),
+    onclick:()=>{p.used=p.used.filter(x=>x!==n);if(r.win===n)r.win=null;r.names=pool(p);paint(r);show(r);status(r);save()}})));
+  r.tray.append(line,done);
+}
+function reset(r){r.p.used=[];r.win=null;r.names=pool(r.p);paint(r);show(r);status(r);save()}
 
-// ── Lang ──────────────────────────────────────────────
-function toggleLang(){
-  lang=lang==='zh'?'en':'zh';
-  document.getElementById('lang-btn').textContent=lang==='zh'?'EN':'中';
-  document.getElementById('btn-hide').textContent=allHidden?T('show'):T('hide');
-  document.getElementById('lbl-h').textContent=T('lbl');
-  panels.forEach(p=>refreshText(p.id));
-  saveToStorage();
-}
-function refreshText(id){
-  const card=document.getElementById(`pc-${id}`);
-  if(!card) return;
-  const p=panels[id];
-  card.querySelector('.card-title').textContent=T('panel')+' '+(id+1);
-  card.querySelector('.wbtn').textContent=T('wheel');
-  card.querySelector('.dbtn').textContent=T('digi');
-  card.querySelector('.tog').textContent=p.inputVisible?T('col'):T('exp');
-  const ta=card.querySelector('textarea');
-  if(ta) ta.placeholder=T('hint');
-}
-
-// ── Height ────────────────────────────────────────────
-function setH(v,fromNum){
-  v=Math.min(1200,Math.max(300,v||300));
-  targetH=v;
-  document.getElementById('h-slider').value=v;
-  document.getElementById('h-num').value=v;
-  applyLayout(); saveToStorage();
-}
-
-function applyLayout(){
-  const rows=count===4?2:1;
-  const TOPBAR=34, HROW=34, GRID_GAP=6;
-  const outerPad=8, rowGaps=(rows-1)*GRID_GAP;
-  const availH=targetH-TOPBAR-HROW-outerPad-rowGaps-GRID_GAP*2;
-  const cardH=Math.max(80,Math.floor(availH/rows));
-  panels.forEach(p=>{
-    const card=document.getElementById(`pc-${p.id}`);
-    if(!card) return;
-    card.style.height=cardH+'px';
-    resizeCard(p.id,cardH);
+function paint(r){
+  if(!r.cv)return;
+  const z=Math.floor(Math.min(r.stage.clientWidth,r.stage.clientHeight)),d=Math.min(2,devicePixelRatio||1);
+  if(z<40)return;
+  if(r.cv.width!==z*d){r.cv.width=r.cv.height=z*d;r.cv.style.width=r.cv.style.height=z+'px'}
+  const c=r.cv.getContext('2d'),m=z/2,R=m-z*.045,N=r.names,n=N.length,sl=2*Math.PI/(n||1);
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,z,z);
+  c.beginPath();c.arc(m,m,R+z*.028,0,7);c.fillStyle='#1B2340';c.fill();
+  if(!n){c.beginPath();c.arc(m,m,R,0,7);c.fillStyle='#173F94';c.fill()}
+  N.forEach((name,i)=>{
+    const a=r.ang+i*sl;let k=i%COLS.length;if(i===n-1&&n>1&&k===0)k=2;   // 頭尾不同色
+    c.beginPath();c.moveTo(m,m);c.arc(m,m,R,a,a+sl);c.closePath();c.fillStyle=COLS[k];c.fill();
+    if(n>1){c.strokeStyle='#1B2340';c.lineWidth=Math.max(1,z/300);c.stroke()}
+    c.save();c.translate(m,m);c.rotate(a+sl/2);
+    let f=Math.min(R*.17,n>2?R*sl*.6:R*.17);const face=s=>c.font=`700 ${s}px Quicksand,Huninn,'Noto Sans TC',sans-serif`;
+    face(f);const w=c.measureText(name).width,max=R*.66;if(w>max)face(f*=max/w);
+    c.fillStyle='#1B2340';c.textAlign='right';c.textBaseline='middle';c.fillText(name,R*.85,f*.04);c.restore();
   });
+  c.beginPath();c.arc(m,m,R*.13,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#1B2340';c.lineWidth=z*.012;c.stroke();
+  const h=z*.095,q=z*.045;c.beginPath();c.moveTo(m-q,z*.004);c.lineTo(m+q,z*.004);c.lineTo(m,h);c.closePath();
+  c.fillStyle='#FF4B3E';c.fill();c.strokeStyle='#fff';c.lineWidth=z*.009;c.lineJoin='round';c.stroke();
 }
 
-function resizeCard(id,cardH){
-  const p=panels[id];
-  const card=document.getElementById(`pc-${id}`);
-  if(!card) return;
-
-  const CARD_PAD=12,CARD_GAP=4;
-  const TOPROW=22,GOBTN=24,TOG=16,RESULT=26;
-  const settingsH=p.settingsOpen?72:0;
-  const INPUT_H=p.inputVisible?90:0;
-  const slots=4+(p.inputVisible?1:0)+(p.settingsOpen?1:0);
-  const gaps=CARD_GAP*(slots);
-  const mainH=cardH-CARD_PAD-TOPROW-GOBTN-TOG-RESULT-INPUT_H-settingsH-gaps;
-  const safeMain=Math.max(30,mainH);
-
-  const go=document.getElementById(`go-${id}`);
-  const res=document.getElementById(`res-${id}`);
-  const tog=card.querySelector('.tog');
-  const ia=document.getElementById(`ia-${id}`);
-  const ta=card.querySelector('textarea');
-  const sp=card.querySelector('.settings-panel');
-
-  const fs=Math.max(9,Math.min(13,Math.floor(cardH/20)));
-  if(go){go.style.height=GOBTN+'px';go.style.fontSize=fs+'px';}
-  if(res){res.style.height=RESULT+'px';res.style.fontSize=Math.min(15,fs+2)+'px';}
-  if(tog) tog.style.fontSize=Math.max(9,fs-1)+'px';
-  if(ta){ta.style.height=Math.max(36,INPUT_H-22)+'px';ta.style.fontSize=Math.max(10,fs-1)+'px';}
-  if(ia&&p.inputVisible) ia.style.maxHeight=INPUT_H+'px';
-  if(sp&&p.settingsOpen) sp.style.maxHeight=settingsH+'px';
-
-  if(p.mode==='wheel'){
-    const ws=card.querySelector('.wheel-section');
-    if(ws) ws.style.height=(safeMain+11)+'px';
-    const sz=Math.max(28,safeMain-11);
-    drawWheelSized(id,sz);
-  } else {
-    const ds=card.querySelector('.digi-section');
-    if(ds) ds.style.height=safeMain+'px';
-    const dd=document.getElementById(`dd-${id}`);
-    if(dd){
-      dd.style.height=safeMain+'px';
-      dd.style.fontSize=Math.max(14,Math.min(48,Math.floor(safeMain*0.38)))+'px';
-    }
+// ── 抽籤：先決定誰，再讓轉盤真的停在那一格 ──
+function draw(r){
+  const {p}=r;if(r.busy||r.dead||!r.go)return;wake();
+  const all=here(listOf(p));if(!all.length)return;
+  if(p.norep&&!pool(p).length)return reset(r);
+  r.names=pool(p);const n=r.names.length,k=Math.floor(Math.random()*n),who=r.names[k];
+  r.busy=true;r.win=null;show(r);status(r);
+  const end=()=>{if(r.dead)return;r.busy=false;r.win=who;if(p.norep)p.used.push(who);save();status(r);show(r);fanfare();burst(r);$('say').textContent=who};
+  if(r.flash){
+    r.flash.classList.remove('won','hint');let i=0;const tot=calm?1:26;
+    const step=()=>{if(r.dead)return;if(i++>=tot)return end();fit(r.flash,r.names[Math.floor(Math.random()*n)],Math.min(200,r.flash.clientHeight*.62));tick();setTimeout(step,35+i*i*.32)};
+    return step();
   }
+  const T=2*Math.PI,sl=T/n,a0=r.ang,aim=-Math.PI/2-(k+.12+Math.random()*.76)*sl;
+  const go=((aim-a0)%T+T)%T+T*(calm?0:6),dur=calm?1:3600,t0=performance.now();let last=-1;
+  const frame=now=>{
+    if(r.dead)return;
+    const x=Math.min(1,Math.max(0,(now-t0)/dur));r.ang=a0+go*(1-(1-x)**3.4);
+    const at=Math.floor((r.ang+Math.PI/2)/sl);if(at!==last){last=at;tick()}
+    paint(r);x<1?requestAnimationFrame(frame):end();
+  };requestAnimationFrame(frame);
+}
+function burst(r){
+  if(calm)return;const f=r.fx,c=f.getContext('2d'),W=f.width=f.clientWidth,H=f.height=f.clientHeight,b=(r.flash||r.pick).getBoundingClientRect(),o=r.root.getBoundingClientRect();
+  const x0=b.left-o.left+b.width/2,y0=b.top-o.top+b.height/2,ps=Array.from({length:70},(_,i)=>({x:x0+(Math.random()-.5)*b.width*.8,y:y0,vx:(Math.random()-.5)*11,vy:-Math.random()*11-3,a:Math.random()*6,s:7+Math.random()*9,c:COLS[i%5]}));let i=0;
+  const go=()=>{c.clearRect(0,0,W,H);if(r.dead||i++>85)return;c.globalAlpha=Math.min(1,(86-i)/25);ps.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.38;q.a+=.12;c.save();c.translate(q.x,q.y);c.rotate(q.a);c.fillStyle=q.c;c.fillRect(-q.s/2,-q.s/3,q.s,q.s*.66);c.restore()});requestAnimationFrame(go)};go();
 }
 
-// ── Pool helpers ───────────────────────────────────────
-function getPool(p){
-  // active names = names minus excluded
-  const active=p.names.filter(n=>!p.excludedSet.has(n));
-  if(p.noRepeat){
-    const avail=active.filter(n=>!p.usedPool.has(n));
-    // if empty, auto-reset
-    if(avail.length===0){ p.usedPool.clear(); return [...active]; }
-    return avail;
-  }
-  return active;
+// ── 名單視窗 ──
+function openLists(p=null){
+  if(run.some(r=>r.busy))return;
+  from=p;cur=listOf(p||S.panels[0]||{})||S.lists[0]||newList(t('nc'),'');fill();$('dlg').showModal();if(!cur.raw)$('raw').focus();
 }
-function updatePoolBadge(id){
-  const p=panels[id];
-  const badge=document.getElementById(`pool-badge-${id}`);
-  if(!badge) return;
-  if(p.noRepeat){
-    const pool=getPool(p);
-    const total=p.names.filter(n=>!p.excludedSet.has(n)).length;
-    badge.textContent=`${pool.length}/${total} ${T('remaining')}`;
-    badge.style.display='';
-  } else {
-    badge.style.display='none';
-  }
+function fill(){armed=false;$('cname').value=cur.name;$('raw').value=cur.raw;side()}
+function side(){
+  $('bDel').textContent=t(armed?'del2':'del');
+  $('classes').textContent='';
+  S.lists.forEach(l=>{const b=el('button',{onclick:()=>{cur=l;fill()}},el('span',{textContent:l.name||t('nc')}),el('span',{textContent:parse(l.raw).length}));b.setAttribute('aria-current',l===cur);$('classes').append(b)});
+  $('classes').append(el('button',{id:'bNew',textContent:'＋ '+t('add'),onclick:()=>{cur=newList(t('nc'),'');fill();$('cname').select()}}));
+  const all=parse(cur.raw),h=here(cur);$('who').textContent=t('who',h.length,all.length);$('chips').textContent='';
+  if(!all.length)$('chips').textContent=t('none');
+  all.forEach(n=>{const b=el('button',{textContent:n,onclick:()=>{cur.away=cur.away.includes(n)?cur.away.filter(x=>x!==n):[...cur.away,n];b.setAttribute('aria-pressed',cur.away.includes(n));$('who').textContent=t('who',here(cur).length,all.length);save()}});b.setAttribute('aria-pressed',cur.away.includes(n));$('chips').append(b)});
+  save();
 }
+$('cname').oninput=e=>{cur.name=e.target.value;side()};
+$('raw').oninput=e=>{cur.raw=e.target.value;side()};
+$('bSeat').onclick=()=>{const a=+$('s1').value,b=Math.min(+$('s2').value,a+99);if(b<a)return;cur.raw=Array.from({length:b-a+1},(_,i)=>a+i).join('\n');fill()};
+$('bDel').onclick=()=>{if(!armed){armed=true;$('bDel').textContent=t('del2');return}S.lists=S.lists.filter(l=>l!==cur);cur=S.lists[0]||newList(t('nc'),'');fill()};
+$('bOk').onclick=()=>$('dlg').close();
+$('dlg').onclose=()=>{
+  S.lists=S.lists.filter(l=>l.raw.trim()||l.name.trim()&&l.name!==t('nc'));
+  const tp=from||(S.count===1?S.panels[0]:null);from=null;
+  if(cur&&tp&&S.lists.includes(cur)&&tp.list!==cur.id){tp.list=cur.id;tp.used=[]}   // 從某個轉盤打開，或只有一個轉盤：剛剛編輯的班就是要抽的班
+  S.panels.forEach(p=>{const l=listOf(p);if(l){const a=parse(l.raw);p.used=p.used.filter(n=>a.includes(n))}});
+  render();
+};
 
-// ── Panel render ───────────────────────────────────────
-function setCount(n){
-  count=n;
-  document.querySelectorAll('#count-seg button').forEach((b,i)=>b.className=i===n-1?'active':'');
-  document.getElementById('main-grid').className=`grid g${n<=3?n:4}`;
-  while(panels.length<n) panels.push({id:panels.length,names:[],rawText:'',mode:'wheel',angle:0,spinning:false,inputVisible:true,noRepeat:false,excludedSet:new Set(),usedPool:new Set(),settingsOpen:false});
-  panels=panels.slice(0,n);
-  renderAll();
-  setTimeout(applyLayout,20);
-  saveToStorage();
-}
-
-function renderAll(){
-  const grid=document.getElementById('main-grid');
-  grid.innerHTML='';
-  panels.forEach(p=>{
-    const d=document.createElement('div');
-    d.className='card'; d.id=`pc-${p.id}`;
-
-    // Build copy-from chips
-    const copyChips=panels.filter(q=>q.id!==p.id).map(q=>`<button class="copy-btn" onclick="copyFrom(${p.id},${q.id})">${T('panel')} ${q.id+1}</button>`).join('');
-
-    d.innerHTML=`
-      <canvas class="confetti-canvas" id="cfv-${p.id}"></canvas>
-      <div class="card-top">
-        <span class="card-title">${T('panel')} ${p.id+1}</span>
-        <span class="pool-badge" id="pool-badge-${p.id}" style="display:none"></span>
-        <div class="card-mode">
-          <button class="wbtn ${p.mode==='wheel'?'active':''}" onclick="setPanelMode(${p.id},'wheel')">${T('wheel')}</button>
-          <button class="dbtn ${p.mode==='digi'?'active':''}" onclick="setPanelMode(${p.id},'digi')">${T('digi')}</button>
-        </div>
-        <button class="settings-btn" onclick="toggleSettings(${p.id})" title="設定">⚙</button>
-      </div>
-      <div class="settings-panel ${p.settingsOpen?'open':''}" id="sp-${p.id}"></div>
-      <div class="wheel-section" style="${p.mode==='wheel'?'':'display:none'}">
-        <div class="wheel-wrap" id="ww-${p.id}" onclick="handleWheelClick(${p.id})"><div class="pointer"></div><canvas id="wc-${p.id}"></canvas></div>
-      </div>
-      <div class="digi-section" style="${p.mode==='digi'?'':'display:none'}" onclick="handleDigiClick(${p.id})">
-        <div class="digi" id="dd-${p.id}">—</div>
-      </div>
-      <div class="result" id="res-${p.id}">—</div>
-      <button class="go" id="go-${p.id}" onclick="spinPanel(${p.id})" ${getPool(p).length<2?'disabled':''}>${T('go')}</button>
-      <button class="tog" onclick="toggleInput(${p.id})">${p.inputVisible?T('col'):T('exp')}</button>
-      <div class="input-area ${p.inputVisible?'':'hidden'}" id="ia-${p.id}" style="max-height:90px">
-        <textarea placeholder="${T('hint')}" oninput="updatePanel(${p.id},this.value)">${p.rawText}</textarea>
-        <div class="tags" id="tags-${p.id}">${renderTags(p)}</div>
-      </div>`;
-    grid.appendChild(d);
-    buildSettingsPanel(p.id);
-    drawWheelSized(p.id,120);
-    updatePoolBadge(p.id);
-  });
-}
-
-// ── Build settings panel ───────────────────────────────
-function buildSettingsPanel(id){
-  const sp=document.getElementById(`sp-${id}`);
-  if(!sp) return;
-  sp.innerHTML='';
-  const p=panels[id];
-
-  function makeRow(){ const r=document.createElement('div'); r.className='setting-row'; return r; }
-  function makeLabel(txt,cls){ const s=document.createElement('span'); s.className=cls||'sr-label'; s.textContent=txt; return s; }
-
-  // ── Row 1: No-repeat + toggle ──
-  const r1=makeRow();
-  r1.appendChild(makeLabel(T('norepeat')));
-  const sp1=document.createElement('span'); sp1.style.flex='1'; r1.appendChild(sp1);
-  if(p.noRepeat){
-    const rb=document.createElement('button');
-    rb.className='reset-pool-btn';
-    rb.textContent=T('resetPool');
-    rb.onclick=()=>resetPool(id);
-    r1.appendChild(rb);
-  }
-  const sw=document.createElement('div');
-  sw.className='sw'+(p.noRepeat?' on':'');
-  sw.onclick=()=>setNoRepeat(id,!panels[id].noRepeat);
-  r1.appendChild(sw);
-  sp.appendChild(r1);
-
-  // ── Row 2: Exclude hint ──
-  const r2=makeRow();
-  r2.appendChild(makeLabel(T('exclude')));
-  const sp2=document.createElement('span'); sp2.style.flex='1'; r2.appendChild(sp2);
-  r2.appendChild(makeLabel('點名字 tag 切換','sr-hint'));
-  sp.appendChild(r2);
-}
-
-function renderTags(p){
-  return p.names.map(n=>{
-    let cls='tag';
-    if(p.usedPool.has(n)) cls='tag used';
-    else if(p.excludedSet.has(n)) cls='tag excluded';
-    return `<span class="${cls}" onclick="toggleExclude(${p.id},'${CSS.escape?n.replace(/'/g,"\\'"):n}')">${n}</span>`;
-  }).join('');
-}
-
-function refreshTags(id){
-  const p=panels[id];
-  const tags=document.getElementById(`tags-${id}`);
-  if(tags) tags.innerHTML=renderTags(p);
-}
-
-// ── Exclude ────────────────────────────────────────────
-function toggleExclude(id,name){
-  const p=panels[id];
-  if(p.excludedSet.has(name)) p.excludedSet.delete(name);
-  else { p.excludedSet.add(name); p.usedPool.delete(name); }
-  refreshTags(id);
-  updateGoBtn(id);
-  updatePoolBadge(id);
-  drawWheelSized(id);
-  saveToStorage();
-}
-
-// ── Settings ───────────────────────────────────────────
-function toggleSettings(id){
-  const p=panels[id];
-  p.settingsOpen=!p.settingsOpen;
-  const sp=document.getElementById(`sp-${id}`);
-  if(sp) sp.className='settings-panel '+(p.settingsOpen?'open':'');
-  setTimeout(applyLayout,10);
-}
-function setNoRepeat(id,val){
-  panels[id].noRepeat=val;
-  panels[id].usedPool.clear();
-  buildSettingsPanel(id);
-  updateGoBtn(id); updatePoolBadge(id); refreshTags(id);
-  saveToStorage();
-}
-function resetPool(id){
-  panels[id].usedPool.clear();
-  refreshTags(id); updateGoBtn(id); updatePoolBadge(id);
-  saveToStorage();
-}
-
-// ── Copy from ──────────────────────────────────────────
-function copyFrom(toId,fromId){
-  const src=panels[fromId];
-  panels[toId].rawText=src.rawText;
-  panels[toId].names=[...src.names];
-  panels[toId].excludedSet=new Set(src.excludedSet);
-  panels[toId].usedPool.clear();
-  renderAll(); setTimeout(applyLayout,20); saveToStorage();
-}
-
-// ── Mode / Input toggles ──────────────────────────────
-function setPanelMode(id,mode){
-  panels[id].mode=mode;
-  const card=document.getElementById(`pc-${id}`);
-  card.querySelector('.wheel-section').style.display=mode==='wheel'?'':'none';
-  card.querySelector('.digi-section').style.display=mode==='digi'?'':'none';
-  card.querySelector('.wbtn').className=`wbtn ${mode==='wheel'?'active':''}`;
-  card.querySelector('.dbtn').className=`dbtn ${mode==='digi'?'active':''}`;
-  setTimeout(applyLayout,10); saveToStorage();
-}
-
-function toggleInput(id){
-  const p=panels[id];
-  p.inputVisible=!p.inputVisible;
-  const ia=document.getElementById(`ia-${id}`);
-  const tog=document.querySelector(`#pc-${id} .tog`);
-  if(ia) ia.className='input-area '+(p.inputVisible?'':'hidden');
-  if(tog) tog.textContent=p.inputVisible?T('col'):T('exp');
-  setTimeout(applyLayout,30); saveToStorage();
-}
-
-function toggleAllInput(){
-  allHidden=!allHidden;
-  document.getElementById('btn-hide').textContent=allHidden?T('show'):T('hide');
-  panels.forEach(p=>{
-    p.inputVisible=!allHidden;
-    const ia=document.getElementById(`ia-${p.id}`);
-    const tog=document.querySelector(`#pc-${p.id} .tog`);
-    if(ia) ia.className='input-area '+(p.inputVisible?'':'hidden');
-    if(tog) tog.textContent=p.inputVisible?T('col'):T('exp');
-  });
-  setTimeout(applyLayout,30); saveToStorage();
-}
-
-function updatePanel(id,val){
-  const p=panels[id];
-  p.rawText=val;
-  p.names=parseName(val);
-  // clean excluded/used that no longer exist
-  p.excludedSet=new Set([...p.excludedSet].filter(n=>p.names.includes(n)));
-  p.usedPool=new Set([...p.usedPool].filter(n=>p.names.includes(n)));
-  refreshTags(id);
-  updateGoBtn(id);
-  updatePoolBadge(id);
-  drawWheelSized(id);
-  saveToStorage();
-}
-
-function updateGoBtn(id){
-  const p=panels[id];
-  const go=document.getElementById(`go-${id}`);
-  if(go){
-    const pool=getPool(p);
-    go.disabled=pool.length<2;
-    if(!p.spinning) go.textContent=T('go');
-  }
-}
-
-// ── Wheel click (anywhere on wheel triggers spin) ──────
-function handleWheelClick(id){
-  resumeAC();
-  spinPanel(id);
-}
-function handleDigiClick(id){
-  resumeAC();
-  spinPanel(id);
-}
-
-// ── Draw wheel ─────────────────────────────────────────
-function drawWheelSized(id,forceSz){
-  const canvas=document.getElementById(`wc-${id}`);
-  if(!canvas) return;
-  const p=panels[id];
-  const sz=forceSz||canvas.width||120;
-  canvas.width=sz; canvas.height=sz;
-  const cx=sz/2, cy=sz/2, r=sz/2-4;
-  const ctx=canvas.getContext('2d');
-  ctx.clearRect(0,0,sz,sz);
-
-  // active names for the wheel (excluded = greyed out segment)
-  const names=p.names;
-  if(!names||names.length===0){
-    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
-    ctx.fillStyle='var(--color-background-secondary)';ctx.fill();
-    ctx.fillStyle='var(--color-text-tertiary)';
-    ctx.font=`${Math.max(8,Math.floor(sz/14))}px sans-serif`;ctx.textAlign='center';
-    ctx.fillText(T('empty'),cx,cy+4);
-    return;
-  }
-
-  const slice=(Math.PI*2)/names.length;
-  names.forEach((name,i)=>{
-    const isExcluded=p.excludedSet.has(name);
-    const isUsed=p.usedPool.has(name);
-    const s=p.angle+i*slice, e=s+slice;
-    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,s,e);ctx.closePath();
-    let fillColor=COLORS[i%COLORS.length];
-    if(isExcluded||isUsed) fillColor='rgba(180,180,180,0.25)';
-    ctx.fillStyle=fillColor;ctx.fill();
-    ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(s+slice/2);ctx.textAlign='right';
-    const ml=names.length>8?3:names.length>5?5:7;
-    const lbl=name.length>ml?name.slice(0,ml)+'…':name;
-    const tfs=Math.max(7,Math.min(11,Math.floor(sz/16)));
-    ctx.fillStyle=isExcluded||isUsed?'#aaa':'#2C2C2A';
-    ctx.font=`${tfs}px sans-serif`;
-    ctx.fillText(lbl,r-4,tfs/2);ctx.restore();
-  });
-  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
-  ctx.strokeStyle='rgba(0,0,0,0.07)';ctx.lineWidth=1;ctx.stroke();
-  const cr=Math.max(8,sz/16);
-  ctx.beginPath();ctx.arc(cx,cy,cr,0,Math.PI*2);
-  ctx.fillStyle='#fff';ctx.fill();
-  ctx.strokeStyle='var(--color-border-secondary)';ctx.lineWidth=1;ctx.stroke();
-  // center icon
-  ctx.fillStyle='var(--color-text-tertiary)';
-  ctx.font=`${Math.max(8,Math.floor(cr*0.9))}px sans-serif`;ctx.textAlign='center';
-  ctx.fillText('▶',cx,cy+Math.floor(cr*0.3));
-}
-
-function getWinner(id){
-  const p=panels[id];
-  // winner is from the active pool at spin time (stored in p._spinPool)
-  if(p._spinPool&&p._spinPool.length>0){
-    const slice=(Math.PI*2)/p.names.length;
-    let norm=((-Math.PI/2-p.angle)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
-    const idx=Math.floor(norm/slice)%p.names.length;
-    // find winner from spin pool (closest by angle)
-    return p._winner||p._spinPool[0];
-  }
-  const slice=(Math.PI*2)/p.names.length;
-  let norm=((-Math.PI/2-p.angle)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
-  return p.names[Math.floor(norm/slice)%p.names.length];
-}
-
-// ── Winner display ─────────────────────────────────────
-function showWinner(id,name){
-  const res=document.getElementById(`res-${id}`);
-  if(res){res.textContent='🎉 '+name;res.className='result win';}
-  // Update tags: highlight winner, style used/excluded
-  refreshTags(id);
-  // Re-highlight winner tag
-  document.querySelectorAll(`#tags-${id} .tag`).forEach(t=>{
-    if(t.textContent===name) t.className='tag win';
-  });
-  const go=document.getElementById(`go-${id}`);
-  if(go) go.textContent=T('again');
-  updatePoolBadge(id);
-  playWin();
-  launchConfetti(id);
-}
-
-function resetPanel(id){
-  const res=document.getElementById(`res-${id}`);
-  if(res){res.textContent='—';res.className='result';}
-  const dd=document.getElementById(`dd-${id}`);
-  if(dd){dd.textContent='—';dd.className='digi';}
-  refreshTags(id);
-}
-
-// ── Spin ──────────────────────────────────────────────
-function spinPanel(id){
-  const p=panels[id];
-  const pool=getPool(p);
-  if(p.spinning||pool.length<2) return;
-  p.spinning=true;
-  const go=document.getElementById(`go-${id}`);
-  if(go) go.disabled=true;
-  resetPanel(id);
-  // Pick winner now
-  const winner=pool[Math.floor(Math.random()*pool.length)];
-  p._winner=winner;
-  p._spinPool=pool;
-  p.mode==='wheel'?doWheel(id,winner):doDigi(id,winner);
-}
-
-function doWheel(id,winner){
-  const p=panels[id];
-  const canvas=document.getElementById(`wc-${id}`);
-  const sz=canvas?canvas.width:120;
-
-  // Calculate target angle so wheel stops on winner
-  const winnerIdx=p.names.indexOf(winner);
-  const slice=(Math.PI*2)/p.names.length;
-  // Current angle normalised
-  const curNorm=((-Math.PI/2-p.angle)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
-  const winStart=winnerIdx*slice;
-  const winMid=winStart+slice/2;
-  // How much to rotate so pointer hits winMid
-  let delta=winMid-curNorm;
-  if(delta<0) delta+=Math.PI*2;
-  // Add several full rotations for drama
-  const fullRotations=(7+Math.floor(Math.random()*4))*Math.PI*2;
-  const total=fullRotations+delta;
-
-  const dur=2800+Math.random()*800;
-  const t0=performance.now(), a0=p.angle;
-  const ease=t=>1-Math.pow(1-t,3);
-  let lastTick=0;
-
-  function frame(now){
-    const tt=Math.min((now-t0)/dur,1);
-    const prog=ease(tt);
-    p.angle=a0+total*prog;
-    // tick sounds while spinning
-    if(tt<0.85&&now-lastTick>50-tt*30){ playTick(); lastTick=now; }
-    drawWheelSized(id,sz);
-    if(tt<1){ requestAnimationFrame(frame); }
-    else{
-      p.spinning=false;
-      // Mark as used if noRepeat
-      if(p.noRepeat) p.usedPool.add(winner);
-      const go=document.getElementById(`go-${id}`);
-      if(go) go.disabled=getPool(p).length<2;
-      showWinner(id,winner);
-      saveToStorage();
-    }
-  }
-  requestAnimationFrame(frame);
-}
-
-function doDigi(id,winner){
-  const p=panels[id], dd=document.getElementById(`dd-${id}`);
-  const pool=p._spinPool||getPool(p);
-  if(dd) dd.className='digi';
-  let c=0, total=28+Math.floor(Math.random()*16);
-  function roll(){
-    if(dd){ dd.textContent=pool[Math.floor(Math.random()*pool.length)]; playTick(); }
-    c++;
-    if(c<total) setTimeout(roll,35+c*2.5);
-    else{
-      if(dd){dd.textContent=winner;dd.className='digi done';}
-      if(p.noRepeat) p.usedPool.add(winner);
-      p.spinning=false;
-      const go=document.getElementById(`go-${id}`);
-      if(go) go.disabled=getPool(p).length<2;
-      showWinner(id,winner);
-      saveToStorage();
-    }
-  }
-  roll();
-}
-
-function spinAll(){
-  panels.forEach(p=>{
-    const pool=getPool(p);
-    if(!p.spinning&&pool.length>=2) spinPanel(p.id);
-  });
-}
-
-// ── Confetti ──────────────────────────────────────────
-function launchConfetti(id){
-  const cv=document.getElementById(`cfv-${id}`);
-  if(!cv) return;
-  const card=document.getElementById(`pc-${id}`);
-  cv.width=card.offsetWidth; cv.height=card.offsetHeight;
-  const ctx=cv.getContext('2d');
-  const pieces=Array.from({length:60},()=>({
-    x:Math.random()*cv.width, y:Math.random()*cv.height*0.4-cv.height*0.1,
-    vx:(Math.random()-0.5)*4, vy:Math.random()*3+1,
-    r:Math.random()*5+2, color:COLORS[Math.floor(Math.random()*COLORS.length)],
-    rot:Math.random()*360, rotV:(Math.random()-0.5)*8, life:1
-  }));
-  let frame=0;
-  function draw(){
-    ctx.clearRect(0,0,cv.width,cv.height);
-    pieces.forEach(p=>{
-      p.x+=p.vx; p.y+=p.vy; p.vy+=0.12; p.rot+=p.rotV; p.life-=0.016;
-      if(p.life<=0) return;
-      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
-      ctx.globalAlpha=Math.min(1,p.life*2);
-      ctx.fillStyle=p.color;
-      ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r);
-      ctx.restore();
-    });
-    frame++;
-    if(frame<80) requestAnimationFrame(draw);
-    else ctx.clearRect(0,0,cv.width,cv.height);
-  }
-  requestAnimationFrame(draw);
-}
-
-// ── Init ──────────────────────────────────────────────
-const restored=loadFromStorage();
-if(restored){
-  // Apply UI state
-  document.getElementById('lang-btn').textContent=lang==='zh'?'EN':'中';
-  document.getElementById('h-slider').value=targetH;
-  document.getElementById('h-num').value=targetH;
-  document.querySelectorAll('#count-seg button').forEach((b,i)=>b.className=i===count-1?'active':'');
-  document.getElementById('main-grid').className=`grid g${count<=3?count:4}`;
-  renderAll();
-  setTimeout(applyLayout,20);
-} else {
-  setCount(1);
+// ── 工具列 ──
+for(let i=1;i<5;i++)$('count').append(el('button',{textContent:i,onclick:()=>{if(!run.some(r=>r.busy)){S.count=i;render()}}}));
+$('bList').onclick=()=>openLists();
+$('bAll').onclick=()=>run.forEach(r=>{if(r.go&&pool(r.p).length)draw(r)});
+$('bSnd').onclick=()=>{S.snd=!S.snd;wake();$('bSnd').textContent=t(S.snd?'snd1':'snd0');save()};
+$('bLang').onclick=()=>{if(run.some(r=>r.busy))return;lang=lang==='zh'?'en':'zh';try{localStorage.setItem('jlab_lang',lang)}catch(e){}const w=run.map(r=>[r.win,r.ang]);render();run.forEach((r,i)=>{[r.win,r.ang]=w[i];if(r.go){paint(r);show(r)}})};
+addEventListener('keydown',e=>{if(e.code!=='Space'||$('dlg').open||/BUTTON|INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();run.forEach(r=>{if(r.go&&pool(r.p).length)draw(r)})});
+load();render();document.fonts?.ready.then(()=>run.forEach(r=>{if(r.go){paint(r);show(r)}}));
 }
 </script>
+</body>
+</html>
