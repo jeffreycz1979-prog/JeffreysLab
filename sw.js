@@ -1,6 +1,6 @@
 // Jeffrey's Lab - Service Worker
 // 更新快取版本號時，舊快取會自動清除
-const CACHE_NAME = 'jeffreyslab-v17';
+const CACHE_NAME = 'jeffreyslab-v18';
 
 // 預先快取的檔案清單（根目錄為 /JeffreysLab/）
 const PRECACHE_URLS = [
@@ -21,6 +21,7 @@ const PRECACHE_URLS = [
 
   // 字彙練習
   '/JeffreysLab/flashcard_match.html',
+  '/JeffreysLab/card-pics/decks.js',   // 閃示卡內建單元
   '/JeffreysLab/card-pics/list.js',   // 閃示卡內建圖庫清單，圖片用到才下載
 
   // 單字防禦戰
