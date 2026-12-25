@@ -71,6 +71,7 @@ main{padding:14px}
   <div id="setup" hidden>
     <section class="box">
       <div class="row"><select id="sets" class="grow"></select><button class="soft" id="bAdd" data-t="add"></button><button id="bDel"></button></div>
+      <p class="tip" id="deckTip" data-t="deckTip" style="margin:0;background:var(--sky);border-radius:12px;padding:10px 14px" hidden></p>
       <div><label for="name" data-t="name"></label><input id="name" maxlength="30" autocomplete="off"></div>
       <div><label for="raw" data-t="paste"></label><textarea id="raw" spellcheck="false"></textarea><p class="tip" data-t="pasteTip"></p></div>
       <div class="row" id="recent"></div>
@@ -154,6 +155,7 @@ dialog::backdrop{background:#1B2340B3}
 </div></dialog>
 
 <script src="card-pics/list.js"></script>
+<script src="card-pics/decks.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='jlab_cards_v1',RECENT='jlab_recent_words';
@@ -164,13 +166,13 @@ const L={
   cnt:n=>`${n} 張卡（點卡片換圖）`,goCards:'開始上課',noPic:'還沒有圖',recent:'最近用過',full:'全螢幕',shuf:'打亂順序',over:'看全部',one:'看單張',say:'唸一次',none:'這組還沒有單字',toSetup:'去貼單字',
   f1:'圖＋英文',f2:'只有圖',f3:'只有英文',f4:'只有中文',t1:'圖配英文',t2:'圖配中文',t3:'英文配中文',t4:'圖配圖',l1:'混在一起',l2:'分兩邊',pairs:'組數',tm:'隊伍',start:'開始',restart:'重新開始',
   tries:(a,b,c)=>`翻了 ${a} 次　配對 ${b}／${c}`,team:n=>`第 ${n} 隊`,ready:'選好玩法，按「開始」',few:'這種玩法至少要 2 個字有資料',skip:n=>`有 ${n} 個字缺圖或中文，不會出現。`,done:'全部配對完成！',one2:(a,b)=>`翻了 ${a} 次，用時 ${b}`,win:x=>`${x}獲勝！`,tie:'平手！',again:'再玩一次',
-  ok:'完成',up:'換成自己的照片',rm:'拿掉圖',upTip:'也可以直接貼上複製的圖片（Ctrl+V）。圖片只存在這台裝置。',emo:'或輸入表情符號',full2:'圖片太大或這台裝置存不下，請換一張。',set:'選擇單字組'},
+  ok:'完成',up:'換成自己的照片',rm:'拿掉圖',upTip:'也可以直接貼上複製的圖片（Ctrl+V）。圖片只存在這台裝置。',emo:'或輸入表情符號',full2:'圖片太大或這台裝置存不下，請換一張。',set:'選擇單字組',mine:'我的單字',fest:'節慶',basic:'常用主題',copy:'我的版本',deckTip:'這是內建單元，直接就能用。你改了內容，會另存成一份你自己的。'},
  en:{title:'Flashcards',sub:'閃示卡與配對',setup:'Words',cards:'Cards',match:'Match',snd1:'Voice: on',snd0:'Voice: off',add:'New set',del:'Delete',del2:'Tap again to delete',name:'Set name',newSet:'New set',sample:'Sample words',
   paste:'Words',pasteTip:'One per line. You can add a part of speech and Chinese: apple n. 蘋果. Common words get a picture automatically.',ai:'Fill in missing Chinese and pictures',aiBusy:'Working…',aiOk:n=>`Filled in ${n}. Please check them.`,aiAll:'Nothing is missing.',aiErr:'No answer from AI. Try later, or tap a card to add a picture.',
   cnt:n=>`${n} cards (tap to change the picture)`,goCards:'Start class',noPic:'No picture',recent:'Recent',full:'Full screen',shuf:'Shuffle',over:'See all',one:'One card',say:'Say it',none:'No words in this set yet',toSetup:'Add words',
   f1:'Picture + word',f2:'Picture',f3:'Word',f4:'Chinese',t1:'Picture–word',t2:'Picture–Chinese',t3:'Word–Chinese',t4:'Picture–picture',l1:'Mixed',l2:'Two sides',pairs:'Pairs',tm:'Teams',start:'Start',restart:'Restart',
   tries:(a,b,c)=>`${a} turns, ${b} of ${c} pairs`,team:n=>`Team ${n}`,ready:'Choose a game and press Start',few:'This game needs at least 2 complete words',skip:n=>`${n} left out: no picture or Chinese.`,done:'All matched!',one2:(a,b)=>`${a} turns in ${b}`,win:x=>`${x} wins!`,tie:'It’s a tie!',again:'Play again',
-  ok:'Done',up:'Use my own photo',rm:'Remove',upTip:'You can also paste a copied image (Ctrl+V). Pictures stay on this device.',emo:'Or type an emoji',full2:'That image could not be saved here. Try another.',set:'Choose a set'}};
+  ok:'Done',up:'Use my own photo',rm:'Remove',upTip:'You can also paste a copied image (Ctrl+V). Pictures stay on this device.',emo:'Or type an emoji',full2:'That image could not be saved here. Try another.',set:'Choose a set',mine:'My words',fest:'Holidays',basic:'Everyday topics',copy:'my copy',deckTip:'This is a built-in set, ready to use. If you edit it, your changes are saved as your own copy.'}};
 // 常見單字的圖示：不用 AI、離線也有
 const E={};'apple🍎banana🍌orange🍊grape🍇lemon🍋strawberry🍓watermelon🍉peach🍑pear🍐cherry🍒pineapple🍍mango🥭kiwi🥝coconut🥥blueberry🫐tomato🍅potato🥔carrot🥕corn🌽onion🧅garlic🧄pepper🫑cucumber🥒broccoli🥦mushroom🍄vegetable🥦fruit🍎bread🍞cheese🧀egg🥚meat🥩chicken🍗beef🥩bacon🥓hamburger🍔burger🍔pizza🍕hot dog🌭sandwich🥪french fries🍟fries🍟salad🥗soup🍲noodle🍜rice🍚dumpling🥟sushi🍣spaghetti🍝pasta🍝cake🍰cookie🍪candy🍬chocolate🍫donut🍩ice cream🍦pie🥧honey🍯popcorn🍿milk🥛juice🧃tea🍵coffee☕water💧salt🧂butter🧈breakfast🍳lunch🍱dinner🍽️food🍱'
 .concat('cat🐱dog🐶rabbit🐰mouse🐭rat🐀hamster🐹bear🐻panda🐼koala🐨tiger🐯lion🦁cow🐮pig🐷horse🐴sheep🐑goat🐐duck🦆hen🐔rooster🐓bird🐦parrot🦜penguin🐧owl🦉eagle🦅swan🦢turkey🦃frog🐸turtle🐢snake🐍lizard🦎crocodile🐊dinosaur🦕dragon🐉monkey🐵gorilla🦍elephant🐘giraffe🦒zebra🦓deer🦌kangaroo🦘camel🐫hippo🦛rhino🦏wolf🐺fox🦊raccoon🦝squirrel🐿️hedgehog🦔bat🦇fish🐟shark🦈whale🐳dolphin🐬octopus🐙crab🦀lobster🦞shrimp🦐snail🐌bee🐝butterfly🦋ant🐜spider🕷️ladybug🐞mosquito🦟worm🪱animal🐾pet🐶')
@@ -191,7 +193,14 @@ const el=(tag,o={},...kids)=>{const e=document.createElement(tag);for(const k in
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const save=()=>put(KEY,JSON.stringify(S));
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const set=()=>S.sets.find(s=>s.id===S.cur)||S.sets[0];
+// 內建單元（card-pics/decks.js）：id 前面加 @，唯讀；一修改就另存成自己的一份
+const DECKS=(window.CARD_DECKS||[]).map(d=>{
+  const ws=d.words.trim().split('\n').map(l=>l.split('|'));
+  ws.forEach(([en,,e])=>{const k=en.toLowerCase();if(e&&!Object.hasOwn(E,k))E[k]=e});
+  return{id:'@'+d.id,deck:d,get name(){return d[lang]},raw:ws.map(([en,zh,,p])=>[en,p,zh].filter(Boolean).join(' ')).join('\n')};
+});
+const set=()=>S.sets.find(s=>s.id===S.cur)||DECKS.find(d=>d.id===S.cur)||S.sets[0];
+const own=()=>{const s=set();return s.deck?newSet(s.name+'（'+t('copy')+'）',s.raw):s};
 const newSet=(name,raw)=>{const s={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,raw};S.sets.push(s);S.cur=s.id;return s};
 
 // ── 自己的照片放 IndexedDB（localStorage 空間太小）──
@@ -311,8 +320,11 @@ function minis(){
   const ws=parse(set().raw);$('cnt').textContent=t('cnt',ws.length);$('goCards').disabled=!ws.length;
   $('minis').replaceChildren(...ws.map(w=>el('button',{onclick:()=>edit(w)},pic(w),el('b',{textContent:w.en}),el('small',{textContent:[w.pos,w.zh].filter(Boolean).join(' ')}))));
 }
-function setup(){armed=false;$('name').value=set().name;$('raw').value=set().raw;$('bDel').textContent=t('del');picks();minis();recent()}
-function picks(){document.querySelectorAll('#sets,.pickset').forEach(s=>{s.setAttribute('aria-label',t('set'));s.replaceChildren(...S.sets.map(x=>el('option',{value:x.id,textContent:x.name||t('newSet'),selected:x===set()})))})}
+function deckUI(){const d=!!set().deck;$('bDel').hidden=d;$('deckTip').hidden=!d}
+function setup(){armed=false;deckUI();$('name').value=set().name;$('raw').value=set().raw;$('bDel').textContent=t('del');picks();minis();recent()}
+function picks(){document.querySelectorAll('#sets,.pickset').forEach(s=>{s.setAttribute('aria-label',t('set'));
+  const o=x=>el('option',{value:x.id,textContent:x.name||t('newSet'),selected:x===set()}),g=[...new Set(DECKS.map(d=>d.deck.group))];
+  s.replaceChildren(el('optgroup',{label:t('mine')},...S.sets.map(o)),...g.map(k=>el('optgroup',{label:L[lang][k]||k},...DECKS.filter(d=>d.deck.group===k).map(o))))})}
 function recent(){
   let a=[];try{a=JSON.parse(get(RECENT))||[]}catch(e){}a=a.filter(x=>typeof x==='string');$('recent').textContent='';if(!a.length)return;
   $('recent').append(t('recent'),...a.map(s=>{const l=parse(s);return el('button',{title:s,textContent:l.slice(0,2).map(w=>w.en).join(', ')+(l.length>2?`… (${l.length})`:''),onclick:()=>{const raw=l.map(w=>w.en+(w.zh?' '+w.zh:'')).join('\n');set().raw.trim()?newSet(l.slice(0,2).map(w=>w.en).join(', '),raw):set().raw=raw;changed();setup()}})}));
@@ -333,7 +345,7 @@ $('dE').oninput=async e=>{const w=ed,v=e.target.value.trim();if(!v&&(img[w.k]||l
 $('dOk').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{ed=null;minis()};
 
 async function fillAI(){
-  const s=set(),ws=parse(s.raw),miss=ws.filter(w=>!w.zh||!hasPic(w));if(!miss.length){$('aiMsg').textContent=t('aiAll');return}
+  const s0=set(),ws=parse(s0.raw),miss=ws.filter(w=>!w.zh||!hasPic(w));if(!miss.length){$('aiMsg').textContent=t('aiAll');return}
   $('bAI').disabled=true;$('bAI').textContent=t('aiBusy');$('aiMsg').textContent='';
   const customPrompt=`For each English word or phrase, give its most common meaning for young learners in Taiwan in Traditional Chinese (Taiwan usage, short), its part of speech (n. v. adj. adv. prep. phr.), and the single emoji that best pictures it, or "" if no emoji fits.
 Words: ${JSON.stringify(miss.map(w=>w.en))}
@@ -342,14 +354,14 @@ Return JSON only, no markdown: [{"word":"","zh":"","pos":"","emoji":""}]`;
     const r=await fetch(GATEWAY_URL,{method:'POST',redirect:'follow',body:JSON.stringify({auth:GATEWAY_TOKEN,action:'lab_tool',params:{customPrompt,model:'gemini-2.5-flash',useFreeKey:String(get('newcore_tools_plan')||'').toLowerCase()!=='pro'}})});
     const g=await r.json();if(!g.ok)throw new Error(g.error||'Gateway');
     const a=JSON.parse(g.text.slice(g.text.indexOf('['),g.text.lastIndexOf(']')+1)),by={};a.forEach(x=>by[String(x.word).toLowerCase().trim()]=x);let n=0;
-    const now=parse(s.raw);now.forEach(w=>{const x=by[w.k];if(!x)return;let hit=0;if(!w.zh&&x.zh){w.zh=String(x.zh).replace(/[\r\n,，、;；]+/g,'／');if(!w.pos&&/^[a-z]+\.$/.test(x.pos))w.pos=x.pos;hit=1}if(!hasPic(w)&&x.emoji&&!/[a-z<]/i.test(x.emoji)){S.emo[w.k]=String(x.emoji).slice(0,12);hit=1}n+=hit});
-    s.raw=now.map(w=>[w.en,w.pos,w.zh].filter(Boolean).join(' ')).join('\n');changed();if(set()===s)setup();$('aiMsg').textContent=t('aiOk',n);
+    S.cur=s0.id;const s=own(),now=parse(s.raw);now.forEach(w=>{const x=by[w.k];if(!x)return;let hit=0;if(!w.zh&&x.zh){w.zh=String(x.zh).replace(/[\r\n,，、;；]+/g,'／');if(!w.pos&&/^[a-z]+\.$/.test(x.pos))w.pos=x.pos;hit=1}if(!hasPic(w)&&x.emoji&&!/[a-z<]/i.test(x.emoji)){S.emo[w.k]=String(x.emoji).slice(0,12);hit=1}n+=hit});
+    s.raw=now.map(w=>[w.en,w.pos,w.zh].filter(Boolean).join(' ')).join('\n');changed();setup();$('aiMsg').textContent=t('aiOk',n);
   }catch(e){$('aiMsg').textContent=t('aiErr')}
   $('bAI').disabled=false;$('bAI').textContent=t('ai');
 }
 $('bAI').onclick=fillAI;
-$('raw').oninput=e=>{set().raw=e.target.value;changed();minis()};
-$('name').oninput=e=>{set().name=e.target.value;save();picks()};
+$('raw').oninput=e=>{const n=!!set().deck;own().raw=e.target.value;changed();if(n){$('name').value=set().name;picks();deckUI()}minis()};
+$('name').oninput=e=>{own().name=e.target.value;save();picks();deckUI()};
 $('bAdd').onclick=()=>{newSet(t('newSet'),'');changed();setup();$('raw').focus()};
 $('bDel').onclick=()=>{if(!armed){armed=true;$('bDel').textContent=t('del2');return}S.sets=S.sets.filter(x=>x!==set());if(!S.sets.length)newSet(t('newSet'),'');S.cur=S.sets[0].id;changed();setup()};
 document.querySelectorAll('#sets,.pickset').forEach(s=>s.onchange=()=>{S.cur=s.value;changed();show(view)});
@@ -384,6 +396,7 @@ function show(v){view=v;for(const k of['setup','cards','match'])$(k).hidden=k!==
 lang=get('jlab_lang')==='en'?'en':'zh';
 try{const o=JSON.parse(get(KEY));if(o&&Array.isArray(o.sets)&&o.sets.length)S={...S,...o}}catch(e){}
 if(!S.sets.length)newSet(t('sample'),SAMPLE);
+{const q=new URLSearchParams(location.search).get('set');if(q&&DECKS.some(d=>d.id==='@'+q))S.cur='@'+q}   // ?set=xmas 直接開到內建單元
 if(['#setup','#cards','#match'].includes(location.hash))view=location.hash.slice(1);
 deal();ui();show(view);openDB().then(()=>show(view));document.fonts?.ready.then(()=>show(view));
 let rs;const again=()=>{clearTimeout(rs);rs=setTimeout(()=>{if(view==='cards')drawCard();else if(view==='match'&&G&&!G.lock)drawMatch()},150)};addEventListener('resize',again);document.addEventListener('fullscreenchange',again);
