@@ -23,11 +23,12 @@ const Lab = (() => {
     });
     return out.slice(0, max);
   }
-  async function ai(prompt) {                        // 回傳解析好的 JSON；失敗會丟錯誤
-    const r = await fetch(URL_, { method: 'POST', redirect: 'follow', body: JSON.stringify({ auth: TOKEN, action: 'lab_tool', params: { customPrompt: prompt + '\nReturn JSON only. No markdown.', model: 'gemini-2.5-flash', useFreeKey: String(get('newcore_tools_plan') || '').toLowerCase() !== 'pro' } }) });
-    const g = await r.json(); if (!g.ok) throw new Error(g.error || 'Gateway');
-    return JSON.parse(g.text.slice(g.text.indexOf('{'), g.text.lastIndexOf('}') + 1));
+  async function gw(action, params) {               // 呼叫中台；照片和 PDF 只有 generate_text 收得到（放在 audioData）
+    const r = await fetch(URL_, { method: 'POST', redirect: 'follow', body: JSON.stringify({ auth: TOKEN, action, params: { ...params, useFreeKey: String(get('newcore_tools_plan') || '').toLowerCase() !== 'pro' } }) });
+    const g = await r.json(); if (!g.ok) throw new Error(g.error || 'Gateway'); return g;
   }
+  const json = s => JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1));
+  const ai = async prompt => json((await gw('lab_tool', { customPrompt: prompt + '\nReturn JSON only. No markdown.', model: 'gemini-2.5-flash' })).text);  // 回傳解析好的 JSON；失敗會丟錯誤
   const recents = () => { try { const a = JSON.parse(get(RECENT)); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { return []; } };
   function remember(list) {
     if (!list.length) return; const s = list.map(w => w.en + (w.zh ? ':' + w.zh.replace(/[,，]/g, '、') : '')).join(', ');
@@ -59,9 +60,9 @@ const Lab = (() => {
   }
   const check = (label, on, set) => el('label', { className: 'chk' }, el('input', { type: 'checkbox', checked: on, onchange: e => set(e.target.checked) }), label);
 
-  function speak(txt) { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u); }
+  function speak(txt, rate = .9) { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = rate; speechSynthesis.speak(u); }
   let AC; function ding(ok) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); (ok ? [660, 880] : [200]).forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + i * .09; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.13, n); g.gain.exponentialRampToValueAtTime(.001, n + .22); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + .22); }); } catch (e) {} }
   const shake = e => { e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); };
   const full = e => document.fullscreenElement ? document.exitFullscreen() : e.requestFullscreen?.().catch(() => {});
-  return { $, el, get, put, shuffle, words, ai, remember, recent, seg, top, paper, printBar, check, speak, ding, shake, full, get lang() { return lang; }, swap() { lang = lang === 'zh' ? 'en' : 'zh'; put('jlab_lang', lang); } };
+  return { $, el, get, put, shuffle, words, gw, json, ai, remember, recent, seg, top, paper, printBar, check, speak, ding, shake, full, get lang() { return lang; }, swap() { lang = lang === 'zh' ? 'en' : 'zh'; put('jlab_lang', lang); } };
 })();
