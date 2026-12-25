@@ -1,525 +1,327 @@
 <!DOCTYPE html>
-<html lang="zh"><head>
-<meta charset="utf-8">
+<html lang="zh-Hant-TW"><head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>教學工具包</title>
+<title>教學工具包｜Jeffrey's Lab</title>
+<meta name="theme-color" content="#1B2340">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:sans-serif;background:#f5f4f0;color:#222;}
-/* ── TOP NAV ── */
-.nav{display:flex;align-items:center;gap:6px;padding:8px 14px;background:#fff;border-bottom:1.5px solid #e0ddd5;position:sticky;top:0;z-index:100;flex-wrap:wrap;}
-.nav-title{font-size:14px;font-weight:600;color:#222;margin-right:6px;}
-.nav-tab{padding:6px 14px;border-radius:20px;border:1.5px solid #ddd;background:#fff;color:#888;cursor:pointer;font-size:12px;font-weight:500;transition:all .15s;}
-.nav-tab:hover{border-color:#999;color:#444;}
-.nav-tab.active{background:#222;color:#fff;border-color:#222;}
-.nav-spacer{flex:1;}
-.lang-btn{padding:5px 12px;border-radius:20px;border:1.5px solid #ddd;background:#fff;color:#888;cursor:pointer;font-size:12px;}
+/* 樣式跟新網站（tools_new.html）同一套；字級用 clamp 跟著螢幕放大 */
+:root{color-scheme:light;--ink:#1B2340;--sky:#E6F1FF;--soft:#CFE0FF;--blue:#2459C9;--deep:#173F94;--gold:#FFC93C;--goldE:#D69A00;--coral:#FF9A85;--mint:#8FE0AE;--grey:#59627A;
+  --hf:Huninn,Quicksand,'Noto Sans TC',sans-serif;--nf:Quicksand,'Noto Sans TC',sans-serif;--t:clamp(16px,1.25vw,20px);--top:68px}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{overflow-x:clip}
+body{font:500 var(--t)/1.5 'Noto Sans TC',sans-serif;background:var(--sky);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:46px;padding:0 18px;border-radius:12px;font-weight:700;touch-action:manipulation;white-space:nowrap}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #6F9BFF;outline-offset:2px}
+h2{font:400 clamp(24px,2.2vw,34px)/1.25 var(--hf)}
+input,select,textarea{border:2px solid #B9C9E8;border-radius:12px;background:#fff;padding:8px 12px;min-height:46px}
+textarea{width:100%;resize:vertical;font-size:clamp(18px,1.4vw,22px);line-height:1.6}
+.big{background:var(--gold);box-shadow:0 5px 0 var(--goldE);border-radius:16px;min-height:58px;padding:0 28px;font-size:1.15em}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--goldE)}
+.navy{background:var(--ink);color:#fff}.pale{background:#fff}.warn{background:#fff;color:#A32D2D}
+.empty-state{grid-column:1/-1;text-align:center;padding:8dvh 20px;font:400 clamp(22px,2vw,30px)/1.4 var(--hf);color:var(--grey)}
+.empty-state button{display:block;margin:20px auto 0;color:var(--ink)}
 
-/* ── PANES ── */
-.pane{display:none;padding:14px;}
-.pane.active{display:block;}
+/* 上方導覽 */
+.nav{background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;min-height:var(--top);padding:8px 20px;position:sticky;top:0;z-index:50}
+.nav-title{font:400 clamp(20px,1.7vw,26px)/1 var(--hf);margin-right:10px;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin-right:auto;overflow-x:auto;scrollbar-width:none}
+.nav-tab{background:transparent;color:#fff;min-height:50px;font:400 clamp(18px,1.5vw,23px)/1 var(--hf)}
+.nav-tab:hover{background:#34406B}.nav-tab.active{background:var(--gold);color:var(--ink)}
+#stu-btn{background:#fff;color:var(--ink)}#stu-btn b{font-family:var(--nf);background:var(--soft);border-radius:8px;padding:1px 9px;margin-left:6px}
+.lang-btn{background:#34406B;color:#fff}
 
-/* ── SHARED STUDENT BLOCK ── */
-.stu-bar{background:#EEEDFE;border:1.5px solid #AFA9EC;border-radius:14px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;}
-.stu-bar-left{flex:1;min-width:200px;}
-.stu-bar-title{font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#534AB7;margin-bottom:6px;}
-.stu-ta{width:100%;resize:none;border:1.5px solid #AFA9EC;border-radius:8px;padding:5px 7px;font-size:12px;background:#fff;color:#26215C;line-height:1.6;}
-.stu-ta:focus{outline:none;border-color:#534AB7;}
-.stu-apply{padding:6px 14px;border:none;border-radius:8px;background:#534AB7;color:#fff;font-size:12px;font-weight:500;cursor:pointer;margin-top:5px;}
-.stu-apply:hover{background:#3C3489;}
-.stu-bar-right{display:flex;flex-wrap:wrap;gap:5px;max-width:320px;}
-.stu-chip{padding:3px 9px;background:#fff;border:1.5px solid #AFA9EC;border-radius:20px;font-size:11px;color:#3C3489;}
+/* 共用 */
+.pane{display:none;padding:14px 20px 20px;min-height:calc(100dvh - var(--top))}
+.pane.active{display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.bar .sp{flex:1}
+.seg-sm,.view-tabs{display:flex;background:#fff;border-radius:14px;padding:4px}
+.seg-sm button,.vtab{background:transparent;border-radius:10px;min-height:44px}
+.vtab{padding:0 20px}
+.seg-sm button.active,.vtab.active{background:var(--ink);color:#fff}
+.tog{background:#fff;color:var(--grey)}.tog.on{background:var(--blue);color:#fff}
+.drop{position:relative}.panel{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(400px,86vw);background:#fff;border-radius:18px;padding:12px;box-shadow:0 14px 40px #1B234055}
+.log-list,.hist-list{max-height:46dvh;overflow-y:auto;display:grid;gap:5px}
+.log-item,.hist-item{padding:7px 12px;border-radius:9px;background:var(--sky)}.lp{background:#DDF6E6}.lm{background:#FFE3DC}
+dialog{margin:auto;border:0;border-radius:28px;padding:28px;width:min(720px,calc(100vw - 24px));max-height:92dvh;color:var(--ink)}
+dialog::backdrop{background:#1B2340B0}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.note{color:var(--grey);margin:4px 0 12px}
+#stu-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.stu-chip{background:var(--soft);border-radius:10px;padding:4px 12px}
 
-/* ── LAYOUT HELPERS ── */
-.two-col{display:grid;grid-template-columns:1fr 220px;gap:10px;align-items:start;}
-.sidebar{display:flex;flex-direction:column;gap:8px;}
-.block{border-radius:14px;padding:10px 13px;}
-.b-teal{background:#E1F5EE;border:1.5px solid #9FE1CB;}
-.b-amber{background:#FAEEDA;border:1.5px solid #FAC775;}
-.b-green{background:#EAF3DE;border:1.5px solid #C0DD97;}
-.b-purple{background:#EEEDFE;border:1.5px solid #AFA9EC;}
-.b-blue{background:#E6F1FB;border:1.5px solid #B5D4F4;}
-.b-coral{background:#FAECE7;border:1.5px solid #F0997B;}
-.b-title{font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-bottom:7px;}
-.bt-teal{color:#0F6E56;}.bt-amber{color:#854F0B;}.bt-green{color:#3B6D11;}.bt-purple{color:#534AB7;}.bt-blue{color:#185FA5;}.bt-coral{color:#993C1D;}
+/* 分數紀錄器 */
+#sc-sel-label{font:400 clamp(20px,1.8vw,28px)/1.2 var(--hf)}
+.sc-grid,.tc-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--w,170px)),1fr))}
+.sc-card,.tc-card{position:relative;border-radius:22px;border:5px solid transparent;cursor:pointer;text-align:center;box-shadow:0 5px 0 #1B234022;transition:transform .15s;padding:12px 8px;overflow-wrap:anywhere}
+.sc-card:hover,.tc-card:hover{transform:translateY(-3px)}.sc-card.sel,.tc-card.sel{transform:scale(1.04);background-clip:padding-box}
+.sc-emoji{font-size:calc(var(--w,170px)*.32);line-height:1.1}
+.sc-name{font:400 clamp(20px,calc(var(--w,170px)*.14),32px)/1.2 var(--hf)}
+.sc-score{font:700 calc(var(--w,170px)*.31)/1.1 var(--nf)}
+.sc-delta{position:absolute;right:10px;top:4px;font:700 34px/1.2 var(--nf);opacity:0}.sc-delta.show{animation:fout 1.3s forwards}
+@keyframes fout{0%,70%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.tc-grid{--w:290px}.tc-icon{font-size:64px;line-height:1.1}.tc-name{font:400 clamp(26px,2.2vw,36px)/1.2 var(--hf)}
+.tc-score{font:700 clamp(64px,6.5vw,104px)/1.1 var(--nf)}.tc-members{font-size:clamp(17px,1.3vw,20px)}
+.tc-btns{display:flex;justify-content:center;gap:8px;margin-top:10px}.tc-btn{min-width:64px;font:700 22px/1 var(--nf)}
+.score-panel{position:sticky;bottom:12px;z-index:10;margin-top:auto;background:var(--ink);color:#fff;border-radius:22px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.score-panel.off .qbtn,.score-panel.off .cw{opacity:.4}
+.qbtn{min-width:72px;min-height:56px;padding:0 10px;font:700 clamp(22px,1.9vw,28px)/1 var(--nf);color:var(--ink);background:var(--mint)}.qbtn.m{background:var(--coral)}
+.cw{display:flex;gap:6px}.cw-in{width:92px;min-height:56px;color:var(--ink);text-align:center;font:700 22px/1 var(--nf)}.cw-btn{min-height:56px;background:#34406B;color:#fff}
+.sp-div{width:2px;height:36px;background:#4B5A8C}
+#sc-rank-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
+.rk-card{background:#fff;border-radius:24px;padding:16px 22px}.rk-header{font:400 clamp(24px,2vw,32px)/1.3 var(--hf);margin-bottom:6px}
+.rk-row{display:flex;align-items:center;gap:14px;padding:9px 0;border-top:2px solid var(--sky)}
+.rk-pos{width:44px;text-align:center;font:700 26px/1 var(--nf)}.rk-emoji{font-size:28px}.rk-name{flex:1;font-size:clamp(20px,1.6vw,26px)}.rk-score{font:700 clamp(26px,2.1vw,34px)/1 var(--nf)}
+.rk-bar-wrap{height:10px;background:var(--sky);border-radius:5px;overflow:hidden;margin-top:4px}.rk-bar{height:100%;border-radius:5px;transition:width .4s}
 
-/* ── BUTTONS ── */
-.btn{padding:7px 14px;border:none;border-radius:10px;font-size:12px;font-weight:500;cursor:pointer;font-family:sans-serif;transition:all .15s;width:100%;margin-bottom:5px;}
-.btn:last-child{margin-bottom:0;}
-.btn-purple{background:#534AB7;color:#fff;}.btn-purple:hover{background:#3C3489;}
-.btn-teal{background:#0F6E56;color:#fff;}.btn-teal:hover{background:#085041;}
-.btn-green{background:#3B6D11;color:#fff;}.btn-green:hover{background:#27500A;}
-.btn-outline{background:#fff;border:1.5px solid #ddd;color:#444;}.btn-outline:hover{background:#f5f4f0;}
-.btn:disabled{opacity:.35;cursor:not-allowed;}
+/* 獎勵樂透：控制區放在棋盤正中央 */
+#lot-board{flex:1;display:flex;gap:16px}#pane-lottery{padding-bottom:12px}
+.mono-board,.scatter-board{flex:1;display:grid;gap:8px;background:var(--blue);border-radius:26px;padding:12px;height:max(500px,calc(100dvh - var(--top) - 98px))}
+.mono-board{grid-template:repeat(6,minmax(0,1fr))/repeat(6,minmax(0,1fr))}.scatter-board{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lot-cell{position:relative;border-radius:14px;border:5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;cursor:pointer;padding:2px 4px;transition:transform .12s;user-select:none}
+.lot-cell:hover{filter:brightness(1.06)}.lot-cell.cur{transform:scale(1.06);z-index:2;box-shadow:0 0 0 5px #fff,0 8px 22px #0008}
+.lot-cell.rolling{animation:lcblink .22s ease infinite alternate}.lot-cell.winner{animation:lcpop .5s ease forwards;z-index:3}
+.lot-cell>div{max-width:100%}
+@keyframes lcblink{0%{transform:scale(1.03)}100%{transform:scale(1.1)}}@keyframes lcpop{0%{transform:scale(1)}40%{transform:scale(1.3)}70%{transform:scale(1.08)}100%{transform:scale(1.14)}}
+.cell-num{position:absolute;top:3px;left:8px;font:700 15px/1.2 var(--nf);opacity:.65}
+.cell-icon{font-size:clamp(24px,min(2.7vw,4.6dvh),46px);line-height:1.1}.cell-label{font-weight:700;font-size:clamp(15px,min(1.55vw,2.7dvh),25px);line-height:1.15}.cell-val{font:700 clamp(15px,min(1.4vw,2.4dvh),22px)/1 var(--nf)}
+.lot-mid{grid-area:2/2/6/6;display:grid}
+#lot-ctrl{background:#fff;border-radius:22px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;overflow:auto}
+.lot-show{display:flex;align-items:center;justify-content:center;gap:28px;width:100%}
+.dice{flex:none}.dice-display{font-size:clamp(80px,min(9vw,17dvh),160px);line-height:1;min-width:1em}.steps-info{font:400 24px/1.3 var(--hf);min-height:1.3em}
+.result-box{flex:0 1 420px;min-height:min(24dvh,190px);border-radius:20px;border:5px solid var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 14px}
+.result-icon{font-size:clamp(48px,min(5vw,9dvh),88px);line-height:1.1}.result-label{font:400 clamp(26px,2.7vw,46px)/1.2 var(--hf)}.result-val{font:700 clamp(28px,3vw,50px)/1 var(--nf)}
+.score-send{display:none}.score-send.show{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.sent-msg{font-weight:700;color:#0F6E3A}
+.side #lot-ctrl{width:clamp(280px,28vw,420px)}.side .lot-show{flex-direction:column;gap:8px}.side .result-box{flex:none;width:100%}.side #lot-ctrl .bar{flex-direction:column;align-items:stretch;width:100%}
+.edit-panel{display:none;position:fixed;inset:0;z-index:60;background:#1B2340B0;place-items:center;padding:12px}.edit-panel.open{display:grid}
+.ed-box{background:#fff;border-radius:28px;padding:26px;width:min(620px,100%);max-height:92dvh;overflow:auto}
+#lot-pchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}.pchip{padding:8px 14px;border-radius:11px;background:var(--soft);cursor:pointer}.pchip.pos{background:#DDF6E6}.pchip.neg{background:#FFE3DC}
+.ed-row{display:grid;grid-template-columns:90px 1fr 110px;gap:12px}.ed-row label{font-weight:700}.ed-row input{width:100%}
 
-/* ── SCORE TRACKER ── */
-.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;}
-.sc-card{border-radius:14px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:all .15s;border:2.5px solid transparent;}
-.sc-card:hover{transform:translateY(-2px);}
-.sc-card.sel{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.1);}
-.sc-emoji{font-size:30px;line-height:1;margin-bottom:2px;}
-.sc-name{font-size:11px;font-weight:500;text-align:center;line-height:1.2;}
-.sc-score{font-size:20px;font-weight:500;font-family:monospace;line-height:1;}
-.sc-delta{font-size:10px;height:13px;font-weight:500;}
-.sc-delta.show{animation:fout 1.3s forwards;}
-@keyframes fout{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
-.view-tabs{display:flex;gap:5px;margin-bottom:8px;}
-.vtab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 16px;border-radius:12px;border:2px solid #ddd;cursor:pointer;background:#fff;transition:all .15s;}
-.vtab:hover{transform:translateY(-2px);border-color:#999;}
-.vtab.active{transform:translateY(-2px);}
-.vtab-ind.active{background:#EEEDFE;border-color:#534AB7;}
-.vtab-team.active{background:#E1F5EE;border-color:#0F6E56;}
-.vtab-rank.active{background:#FAEEDA;border-color:#854F0B;}
-.vtab-icon{font-size:18px;}
-.vtab-label{font-size:11px;font-weight:500;color:#888;}
-.vtab-ind.active .vtab-label{color:#534AB7;}
-.vtab-team.active .vtab-label{color:#0F6E56;}
-.vtab-rank.active .vtab-label{color:#854F0B;}
-.score-panel{background:#FAEEDA;border:1.5px solid #FAC775;border-radius:14px;padding:8px 12px;margin-bottom:8px;}
-.sp-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
-.qbtn{padding:5px 9px;border:1.5px solid;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;}
-.qbtn.p{color:#3B6D11;border-color:#C0DD97;background:#EAF3DE;}.qbtn.p:hover{background:#C0DD97;}
-.qbtn.m{color:#A32D2D;border-color:#F7C1C1;background:#FCEBEB;}.qbtn.m:hover{background:#F7C1C1;}
-.sp-div{width:1px;height:20px;background:#FAC775;flex-shrink:0;}
-.cw-in{width:50px;padding:4px 5px;border:1.5px solid #FAC775;border-radius:20px;font-size:12px;font-family:monospace;background:#fff;color:#633806;text-align:center;}
-.cw-btn{padding:4px 9px;border:1.5px solid #FAC775;border-radius:20px;background:#fff;color:#854F0B;font-size:11px;font-weight:500;cursor:pointer;}
-.cw-btn:hover{background:#FAC775;}
-.tc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;}
-.tc-card{border-radius:14px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border:2.5px solid transparent;transition:all .15s;}
-.tc-card:hover{transform:translateY(-2px);}
-.tc-card.sel{transform:translateY(-2px);}
-.tc-icon{font-size:30px;}
-.tc-name{font-size:12px;font-weight:500;text-align:center;}
-.tc-score{font-size:32px;font-weight:500;font-family:monospace;}
-.tc-members{font-size:10px;text-align:center;opacity:.7;}
-.tc-btns{display:flex;gap:4px;margin-top:4px;}
-.tc-btn{padding:3px 9px;border-radius:20px;border:none;font-size:11px;font-weight:500;cursor:pointer;}
-.rk-card{background:#fff;border:1.5px solid #FAC775;border-radius:12px;overflow:hidden;}
-.rk-header{padding:6px 12px;font-size:10px;font-weight:600;text-transform:uppercase;color:#854F0B;background:#FAEEDA;border-bottom:1.5px solid #FAC775;}
-.rk-row{display:flex;align-items:center;gap:8px;padding:5px 12px;border-bottom:.5px solid #eee;}
-.rk-row:last-child{border-bottom:none;}
-.rk-pos{font-size:13px;width:22px;text-align:center;}
-.rk-name{flex:1;font-size:12px;}
-.rk-score{font-size:13px;font-weight:500;font-family:monospace;}
-.rk-bar-wrap{flex:1;height:4px;background:#eee;border-radius:2px;overflow:hidden;}
-.rk-bar{height:100%;border-radius:2px;transition:width .4s;}
-.log-list{max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
-.log-item{font-size:11px;padding:2px 6px;border-radius:4px;}
-.log-item.lp{color:#3B6D11;background:rgba(255,255,255,.7);}
-.log-item.lm{color:#A32D2D;background:rgba(255,255,255,.7);}
-.log-item.ln{color:#993C1D;background:rgba(255,255,255,.5);}
-
-/* ── LOTTERY ── */
-.mono-board{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:6px;background:#E1F5EE;border:2px solid #9FE1CB;border-radius:16px;}
-.lot-cell{border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:all .15s;position:relative;padding:4px 3px;border:2.5px solid transparent;min-height:52px;user-select:none;}
-.lot-cell:hover{transform:scale(1.05);z-index:2;}
-.lot-cell.cur{transform:scale(1.1);z-index:3;box-shadow:0 4px 16px rgba(0,0,0,.2);}
-.lot-cell.rolling{animation:lcblink .22s ease infinite alternate;}
-.lot-cell.winner{animation:lcpop .5s ease forwards;z-index:3;}
-@keyframes lcblink{0%{transform:scale(1.05)}100%{transform:scale(1.13)}}
-@keyframes lcpop{0%{transform:scale(1)}40%{transform:scale(1.28)}70%{transform:scale(1.1)}100%{transform:scale(1.16)}}
-.cell-num{position:absolute;top:2px;left:4px;font-size:8px;opacity:.45;}
-.cell-icon{font-size:14px;line-height:1;}
-.cell-label{font-size:8px;font-weight:500;text-align:center;line-height:1.2;word-break:break-all;}
-.cell-val{font-size:10px;font-weight:500;}
-.scatter-board{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:4px;}
-.scatter-board .lot-cell{min-height:60px;}
-.dice-display{font-size:36px;text-align:center;min-height:44px;line-height:1.2;}
-.steps-info{font-size:11px;color:#0F6E56;text-align:center;min-height:14px;}
-.result-box{min-height:62px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px;background:#fff;border:2px solid #9FE1CB;}
-.result-icon{font-size:24px;}
-.result-label{font-size:12px;font-weight:500;text-align:center;}
-.result-val{font-size:16px;font-weight:500;}
-.score-send{display:none;margin-top:6px;}
-.score-send.show{display:block;}
-.stu-sel{width:100%;padding:5px 7px;border:1.5px solid #9FE1CB;border-radius:8px;font-size:12px;background:#fff;color:#085041;margin-bottom:4px;}
-.sent-msg{font-size:11px;color:#3B6D11;text-align:center;min-height:14px;margin-top:2px;}
-.hist-list{max-height:90px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
-.hist-item{font-size:11px;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.6);color:#0F6E56;}
-.edit-panel{background:#EEEDFE;border:1.5px solid #AFA9EC;border-radius:12px;padding:9px 11px;display:none;margin-bottom:8px;}
-.edit-panel.open{display:block;}
-.ed-in{width:100%;padding:4px 7px;border:1.5px solid #AFA9EC;border-radius:7px;font-size:12px;background:#fff;color:#26215C;margin-bottom:4px;}
-.ed-in:focus{outline:none;border-color:#534AB7;}
-.ed-row{display:flex;gap:4px;margin-bottom:4px;align-items:center;}
-.ed-label{font-size:11px;color:#534AB7;white-space:nowrap;min-width:28px;}
-.pchip{padding:2px 6px;border-radius:20px;border:1.5px solid #AFA9EC;background:#fff;color:#534AB7;font-size:10px;cursor:pointer;white-space:nowrap;}
-.pchip.pos{border-color:#C0DD97;color:#3B6D11;}
-.pchip.neg{border-color:#F7C1C1;color:#A32D2D;}
-.pchip.skip{border-color:#FAC775;color:#854F0B;}
-
-/* ── ANAGRAM ── */
-.ag-word-card{width:100%;border-radius:16px;padding:14px 18px;background:#E6F1FB;border:2px solid #B5D4F4;display:flex;align-items:center;gap:14px;margin-bottom:10px;}
-.ag-img-box{width:80px;height:80px;flex-shrink:0;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;border:1.5px solid #B5D4F4;}
-.ag-meta{flex:1;}
-.ag-hint-word{font-size:20px;font-weight:500;color:#0C447C;letter-spacing:2px;}
-.ag-hint-word.blur{filter:blur(7px);user-select:none;}
-.ag-def{font-size:12px;color:#185FA5;margin-top:3px;line-height:1.5;}
-.ag-def.blur{filter:blur(5px);user-select:none;}
-.ag-prog{font-size:11px;color:#378ADD;margin-top:4px;}
-.slots-area{width:100%;min-height:60px;padding:10px;border-radius:14px;background:#EAF3DE;border:2px dashed #97C459;display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin-bottom:8px;}
-.ag-slot{width:54px;height:54px;border-radius:10px;border:2px solid #97C459;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:500;color:#3B6D11;cursor:pointer;transition:all .15s;}
-.ag-slot.filled{background:#EAF3DE;}
-.ag-slot.correct{background:#C0DD97;border-color:#3B6D11;animation:spop .3s ease;}
-.ag-slot.wrong{background:#FCEBEB;border-color:#F09595;color:#A32D2D;animation:sshake .35s ease;}
-@keyframes spop{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
-@keyframes sshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.tiles-area{width:100%;min-height:60px;padding:10px;border-radius:14px;background:#FAEEDA;border:2px solid #FAC775;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-bottom:8px;}
-.ag-tile{width:54px;height:54px;border-radius:10px;border:1.5px solid #FAC775;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:500;color:#633806;cursor:pointer;transition:all .15s;user-select:none;}
-.ag-tile:hover{background:#EF9F27;color:#fff;border-color:#EF9F27;}
-.ag-tile.used{opacity:0;pointer-events:none;}
-.ag-result{font-size:18px;font-weight:500;text-align:center;min-height:24px;margin-bottom:6px;}
-.ag-result.ok{color:#3B6D11;}.ag-result.no{color:#A32D2D;}
-.ag-nav-row{display:flex;align-items:center;gap:7px;justify-content:center;}
-.nav-btn{width:36px;height:36px;border:1.5px solid #ddd;border-radius:50%;background:#fff;color:#333;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;}
-.nav-btn:hover{background:#eee;}
-.ag-score-row{margin-top:8px;}
-.ag-stu-sel{width:100%;padding:5px 7px;border:1.5px solid #B5D4F4;border-radius:8px;font-size:12px;background:#fff;color:#0C447C;margin-bottom:4px;}
-.ag-send-btn{width:100%;padding:6px;border:none;border-radius:8px;background:#185FA5;color:#fff;font-size:12px;font-weight:500;cursor:pointer;}
-.ag-send-btn:hover{background:#0C447C;}
-.ag-sent-msg{font-size:11px;color:#3B6D11;text-align:center;min-height:14px;margin-top:2px;}
-.ag-score-info{font-size:11px;color:#378ADD;margin-bottom:4px;}
-.mode-badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;display:inline-block;}
-.badge-practice{background:#EAF3DE;color:#3B6D11;}
-.badge-test{background:#EEEDFE;color:#534AB7;}
-.seg-sm{display:flex;border:1.5px solid #ddd;border-radius:20px;overflow:hidden;}
-.seg-sm button{padding:4px 11px;border:none;background:transparent;color:#888;cursor:pointer;font-size:11px;font-family:sans-serif;}
-.seg-sm button.active{background:#222;color:#fff;font-weight:500;}
-.tog{padding:4px 11px;border:1.5px solid #ddd;border-radius:20px;background:#fff;color:#888;cursor:pointer;font-size:11px;}
-.tog.on{background:#222;color:#fff;}
-.empty-state{text-align:center;padding:30px;color:#aaa;font-size:13px;}
-
-/* ── SENTENCE SCRAMBLE ── */
-.ss-sent-card{width:100%;border-radius:16px;padding:16px 20px;background:#E6F1FB;border:2px solid #B5D4F4;margin-bottom:10px;}
-.ss-sent-num{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#378ADD;margin-bottom:5px;}
-.ss-sent-hint{font-size:15px;color:#0C447C;line-height:1.7;min-height:22px;}
-.ss-sent-hint.blur{filter:blur(5px);user-select:none;}
-.ss-prog{font-size:12px;color:#378ADD;margin-top:4px;}
-.ss-slots-area{width:100%;min-height:56px;padding:10px 12px;border-radius:14px;background:#EAF3DE;border:2px dashed #97C459;display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:8px;}
-.ss-slot-ph{font-size:13px;color:#97C459;}
-.ss-word-chip{padding:9px 17px;border-radius:22px;border:2px solid;background:#fff;font-size:15px;font-weight:500;cursor:pointer;transition:all .15s;user-select:none;white-space:nowrap;line-height:1.3;}
-.ss-word-chip:hover{transform:translateY(-2px);box-shadow:0 3px 10px rgba(0,0,0,.1);}
-.ss-word-chip.placed{border-color:#97C459;background:#EAF3DE;color:#3B6D11;}
-.ss-word-chip.placed:hover{background:#C0DD97;}
-.ss-word-chip.correct-flash{border-color:#3B6D11;background:#C0DD97;color:#1a4d07;animation:spop .3s ease;}
-.ss-word-chip.wrong-flash{border-color:#F09595;background:#FCEBEB;color:#A32D2D;animation:sshake .35s ease;}
-.ss-tiles-area{width:100%;min-height:56px;padding:10px 12px;border-radius:14px;background:#FAEEDA;border:2px solid #FAC775;display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:8px;}
-.ss-result{font-size:18px;font-weight:500;text-align:center;min-height:22px;margin-bottom:6px;}
-.ss-result.ok{color:#3B6D11;}.ss-result.no{color:#A32D2D;}
-.ss-nav-row{display:flex;align-items:center;gap:7px;justify-content:center;}
-.ss-stats-display{font-size:22px;font-weight:500;color:#0F6E56;text-align:center;}
-.ss-stats-pct{font-size:11px;color:#1D9E75;text-align:center;}
-.ss-score-info{font-size:11px;color:#378ADD;margin-bottom:4px;}
-.ss-stu-sel{padding:5px 7px;border:1.5px solid #B5D4F4;border-radius:8px;font-size:12px;background:#fff;color:#0C447C;margin-bottom:4px;}
-.ss-send-btn{padding:6px;border:none;border-radius:8px;background:#185FA5;color:#fff;font-size:12px;font-weight:500;cursor:pointer;}
-.ss-send-btn:hover{background:#0C447C;}
-.ss-sent-msg{font-size:11px;color:#3B6D11;text-align:center;min-height:14px;margin-top:2px;}
+/* 重組單字、句子重組 */
+.vocab{background:#fff;border-radius:24px;padding:22px}.vocab h2{margin-bottom:10px}.vocab .big{margin-top:14px}
+.game{flex:1;width:100%;max-width:1320px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2dvh,22px);container-type:inline-size}
+.score-now{font:700 clamp(24px,2vw,32px)/1 var(--nf)}.score-now small{font-size:.7em;color:var(--grey);margin-left:6px}
+.send{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.send select{max-width:190px}
+.ask{position:relative;background:var(--blue);color:#fff;border-radius:26px;padding:clamp(14px,2.6dvh,28px) 90px;text-align:center}
+.prog{position:absolute;right:20px;top:16px;font:700 clamp(18px,1.5vw,24px)/1 var(--nf)}
+.ag-def,.ss-sent-hint{font:400 clamp(28px,min(4vw,7dvh),60px)/1.25 var(--hf);min-height:1.25em}
+.ag-hint-word{font:700 clamp(24px,min(3vw,5.4dvh),46px)/1.3 var(--nf);letter-spacing:.08em;color:var(--gold)}
+.blur{filter:blur(14px);user-select:none}
+.slots-area,.tiles-area{--s:clamp(44px,min(13dvh,calc((100cqw - 32px)/var(--n,6) - 12px)),124px);display:flex;flex-wrap:wrap;justify-content:center;gap:12px;min-height:calc(var(--s) + 28px);padding:14px 10px;border-radius:24px;background:#fff}
+.tiles-area{background:var(--soft)}
+.ag-slot,.ag-tile{width:var(--s);height:var(--s);border-radius:calc(var(--s)*.18);display:grid;place-items:center;font:700 calc(var(--s)*.6)/1 var(--nf);cursor:pointer;user-select:none}
+.ag-slot{border:4px dashed #A9BCE6}.ag-slot.filled{border:0;background:var(--gold);box-shadow:0 5px 0 var(--goldE)}
+.ag-slot.correct{border:0;background:var(--mint);box-shadow:0 5px 0 #4FB877;animation:spop .3s}.ag-slot.wrong{border:0;background:var(--coral);box-shadow:0 5px 0 #D9654C;animation:sshake .35s}
+.ag-tile{background:#fff;box-shadow:0 5px 0 #B9C9E8}.ag-tile:hover{background:#FFF1C4}.ag-tile.used{opacity:0;pointer-events:none}
+@keyframes spop{50%{transform:scale(1.14)}}@keyframes sshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ss-slots-area,.ss-tiles-area{display:flex;flex-wrap:wrap;gap:14px 12px;align-items:center;justify-content:center;min-height:clamp(96px,17dvh,170px);padding:16px;border-radius:24px;background:#fff}
+.ss-tiles-area{background:var(--soft)}.ss-slot-ph{font:400 clamp(20px,1.8vw,28px)/1.3 var(--hf);color:var(--grey)}
+.ss-word-chip{padding:.28em .62em;border-radius:16px;background:#fff;box-shadow:0 5px 0 #B9C9E8;font:700 clamp(24px,min(3vw,5.6dvh),46px)/1.25 var(--nf);cursor:pointer;user-select:none}
+.ss-word-chip:hover{background:#FFF1C4}.ss-word-chip.placed{background:var(--gold);box-shadow:0 5px 0 var(--goldE)}
+.ss-word-chip.correct-flash{background:var(--mint);box-shadow:0 5px 0 #4FB877;animation:spop .3s}.ss-word-chip.wrong-flash{background:var(--coral);box-shadow:0 5px 0 #D9654C;animation:sshake .35s}
+.ag-result,.ss-result{font:400 clamp(26px,min(2.8vw,5dvh),44px)/1.2 var(--hf);min-height:1.2em;text-align:center}.ok{color:#0F6E3A}.no{color:#B3301A}
+.go{display:flex;justify-content:center;align-items:center;gap:14px}.go button{min-height:58px;font-size:1.15em}.nav-btn{width:76px;padding:0;background:var(--ink);color:#fff;font-size:34px!important;line-height:1}
+#drag-ghost{position:fixed;width:90px;height:90px;border-radius:18px;background:var(--gold);display:none;align-items:center;justify-content:center;font:700 54px/1 var(--nf);pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+/* 名字再長，加減分列也維持一排；窄視窗時按鈕縮小 */
+@media(min-width:861px){.score-panel{flex-wrap:nowrap}.score-panel>*{flex:none}#sc-sel-label{flex:0 1 auto;overflow-wrap:anywhere}}
+@media(min-width:861px) and (max-width:1240px){.score-panel{gap:6px}.qbtn{min-width:52px;padding:0 4px}.cw-in{width:72px;padding:8px 4px}.cw-btn{padding:0 14px}}
+@media(max-width:1080px){.nav{flex-wrap:wrap}.tabs{order:5;width:100%;margin:0}.nav-title{margin-right:auto}.nav-tab{flex:1;padding:0 10px}:root{--top:126px}}
+@media(max-width:640px){
+ .nav,.pane{padding-left:12px;padding-right:12px}.nav-tab{flex:none;padding:0 14px}
+ .sc-grid{--w:104px!important;gap:10px}.sc-emoji{font-size:44px}.sc-score{font-size:38px}
+ .score-panel{gap:7px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr)}#sc-sel-label{grid-column:1/-1;text-align:center}.sp-div{display:none}.qbtn{min-width:0;min-height:50px}.cw{grid-column:1/-1;justify-content:center}.cw>*{min-height:48px}.cw-in{flex:1}
+ #lot-board{flex:none;flex-direction:column}#pane-lottery>.bar>span:not(.sp){display:none}.mono-board,.scatter-board{flex:none}.mono-board,.scatter-board{height:auto;gap:4px;padding:6px;border-radius:18px}.mono-board{grid-template:repeat(6,72px)/repeat(6,minmax(0,1fr))}.scatter-board{grid-auto-rows:82px}
+ .lot-cell{border-width:3px;border-radius:9px;padding:0 1px}.cell-num{display:none}.cell-label{font-size:12.5px}.cell-val{display:none}
+ #lot-ctrl{padding:8px;gap:8px;border-radius:14px}.lot-show{gap:6px;flex-direction:column}.dice-display{font-size:52px}.steps-info{font-size:16px;min-height:0}.result-box{flex:none;min-height:0;width:100%;padding:4px}.result-icon{display:none}.result-label{font-size:22px}.result-val{font-size:24px}#lot-ctrl .big{min-height:46px;padding:0 12px;font-size:16px}
+ .side #lot-ctrl{width:100%}.ask{padding:44px 14px 16px}.ed-row{grid-template-columns:70px 1fr 84px}
+}
 </style>
 </head><body>
 
 <div class="nav">
-  <span class="nav-title">🎓 教學工具包</span>
-  <button class="nav-tab active" onclick="showPane('score')" id="nav-score">🎯 分數紀錄器</button>
-  <button class="nav-tab" onclick="showPane('lottery')" id="nav-lottery">🎲 獎勵樂透</button>
-  <button class="nav-tab" onclick="showPane('anagram')" id="nav-anagram">🔤 重組單字</button>
-  <button class="nav-tab" onclick="showPane('sentence')" id="nav-sentence">📝 句子重組</button>
-  <div class="nav-spacer"></div>
+  <span class="nav-title" data-zh="教學工具包" data-en="Teaching Toolkit"></span>
+  <div class="tabs">
+    <button class="nav-tab active" onclick="showPane('score')" id="nav-score" data-zh="分數紀錄器" data-en="Scores"></button>
+    <button class="nav-tab" onclick="showPane('lottery')" id="nav-lottery" data-zh="獎勵樂透" data-en="Lottery"></button>
+    <button class="nav-tab" onclick="showPane('anagram')" id="nav-anagram" data-zh="重組單字" data-en="Words"></button>
+    <button class="nav-tab" onclick="showPane('sentence')" id="nav-sentence" data-zh="句子重組" data-en="Sentences"></button>
+  </div>
+  <button id="stu-btn" onclick="openStu()"><span data-zh="學生名單" data-en="Students"></span><b id="stu-count">0</b></button>
   <button class="lang-btn" id="lang-btn" onclick="toggleLang()">EN</button>
 </div>
 
-<!-- SHARED STUDENT BAR -->
-<div class="stu-bar" style="margin:10px 14px 0;">
-  <div class="stu-bar-left">
-    <div class="stu-bar-title" id="t-stu-title">共用學生名單</div>
-    <textarea class="stu-ta" id="stu-ta" rows="2" placeholder="小明&#10;小華&#10;小美&#10;---&#10;小強&#10;小玲"></textarea>
-    <button class="stu-apply" onclick="applyStudents()" id="t-stu-apply">✓ 套用名單</button>
+<!-- 學生名單（四個工具共用） -->
+<dialog id="stu-dlg">
+  <h2 id="t-stu-title"></h2>
+  <p class="note" data-zh="一行一個名字。要分組的話，組和組之間打 ---。重新套用名單，分數會歸零。" data-en="One name per line. Type --- between teams. Applying a new list resets the scores."></p>
+  <textarea class="stu-ta" id="stu-ta" rows="9" placeholder="Amy&#10;Ben&#10;Cindy&#10;---&#10;David&#10;Emma"></textarea>
+  <div class="foot">
+    <button class="big" onclick="applyStudents();if(students.length)document.getElementById('stu-dlg').close()" id="t-stu-apply"></button>
+    <button class="navy" onclick="document.getElementById('stu-dlg').close()" data-zh="關閉" data-en="Close"></button>
+    <button class="warn" onclick="scClearAll()" id="t-sc-clear"></button>
   </div>
-  <div style="flex:1">
-    <div class="stu-bar-title" id="t-stu-chips-title">已載入</div>
-    <div class="stu-bar-right" id="stu-chips"><span style="font-size:12px;color:#888">尚未輸入</span></div>
-  </div>
-</div>
+  <div id="stu-chips"></div>
+</dialog>
 
-<!-- PANE: SCORE TRACKER -->
+<!-- 分數紀錄器 -->
 <div class="pane active" id="pane-score">
-  <div class="two-col">
-    <div>
-      <div style="display:flex;align-items:flex-end;gap:5px;margin-bottom:8px;flex-wrap:wrap;">
-        <div class="view-tabs">
-          <div class="vtab vtab-ind active" id="sc-tab-ind" onclick="scSetView('ind')">
-            <div class="vtab-icon">👤</div><div class="vtab-label" id="t-sc-ind">個人</div>
-          </div>
-          <div class="vtab vtab-team" id="sc-tab-team" onclick="scSetView('team')">
-            <div class="vtab-icon">🏅</div><div class="vtab-label" id="t-sc-team">分組</div>
-          </div>
-          <div class="vtab vtab-rank" id="sc-tab-rank" onclick="scSetView('rank')">
-            <div class="vtab-icon">🏆</div><div class="vtab-label" id="t-sc-rank">排行</div>
-          </div>
-        </div>
-        <span style="font-size:11px;color:#aaa;align-self:center;" id="sc-sel-label">未選取</span>
-      </div>
-      <div class="score-panel">
-        <div class="sp-row">
-          <span style="font-size:11px;color:#854F0B;font-weight:500;white-space:nowrap;margin-right:2px" id="t-sp-hint">點選後 →</span>
-          <button class="qbtn p" onclick="scAddScore(1)">+1</button>
-          <button class="qbtn p" onclick="scAddScore(3)">+3</button>
-          <button class="qbtn p" onclick="scAddScore(5)">+5</button>
-          <button class="qbtn p" onclick="scAddScore(10)">+10</button>
-          <div class="sp-div"></div>
-          <button class="qbtn m" onclick="scAddScore(-1)">-1</button>
-          <button class="qbtn m" onclick="scAddScore(-3)">-3</button>
-          <button class="qbtn m" onclick="scAddScore(-5)">-5</button>
-          <button class="qbtn m" onclick="scAddScore(-10)">-10</button>
-          <div class="sp-div"></div>
-          <input type="number" class="cw-in" id="sc-cval" placeholder="?">
-          <button class="cw-btn" onclick="scAddCustom(1)" id="t-sc-add">加</button>
-          <button class="cw-btn" onclick="scAddCustom(-1)" id="t-sc-sub">扣</button>
-        </div>
-      </div>
-      <div id="sc-view-ind"><div class="sc-grid" id="sc-students-grid"><div class="empty-state">請先輸入名單</div></div></div>
-      <div id="sc-view-team" style="display:none"><div class="tc-grid" id="sc-teams-grid"><div class="empty-state">請先輸入名單並用 --- 分隔各組</div></div></div>
-      <div id="sc-view-rank" style="display:none"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;" id="sc-rank-grid"><div class="empty-state">請先輸入名單</div></div></div>
+  <div class="bar">
+    <div class="view-tabs">
+      <button class="vtab vtab-ind active" id="sc-tab-ind" onclick="scSetView('ind')"><span id="t-sc-ind"></span></button>
+      <button class="vtab vtab-team" id="sc-tab-team" onclick="scSetView('team')"><span id="t-sc-team"></span></button>
+      <button class="vtab vtab-rank" id="sc-tab-rank" onclick="scSetView('rank')"><span id="t-sc-rank"></span></button>
     </div>
-    <div class="sidebar">
-      <div class="block b-coral">
-        <div class="b-title bt-coral" id="t-sc-log">記錄</div>
-        <div class="log-list" id="sc-log-list"><div class="log-item ln">尚無記錄</div></div>
-      </div>
-      <button class="btn btn-outline" onclick="scResetAll()" id="t-sc-reset">🔄 重置分數</button>
-      <button class="btn btn-outline" style="color:#A32D2D;border-color:#F09595;" onclick="scClearAll()" id="t-sc-clear">🗑 清除名單</button>
-    </div>
+    <span class="sp"></span>
+    <button class="pale" onclick="scResetAll()" id="t-sc-reset"></button>
+    <div class="drop"><button class="pale" onclick="togglePanel('sc-log-panel')" id="t-sc-log"></button><div class="panel" id="sc-log-panel" hidden><div class="log-list" id="sc-log-list"></div></div></div>
+  </div>
+  <div id="sc-view-ind"><div class="sc-grid" id="sc-students-grid"></div></div>
+  <div id="sc-view-team" style="display:none"><div class="tc-grid" id="sc-teams-grid"></div></div>
+  <div id="sc-view-rank" style="display:none"><div id="sc-rank-grid"></div></div>
+  <div class="score-panel" id="score-panel">
+    <span id="sc-sel-label"></span>
+    <button class="qbtn p" onclick="scAddScore(1)">+1</button><button class="qbtn p" onclick="scAddScore(3)">+3</button><button class="qbtn p" onclick="scAddScore(5)">+5</button><button class="qbtn p" onclick="scAddScore(10)">+10</button>
+    <div class="sp-div"></div>
+    <button class="qbtn m" onclick="scAddScore(-1)">−1</button><button class="qbtn m" onclick="scAddScore(-3)">−3</button><button class="qbtn m" onclick="scAddScore(-5)">−5</button><button class="qbtn m" onclick="scAddScore(-10)">−10</button>
+    <div class="sp-div"></div>
+    <div class="cw"><input type="number" class="cw-in" id="sc-cval" placeholder="?" aria-label="自訂分數 Custom score"><button class="cw-btn" onclick="scAddCustom(1)" id="t-sc-add"></button><button class="cw-btn" onclick="scAddCustom(-1)" id="t-sc-sub"></button></div>
   </div>
 </div>
 
-<!-- PANE: LOTTERY -->
+<!-- 獎勵樂透 -->
 <div class="pane" id="pane-lottery">
-  <div class="two-col">
-    <div>
-      <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
-        <div class="seg-sm">
-          <button class="active" onclick="lotSetLayout('mono')" id="lot-btn-mono">⬜ 大富翁</button>
-          <button onclick="lotSetLayout('scatter')" id="lot-btn-scatter">🟦 散落</button>
-        </div>
-        <button class="tog" onclick="lotReset()" id="t-lot-reset">🔄 重置</button>
-      </div>
-      <div id="lot-board"></div>
+  <div class="bar">
+    <div class="seg-sm">
+      <button class="active" onclick="lotSetLayout('mono')" id="lot-btn-mono" data-zh="大富翁" data-en="Board"></button>
+      <button onclick="lotSetLayout('scatter')" id="lot-btn-scatter" data-zh="散落" data-en="Grid"></button>
     </div>
-    <div class="sidebar">
-      <div class="block b-teal">
-        <div class="b-title bt-teal">抽選方式</div>
-        <div class="dice-display" id="lot-dice">🎲</div>
-        <div class="steps-info" id="lot-steps"></div>
-        <button class="btn btn-purple" onclick="lotRollDice()" id="lot-btn-dice">🎲 擲骰子</button>
-        <button class="btn btn-teal" onclick="lotRandomPick()" id="lot-btn-random">⚡ 隨機選格</button>
+    <span data-zh="點格子可以改內容" data-en="Tap a square to edit it"></span>
+    <span class="sp"></span>
+    <button class="pale" onclick="lotReset()" id="t-lot-reset" data-zh="重置" data-en="Reset"></button>
+    <div class="drop"><button class="pale" onclick="togglePanel('lot-panel')" data-zh="記錄" data-en="Log"></button><div class="panel" id="lot-panel" hidden><div class="hist-list" id="lot-hist"></div></div></div>
+  </div>
+  <div id="lot-board"></div>
+  <div id="lot-ctrl">
+    <div class="lot-show">
+      <div class="dice"><div class="dice-display" id="lot-dice">🎲</div><div class="steps-info" id="lot-steps"></div></div>
+      <div class="result-box" id="lot-result"></div>
+    </div>
+    <div class="bar" style="justify-content:center">
+      <button class="big" onclick="lotRollDice()" id="lot-btn-dice" data-zh="擲骰子" data-en="Roll the dice"></button>
+      <button class="big" style="background:var(--mint);box-shadow:0 5px 0 #4FB877" onclick="lotRandomPick()" id="lot-btn-random" data-zh="隨機選格" data-en="Random pick"></button>
+    </div>
+    <div class="score-send" id="lot-score-send">
+      <span id="t-lot-send-hint"></span>
+      <select class="stu-sel" id="lot-stu-sel"></select>
+      <button class="navy" onclick="lotSendScore()" id="t-lot-send"></button>
+      <span class="sent-msg" id="lot-sent-msg"></span>
+    </div>
+  </div>
+  <div class="edit-panel" id="lot-edit-panel">
+    <div class="ed-box">
+      <h2><span data-zh="編輯格子" data-en="Edit square"></span> <span id="lot-edit-idx"></span></h2>
+      <div id="lot-pchips"></div>
+      <div class="ed-row">
+        <label><span data-zh="圖示" data-en="Icon"></span><input id="lot-icon" maxlength="4"></label>
+        <label><span data-zh="文字" data-en="Text"></span><input id="lot-text"></label>
+        <label><span data-zh="分數" data-en="Points"></span><input id="lot-score" type="number"></label>
       </div>
-      <div class="block b-green">
-        <div class="b-title bt-green">結果</div>
-        <div class="result-box" id="lot-result">
-          <div class="result-icon">🎯</div>
-          <div class="result-label">點擊抽選</div>
-        </div>
-        <div class="score-send" id="lot-score-send">
-          <div style="font-size:10px;color:#3B6D11;margin:5px 0 3px" id="t-lot-send-hint">傳送分數給學生：</div>
-          <select class="stu-sel" id="lot-stu-sel"><option value="">— 選擇學生 —</option></select>
-          <button class="btn btn-green" style="margin-bottom:0" onclick="lotSendScore()" id="t-lot-send">✓ 傳送分數</button>
-          <div class="sent-msg" id="lot-sent-msg"></div>
-        </div>
-      </div>
-      <div class="edit-panel" id="lot-edit-panel">
-        <div class="b-title bt-purple">編輯格子</div>
-        <div style="font-size:10px;color:#534AB7;margin-bottom:5px" id="lot-edit-idx"></div>
-        <div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px" id="lot-pchips"></div>
-        <div class="ed-row">
-          <span class="ed-label">圖示</span>
-          <input class="ed-in" id="lot-icon" maxlength="2" style="width:42px;text-align:center;margin-bottom:0">
-          <span class="ed-label" style="padding-left:5px">文字</span>
-          <input class="ed-in" id="lot-text" style="flex:1;margin-bottom:0;margin-left:4px">
-        </div>
-        <div class="ed-row" style="margin-top:4px">
-          <span class="ed-label">分數</span>
-          <input class="ed-in" id="lot-score" type="number" style="width:60px;margin-bottom:0">
-        </div>
-        <div style="display:flex;gap:5px;margin-top:5px">
-          <button class="btn btn-purple" style="margin:0" onclick="lotSaveEdit()">✓ 儲存</button>
-          <button class="btn btn-outline" style="margin:0;width:auto;padding:7px 12px" onclick="lotCloseEdit()">取消</button>
-        </div>
-      </div>
-      <div class="block b-amber">
-        <div class="b-title bt-amber">記錄</div>
-        <div class="hist-list" id="lot-hist"><div style="font-size:11px;color:#854F0B">尚無記錄</div></div>
-      </div>
+      <div class="foot"><button class="big" onclick="lotSaveEdit()" data-zh="儲存" data-en="Save"></button><button class="navy" onclick="lotCloseEdit()" data-zh="取消" data-en="Cancel"></button></div>
     </div>
   </div>
 </div>
 
-<!-- PANE: ANAGRAM -->
+<!-- 重組單字 -->
 <div class="pane" id="pane-anagram">
-
-  <!-- Top bar -->
-  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+  <div class="bar">
     <div class="seg-sm">
-      <button class="active" onclick="agSetJudge('practice')" id="ag-btn-practice">🟢 練習</button>
-      <button onclick="agSetJudge('test')" id="ag-btn-test">📝 測驗</button>
+      <button class="active" onclick="agSetJudge('practice')" id="ag-btn-practice" data-zh="練習" data-en="Practice"></button>
+      <button onclick="agSetJudge('test')" id="ag-btn-test" data-zh="測驗" data-en="Test"></button>
     </div>
     <div class="seg-sm">
-      <button class="active" onclick="agSetInput('click')" id="ag-btn-click">🖱 點擊</button>
-      <button onclick="agSetInput('drag')" id="ag-btn-drag">👆 拖曳</button>
+      <button class="active" onclick="agSetInput('click')" id="ag-btn-click" data-zh="點擊" data-en="Tap"></button>
+      <button onclick="agSetInput('drag')" id="ag-btn-drag" data-zh="拖曳" data-en="Drag"></button>
     </div>
-    <button class="tog" id="ag-tog-word" onclick="agToggleWord()">👁 單字</button>
-    <button class="tog on" id="ag-tog-def" onclick="agToggleDef()">👁 定義</button>
-    <button class="tog" id="ag-tog-vocab" onclick="agToggleVocab()" style="border-color:#AFA9EC;color:#534AB7;">✏️ 編輯字彙庫</button>
-    <div style="flex:1"></div>
-    <div style="display:flex;align-items:center;gap:8px;font-size:13px;" id="ag-topstats">
-      <span id="ag-topstats-score" style="font-family:monospace;font-weight:600;color:#0F6E56;">0 / 0</span>
-      <span id="ag-topstats-pct" style="color:#1D9E75;font-size:11px;"></span>
-    </div>
-    <div style="display:flex;align-items:center;gap:5px;">
-      <select class="ag-stu-sel" id="ag-stu-sel" style="width:120px;margin:0;"><option value="">— 學生 —</option></select>
-      <span style="font-size:11px;color:#185FA5;" id="ag-score-info">+0 分</span>
-      <button class="ag-send-btn" onclick="agSendScore()" id="t-ag-send" style="width:auto;padding:5px 12px;">✓ 傳送</button>
-      <span class="ag-sent-msg" id="ag-sent-msg" style="min-height:auto;"></span>
+    <button class="tog" id="ag-tog-word" onclick="agToggleWord()" data-zh="看單字" data-en="Word"></button>
+    <button class="tog on" id="ag-tog-def" onclick="agToggleDef()" data-zh="看定義" data-en="Meaning"></button>
+    <button class="tog on" id="ag-tog-vocab" onclick="agToggleVocab()"></button>
+    <span class="sp"></span>
+    <span class="score-now"><span id="ag-topstats-score">0 / 0</span><small id="ag-topstats-pct"></small></span>
+    <div class="send"><span id="ag-score-info"></span><select id="ag-stu-sel"></select><button class="navy" onclick="agSendScore()" id="t-ag-send"></button><span class="sent-msg" id="ag-sent-msg"></span></div>
+    <div class="drop"><button class="pale" id="ag-tog-log" onclick="agToggleLog()" data-zh="記錄" data-en="Log"></button><div class="panel" id="ag-log-wrap" style="display:none"><div class="log-list" id="ag-log"></div></div></div>
+  </div>
+  <div id="ag-vocab-panel" class="vocab">
+    <h2 id="t-ag-vocab"></h2>
+    <textarea id="ag-vocab-ta" rows="8" placeholder="apple,蘋果,n.&#10;banana,香蕉,n.&#10;elephant,大象,n."></textarea>
+    <button class="big" onclick="agApplyVocab()" id="t-ag-apply"></button>
+  </div>
+  <div id="ag-main" class="game" style="display:none">
+    <div class="ask"><span class="prog" id="ag-prog"></span><div class="ag-def" id="ag-def"></div><div class="ag-hint-word" id="ag-hint-word"></div><span id="ag-img" hidden></span></div>
+    <div class="slots-area" id="ag-slots"></div>
+    <div class="tiles-area" id="ag-tiles"></div>
+    <div class="ag-result" id="ag-result" aria-live="polite"></div>
+    <div class="go">
+      <button class="nav-btn" onclick="agNav(-1)" aria-label="上一題 Previous">‹</button>
+      <button class="pale" onclick="agReset()" data-zh="重設" data-en="Reset"></button>
+      <button class="big" id="ag-submit-btn" style="display:none" onclick="agSubmit()" data-zh="送出" data-en="Check"></button>
+      <button class="nav-btn" onclick="agNav(1)" aria-label="下一題 Next">›</button>
     </div>
   </div>
-
-  <!-- Collapsible vocab input -->
-  <div id="ag-vocab-panel" class="block b-purple" style="margin-bottom:12px;">
-    <div class="b-title bt-purple" id="t-ag-vocab">字彙庫（每行：單字,定義,詞性）</div>
-    <textarea id="ag-vocab-ta" rows="3" style="width:100%;resize:vertical;border:1.5px solid #AFA9EC;border-radius:8px;padding:5px 7px;font-size:12px;background:#fff;color:#26215C;line-height:1.6;" placeholder="apple,蘋果,n.&#10;banana,香蕉,n.&#10;elephant,大象,n."></textarea>
-    <button class="btn btn-purple" style="margin-top:5px" onclick="agApplyVocab()" id="t-ag-apply">▶ 開始練習</button>
-  </div>
-
-  <!-- Main game area: full width -->
-  <div id="ag-main" style="display:none;max-width:760px;margin:0 auto;">
-
-    <!-- Word card -->
-    <div class="ag-word-card" style="margin-bottom:14px;">
-      <div class="ag-img-box" id="ag-img" style="width:90px;height:90px;font-size:36px;">🔤</div>
-      <div class="ag-meta">
-        <div class="ag-hint-word" id="ag-hint-word" style="font-size:24px;letter-spacing:3px;">—</div>
-        <div class="ag-def" id="ag-def" style="font-size:14px;"></div>
-        <div class="ag-prog" id="ag-prog" style="font-size:12px;">1 / 1</div>
-      </div>
-    </div>
-
-    <!-- Slots -->
-    <div class="slots-area" id="ag-slots" style="min-height:70px;gap:10px;padding:12px 16px;margin-bottom:12px;"></div>
-    <!-- Tiles -->
-    <div class="tiles-area" id="ag-tiles" style="min-height:70px;gap:10px;padding:12px 16px;margin-bottom:12px;"></div>
-
-    <div class="ag-result" id="ag-result" style="font-size:20px;margin-bottom:10px;"></div>
-
-    <div class="ag-nav-row" style="gap:12px;">
-      <button class="nav-btn" onclick="agNav(-1)" style="width:44px;height:44px;font-size:22px;">‹</button>
-      <button class="btn btn-outline" style="margin:0;width:auto;padding:10px 22px;font-size:14px;" onclick="agReset()">重設</button>
-      <button class="btn btn-purple" id="ag-submit-btn" style="display:none;margin:0;width:auto;padding:10px 22px;font-size:14px;" onclick="agSubmit()">送出</button>
-      <button class="nav-btn" onclick="agNav(1)" style="width:44px;height:44px;font-size:22px;">›</button>
-    </div>
-
-    <!-- Log (hidden by default) -->
-    <div style="margin-top:16px;border-radius:12px;overflow:hidden;border:1.5px solid #F0997B;background:#FAECE7;">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;cursor:pointer;" onclick="agToggleLog()">
-        <span class="b-title bt-coral" id="t-ag-log" style="margin:0;">答題記錄</span>
-        <button class="tog" id="ag-tog-log" style="border-color:#F0997B;color:#993C1D;padding:3px 10px;font-size:11px;">👁 顯示</button>
-      </div>
-      <div id="ag-log-wrap" style="display:none;padding:6px 10px 8px;">
-        <div class="log-list" id="ag-log"><div class="log-item ln">尚無記錄</div></div>
-      </div>
-    </div>
-  </div>
-
 </div>
 
-<!-- PANE: SENTENCE SCRAMBLE -->
+<!-- 句子重組 -->
 <div class="pane" id="pane-sentence">
-
-  <!-- Top bar: controls + collapsed vocab + stats row -->
-  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+  <div class="bar">
     <div class="seg-sm">
-      <button class="active" onclick="ssSetJudge('practice')" id="ss-btn-practice">🟢 練習</button>
-      <button onclick="ssSetJudge('test')" id="ss-btn-test">📝 測驗</button>
+      <button class="active" onclick="ssSetJudge('practice')" id="ss-btn-practice" data-zh="練習" data-en="Practice"></button>
+      <button onclick="ssSetJudge('test')" id="ss-btn-test" data-zh="測驗" data-en="Test"></button>
     </div>
-    <button class="tog on" id="ss-tog-hint" onclick="ssToggleHint()">👁 提示</button>
-    <button class="tog" id="ss-tog-vocab" onclick="ssToggleVocab()" style="border-color:#AFA9EC;color:#534AB7;">✏️ 編輯句子庫</button>
-    <div style="flex:1"></div>
-    <!-- inline stats -->
-    <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#555;" id="ss-topstats">
-      <span id="ss-topstats-score" style="font-family:monospace;font-weight:600;color:#0F6E56;">0 / 0</span>
-      <span id="ss-topstats-pct" style="color:#1D9E75;font-size:11px;"></span>
-    </div>
-    <!-- score send inline -->
-    <div style="display:flex;align-items:center;gap:5px;" id="ss-send-row">
-      <select class="ss-stu-sel" id="ss-stu-sel" style="width:120px;margin:0;"><option value="">— 學生 —</option></select>
-      <span style="font-size:11px;color:#185FA5;" id="ss-score-info">+0 分</span>
-      <button class="ss-send-btn" onclick="ssSendScore()" id="t-ss-send" style="width:auto;padding:5px 12px;">✓ 傳送</button>
-      <span class="ss-sent-msg" id="ss-sent-msg" style="min-height:auto;"></span>
+    <button class="tog on" id="ss-tog-hint" onclick="ssToggleHint()" data-zh="看提示" data-en="Hint"></button>
+    <button class="tog on" id="ss-tog-vocab" onclick="ssToggleVocab()"></button>
+    <span class="sp"></span>
+    <span class="score-now"><span id="ss-topstats-score">0 / 0</span><small id="ss-topstats-pct"></small></span>
+    <div class="send"><span id="ss-score-info"></span><select id="ss-stu-sel"></select><button class="navy" onclick="ssSendScore()" id="t-ss-send"></button><span class="sent-msg" id="ss-sent-msg"></span></div>
+    <div class="drop"><button class="pale" id="ss-tog-log" onclick="ssToggleLog()" data-zh="記錄" data-en="Log"></button><div class="panel" id="ss-log-wrap" style="display:none"><div class="log-list" id="ss-log"></div></div></div>
+  </div>
+  <div id="ss-vocab-panel" class="vocab">
+    <h2 id="t-ss-input"></h2>
+    <textarea id="ss-sent-ta" rows="8" placeholder="She goes to school every day. | 她每天去上學。&#10;I like to eat apples and bananas. | 我喜歡吃蘋果和香蕉。&#10;The cat is sitting on the mat. | 貓坐在墊子上。"></textarea>
+    <button class="big" onclick="ssApplySents()" id="t-ss-apply"></button>
+  </div>
+  <div id="ss-main" class="game" style="display:none">
+    <div class="ask"><span class="prog" id="ss-sent-num"></span><div class="ss-sent-hint" id="ss-sent-hint"></div><div id="ss-prog"></div></div>
+    <div class="ss-slots-area" id="ss-slots"></div>
+    <div class="ss-tiles-area" id="ss-tiles"></div>
+    <div class="ss-result" id="ss-result" aria-live="polite"></div>
+    <div class="go">
+      <button class="nav-btn" onclick="ssNav(-1)" aria-label="上一題 Previous">‹</button>
+      <button class="pale" onclick="ssReset()" data-zh="重設" data-en="Reset"></button>
+      <button class="big" id="ss-submit-btn" style="display:none" onclick="ssSubmit()" data-zh="送出" data-en="Check"></button>
+      <button class="nav-btn" onclick="ssNav(1)" aria-label="下一題 Next">›</button>
     </div>
   </div>
-
-  <!-- Collapsible vocab input -->
-  <div id="ss-vocab-panel" class="block b-purple" style="margin-bottom:12px;">
-    <div class="b-title bt-purple" id="t-ss-input">句子庫（每行：完整句子 | 提示翻譯）</div>
-    <textarea id="ss-sent-ta" rows="3" style="width:100%;resize:vertical;border:1.5px solid #AFA9EC;border-radius:8px;padding:5px 7px;font-size:12px;background:#fff;color:#26215C;line-height:1.6;" placeholder="She goes to school every day. | 她每天去上學。&#10;I like to eat apples and bananas. | 我喜歡吃蘋果和香蕉。&#10;The cat is sitting on the mat. | 貓坐在墊子上。"></textarea>
-    <button class="btn btn-purple" style="margin-top:5px" onclick="ssApplySents()" id="t-ss-apply">▶ 開始練習</button>
-  </div>
-
-  <!-- Main game area: full width -->
-  <div id="ss-main" style="display:none;max-width:860px;margin:0 auto;">
-
-    <!-- Sentence card -->
-    <div class="ss-sent-card" style="margin-bottom:14px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <div class="ss-sent-num" id="ss-sent-num" style="margin-bottom:0;">句子 1 / 1</div>
-        <div class="ss-prog" id="ss-prog" style="margin-top:0;"></div>
-      </div>
-      <div class="ss-sent-hint" id="ss-sent-hint"></div>
-    </div>
-
-    <!-- Answer slots -->
-    <div class="ss-slots-area" id="ss-slots" style="min-height:72px;padding:14px 16px;gap:10px;margin-bottom:12px;">
-      <span class="ss-slot-ph">點擊下方字詞來排列句子</span>
-    </div>
-
-    <!-- Word tiles -->
-    <div class="ss-tiles-area" id="ss-tiles" style="min-height:72px;padding:14px 16px;gap:10px;margin-bottom:12px;"></div>
-
-    <!-- Result -->
-    <div class="ss-result" id="ss-result" style="font-size:20px;margin-bottom:10px;"></div>
-
-    <!-- Nav row -->
-    <div class="ss-nav-row" style="gap:12px;">
-      <button class="nav-btn" onclick="ssNav(-1)" style="width:44px;height:44px;font-size:22px;">‹</button>
-      <button class="btn btn-outline" style="margin:0;width:auto;padding:10px 22px;font-size:14px;" onclick="ssReset()">重設</button>
-      <button class="btn btn-purple" id="ss-submit-btn" style="display:none;margin:0;width:auto;padding:10px 22px;font-size:14px;" onclick="ssSubmit()">送出</button>
-      <button class="nav-btn" onclick="ssNav(1)" style="width:44px;height:44px;font-size:22px;">›</button>
-    </div>
-
-    <!-- Log (hidden by default, toggled) -->
-    <div style="margin-top:16px;border-radius:12px;overflow:hidden;border:1.5px solid #F0997B;background:#FAECE7;">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#FAECE7;cursor:pointer;" onclick="ssToggleLog()">
-        <span class="b-title bt-coral" id="t-ss-log" style="margin:0;">答題記錄</span>
-        <button class="tog" id="ss-tog-log" style="border-color:#F0997B;color:#993C1D;padding:3px 10px;font-size:11px;">👁 顯示</button>
-      </div>
-      <div id="ss-log-wrap" style="display:none;padding:6px 10px 8px;">
-        <div class="log-list" id="ss-log"><div class="log-item ln">尚無記錄</div></div>
-      </div>
-    </div>
-  </div>
-
 </div>
 
-<div id="drag-ghost" style="position:fixed;width:48px;height:48px;border-radius:10px;background:#EF9F27;border:2px solid #854F0B;display:none;align-items:center;justify-content:center;font-size:20px;font-weight:500;color:#fff;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);"></div>
+<div id="drag-ghost"></div>
 
 <script>
 // ════════════════════════════════════════
 // SHARED STATE
 // ════════════════════════════════════════
-let lang='zh';
+let lang='zh';try{lang=localStorage.getItem('jlab_lang')==='en'?'en':'zh';}catch(e){}
+const Z=(zh,en)=>lang==='zh'?zh:en;
 let students=[]; // {name, score, gIdx, emoji, ci}
 let teams=[];    // {name, members, score, ci, icon, isAll}
 let scSelected=null, scSelType=null, scView='ind';
 let scLogs=[];
 
 const ANIMALS=['🐶','🐱','🐻','🐼','🐨','🐯','🦁','🐸','🐧','🐦','🦊','🐺','🐴','🦄','🐝','🦋','🐢','🦖','🐙','🦈','🐬','🦜','🦩','🦔','🐿','🦦','🦒','🦘','🐊','🦭'];
-const CC=[{bg:'#EAF3DE',t:'#3B6D11',b:'#97C459'},{bg:'#EEEDFE',t:'#3C3489',b:'#7F77DD'},{bg:'#FAEEDA',t:'#633806',b:'#EF9F27'},{bg:'#FBEAF0',t:'#72243E',b:'#ED93B1'},{bg:'#E6F1FB',t:'#0C447C',b:'#378ADD'},{bg:'#FAECE7',t:'#712B13',b:'#D85A30'},{bg:'#F1EFE8',t:'#444441',b:'#888780'},{bg:'#E1F5EE',t:'#085041',b:'#1D9E75'}];
+const CC=[{bg:'#FFDD80',t:'#523B00',b:'#D69A00'},{bg:'#FFB3A2',t:'#6E1E0E',b:'#D9654C'},{bg:'#A3E8BD',t:'#0C4F28',b:'#4FB877'},{bg:'#B0CDFF',t:'#173F94',b:'#2459C9'},{bg:'#D3C1FF',t:'#42237F',b:'#8A5BD6'},{bg:'#FFBFD8',t:'#721A43',b:'#DB6C9C'},{bg:'#9FE5DB',t:'#0A4A42',b:'#2FA898'},{bg:'#F3DDB5',t:'#573C0D',b:'#B98A3E'}];
 const TICONS=['🏆','🚀','⚡','🌟','🎯','🔥'];
 
 // ════════════════════════════════════════
@@ -530,23 +332,38 @@ function showPane(id){
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('pane-'+id).classList.add('active');
   document.getElementById('nav-'+id).classList.add('active');
+  try{history.replaceState(null,'','#'+id);}catch(e){}
 }
+function togglePanel(id){const p=document.getElementById(id);p.hidden=!p.hidden;}
+function openStu(){document.getElementById('stu-dlg').showModal();}
 
 const L={
-  zh:{stuTitle:'共用學生名單',stuApply:'✓ 套用名單',stuChips:'已載入',scInd:'個人',scTeam:'分組',scRank:'排行',spHint:'點選後 →',scAdd:'加',scSub:'扣',scLog:'記錄',scReset:'🔄 重置分數',scClear:'🗑 清除名單',selNone:'未選取',selStu:'已選：',selTeam:'已選組：',emptyInd:'請先輸入名單',emptyTeam:'請先輸入名單並用 --- 分隔各組',emptyRank:'請先輸入名單',indRank:'個人排行',teamRank:'分組排行',logApplied:'套用',logStu:'位學生',logReset:'🔄 重置',allName:'全班',teamName:'第',teamSuf:'組',
-   agVocab:'字彙庫（每行：單字,定義,詞性）',agApply:'▶ 開始練習',agSendTitle:'傳送得分給學生',agSendHint:'答對後可傳送分數',agSend:'✓ 傳送',agStats:'本輪統計',agLog:'答題記錄',correct:'✓ 正確！',wrong:'✗ 再試試',
-   ssInput:'句子庫（每行：完整句子 | 提示翻譯）',ssApply:'▶ 開始練習',ssSendTitle:'傳送得分給學生',ssSendHint:'答對後可傳送分數',ssSend:'✓ 傳送',ssStats:'本輪統計',ssLog:'答題記錄',ssCorrect:'✓ 正確！',ssWrong:'✗ 順序有誤，再試試',
-   lotSendHint:'傳送分數給學生：',lotSend:'✓ 傳送分數',steps:'步'},
-  en:{stuTitle:'Shared student list',stuApply:'✓ Apply',stuChips:'Loaded',scInd:'Individual',scTeam:'Teams',scRank:'Ranking',spHint:'Select then →',scAdd:'Add',scSub:'Sub',scLog:'Log',scReset:'🔄 Reset scores',scClear:'🗑 Clear list',selNone:'None selected',selStu:'Selected: ',selTeam:'Team: ',emptyInd:'Enter names first',emptyTeam:'Enter names, use --- to separate groups',emptyRank:'Enter names first',indRank:'Individual',teamRank:'Teams',logApplied:'Applied',logStu:'students',logReset:'🔄 Reset',allName:'All',teamName:'Team ',teamSuf:'',
-   agVocab:'Vocab (one per line: word,definition,pos)',agApply:'▶ Start',agSendTitle:'Send score to student',agSendHint:'Send score after correct answer',agSend:'✓ Send',agStats:'Round stats',agLog:'Answer log',correct:'✓ Correct!',wrong:'✗ Try again',
-   ssInput:'Sentences (one per line: full sentence | hint)',ssApply:'▶ Start',ssSendTitle:'Send score to student',ssSendHint:'Send score after correct answer',ssSend:'✓ Send',ssStats:'Round stats',ssLog:'Answer log',ssCorrect:'✓ Correct!',ssWrong:'✗ Wrong order, try again',
-   lotSendHint:'Send score to student:',lotSend:'✓ Send score',steps:'steps'}
+  zh:{stuTitle:'學生名單（四個工具共用）',stuApply:'套用名單',stuChips:'已載入',scInd:'個人',scTeam:'分組',scRank:'排行',spHint:'點選後 →',scAdd:'加',scSub:'扣',scLog:'記錄',scReset:'分數歸零',scClear:'清除名單',selNone:'先點一個名字，再加減分',selStu:'已選：',selTeam:'已選組：',emptyInd:'請先輸入名單',emptyTeam:'請先輸入名單並用 --- 分隔各組',emptyRank:'請先輸入名單',indRank:'個人排行',teamRank:'分組排行',logApplied:'套用',logStu:'位學生',logReset:'🔄 重置',allName:'全班',teamName:'第',teamSuf:'組',
+   agVocab:'字彙庫：一行一個，單字,定義,詞性',agApply:'開始練習',agSendTitle:'傳送得分給學生',agSendHint:'答對後可傳送分數',agSend:'給分',agStats:'本輪統計',agLog:'答題記錄',correct:'✓ 正確！',wrong:'✗ 再試試',
+   ssInput:'句子庫：一行一句，完整句子 | 提示翻譯',ssApply:'開始練習',ssSendTitle:'傳送得分給學生',ssSendHint:'答對後可傳送分數',ssSend:'給分',ssStats:'本輪統計',ssLog:'答題記錄',ssCorrect:'✓ 正確！',ssWrong:'✗ 順序有誤，再試試',
+   lotSendHint:'分數給',lotSend:'給分',steps:'步'},
+  en:{stuTitle:'Students (shared by all four tools)',stuApply:'Use this list',stuChips:'Loaded',scInd:'Individual',scTeam:'Teams',scRank:'Ranking',spHint:'Select then →',scAdd:'Add',scSub:'Sub',scLog:'Log',scReset:'Reset scores',scClear:'Clear list',selNone:'Pick a name, then add points',selStu:'Selected: ',selTeam:'Team: ',emptyInd:'Enter names first',emptyTeam:'Enter names, use --- to separate groups',emptyRank:'Enter names first',indRank:'Individual',teamRank:'Teams',logApplied:'Applied',logStu:'students',logReset:'🔄 Reset',allName:'All',teamName:'Team ',teamSuf:'',
+   agVocab:'Word list, one per line: word,meaning,part of speech',agApply:'Start',agSendTitle:'Send score to student',agSendHint:'Send score after correct answer',agSend:'Give points',agStats:'Round stats',agLog:'Answer log',correct:'✓ Correct!',wrong:'✗ Try again',
+   ssInput:'Sentences, one per line: full sentence | hint',ssApply:'Start',ssSendTitle:'Send score to student',ssSendHint:'Send score after correct answer',ssSend:'Give points',ssStats:'Round stats',ssLog:'Answer log',ssCorrect:'✓ Correct!',ssWrong:'✗ Wrong order, try again',
+   lotSendHint:'Points to',lotSend:'Give points',steps:'steps'}
 };
 const T=k=>L[lang][k]||'';
 
 function setEl(id,k){const el=document.getElementById(id);if(el)el.textContent=T(k);}
 function applyLang(){
-  document.getElementById('lang-btn').textContent=lang==='zh'?'EN':'中文';
+  document.getElementById('lang-btn').textContent=lang==='zh'?'EN':'中';
+  document.documentElement.lang=lang==='zh'?'zh-Hant-TW':'en';document.title=Z('教學工具包｜Jeffrey\'s Lab','Teaching Toolkit | Jeffrey\'s Lab');
+  document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=e.dataset[lang]);
+  document.getElementById('ag-tog-vocab').textContent=agVocabOpen?Z('收起字彙庫','Hide word list'):Z('編輯字彙庫','Edit word list');
+  document.getElementById('ss-tog-vocab').textContent=ssVocabOpen?Z('收起句子庫','Hide sentences'):Z('編輯句子庫','Edit sentences');
+  // 沒改過的樂透格子、自動取的組名，跟著語言換
+  const from=lang==='zh'?LOT_PRESETS_EN:LOT_PRESETS_ZH,to=lang==='zh'?LOT_PRESETS_ZH:LOT_PRESETS_EN;
+  lotCells.forEach(c=>{const k=from.findIndex(p=>p.text===c.text);if(k>=0)c.text=to[k].text;});
+  teams.forEach((t,i)=>{t.name=t.isAll?T('allName'):T('teamName')+(i+1)+T('teamSuf');});
+  if(!lotSpinning){lotRenderBoard();if(!lotHistory.length)lotIdle();}
+  if(!agLogs.length)document.getElementById('ag-log').innerHTML=noLog();if(!ssLogs.length)document.getElementById('ss-log').innerHTML=noLog();
+  if(!agAnswered)document.getElementById('ag-score-info').textContent=Z('+0 分','+0 pts');if(!ssAnswered)document.getElementById('ss-score-info').textContent=Z('+0 分','+0 pts');
+  if(ssSents.length){document.getElementById('ss-sent-num').textContent=(ssIdx+1)+' / '+ssSents.length;if(!ssAnswered)ssRenderSlots();}
   setEl('t-stu-title','stuTitle');setEl('t-stu-apply','stuApply');setEl('t-stu-chips-title','stuChips');
   setEl('t-sc-ind','scInd');setEl('t-sc-team','scTeam');setEl('t-sc-rank','scRank');
   setEl('t-sp-hint','spHint');setEl('t-sc-add','scAdd');setEl('t-sc-sub','scSub');
@@ -562,7 +379,8 @@ function applyLang(){
   updateAllStudentSelects();
   lotRenderPresetChips();
 }
-function toggleLang(){lang=lang==='zh'?'en':'zh';applyLang();}
+function toggleLang(){lang=lang==='zh'?'en':'zh';try{localStorage.setItem('jlab_lang',lang);}catch(e){}applyLang();}
+function noLog(){return `<div class="log-item ln">${Z('尚無記錄','Nothing yet')}</div>`;}
 
 // ════════════════════════════════════════
 // SHARED STUDENT LIST
@@ -581,8 +399,9 @@ function applyStudents(){
 
   // render chips
   const chips=document.getElementById('stu-chips');
-  chips.innerHTML=students.length?students.map(s=>`<span class="stu-chip">${s.emoji} ${s.name}</span>`).join(''):'<span style="font-size:12px;color:#888">尚無學生</span>';
+  chips.innerHTML=students.length?students.map(s=>`<span class="stu-chip">${s.emoji} ${s.name}</span>`).join(''):'';
 
+  document.getElementById('stu-count').textContent=students.length;
   scLogs=[];scAddLog('📋 '+T('logApplied')+' '+students.length+' '+T('logStu'));
   scUpdateSelLabel();scRenderAll();
   updateAllStudentSelects();
@@ -607,8 +426,10 @@ function updateAllStudentSelects(){
 function scRenderAll(){scRenderInd();scRenderTeams();scRenderRank();}
 function scRenderInd(){
   const g=document.getElementById('sc-students-grid');
-  if(!students.length){g.innerHTML=`<div class="empty-state">${T('emptyInd')}</div>`;return;}
+  if(!students.length){g.innerHTML=`<div class="empty-state">${T('emptyInd')}<button class="big" onclick="openStu()">${Z('輸入學生名單','Add students')}</button></div>`;return;}
   g.innerHTML='';
+  // 人越少卡片越大
+  g.style.setProperty('--w',students.length<=8?'240px':students.length<=15?'200px':'160px');
   students.forEach((s,i)=>{
     const c=CC[s.ci],isSel=scSelected===i&&scSelType==='stu';
     const d=document.createElement('div');d.className='sc-card'+(isSel?' sel':'');
@@ -620,38 +441,39 @@ function scRenderInd(){
 }
 function scRenderTeams(){
   const g=document.getElementById('sc-teams-grid');const isAll=teams.length===1&&teams[0].isAll;
-  if(!teams.length||isAll){g.innerHTML=`<div class="empty-state">${T('emptyTeam')}</div>`;return;}
+  if(!teams.length||isAll){g.innerHTML=`<div class="empty-state">${T('emptyTeam')}<button class="big" onclick="openStu()">${Z('輸入學生名單','Add students')}</button></div>`;return;}
   g.innerHTML='';
   teams.forEach((t,i)=>{
     const c=CC[t.ci],isSel=scSelected===i&&scSelType==='team';
     const d=document.createElement('div');d.className='tc-card'+(isSel?' sel':'');
     d.style.cssText=`background:${c.bg};border-color:${isSel?c.t:'transparent'}`;
     d.onclick=()=>scSelectTeam(i);
-    d.innerHTML=`<div class="tc-icon">${t.icon}</div><div class="tc-name" style="color:${c.t}">${t.name}</div><div class="tc-score" style="color:${t.score<0?'#A32D2D':c.t}">${t.score}</div><div class="tc-members" style="color:${c.t}">${t.members.join(' · ')}</div><div class="tc-btns"><button class="tc-btn" style="background:${c.t};color:${c.bg}" onclick="event.stopPropagation();scSelectTeam(${i});scAddScore(1)">+1</button><button class="tc-btn" style="background:${c.t};color:${c.bg}" onclick="event.stopPropagation();scSelectTeam(${i});scAddScore(5)">+5</button><button class="tc-btn" style="background:#FCEBEB;color:#A32D2D" onclick="event.stopPropagation();scSelectTeam(${i});scAddScore(-1)">-1</button></div>`;
+    d.innerHTML=`<div class="tc-icon">${t.icon}</div><div class="tc-name" style="color:${c.t}">${t.name}</div><div class="tc-score" style="color:${t.score<0?'#A32D2D':c.t}">${t.score}</div><div class="tc-members" style="color:${c.t}">${t.members.join(' · ')}</div><div class="tc-btns"><button class="tc-btn" style="background:${c.t};color:${c.bg}" onclick="event.stopPropagation();scPickTeam(${i});scAddScore(1)">+1</button><button class="tc-btn" style="background:${c.t};color:${c.bg}" onclick="event.stopPropagation();scPickTeam(${i});scAddScore(5)">+5</button><button class="tc-btn" style="background:#FCEBEB;color:#A32D2D" onclick="event.stopPropagation();scPickTeam(${i});scAddScore(-1)">-1</button></div>`;
     g.appendChild(d);
   });
 }
 function scRenderRank(){
   const g=document.getElementById('sc-rank-grid');
-  if(!students.length){g.innerHTML=`<div class="empty-state">${T('emptyRank')}</div>`;return;}
+  if(!students.length){g.innerHTML=`<div class="empty-state">${T('emptyRank')}<button class="big" onclick="openStu()">${Z('輸入學生名單','Add students')}</button></div>`;return;}
   g.innerHTML='';
   const mkCard=(title,rows,getS,getN,getEx)=>{
     const maxS=Math.max(...rows.map(getS),1);const d=document.createElement('div');d.className='rk-card';d.innerHTML=`<div class="rk-header">${title}</div>`;
     [...rows].sort((a,b)=>getS(b)-getS(a)).forEach((r,i)=>{
-      const pct=Math.max(0,Math.round(Math.max(0,getS(r))/maxS*100));const med=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'';const bar=i===0?'#EF9F27':i===1?'#B4B2A9':i===2?'#97C459':'#B5D4F4';
+      const pct=Math.max(0,Math.round(Math.max(0,getS(r))/maxS*100));const med=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'';const bar=i===0?'#FFC93C':i===1?'#A9B6D3':i===2?'#FF9A85':'#A9C8FF';
       const row=document.createElement('div');row.className='rk-row';
-      row.innerHTML=`<div class="rk-pos">${med}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">${getEx?getEx(r):''}<span class="rk-name">${getN(r)}</span><span class="rk-score">${getS(r)}</span></div><div class="rk-bar-wrap"><div class="rk-bar" style="width:${pct}%;background:${bar}"></div></div></div>`;
+      row.innerHTML=`<div class="rk-pos">${med}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:10px">${getEx?getEx(r):''}<span class="rk-name">${getN(r)}</span><span class="rk-score">${getS(r)}</span></div><div class="rk-bar-wrap"><div class="rk-bar" style="width:${pct}%;background:${bar}"></div></div></div>`;
       d.appendChild(row);
     });
     return d;
   };
-  g.appendChild(mkCard(T('indRank'),students,s=>s.score,s=>s.name,s=>`<span style="font-size:14px">${s.emoji}</span>`));
+  g.appendChild(mkCard(T('indRank'),students,s=>s.score,s=>s.name,s=>`<span class="rk-emoji">${s.emoji}</span>`));
   const isAll=teams.length===1&&teams[0].isAll;
-  if(teams.length>1&&!isAll)g.appendChild(mkCard(T('teamRank'),teams,t=>t.score,t=>t.name,t=>`<span style="font-size:14px">${t.icon}</span>`));
+  if(teams.length>1&&!isAll)g.appendChild(mkCard(T('teamRank'),teams,t=>t.score,t=>t.name,t=>`<span class="rk-emoji">${t.icon}</span>`));
 }
 function scSelectStu(i){scSelected=scSelected===i&&scSelType==='stu'?null:i;scSelType=scSelected!=null?'stu':null;scUpdateSelLabel();scRenderInd();}
 function scSelectTeam(i){scSelected=scSelected===i&&scSelType==='team'?null:i;scSelType=scSelected!=null?'team':null;scUpdateSelLabel();scRenderTeams();}
-function scUpdateSelLabel(){const el=document.getElementById('sc-sel-label');if(scSelected==null){el.textContent=T('selNone');return;}el.textContent=scSelType==='stu'?T('selStu')+students[scSelected]?.name:T('selTeam')+teams[scSelected]?.name;}
+function scPickTeam(i){scSelected=i;scSelType='team';scUpdateSelLabel();}
+function scUpdateSelLabel(){const el=document.getElementById('sc-sel-label');document.getElementById('score-panel').classList.toggle('off',scSelected==null);if(scSelected==null){el.textContent=T('selNone');return;}el.textContent=scSelType==='stu'?T('selStu')+students[scSelected]?.name:T('selTeam')+teams[scSelected]?.name;}
 function scAddScore(delta){
   if(scSelected==null)return;
   if(scSelType==='stu'){students[scSelected].score+=delta;const gi=students[scSelected].gIdx;if(gi!=null&&teams[gi])teams[gi].score+=delta;scFlashDelta(scSelected,delta,CC[students[scSelected].ci].t);scAddLog((delta>0?'+':'')+delta+' → '+students[scSelected].name+' ('+students[scSelected].score+')');}
@@ -662,8 +484,10 @@ function scAddCustom(sign){const v=parseInt(document.getElementById('sc-cval').v
 function scFlashDelta(i,delta,color){const el=document.getElementById('scd'+i);if(!el)return;el.textContent=(delta>0?'+':'')+delta;el.style.color=delta>0?color:'#A32D2D';el.className='sc-delta show';setTimeout(()=>{if(el){el.textContent='';el.className='sc-delta';}},1300);}
 function scAddLog(msg){scLogs.unshift(msg);const list=document.getElementById('sc-log-list');list.innerHTML=scLogs.slice(0,30).map(m=>`<div class="log-item ${m[0]==='+'?'lp':m[0]==='-'?'lm':'ln'}">${m}</div>`).join('');}
 function scResetAll(){students.forEach(s=>s.score=0);teams.forEach(t=>t.score=0);scAddLog(T('logReset'));scRenderAll();}
-function scClearAll(){students=[];teams=[];scSelected=null;scSelType=null;scLogs=[];document.getElementById('stu-ta').value='';document.getElementById('stu-chips').innerHTML='<span style="font-size:12px;color:#888">尚無學生</span>';document.getElementById('sc-log-list').innerHTML='<div class="log-item ln">尚無記錄</div>';scUpdateSelLabel();scRenderAll();updateAllStudentSelects();}
-function scSetView(v){scView=v;['ind','team','rank'].forEach(n=>{document.getElementById('sc-view-'+n).style.display=n===v?'':'none';document.getElementById('sc-tab-'+n).className='vtab vtab-'+n+(n===v?' active':'');});}
+function scClearAll(){students=[];teams=[];scSelected=null;scSelType=null;scLogs=[];document.getElementById('stu-ta').value='';document.getElementById('stu-chips').innerHTML='';document.getElementById('sc-log-list').innerHTML=noLog();document.getElementById('stu-count').textContent=0;scUpdateSelLabel();scRenderAll();updateAllStudentSelects();}
+function scSetView(v){scView=v;if((v==='ind'&&scSelType==='team')||(v==='team'&&scSelType==='stu')){scSelected=null;scSelType=null;scUpdateSelLabel();scRenderAll();}
+  document.getElementById('score-panel').style.display=v==='rank'?'none':'';
+  ['ind','team','rank'].forEach(n=>{document.getElementById('sc-view-'+n).style.display=n===v?'':'none';document.getElementById('sc-tab-'+n).className='vtab vtab-'+n+(n===v?' active':'');});}
 
 // EXTERNAL SCORE INJECTION (from lottery & anagram)
 function injectScore(studentIdx, delta, source){
@@ -689,47 +513,53 @@ function lotSetLayout(l){lotLayout=l;document.getElementById('lot-btn-mono').cla
 
 function lotPerimeterMap(){const pos=[];for(let c=0;c<6;c++)pos.push({r:0,c});for(let r=1;r<=4;r++)pos.push({r,c:5});for(let c=5;c>=0;c--)pos.push({r:5,c});for(let r=4;r>=1;r--)pos.push({r,c:0});return pos;}
 
+function lotIdle(){document.getElementById('lot-result').innerHTML=`<div class="result-icon">🎯</div><div class="result-label">${Z('抽到什麼呢？','What will you get?')}</div>`;document.getElementById('lot-hist').innerHTML=`<div class="hist-item">${Z('尚無記錄','Nothing yet')}</div>`;}
+// 文字已經寫了分數就不重複顯示
+const lotVal=cell=>cell.score!==0&&!cell.text.includes(String(Math.abs(cell.score)));
 function lotRenderBoard(){
-  const c=document.getElementById('lot-board');c.innerHTML='';
+  const ctrl=document.getElementById('lot-ctrl');
+  const c=document.getElementById('lot-board');ctrl.remove();c.innerHTML='';c.className=lotLayout==='mono'?'':'side';
   if(lotLayout==='mono'){
     const board=document.createElement('div');board.className='mono-board';c.appendChild(board);
     const pmap=lotPerimeterMap();const slots=Array.from({length:6},()=>Array(6).fill(null));
     pmap.forEach((p,i)=>slots[p.r][p.c]=i);
     for(let r=0;r<6;r++){for(let co=0;co<6;co++){
-      const idx=slots[r][co];const div=document.createElement('div');
-      if(idx!==null){
+      const idx=slots[r][co];if(idx===null)continue;const div=document.createElement('div');
+      {div.dataset.i=idx;div.style.gridArea=`${r+1}/${co+1}`;
         const cell=lotCells[idx];const cc=LOT_CELL_COLORS[cell.ci];const isCur=idx===lotPos;
         div.className='lot-cell'+(isCur?' cur':'');
-        div.style.cssText=`background:${cc.bg};border-color:${isCur?cc.t:'transparent'};`;
+        div.style.background=cc.bg;div.style.borderColor=isCur?cc.t:'transparent';
         div.onclick=()=>lotOpenEdit(idx);
-        div.innerHTML=`<div class="cell-num">${idx+1}</div><div class="cell-icon">${cell.icon}</div><div class="cell-label" style="color:${cc.t}">${cell.text}</div>${cell.score!==0?`<div class="cell-val" style="color:${cell.score>0?'#3B6D11':'#A32D2D'}">${cell.score>0?'+':''}${cell.score}</div>`:''}`;
-      }else{div.style.cssText='background:#B5D4F4;border-radius:8px;min-height:52px;display:flex;align-items:center;justify-content:center;';if(r===2&&co===3)div.innerHTML='<span style="font-size:14px">🎲</span>';}
+        div.innerHTML=`<div class="cell-num">${idx+1}</div><div class="cell-icon">${cell.icon}</div><div class="cell-label" style="color:${cc.t}">${cell.text}</div>${lotVal(cell)?`<div class="cell-val" style="color:${cell.score>0?'#3B6D11':'#A32D2D'}">${cell.score>0?'+':''}${cell.score}</div>`:''}`;
+      }
       board.appendChild(div);
     }}
+    const mid=document.createElement('div');mid.className='lot-mid';mid.appendChild(ctrl);board.appendChild(mid);
   }else{
     const board=document.createElement('div');board.className='scatter-board';c.appendChild(board);
     lotCells.forEach((cell,idx)=>{
       const cc=LOT_CELL_COLORS[cell.ci];const isCur=idx===lotPos;
-      const div=document.createElement('div');div.className='lot-cell'+(isCur?' cur':'');
-      div.style.cssText=`background:${cc.bg};border-color:${isCur?cc.t:'transparent'};`;
+      const div=document.createElement('div');div.dataset.i=idx;div.className='lot-cell'+(isCur?' cur':'');
+      div.style.background=cc.bg;div.style.borderColor=isCur?cc.t:'transparent';
       div.onclick=()=>lotOpenEdit(idx);
-      div.innerHTML=`<div class="cell-num">${idx+1}</div><div class="cell-icon">${cell.icon}</div><div class="cell-label" style="color:${cc.t}">${cell.text}</div>${cell.score!==0?`<div class="cell-val" style="color:${cell.score>0?'#3B6D11':'#A32D2D'}">${cell.score>0?'+':''}${cell.score}</div>`:''}`;
+      div.innerHTML=`<div class="cell-num">${idx+1}</div><div class="cell-icon">${cell.icon}</div><div class="cell-label" style="color:${cc.t}">${cell.text}</div>${lotVal(cell)?`<div class="cell-val" style="color:${cell.score>0?'#3B6D11':'#A32D2D'}">${cell.score>0?'+':''}${cell.score}</div>`:''}`;
       board.appendChild(div);
     });
+    c.appendChild(ctrl);
   }
 }
 
 function lotHighlight(){
-  document.querySelectorAll('.lot-cell').forEach((el,i)=>{
-    if(i>=lotCells.length)return;
+  document.querySelectorAll('.lot-cell').forEach(el=>{
+    const i=+el.dataset.i;
     const cc=LOT_CELL_COLORS[lotCells[i].ci];
     el.className='lot-cell'+(i===lotPos?' cur rolling':'');
     el.style.borderColor=i===lotPos?cc.t:'transparent';
   });
 }
 function lotWin(idx){
-  document.querySelectorAll('.lot-cell').forEach((el,i)=>{
-    if(i>=lotCells.length)return;
+  document.querySelectorAll('.lot-cell').forEach(el=>{
+    const i=+el.dataset.i;
     const cc=LOT_CELL_COLORS[lotCells[i].ci];
     el.className='lot-cell'+(i===idx?' cur winner':'');
     el.style.borderColor=i===idx?cc.t:'transparent';
@@ -760,7 +590,7 @@ function lotRandomPick(){
 function lotLand(idx){
   const cell=lotCells[idx];const cc=LOT_CELL_COLORS[cell.ci];lotLastScore=cell.score;
   const rb=document.getElementById('lot-result');rb.style.borderColor=cc.b;
-  rb.innerHTML=`<div class="result-icon">${cell.icon}</div><div class="result-label" style="color:${cc.t}">${cell.text}</div>${cell.score!==0?`<div class="result-val" style="color:${cell.score>0?'#3B6D11':'#A32D2D'}">${cell.score>0?'+':''}${cell.score}</div>`:''}`;
+  rb.innerHTML=`<div class="result-icon">${cell.icon}</div><div class="result-label" style="color:${cc.t}">${cell.text}</div>${lotVal(cell)?`<div class="result-val" style="color:${cell.score>0?'#3B6D11':'#A32D2D'}">${cell.score>0?'+':''}${cell.score}</div>`:''}`;
   document.getElementById('lot-score-send').className=cell.score!==0?'score-send show':'score-send';
   document.getElementById('lot-sent-msg').textContent='';
   lotHistory.unshift(`${cell.icon} ${cell.text}${cell.score!==0?' ('+(cell.score>0?'+':'')+cell.score+')':''}`);
@@ -769,7 +599,7 @@ function lotLand(idx){
 function lotSendScore(){
   const idx=parseInt(document.getElementById('lot-stu-sel').value);
   if(isNaN(idx)||idx<0||idx>=students.length)return;
-  injectScore(idx,lotLastScore,'樂透');
+  injectScore(idx,lotLastScore,Z('樂透','Lottery'));
   document.getElementById('lot-sent-msg').textContent=`✓ ${students[idx].name} ${lotLastScore>0?'+':''}${lotLastScore}`;
   setTimeout(()=>{document.getElementById('lot-sent-msg').textContent='';},2500);
 }
@@ -785,7 +615,7 @@ function lotCloseEdit(){lotEditIdx=null;document.getElementById('lot-edit-panel'
 function lotSaveEdit(){
   if(lotEditIdx===null)return;
   lotCells[lotEditIdx].icon=document.getElementById('lot-icon').value||'⭐';
-  lotCells[lotEditIdx].text=document.getElementById('lot-text').value||'獎勵';
+  lotCells[lotEditIdx].text=document.getElementById('lot-text').value||Z('獎勵','Prize');
   lotCells[lotEditIdx].score=parseInt(document.getElementById('lot-score').value)||0;
   lotCloseEdit();lotRenderBoard();
 }
@@ -795,7 +625,7 @@ function lotRenderPresetChips(){
   c.innerHTML=P.map((p,i)=>`<div class="pchip ${p.type}" onclick="lotApplyPreset(${i})">${p.icon} ${p.text}</div>`).join('');
 }
 function lotApplyPreset(i){const P=lang==='zh'?LOT_PRESETS_ZH:LOT_PRESETS_EN;const p=P[i];document.getElementById('lot-icon').value=p.icon;document.getElementById('lot-text').value=p.text;document.getElementById('lot-score').value=p.score;}
-function lotReset(){lotPos=0;lotSpinning=false;lotHistory=[];lotEditIdx=null;document.getElementById('lot-btn-dice').disabled=false;document.getElementById('lot-btn-random').disabled=false;document.getElementById('lot-dice').textContent='🎲';document.getElementById('lot-steps').textContent='';document.getElementById('lot-result').innerHTML='<div class="result-icon">🎯</div><div class="result-label">點擊抽選</div>';document.getElementById('lot-result').style.borderColor='#9FE1CB';document.getElementById('lot-score-send').className='score-send';document.getElementById('lot-hist').innerHTML='<div style="font-size:11px;color:#854F0B">尚無記錄</div>';lotCloseEdit();lotRenderBoard();}
+function lotReset(){lotPos=0;lotSpinning=false;lotHistory=[];lotEditIdx=null;document.getElementById('lot-btn-dice').disabled=false;document.getElementById('lot-btn-random').disabled=false;document.getElementById('lot-dice').textContent='🎲';document.getElementById('lot-steps').textContent='';document.getElementById('lot-result').style.borderColor='';document.getElementById('lot-score-send').className='score-send';lotIdle();lotCloseEdit();lotRenderBoard();}
 
 // ════════════════════════════════════════
 // ANAGRAM
@@ -808,8 +638,8 @@ function agSetJudge(m){agJudge=m;document.getElementById('ag-btn-practice').clas
 function agSetInput(m){agInput=m;document.getElementById('ag-btn-click').className=m==='click'?'active':'';document.getElementById('ag-btn-drag').className=m==='drag'?'active':'';agRenderTiles();}
 function agToggleWord(){agShowWord=!agShowWord;document.getElementById('ag-tog-word').className='tog'+(agShowWord?' on':'');const el=document.getElementById('ag-hint-word');if(el)el.className='ag-hint-word'+(agShowWord?'':' blur');}
 function agToggleDef(){agShowDef=!agShowDef;document.getElementById('ag-tog-def').className='tog'+(agShowDef?' on':'');const el=document.getElementById('ag-def');if(el)el.className='ag-def'+(agShowDef?'':' blur');}
-function agToggleVocab(){agVocabOpen=!agVocabOpen;document.getElementById('ag-vocab-panel').style.display=agVocabOpen?'':'none';document.getElementById('ag-tog-vocab').className='tog'+(agVocabOpen?' on':'');document.getElementById('ag-tog-vocab').textContent=agVocabOpen?'✏️ 收起字彙庫':'✏️ 編輯字彙庫';}
-function agToggleLog(){agLogOpen=!agLogOpen;document.getElementById('ag-log-wrap').style.display=agLogOpen?'':'none';document.getElementById('ag-tog-log').textContent=agLogOpen?'🙈 隱藏':'👁 顯示';}
+function agToggleVocab(){agVocabOpen=!agVocabOpen;document.getElementById('ag-vocab-panel').style.display=agVocabOpen?'':'none';document.getElementById('ag-tog-vocab').className='tog'+(agVocabOpen?' on':'');document.getElementById('ag-tog-vocab').textContent=agVocabOpen?Z('收起字彙庫','Hide word list'):Z('編輯字彙庫','Edit word list');}
+function agToggleLog(){agLogOpen=!agLogOpen;document.getElementById('ag-log-wrap').style.display=agLogOpen?'':'none';}
 
 function agApplyVocab(){
   const raw=document.getElementById('ag-vocab-ta').value;
@@ -819,8 +649,8 @@ function agApplyVocab(){
   document.getElementById('ag-main').style.display='';
   if(agVocabOpen)agToggleVocab();
   agRenderCard();agUpdateStats();
-  document.getElementById('ag-log').innerHTML='<div class="log-item ln">尚無記錄</div>';
-  if(agLogOpen){agLogOpen=false;document.getElementById('ag-log-wrap').style.display='none';document.getElementById('ag-tog-log').textContent='👁 顯示';}
+  document.getElementById('ag-log').innerHTML=noLog();
+  if(agLogOpen){agLogOpen=false;document.getElementById('ag-log-wrap').style.display='none';}
 }
 
 function agRenderCard(){
@@ -835,15 +665,17 @@ function agRenderCard(){
   agTiles=agShuffle([...v.word.toUpperCase()]).map((ch,i)=>({ch,used:false,id:i}));
   agRenderSlots();agRenderTiles();
   document.getElementById('ag-submit-btn').disabled=true;
-  document.getElementById('ag-score-info').textContent=`+0 分`;
+  document.getElementById('ag-score-info').textContent=Z('+0 分','+0 pts');
   document.getElementById('ag-sent-msg').textContent='';
 }
 function agRenderSlots(){
   const c=document.getElementById('ag-slots');c.innerHTML='';
+  // 字母方塊大小跟著單字長度調整
+  c.style.setProperty('--n',agSlots.length);document.getElementById('ag-tiles').style.setProperty('--n',agSlots.length);
   agSlots.forEach((_,si)=>{
     const el=document.createElement('div');el.className='ag-slot'+(agSlots[si]?'':' ');el.id='agslot'+si;el.textContent=agSlots[si]||'';
     el.onclick=()=>agRemoveFromSlot(si);
-    el.addEventListener('dragover',e=>{e.preventDefault();el.style.background='#C0DD97';});
+    el.addEventListener('dragover',e=>{e.preventDefault();el.style.background='#FFF1C4';});
     el.addEventListener('dragleave',()=>el.style.background='');
     el.addEventListener('drop',e=>{e.preventDefault();el.style.background='';agDropOnSlot(si);});
     c.appendChild(el);
@@ -875,7 +707,7 @@ function agFinish(ok){
   const dh=document.getElementById('ag-def');if(dh)dh.className='ag-def';
   if(ok)agScore.correct++;agScore.total++;
   const pts=ok?Math.max(1,agList[agIdx].word.length):0;
-  document.getElementById('ag-score-info').textContent=`${ok?'+'+pts:'0'} 分`;
+  document.getElementById('ag-score-info').textContent=`${ok?'+'+pts:'0'} ${Z('分','pts')}`;
   agLastCorrect=ok;window._agLastPts=pts;
   agUpdateStats();
   agLogs.unshift((ok?'✓':'✗')+' '+agList[agIdx].word+(ok?' +'+pts:''));
@@ -895,8 +727,8 @@ function agSendScore(){
   const idx=parseInt(document.getElementById('ag-stu-sel').value);
   if(isNaN(idx)||idx<0||idx>=students.length)return;
   const pts=agLastCorrect?(window._agLastPts||1):0;
-  if(pts<=0){document.getElementById('ag-sent-msg').textContent='需先答對才能傳送';return;}
-  injectScore(idx,pts,'重組');
+  if(pts<=0){document.getElementById('ag-sent-msg').textContent=Z('要先答對才能給分','Answer correctly first');return;}
+  injectScore(idx,pts,Z('單字','Words'));
   document.getElementById('ag-sent-msg').textContent=`✓ ${students[idx].name} +${pts}`;
   setTimeout(()=>{document.getElementById('ag-sent-msg').textContent='';},2500);
 }
@@ -919,8 +751,8 @@ let ssScore={correct:0,total:0},ssLogs=[];
 
 function ssSetJudge(m){ssJudge=m;document.getElementById('ss-btn-practice').className=m==='practice'?'active':'';document.getElementById('ss-btn-test').className=m==='test'?'active':'';document.getElementById('ss-submit-btn').style.display=m==='test'?'':'none';ssReset();}
 function ssToggleHint(){ssShowHint=!ssShowHint;document.getElementById('ss-tog-hint').className='tog'+(ssShowHint?' on':'');const el=document.getElementById('ss-sent-hint');if(el)el.className='ss-sent-hint'+(ssShowHint?'':' blur');}
-function ssToggleVocab(){ssVocabOpen=!ssVocabOpen;document.getElementById('ss-vocab-panel').style.display=ssVocabOpen?'':'none';document.getElementById('ss-tog-vocab').className='tog'+(ssVocabOpen?' on':'');document.getElementById('ss-tog-vocab').textContent=ssVocabOpen?'✏️ 收起句子庫':'✏️ 編輯句子庫';}
-function ssToggleLog(){ssLogOpen=!ssLogOpen;document.getElementById('ss-log-wrap').style.display=ssLogOpen?'':'none';document.getElementById('ss-tog-log').textContent=ssLogOpen?'🙈 隱藏':'👁 顯示';}
+function ssToggleVocab(){ssVocabOpen=!ssVocabOpen;document.getElementById('ss-vocab-panel').style.display=ssVocabOpen?'':'none';document.getElementById('ss-tog-vocab').className='tog'+(ssVocabOpen?' on':'');document.getElementById('ss-tog-vocab').textContent=ssVocabOpen?Z('收起句子庫','Hide sentences'):Z('編輯句子庫','Edit sentences');}
+function ssToggleLog(){ssLogOpen=!ssLogOpen;document.getElementById('ss-log-wrap').style.display=ssLogOpen?'':'none';}
 
 function ssApplySents(){
   const raw=document.getElementById('ss-sent-ta').value;
@@ -930,8 +762,8 @@ function ssApplySents(){
   document.getElementById('ss-main').style.display='';
   if(ssVocabOpen)ssToggleVocab();
   ssRenderCard();ssUpdateStats();
-  document.getElementById('ss-log').innerHTML='<div class="log-item ln">尚無記錄</div>';
-  if(ssLogOpen){ssLogOpen=false;document.getElementById('ss-log-wrap').style.display='none';document.getElementById('ss-tog-log').textContent='👁 顯示';}
+  document.getElementById('ss-log').innerHTML=noLog();
+  if(ssLogOpen){ssLogOpen=false;document.getElementById('ss-log-wrap').style.display='none';}
 }
 
 function ssShuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -941,7 +773,7 @@ function ssRenderCard(){
   if(!ssSents.length)return;
   const s=ssSents[ssIdx];ssAnswered=false;ssLastCorrect=false;
   document.getElementById('ss-result').textContent='';document.getElementById('ss-result').className='ss-result';
-  document.getElementById('ss-sent-num').textContent=(lang==='zh'?'句子 ':'Sentence ')+(ssIdx+1)+' / '+ssSents.length;
+  document.getElementById('ss-sent-num').textContent=(ssIdx+1)+' / '+ssSents.length;
   const hint=document.getElementById('ss-sent-hint');hint.textContent=s.hint||'';hint.className='ss-sent-hint'+(ssShowHint?'':' blur');
   ssWords=ssShuffle(ssTokenize(s.sent));ssPlaced=[];
   ssRenderSlots();ssRenderWordTiles();
@@ -966,7 +798,7 @@ function ssRenderWordTiles(){
     seen[w]=(seen[w]||0)+1;
     const used=seen[w]<=(usedCount[w]||0);
     const el=document.createElement('div');el.className='ss-word-chip';
-    el.style.cssText=`border-color:#FAC775;color:#633806;${used?'opacity:0;pointer-events:none;':''}`;
+    el.style.cssText=`${used?'opacity:0;pointer-events:none;':''}`;
     el.id='sstile'+i;el.textContent=w;
     if(!used)el.onclick=()=>ssClickWord(i);
     c.appendChild(el);
@@ -1012,8 +844,8 @@ function ssSendScore(){
   const idx=parseInt(document.getElementById('ss-stu-sel').value);
   if(isNaN(idx)||idx<0||idx>=students.length)return;
   const pts=ssLastCorrect?(window._ssLastPts||1):0;
-  if(pts<=0){document.getElementById('ss-sent-msg').textContent=(lang==='zh'?'需先答對才能傳送':'Answer correctly first');return;}
-  injectScore(idx,pts,'句子重組');
+  if(pts<=0){document.getElementById('ss-sent-msg').textContent=(lang==='zh'?'要先答對才能給分':'Answer correctly first');return;}
+  injectScore(idx,pts,Z('句子','Sentences'));
   document.getElementById('ss-sent-msg').textContent='✓ '+students[idx].name+' +'+pts;
   setTimeout(()=>{document.getElementById('ss-sent-msg').textContent='';},2500);
 }
@@ -1022,7 +854,14 @@ function ssSendScore(){
 // INIT
 // ════════════════════════════════════════
 lotInit();lotRenderBoard();lotRenderPresetChips();
+document.getElementById('sc-log-list').innerHTML=noLog();
 applyLang();
+// 網址加 #lottery、#anagram、#sentence 可以直接開到那個工具
+function openHash(){const id=location.hash.slice(1);if(document.getElementById('pane-'+id))showPane(id);}
+addEventListener('hashchange',openHash);openHash();
+// 上次輸入過的名單自動套用（lab-memory.js 會先把內容放回來）
+addEventListener('load',()=>{if(!students.length&&document.getElementById('stu-ta').value.trim())applyStudents();});
+document.addEventListener('click',e=>{document.querySelectorAll('.drop').forEach(d=>{if(d.contains(e.target))return;const p=d.querySelector('.panel');if(p.id==='ag-log-wrap'){if(agLogOpen)agToggleLog();}else if(p.id==='ss-log-wrap'){if(ssLogOpen)ssToggleLog();}else p.hidden=true;});});
 </script>
 <script src="lab-memory.js" data-fields="stu-ta,ag-vocab-ta,ss-sent-ta"></script>
 </body></html>
