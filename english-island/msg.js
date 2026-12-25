@@ -36,7 +36,11 @@
 .tbtns .btn.sel{box-shadow:0 0 0 3px rgba(204,255,0,.35)}
 .tre{min-height:60px;margin-top:8px}
 .tchips{display:flex;gap:6px;margin:4px 0 8px}.tchips button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:4px 12px;font:700 12px 'Noto Sans TC',sans-serif;cursor:pointer}.tchips button.on{border-color:var(--lime);color:var(--lime)}
-.tpin{border-color:var(--lime);margin-bottom:8px}`;
+.tpin{border-color:var(--lime);margin-bottom:8px}
+.mbox{display:flex;flex-direction:column;max-height:calc(88vh - 37px - var(--safe-b))}.mbox>*{flex:none}
+.mhead{display:flex;align-items:center;gap:10px}.mhead h3{flex:1;margin:0}
+.mclose{width:44px;height:44px;flex:none;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer}
+.mbox>#mBody{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:4px}`;   // 標題、✕、分頁固定在上面，只有信的內容會捲動
     document.head.appendChild(s);
   })();
   const myDecl = () => box.mine.filter((m) => m.type === 'decl' && m.status !== 'private').pop() || box.mine.filter((m) => m.type === 'decl').pop();
@@ -112,11 +116,12 @@
       : [['write', L('✏️ 寫信', '✏️ Write')], ['mine', L('📬 我的信', '📬 My letters'), nR], ['board', L('📌 公布欄', '📌 Board')]];
     if (!tabs.some((x) => x[0] === tab)) tab = tabs[0][0];
     const body = { write: writeHTML, mine: mineHTML, board: boardHTML, send: tSendHTML, review: tReviewHTML, notes: tNotesHTML, grant: () => G().tabHTML() }[tab];
-    $('sheet').innerHTML = `<h3 style="margin-top:0">📮 ${T ? L('老師信箱', 'Teacher mailbox') : L('島上信箱', 'Island mailbox')} <small>MAILBOX</small></h3>
+    const old = $('mBody'), keep = old && old.dataset.tab === tab ? old.scrollTop : 0;   // 收信後重畫：停在原本看到的位置
+    $('sheet').innerHTML = `<div class="mbox"><div class="mhead"><h3>📮 ${T ? L('老師信箱', 'Teacher mailbox') : L('島上信箱', 'Island mailbox')} <small>MAILBOX</small></h3><button class="mclose" data-close="1" aria-label="${L('關閉', 'Close')}">✕</button></div>
       <div class="mtabs">${tabs.map(([k, n, c]) => `<button data-mtab="${k}" class="${tab === k ? 'on' : ''}">${n}${c ? `<i>${c}</i>` : ''}</button>`).join('')}</div>
-      <div id="mBody">${body()}</div>
-      <div class="btnrow" style="margin-top:14px"><button class="btn ghost" data-close="1">${L('關閉', 'Close')}</button></div>`;
+      <div id="mBody" data-tab="${tab}">${body()}</div></div>`;
     $('modal').classList.add('show');
+    $('mBody').scrollTop = keep;
     if (tab === 'mine') markAll();
   }
   function writeHTML() {

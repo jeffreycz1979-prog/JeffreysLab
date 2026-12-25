@@ -18,6 +18,20 @@ const ISLAND_CLAW = (() => {
   const misses = () => { let n = 0; for (const b of plays().filter((x) => x.r).reverse()) { if (b.r !== 'm') break; n++; } return n; };
   const pity = () => misses() >= PITY;
   const sfx = (n) => { try { if (typeof GameSfx !== 'undefined') GameSfx.play(n); } catch (e) {} };
+  // 背景音樂（2026/12/25）：C 大調電子舞曲，自己寫的旋律，用 GameSfx 即時合成；答題、看結果時壓小聲。靜音跟其他遊戲共用
+  const _ = null, SONG = {
+    bpm: 138, key: 72, lead: 'square', leadVol: .045, leadDur: .75, echo: 1, pad: .02, bassType: 'triangle', bassVol: .24, bassLen: .6,
+    bass: '18181818', kick: 'x.x.x.x.', snare: '..x...x.', hat: '.x.x.x.x',
+    chords: [[0, 'M'], [-3, 'm'], [5, 'M'], [7, 'M'], [0, 'M'], [-3, 'm'], [5, 'M'], [7, 'M'], [5, 'M'], [7, 'M'], [4, 'm'], [-3, 'm'], [5, 'M'], [7, 'M'], [0, 'M'], [0, 'M']],
+    mel: [7, _, 7, 9, 7, _, 4, _,   9, _, 9, 12, 9, _, 4, _,   5, _, 9, 12, 14, 12, 9, _,   11, _, 7, 11, 14, _, _, _,
+          7, _, 7, 9, 7, _, 4, _,   9, _, 9, 12, 16, _, 12, _,   17, 16, 12, _, 9, _, 12, _,   14, _, 14, 11, 7, _, _, _,
+          9, 12, _, 9, 12, _, 17, _,   11, 14, _, 11, 14, _, 19, _,   16, _, 14, 11, 7, _, 11, _,   12, _, 16, _, 12, _, _, _,
+          9, 12, _, 9, 12, _, 17, _,   19, _, 17, 14, 11, _, 14, _,   12, _, 7, _, 4, 7, 12, _,   12, _, _, 12, 12, _, _, _] };
+  let bgm = false, soft = false;
+  const hasSfx = () => typeof GameSfx !== 'undefined' && GameSfx.music;
+  const tune = () => { if (bgm || !hasSfx()) return; bgm = true; GameSfx.music(SONG); GameSfx.duck(soft); };
+  const quiet = (d) => { soft = d; if (bgm) GameSfx.duck(d); };
+  const hush = () => { if (bgm) { bgm = false; GameSfx.stopMusic(); } };
   const rnd = (n) => Math.floor(Math.random() * n);
   const weight = (k) => (k.startsWith('ride:') ? 3 : k.startsWith('pet:') || AV_CLAW.includes(k) || (k === XMAS_SALE.key ? XMAS_SALE.was : AV_PRICE[k]) >= PRICE_COOL ? 2 : 1);
   const done = (k) => (k.startsWith('pet:') ? petMax(k.slice(4)) >= PET_EVO.MAX : owns(k));
@@ -57,11 +71,12 @@ const ISLAND_CLAW = (() => {
   const CSS = `.clw{position:fixed;inset:0;z-index:115;background:#0a0a14;color:#eef2e6;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));touch-action:manipulation;user-select:none;-webkit-user-select:none}
   .clw-h{position:sticky;top:0;z-index:3;background:#0a0a14;width:100%;max-width:420px;flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px}.clw-h b{flex:1;font-size:19px;white-space:nowrap}.clw-h b small{display:block;font:700 10px Syne,sans-serif;color:#4ECDC4;letter-spacing:.08em}
   .clw-p{background:#171d2d;border:1px solid #262d40;border-radius:12px;padding:6px 10px;font-size:14px;font-weight:700;white-space:nowrap}
-  .clw-x{width:44px;height:44px;border-radius:14px;background:#171d2d;border:1px solid #262d40;color:#eef2e6;font-size:18px}
+  .clw-x{flex:none;width:44px;height:44px;border-radius:14px;background:#171d2d;border:1px solid #262d40;color:#eef2e6;font-size:18px}
   .clw-m{width:100%;max-width:400px;background:#1a3a1a;border:4px solid #CCFF00;border-radius:26px 26px 16px 16px;padding:8px}
   .clw canvas{display:block;width:100%;height:auto;border-radius:14px;touch-action:none}
   .clw-b{width:100%;max-width:400px;margin-top:10px}.clw-b p{font-size:15px;line-height:1.55;margin:8px 0;color:#eef2e6}.clw-b p.s{font-size:13px;color:#a9b2c4}
-  @media(max-width:360px){.clw-h{gap:6px}.clw-h b{font-size:16px}.clw-h b small{display:none}.clw-p{padding:6px 8px;font-size:13px}.clw-b{margin-top:6px}.clw-b p{font-size:14px;margin:6px 0}.clw-b p.s{font-size:12px}}
+  @media(max-width:430px){.clw-h{gap:6px}.clw-h b{font-size:17px;line-height:1.2;white-space:normal}.clw-h b small{display:none}.clw-p{padding:6px 8px;font-size:13px}}
+  @media(max-width:360px){.clw-h{gap:4px}.clw-h b{font-size:15px}.clw-h .clw-x{width:40px}.clw-p{padding:5px 6px;font-size:12px}.clw-b{margin-top:6px}.clw-b p{font-size:14px;margin:6px 0}.clw-b p.s{font-size:12px}}
   .clw button.g{width:100%;min-height:54px;border-radius:18px;border:0;background:#CCFF00;color:#1a3a1a;font-size:19px;font-weight:800}.clw button.g:disabled{opacity:.45}
   .clw button.o{width:100%;min-height:48px;border-radius:16px;border:1.5px solid #3a4460;background:none;color:#eef2e6;font-size:16px;font-weight:700;margin-top:8px}
   .clw-k{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px}.clw-k button{min-height:72px;border-radius:20px;border:3px solid #1a3a1a;font-size:26px;font-weight:800;background:#4ECDC4;color:#06201e;touch-action:none}.clw-k .d{background:#FF6B57;color:#1b0703;font-size:21px}.clw-k button:active{transform:translateY(3px)}
@@ -83,22 +98,22 @@ const ISLAND_CLAW = (() => {
   const KEYS = { ArrowLeft: -1, ArrowRight: 1 };
   addEventListener('keydown', (e) => { if (!g || g.ph !== 'aim') return; if (KEYS[e.key]) { g.dir = KEYS[e.key]; e.preventDefault(); } if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); release(); } });
   addEventListener('keyup', (e) => { if (g && KEYS[e.key]) g.dir = 0; });
-  const head = () => `<div class="clw-h"><b>${L('抓娃娃機', 'Claw machine')}<small>CLAW MACHINE</small></b>${trial ? `<span class="clw-p">🧪 ${L('試玩', 'Trial')}</span>` : `<span class="clw-p">💰 ${walletPts()}</span><span class="clw-p">${L(`本週剩 ${Math.max(0, WEEKLY - weekN())} 次`, `${Math.max(0, WEEKLY - weekN())} left`)}</span>`}<button class="clw-x" data-c="x" aria-label="${L('關閉', 'Close')}">✕</button></div>`;
+  const head = () => `<div class="clw-h"><b>${L('抓娃娃機', 'Claw machine')}<small>CLAW MACHINE</small></b>${trial ? `<span class="clw-p">🧪 ${L('試玩', 'Trial')}</span>` : `<span class="clw-p">💰 ${walletPts()}</span><span class="clw-p">${L(`本週剩 ${Math.max(0, WEEKLY - weekN())} 次`, `${Math.max(0, WEEKLY - weekN())} left`)}</span>`}${hasSfx() ? `<button class="clw-x" data-c="snd" aria-label="${L('聲音開關', 'Sound on/off')}">${GameSfx.icon()}</button>` : ''}<button class="clw-x" data-c="x" aria-label="${L('關閉', 'Close')}">✕</button></div>`;
   const power = (p) => `<div class="clw-pw">${L('爪子力氣', 'Grip')} ${[0, 1, 2].map((i) => `<i class="${i < (p.ok || 0) ? 'y' : i < (p.q || 0) ? 'n' : ''}"></i>`).join('')}</div>`;
 
   async function open(tr) {
-    if (!st.profile) return; trial = tr === true; tlu = null; mount(); document.body.style.overflow = 'hidden';
+    if (!st.profile) return; trial = tr === true; tlu = null; mount(); document.body.style.overflow = 'hidden'; if (!trial) tune();   // 試玩是自動打開的，要等第一次點擊才能出聲
     const p = !trial && open_(); if (p) return (p.q || 0) >= QN ? play(p) : quiz(p);
     home();
   }
-  function close() { cancelAnimationFrame(raf); raf = 0; g = null; if (root) { root.remove(); root = null; } document.body.style.overflow = ''; port(); if (typeof renderHeader === 'function') renderHeader(); if (typeof renderIsland === 'function') renderIsland(); }
+  function close() { hush(); cancelAnimationFrame(raf); raf = 0; g = null; if (root) { root.remove(); root = null; } document.body.style.overflow = ''; port(); if (typeof renderHeader === 'function') renderHeader(); if (typeof renderIsland === 'function') renderIsland(); }
   async function stage(p) {   // 建立機台（畫布）；p 沒有＝展示用
     const lu = p ? p.lu : lineup(), imgs = await Promise.all(lu.map(loadImg)); if (!root) return null;
     g = { p, ph: 'show', t: 0, last: 0, cx: 180, v: 0, off: 0, ov: 0, y: TOP, dir: 0, open: 1, balls: lu.map((k, i) => ({ k, w: weight(k), img: imgs[i], x: X0 + i * GAP, y: FLOOR - R, c: COL[i % 6], vy: 0 })), left: SEC };
     return g;
   }
   async function home() {
-    cancelAnimationFrame(raf);
+    cancelAnimationFrame(raf); quiet(false);
     const left = WEEKLY - weekN(), w = walletPts(), why = trial ? '' : left <= 0 ? L('這週抓完了，下週一再來！', 'All done this week — back on Monday!') : w < COST ? L(`還差 ${COST - w} 積分`, `${COST - w} more points needed`) : '';
     root.innerHTML = head() + `<div class="clw-m"><canvas width="${W * 2}" height="${H * 2}"></canvas></div><div class="clw-b">
       <p>${L('先答 3 題英文，答對越多，爪子越有力、越穩。再自己對準放爪！', 'Answer 3 questions first. More right answers make a stronger, steadier claw. Then aim and drop!')}</p>
@@ -115,7 +130,7 @@ const ISLAND_CLAW = (() => {
   }
   // ── 答題：3 題選擇（英→中、中→英、聽音），不出長句 ──
   function quiz(p) {
-    cancelAnimationFrame(raf); g = null;
+    cancelAnimationFrame(raf); g = null; quiet(true);
     const ws = st.words.filter((w) => w.zh && w.word && w.word.split(/\s+/).length <= 4 && w.type !== '句子'), w = ws.find((x) => x.id === p.wid) || ws[rnd(ws.length)], type = ['en2zh', 'zh2en', 'listen'][(p.q || 0) % 3];
     const short = distract(w, 12).filter((x) => x.word.split(/\s+/).length <= 5).slice(0, 3), opts = shuffle([w, ...short]);
     root.innerHTML = head() + `<div class="clw-b">${power(p)}${p.ok ? '' : `<p style="text-align:center;color:#FFD84D;font-weight:700">${L('⚠️ 至少要答對 1 題，不然一定抓不到！', '⚠️ Get at least 1 right, or you can’t catch anything!')}</p>`}<div class="clw-q"><h4>${L(`第 ${p.q + 1} / ${QN} 題`, `Question ${p.q + 1} / ${QN}`)}</h4>
@@ -135,7 +150,7 @@ const ISLAND_CLAW = (() => {
   // ── 抓 ──
   const strong = (p) => p.ok || 0, locked = (b) => !!(g && g.p && b.w > strong(g.p));
   async function play(p) {
-    root._q = null; cancelAnimationFrame(raf);
+    root._q = null; cancelAnimationFrame(raf); quiet(false);
     root.innerHTML = head() + `<div class="clw-m"><canvas width="${W * 2}" height="${H * 2}"></canvas></div><div class="clw-b">${power(p)}<p class="s" style="text-align:center;margin:0 0 8px">${(p.ok || 0) >= QN ? L('全部都夾得動，對準再放！', 'You can lift anything — aim well!') : p.ok ? L('🔒 的太重，夾不動，換抓別的！', '🔒 is too heavy — go for another one!') : L('一題都沒答對，爪子沒力氣了…下次先複習再來！', 'No right answers, no grip… review first next time!')}</p>
       <div class="clw-k"><button data-mv="-1" aria-label="${L('左', 'Left')}">◀</button><button class="d" data-c="drop">${L('放爪！', 'Drop!')}</button><button data-mv="1" aria-label="${L('右', 'Right')}">▶</button></div></div>`;
     root.scrollTop = 0; if (!(await stage(p))) return; g.ph = 'aim'; g.cx = CHUTE + 30; loop();
@@ -163,7 +178,7 @@ const ISLAND_CLAW = (() => {
     return { nm, art, lv: k.startsWith('pet:') ? petMax(v) : 0 };
   }
   function result() {
-    const r = g.res, o = g.got, b = g.b, g0 = g.p, left = WEEKLY - weekN(); cancelAnimationFrame(raf); raf = 0; g = null;
+    const r = g.res, o = g.got, b = g.b, g0 = g.p, left = WEEKLY - weekN(); cancelAnimationFrame(raf); raf = 0; g = null; quiet(true);
     if (r === 'win') { confetti(120); sfx('victory'); } else sfx('wrong');
     root.innerHTML = head() + `<div class="clw-b clw-r">${r === 'win'
       ? `<div class="im">${o.art}</div><h3>${o.lv > 1 ? L(`✨ 進化成 ${esc(o.nm)}！`, `✨ Evolved: ${esc(o.nm)}!`) : L(`抓到了：${esc(o.nm)}！`, `Got it: ${esc(o.nm)}!`)}</h3><p>${trial ? L('🧪 試玩模式，獎品不會真的留下來。', '🧪 Trial — the prize is not kept.') : o.dup ? L(`這個已經有了，退你 ${BACK} 積分。`, `You already own it — ${BACK} points back.`) : AV_CLAW.includes(b.k) ? L('🕹️ 這是抓娃娃機限定款，商店買不到！', '🕹️ Claw machine exclusive!') : o.lv > 1 ? L(`新能力 ${PET_EVO.ABIL[o.lv][0]}：${PET_EVO.abil(o.lv)}（Word Brawl）`, `New power ${PET_EVO.ABIL[o.lv][0]}: ${PET_EVO.abil(o.lv)} (Word Brawl)`) : L('已經放進你的角色衣櫃了。', 'Added to your wardrobe.')}</p>${o.dup ? '' : `<button class="g" data-c="wear" data-k="${b.k}">${L('馬上用', 'Use it now')}</button>`}`
@@ -173,9 +188,10 @@ const ISLAND_CLAW = (() => {
   }
   function wear(k) { const [t, v] = k.split(':'); close(); st.avTab = t === 'pet' ? 'pet' : t === 'ride' ? 'ride' : t === 'top' ? 'clothes' : t === 'deco' ? 'hair' : t === 'ear' ? 'face' : 'acc'; openAvCreator(); if (t === 'pet') { st.avPet = v; ['pet2', 'pet3'].forEach((s) => { if (st.avDraft[s] === v) st.avDraft[s] = 'none'; }); st.avDraft.petLv = { ...(st.avDraft.petLv || {}), [v]: petMax(v) }; } st.avDraft[t] = v; renderAvCreator(); }
   function onClick(e) {
+    tune();
     const a = e.target.closest('[data-a]'); if (a) return answer(a);
     const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c;
-    if (c === 'x') return close(); if (c === 'pay') { b.disabled = true; return pay(); } if (c === 'home') return home();
+    if (c === 'x') return close(); if (c === 'snd') return GameSfx.toggle(b); if (c === 'pay') { b.disabled = true; return pay(); } if (c === 'home') return home();
     if (c === 'drop') return release(); if (c === 'say') return root._q && speak(root._q.w.word); if (c === 'wear') return wear(b.dataset.k);
   }
   // ── 動畫 ──

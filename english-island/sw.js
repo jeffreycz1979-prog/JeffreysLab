@@ -1,6 +1,6 @@
 // 英文順起來．探索英文島 - Service Worker（scope：/JeffreysLab/english-island/）
 // 頁面與程式改成網路優先；改了檔案仍建議把版本號 +1，舊快取會自動清除
-const CACHE_NAME = 'eisland-v118';
+const CACHE_NAME = 'eisland-v119';
 
 const PRECACHE_URLS = [
   '/JeffreysLab/english-island/',
@@ -12,7 +12,7 @@ const PRECACHE_URLS = [
   '/JeffreysLab/island3d-hex.js?v=15',
   '/JeffreysLab/island-pets.js?v=3',
   '/JeffreysLab/island-news.js?v=4',
-  '/JeffreysLab/island-claw.js?v=6',
+  '/JeffreysLab/island-claw.js?v=7',
   '/JeffreysLab/english-island/games/sfx.js?v=1.5',
   '/JeffreysLab/english-island/games/jump.js?v=1.8',
   '/JeffreysLab/english-island/games/blaster.js?v=1.8',
@@ -24,7 +24,7 @@ const PRECACHE_URLS = [
   '/JeffreysLab/english-island/games/slice.js?v=0.3',
   '/JeffreysLab/english-island/games/beat.js?v=0.2',
   '/JeffreysLab/english-island/cloud.js?v=14',
-  '/JeffreysLab/english-island/msg.js?v=8',
+  '/JeffreysLab/english-island/msg.js?v=12',
   '/JeffreysLab/english-island/grant.js?v=2',
   '/JeffreysLab/icons/icon-192.png',
   '/JeffreysLab/icons/icon-512.png',
