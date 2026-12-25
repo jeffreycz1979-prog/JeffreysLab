@@ -25,8 +25,8 @@ function of(en) {
   if (!own[k]) { const x = forms(k).find(x => LIB.has(x)); if (x) return { src: 'card-pics/' + x.replace(/ /g, '-') + '.webp' }; }
   if (k in emo) return emo[k] ? { emoji: emo[k] } : null; const x = forms(k).find(x => Object.hasOwn(E, x)); return x ? { emoji: E[x] } : null;
 }
-function shrink(file) {                               // 照片縮到 640px、白底，跟閃示卡一樣
-  return new Promise((ok, no) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { const z = Math.min(1, 640 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * z); c.height = Math.round(i.height * z); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .85)); }; i.onerror = no; i.src = u; });
+function shrink(file, max = 640) {                               // 照片縮到 640px、白底，跟閃示卡一樣
+  return new Promise((ok, no) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { const z = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * z); c.height = Math.round(i.height * z); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .85)); }; i.onerror = no; i.src = u; });
 }
 return { ready, of, put, shrink, DECKS, sets: (card.sets || []).filter(s => s && s.raw) };
 })();
