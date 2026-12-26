@@ -351,7 +351,7 @@ async function fillAI(){
 Words: ${JSON.stringify(miss.map(w=>w.en))}
 Return JSON only, no markdown: [{"word":"","zh":"","pos":"","emoji":""}]`;
   try{
-    const r=await fetch(GATEWAY_URL,{method:'POST',redirect:'follow',body:JSON.stringify({auth:GATEWAY_TOKEN,action:'lab_tool',params:{customPrompt,model:'gemini-2.5-flash',useFreeKey:String(get('newcore_tools_plan')||'').toLowerCase()!=='pro'}})});
+    const r=await fetch(GATEWAY_URL,{method:'POST',redirect:'follow',body:JSON.stringify({auth:GATEWAY_TOKEN,action:'lab_tool',toolsToken:get('newcore_tools_token')||'',tool:location.pathname.split('/').pop(),params:{customPrompt,model:'gemini-2.5-flash',useFreeKey:String(get('newcore_tools_plan')||'').toLowerCase()!=='pro'}})});
     const g=await r.json();if(!g.ok)throw new Error(g.error||'Gateway');
     const a=JSON.parse(g.text.slice(g.text.indexOf('['),g.text.lastIndexOf(']')+1)),by={};a.forEach(x=>by[String(x.word).toLowerCase().trim()]=x);let n=0;
     S.cur=s0.id;const s=own(),now=parse(s.raw);now.forEach(w=>{const x=by[w.k];if(!x)return;let hit=0;if(!w.zh&&x.zh){w.zh=String(x.zh).replace(/[\r\n,，、;；]+/g,'／');if(!w.pos&&/^[a-z]+\.$/.test(x.pos))w.pos=x.pos;hit=1}if(!hasPic(w)&&x.emoji&&!/[a-z<]/i.test(x.emoji)){S.emo[w.k]=String(x.emoji).slice(0,12);hit=1}n+=hit});
