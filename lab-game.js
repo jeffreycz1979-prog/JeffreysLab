@@ -48,25 +48,30 @@ const LG = (() => {
   let busy = false, note = '';
   function fromGrammar() { try { return JSON.parse(get('jlab_grammar_v1')).items.map(q => { const m = String(q.s).match(/^([^\[]*)\[([^\]]+)\](.*)$/s); return m && q.c ? line(m[1] + '___' + m[3], q.c, [m[2], ...(q.d || [])]) : ''; }).filter(Boolean); } catch (e) { return []; } }
   const line = (s, c, d) => { const a = [s.trim(), c, ...new Set(d.filter(x => x && x !== c))]; return a.slice(1).some(x => /[,，]/.test(x)) || !/[.?!]["'”’]?$/.test(a[0]) ? a.join(' | ') : a.join(', '); };
+  const askBank = n => `You are an experienced English teacher in Taiwan. Write ${n} different fill-in-the-blank questions for CEFR ${B.level} students.
+What to practice: ${B.ask.trim() || 'mixed grammar that Chinese speakers often get wrong'}.
+Rules: each sentence has exactly one blank written as ___ and is under 14 words. "c" is the only correct answer. "d" has 3 different choices of the same type that are clearly wrong in this sentence. The sentence must contain a clue that makes the answer certain. "full" is the whole sentence with the blank replaced by "c".
+Format: {"items":[{"s":"She ___ to school every day.","c":"goes","d":["go","going","gone"],"full":"She goes to school every day."}]}`;
+  const flat = x => String(x || '').replace(/[’‘]/g, "'").toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
+  const sift = (r, max) => (Array.isArray(r.items) ? r.items.filter(q => q && typeof q === 'object') : []).map(q => ({ s: String(q.s || '').replace(/_{2,}/g, '___'), c: String(q.c || '').trim(), d: (Array.isArray(q.d) ? q.d : []).map(x => String(x).trim()), full: q.full })).filter(q => q.s.split('___').length === 2 && q.c && q.d.some(x => x && x !== q.c) && (!q.full || flat(q.s.replace('___', q.c)) === flat(q.full))).slice(0, max);
+  let own, putBank;                                   // 「用自己的 AI」只建一次，題庫框重畫時沿用
   function bankBox(box, change) {
     const redraw = () => bankBox(box, change), put2 = raw => { B.prev = B.raw; B.raw = raw; keep(); redraw(); change(); };
+    putBank = put2;
+    if (!own && typeof OwnAI === 'function') { own = el('div'); OwnAI(own, { unit: '題', busy: () => busy, ask: () => askBank(10), take(r) { const ok = sift(r, 20); if (!ok.length) return null; note = ''; putBank(ok.map(q => line(q.s, q.c, q.d)).join('\n')); used(); return { n: ok.length, miss: r.items.length - ok.length }; } }); }
     const cnt = el('span'), tip = el('p', { className: 'warn', hidden: true }), ta = el('textarea', { id: 'raw', spellcheck: false, value: B.raw, oninput: () => { B.raw = ta.value; keep(); state(); change(); } }); ta.setAttribute('aria-label', t('bank'));
     const state = () => { const p = parse(B.raw); cnt.textContent = t('n', p.list.length); const w = [p.bad.length ? t('bad', p.bad) : '', p.few ? t('few') : ''].filter(Boolean).join(' '); tip.hidden = !w; tip.textContent = w; };
     const ask = el('input', { type: 'text', value: B.ask, placeholder: t('askP'), maxLength: 120, oninput: e => { B.ask = e.target.value; keep(); } }); ask.setAttribute('aria-label', t('ask'));
     const lev = el('div', { className: 'seg' }); const levs = () => Lab.seg(lev, ['A1', 'A2', 'B1', 'B2'].map(v => [v, v]), B.level, v => { B.level = v; keep(); levs(); }); levs();
     const g = fromGrammar(), rec = el('div', { id: 'recent' }); if (B.rec.length) rec.append(t('rec'), ...B.rec.map(r => { const l = parse(r).list; return l.length ? el('button', { title: r, textContent: (l[0].kind === 'gap' ? l[0].s : l[0].c).slice(0, 18) + `… (${l.length})`, onclick: () => put2(r) }) : ''; }));
     box.replaceChildren(el('h2', {}, t('bank'), cnt), ta, el('p', { className: 'tip', style: 'margin:0', textContent: t('tip') }), tip,
-      el('div', { className: 'aibox' }, el('label', {}, el('span', { className: 't', textContent: t('ask') }), ask), lev, el('button', { className: 'big', disabled: busy, textContent: t(busy ? 'busy' : 'ai'), onclick: write }), el('p', { className: 'tip', role: 'status', style: 'margin:0', textContent: note, hidden: !note })),
+      el('div', { className: 'aibox' }, el('label', {}, el('span', { className: 't', textContent: t('ask') }), ask), lev, el('button', { className: 'big', disabled: busy, textContent: t(busy ? 'busy' : 'ai'), onclick: write }), el('p', { className: 'tip', role: 'status', style: 'margin:0', textContent: note, hidden: !note })), ...(own ? [own] : []),
       el('div', { className: 'row' }, ...(B.prev ? [el('button', { className: 'soft', textContent: t('undo'), onclick: () => { const p = B.prev; B.prev = B.raw; B.raw = p; note = ''; keep(); redraw(); change(); } })] : []), ...(g.length ? [el('button', { className: 'soft', textContent: t('gram') + ` (${g.length})`, onclick: () => put2(g.join('\n')) })] : [])), rec);
     state();
     async function write() {
       busy = true; note = ''; redraw();
       try {
-        const r = await Lab.ai(`You are an experienced English teacher in Taiwan. Write 12 different fill-in-the-blank questions for CEFR ${B.level} students.
-What to practice: ${B.ask.trim() || 'mixed grammar that Chinese speakers often get wrong'}.
-Rules: each sentence has exactly one blank written as ___ and is under 14 words. "c" is the only correct answer. "d" has 3 different choices of the same type that are clearly wrong in this sentence. The sentence must contain a clue that makes the answer certain. "full" is the whole sentence with the blank replaced by "c".
-Format: {"items":[{"s":"She ___ to school every day.","c":"goes","d":["go","going","gone"],"full":"She goes to school every day."}]}`), flat = x => String(x || '').replace(/[’‘]/g, "'").toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
-        const ok = (Array.isArray(r.items) ? r.items : []).map(q => ({ s: String(q.s || '').replace(/_{2,}/g, '___'), c: String(q.c || '').trim(), d: (Array.isArray(q.d) ? q.d : []).map(x => String(x).trim()), full: q.full })).filter(q => q.s.split('___').length === 2 && q.c && q.d.some(x => x && x !== q.c) && (!q.full || flat(q.s.replace('___', q.c)) === flat(q.full))).slice(0, 10);
+        const ok = sift(await Lab.ai(askBank(12)), 10);
         if (!ok.length) throw 0; note = t('okAI', ok.length); busy = false; put2(ok.map(q => line(q.s, q.c, q.d)).join('\n')); used(); return;
       } catch (e) { note = t('err'); }
       busy = false; redraw();

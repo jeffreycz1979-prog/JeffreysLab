@@ -72,7 +72,7 @@ main.play{grid-template-columns:minmax(0,1fr)}main.play #set{display:none}
     <div data-m="search"><span class="t" data-t="diff"></span><div class="seg" id="diff"></div><p class="tip" id="diffTip"></p></div>
     <div data-m="search"><span class="t" data-t="clue"></span><div class="seg" id="clue"></div></div>
     <div data-m="search"><span class="t" data-t="caps"></span><div class="seg" id="caps"></div></div>
-    <div data-m="cloze"><label class="t" for="topic" data-t="topic"></label><div class="row"><input type="text" id="topic" maxlength="80"></div><div class="row" style="margin-top:8px"><div class="seg" id="level" style="flex:1"></div><button class="big" id="bAI"></button></div><p class="tip" id="aiMsg" role="status"></p></div>
+    <div data-m="cloze"><label class="t" for="topic" data-t="topic"></label><div class="row"><input type="text" id="topic" maxlength="80"></div><div class="row" style="margin-top:8px"><div class="seg" id="level" style="flex:1"></div><button class="big" id="bAI"></button></div><p class="tip" id="aiMsg" role="status"></p><div id="own" style="margin-top:14px"></div></div>
     <div data-m="cloze"><label class="t" for="passage" data-t="passage"></label><textarea id="passage" spellcheck="false"></textarea><p class="tip" data-t="passTip"></p></div>
     <div><label class="t" for="title" data-t="ttl"></label><input type="text" id="title" maxlength="50"></div>
     <div><span class="t" data-t="lay"></span><div class="seg" id="lay"></div>
@@ -139,6 +139,7 @@ main.play{grid-template-columns:minmax(0,1fr)}main.play #set{display:none}
   </section>
 </main>
 
+<script src="own-ai.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='jlab_wordsearch_v1',RECENT='jlab_recent_words';
@@ -277,25 +278,30 @@ function cloze(){
   const c={};ans.forEach(a=>c[a]=(c[a]||0)+1);
   return {parts,ans,bank:Object.keys(c).sort((a,b)=>a.toLowerCase()<b.toLowerCase()?-1:1).map(a=>c[a]>1?`${a} (×${c[a]})`:a),miss:cur.list.filter(w=>!hit.has(w.k)).map(w=>w.en)};
 }
-async function writeAI(){
-  clearTimeout(timer);update();          // 剛打完的字也要算進去
-  const low=w=>w.k.length>2&&w.en===w.en.toUpperCase()?w.en.toLowerCase():w.en;   // 全大寫的單字，文章裡用小寫
-  if(!cur.list.length){$('aiMsg').textContent=t('none');return}
-  $('bAI').disabled=true;$('bAI').textContent=t('aiBusy');$('aiMsg').textContent='';
-  const len={A1:'60-80',A2:'80-120',B1:'120-160'}[S.level];
-  const customPrompt=`You are an experienced English teacher in Taiwan. Write one short, natural English passage (${len} words, CEFR ${S.level}) for students${S.topic?` about: ${S.topic}`:''}.
+const askText=own=>{
+  const low=w=>w.k.length>2&&w.en===w.en.toUpperCase()?w.en.toLowerCase():w.en,len={A1:'60-80',A2:'80-120',B1:'120-160'}[S.level];   // 全大寫的單字，文章裡用小寫
+  return `You are an experienced English teacher in Taiwan. Write one short, natural English passage (${len} words, CEFR ${S.level}) for students${S.topic?` about: ${S.topic}`:''}.
 It must use every one of these words or phrases, in exactly this form, once each: ${cur.list.map(low).join(', ')}.
 The sentence around each word must give enough context to guess it. Do not mark the words in any way.
-Return JSON only, no markdown: {"title":"a short title","text":"the passage"}`;
+${own?'Format':'Return JSON only, no markdown'}: {"title":"a short title","text":"the passage"}`;
+};
+function takeText(d){S.passage=String(d.text).replace(/\*\*/g,'').trim();if(d.title)S.title.cloze=String(d.title).slice(0,50);remember();fields();update()}
+async function writeAI(){
+  clearTimeout(timer);update();          // 剛打完的字也要算進去
+  if(!cur.list.length){$('aiMsg').textContent=t('none');return}
+  $('bAI').disabled=true;$('bAI').textContent=t('aiBusy');$('aiMsg').textContent='';
+  const customPrompt=askText();
   try{
     const r=await fetch(GATEWAY_URL,{method:'POST',redirect:'follow',body:JSON.stringify({auth:GATEWAY_TOKEN,action:'lab_tool',toolsToken:get('newcore_tools_token')||'',tool:location.pathname.split('/').pop(),params:{customPrompt,model:'gemini-2.5-flash',useFreeKey:String(get('newcore_tools_plan')||'').toLowerCase()!=='pro'}})});
     const g=await r.json();if(!g.ok)throw new Error(g.error||'Gateway');
     const d=JSON.parse(g.text.slice(g.text.indexOf('{'),g.text.lastIndexOf('}')+1));if(!d.text)throw new Error('empty');
-    S.passage=d.text.replace(/\*\*/g,'').trim();if(d.title)S.title.cloze=String(d.title).slice(0,50);
-    remember();fields();update();$('aiMsg').textContent=t('aiOk');
+    takeText(d);$('aiMsg').textContent=t('aiOk');
   }catch(e){$('aiMsg').textContent=t('aiErr')}
   $('bAI').disabled=false;$('bAI').textContent=t('ai');
 }
+OwnAI($('own'),{unit:'篇',snap(){const p=S.passage,c=S.title.cloze;return()=>{S.passage=p;S.title.cloze=c;fields();update()}},
+  ask(){clearTimeout(timer);update();return cur.list.length?askText(true):{msg:t('none')}},
+  take(d){if(!d||typeof d.text!=='string'||!d.text.trim())return null;takeText(d);return{n:1}}});
 
 // ── 投影玩：從第一個字母拖到最後一個字母 ──
 let drag=null;

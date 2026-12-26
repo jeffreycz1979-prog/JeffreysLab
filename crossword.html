@@ -32,7 +32,7 @@
 <section class="edit" id="vEdit">
   <div class="box"><div><label class="t" for="raw" data-t="raw"></label><textarea id="raw" spellcheck="false"></textarea><p class="tip" data-t="rawT"></p><div id="recent"></div></div>
     <div><span class="t" data-t="lev"></span><div class="seg" id="level"></div></div>
-    <button class="big" id="bAI"></button><p class="tip" id="msg" role="status" style="margin:0"></p></div>
+    <button class="big" id="bAI"></button><p class="tip" id="msg" role="status" style="margin:0"></p><div id="own"></div></div>
   <div class="box"><div class="row"><h2 data-t="grid"></h2><span class="sp"></span><button class="soft" id="bNew" data-t="mix"></button></div><p class="warn" id="lost" hidden></p><div id="pre"></div>
     <div class="row"><h2 data-t="clue"></h2><span class="sp"></span><div class="seg" id="show"></div></div><div class="items" id="items"></div></div>
 </section>
@@ -40,6 +40,7 @@
 <section class="print" id="vPrint"><div class="pbar" id="pbar"></div><p class="warn" id="pw" style="max-width:1000px;margin:0 auto 14px" hidden></p><div id="paper"></div></section>
 </main>
 <script src="lab-sheet.js"></script>
+<script src="own-ai.js"></script>
 <script>
 {
 const { $, el } = Lab, KEY = 'jlab_crossword_v1';
@@ -94,18 +95,27 @@ function items() {
   $('items').replaceChildren(...list.map(w => { const r = el('div', { className: 'item' + (clue(w.k) ? '' : ' need') }), f = (cls, val, ph, key) => { const e = el('input', { type: 'text', className: cls, value: val, placeholder: t(ph), oninput: x => { S.data[w.k] = { ...info(w.k), [key]: x.target.value }; if (key === 'zh') { w.zh = ''; S.raw = list.map(y => y.en + (zhOf(y) ? ' ' + zhOf(y) : '')).join('\n'); $('raw').value = S.raw; } r.classList.toggle('need', !clue(w.k)); save(); } }); e.setAttribute('aria-label', w.en + ' ' + t(ph)); return e; };
     r.append(el('b', { textContent: w.en }), f('zh', zhOf(w), 'zh', 'zh'), f('cu c', info(w.k).c || '', 'en', 'c')); return r; }));
 }
+const ask = todo => `You are an experienced English teacher in Taiwan. Write one short crossword clue in simple English (CEFR ${S.level}, under 11 words) for each word below. Never use the word itself or a form of it. Also give its short Traditional Chinese (Taiwan) meaning.
+Words: ${todo.map(w => w.en + (w.zh ? ` (${w.zh})` : '')).join('; ')}
+Format: {"items":[{"w":"word exactly as given","c":"clue","zh":""}]}`;
 async function write() {
   const todo = list.filter(w => !info(w.k).c); if (!todo.length) { $('msg').textContent = t(list.length ? 'full' : 'rawT'); return; }
   busy = true; $('bAI').disabled = true; $('bAI').textContent = t('busy'); $('msg').textContent = '';
   try {
-    const r = await Lab.ai(`You are an experienced English teacher in Taiwan. Write one short crossword clue in simple English (CEFR ${S.level}, under 11 words) for each word below. Never use the word itself or a form of it. Also give its short Traditional Chinese (Taiwan) meaning.
-Words: ${todo.map(w => w.en + (w.zh ? ` (${w.zh})` : '')).join('; ')}
-Format: {"items":[{"w":"word exactly as given","c":"clue","zh":""}]}`), got = Array.isArray(r.items) ? r.items : [];
+    const r = await Lab.ai(ask(todo)), got = Array.isArray(r.items) ? r.items : [];
     todo.forEach((w, i) => { const g = got.find(x => String(x.w || '').replace(/[^A-Za-z]/g, '').toUpperCase() === w.k) || (got.length === todo.length ? got[i] : null); if (g) S.data[w.k] = { c: String(g.c || ''), zh: zhOf(w) || String(g.zh || '') }; });
     save(); Lab.remember(list.map(w => ({ ...w, zh: zhOf(w) }))); $('msg').textContent = t('ok');
   } catch (e) { $('msg').textContent = t('err'); }
   busy = false; $('bAI').disabled = false; $('bAI').textContent = t('ai'); items(); Lab.recent($('recent'), use);
 }
+const lacks = () => list.filter(w => !info(w.k).c);   // 都寫好了，就整份重寫
+OwnAI($('own'), { busy: () => busy, snap() { const d = JSON.stringify(S.data); return () => { S.data = JSON.parse(d); save(); items(); }; },
+  ask() { clearTimeout(timer); list = Lab.words(S.raw, 20); build(); drawEdit(); items(); save(); const m = lacks(); return list.length ? ask(m.length ? m : list) : { msg: t('rawT') }; },
+  take(r) {
+    const got = OwnAI.list(r), m = lacks(), to = m.length ? m : list; let n = 0;
+    to.forEach(w => { const g = got.find(x => OwnAI.key(x.w) === w.k); if (g && g.c) { n++; S.data[w.k] = { c: String(g.c), zh: zhOf(w) || String(g.zh || '') }; } });
+    if (n) { save(); items(); Lab.remember(list.map(w => ({ ...w, zh: zhOf(w) }))); } return { n, miss: to.length - n };
+  } });
 
 // ── 線上玩 ──
 function board() {

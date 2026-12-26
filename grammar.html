@@ -29,13 +29,14 @@
   <div class="box"><div><span class="t" data-t="topic"></span><div id="topics"></div></div>
     <div><label class="t" for="ask" data-t="ask"></label><textarea id="ask" rows="3"></textarea></div>
     <div class="row"><div style="flex:3"><span class="t" data-t="lev"></span><div class="seg" id="level"></div></div><div style="flex:2"><span class="t" data-t="num"></span><div class="seg" id="num"></div></div></div>
-    <button class="big" id="bAI"></button><p class="tip" id="msg" role="status" style="margin:0"></p></div>
+    <button class="big" id="bAI"></button><p class="tip" id="msg" role="status" style="margin:0"></p><div id="own"></div></div>
   <div class="box"><div class="row"><h2 data-t="items"></h2><span class="sp"></span><button class="soft" id="bUndo" data-t="undo"></button><button class="soft" id="bAdd" data-t="add"></button></div><p class="tip" style="margin:0" data-t="itemsT"></p><div class="items" id="items"></div></div>
 </section>
 <section class="play" id="vPlay"></section>
 <section class="print" id="vPrint"><div class="pbar" id="pbar"></div><p class="warn" id="pw" style="max-width:1000px;margin:0 auto 14px" hidden></p><div id="paper"></div></section>
 </main>
 <script src="lab-sheet.js"></script>
+<script src="own-ai.js"></script>
 <script>
 {
 const { $, el } = Lab, KEY = 'jlab_grammar_v1';
@@ -69,20 +70,23 @@ function items() {
     const r = el('div', { className: 'item' + (cut(q) ? '' : ' need') }); r.append(el('b', { textContent: i + 1 }), f('tx', q.s, 's', v => q.s = v, 'textarea'), el('button', { className: 'x', textContent: t('del'), onclick: () => { S.items.splice(i, 1); save(); items(); } }), f('c', q.c, 'c', v => q.c = v), f('o1', q.d[0], 'o', v => q.d[0] = v), f('o2', q.d[1], 'o', v => q.d[1] = v), f('nt', q[Lab.lang], 'n', v => q[Lab.lang] = v)); return r;
   }));
 }
-async function write() {
-  busy = true; $('bAI').disabled = true; $('bAI').textContent = t('busy'); $('msg').textContent = '';
-  try {
-    const r = await Lab.ai(`You are an experienced English teacher in Taiwan. Write ${S.num + 2} different sentence correction questions for CEFR ${S.level} students.
+const ask = n => `You are an experienced English teacher in Taiwan. Write ${n} different sentence correction questions for CEFR ${S.level} students.
 Grammar to practice: ${S.topics.length ? S.topics.join('; ') + ' (spread the questions evenly)' : 'common mistakes made by Chinese speakers'}.${S.ask.trim() ? '\nTeacher request: ' + S.ask.trim() : ''}
 Rules: each sentence has exactly ONE mistake, a wrong word or short phrase that is present in the sentence (never a missing word). Put that mistake in square brackets. Everything else must be correct. Replacing the bracketed part with "c" must give a correct, natural sentence, and it must be the only correct choice. "d" has 2 choices that are also wrong in that sentence and different from the mistake. The sentence must contain a clue that makes the answer certain. The brackets hold only the words that change: write "Did you [went] home?" with c "go", never "[Did] you went home?" with c "Did you go".
 "full": the whole corrected sentence. It must be exactly the sentence with the bracketed part replaced by "c".
 "zh": a short reason in Traditional Chinese (Taiwan), under 25 characters. "en": the same reason in simple English, under 12 words.
-Format: {"items":[{"s":"He [go] to school every day.","c":"goes","d":["going","gone"],"full":"He goes to school every day.","zh":"","en":""}]}`), flat = x => String(x || '').replace(/[’‘]/g, "'").toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
-    const ok = (Array.isArray(r.items) ? r.items : []).map(q => ({ s: String(q.s || ''), c: String(q.c || ''), d: [...new Set((Array.isArray(q.d) ? q.d : []).map(String))].filter(x => x && x !== q.c).slice(0, 2), zh: String(q.zh || ''), en: String(q.en || ''), full: q.full })).filter(q => { const p = cut(q); return p && p.e.toLowerCase() !== p.c.toLowerCase() && (!q.full || flat(p.a + p.c + p.z) === flat(q.full)); }).slice(0, S.num).map(({ full, ...q }) => q);  // 換上正確答案後要等於整句正解，框錯位置的題目不用
+Format: {"items":[{"s":"He [go] to school every day.","c":"goes","d":["going","gone"],"full":"He goes to school every day.","zh":"","en":""}]}`;
+const flat = x => String(x || '').replace(/[’‘]/g, "'").toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
+const sift = (r, max) => (Array.isArray(r.items) ? r.items.filter(q => q && typeof q === 'object') : []).map(q => ({ s: String(q.s || ''), c: String(q.c || ''), d: [...new Set((Array.isArray(q.d) ? q.d : []).map(String))].filter(x => x && x !== q.c).slice(0, 2), zh: String(q.zh || ''), en: String(q.en || ''), full: q.full })).filter(q => { const p = cut(q); return p && p.e.toLowerCase() !== p.c.toLowerCase() && (!q.full || flat(p.a + p.c + p.z) === flat(q.full)); }).slice(0, max).map(({ full, ...q }) => q);  // 換上正確答案後要等於整句正解，框錯位置的題目不用
+async function write() {
+  busy = true; $('bAI').disabled = true; $('bAI').textContent = t('busy'); $('msg').textContent = '';
+  try {
+    const ok = sift(await Lab.ai(ask(S.num + 2)), S.num);
     if (!ok.length) throw 0; S.prev = S.items; S.items = ok; save(); $('msg').textContent = t('ok', ok.length);
   } catch (e) { $('msg').textContent = t('err'); }
   busy = false; $('bAI').disabled = false; $('bAI').textContent = t('ai'); items();
 }
+OwnAI($('own'), { unit: '題', busy: () => busy, ask: () => ask(S.num), take(r) { const ok = sift(r, 20); if (!ok.length) return null; S.prev = S.items; S.items = ok; save(); items(); return { n: ok.length, miss: r.items.length - ok.length }; } });
 
 // ── 線上玩：先點錯的字，再選正確的 ──
 function start() { G = { q: ready().map(q => ({ ...cut(q), d: (q.d || []).filter(Boolean), why: q[Lab.lang] || q.zh || q.en || '', st: 0, no: new Set(), out: new Set() })), i: 0, miss: 0 }; G.q.forEach(q => q.o = Lab.shuffle([q.c, ...q.d.filter(x => x !== q.c)])); board(); }
