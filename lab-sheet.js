@@ -24,7 +24,7 @@ const Lab = (() => {
     return out.slice(0, max);
   }
   async function gw(action, params) {               // 呼叫中台；照片和 PDF 只有 generate_text 收得到（放在 audioData）
-    const r = await fetch(URL_, { method: 'POST', redirect: 'follow', body: JSON.stringify({ auth: TOKEN, action, params: { ...params, useFreeKey: String(get('newcore_tools_plan') || '').toLowerCase() !== 'pro' } }) });
+    const r = await fetch(URL_, { method: 'POST', redirect: 'follow', body: JSON.stringify({ auth: TOKEN, action, toolsToken: get('newcore_tools_token') || '', tool: location.pathname.split('/').pop(), params: { ...params, useFreeKey: String(get('newcore_tools_plan') || '').toLowerCase() !== 'pro' } }) });   // toolsToken：老師的專屬碼，給中台查方案和算次數
     const g = await r.json(); if (!g.ok) throw new Error(g.error || 'Gateway'); return g;
   }
   const json = s => JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1));

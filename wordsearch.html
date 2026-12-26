@@ -287,7 +287,7 @@ It must use every one of these words or phrases, in exactly this form, once each
 The sentence around each word must give enough context to guess it. Do not mark the words in any way.
 Return JSON only, no markdown: {"title":"a short title","text":"the passage"}`;
   try{
-    const r=await fetch(GATEWAY_URL,{method:'POST',redirect:'follow',body:JSON.stringify({auth:GATEWAY_TOKEN,action:'lab_tool',params:{customPrompt,model:'gemini-2.5-flash',useFreeKey:String(get('newcore_tools_plan')||'').toLowerCase()!=='pro'}})});
+    const r=await fetch(GATEWAY_URL,{method:'POST',redirect:'follow',body:JSON.stringify({auth:GATEWAY_TOKEN,action:'lab_tool',toolsToken:get('newcore_tools_token')||'',tool:location.pathname.split('/').pop(),params:{customPrompt,model:'gemini-2.5-flash',useFreeKey:String(get('newcore_tools_plan')||'').toLowerCase()!=='pro'}})});
     const g=await r.json();if(!g.ok)throw new Error(g.error||'Gateway');
     const d=JSON.parse(g.text.slice(g.text.indexOf('{'),g.text.lastIndexOf('}')+1));if(!d.text)throw new Error('empty');
     S.passage=d.text.replace(/\*\*/g,'').trim();if(d.title)S.title.cloze=String(d.title).slice(0,50);
