@@ -368,6 +368,7 @@ function checkToken(token, saveToStorage) {
       if (saveToStorage) {
         localStorage.setItem(STORAGE_KEY, token);
         localStorage.setItem(STORAGE_INFO, JSON.stringify({ name: data.name, plan: data.plan, expiry: data.expiry }));
+        localStorage.setItem('newcore_tools_ok', Date.now());   // lab-gate.js 用：7 天內開工具頁不用再等驗證
       }
       showSuccess(data.name, data.plan || 'Free', data.expiry);
     } else {
