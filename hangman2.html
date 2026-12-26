@@ -27,12 +27,13 @@
 <body>
 <script src="lab-gate.js"></script>
 <header class="head"><h1 data-t="title"></h1><div id="hud"><b id="hNo"></b><b id="hTeams"></b><b id="hTime"></b></div><button id="bBack"></button><button id="bSnd"></button><button id="bLang"></button><button id="bFull"></button></header>
-<main id="setup"><section class="box"><h2><label for="raw" data-t="raw"></label><span id="cnt"></span></h2><textarea id="raw" spellcheck="false" autocapitalize="off"></textarea><p class="tip" style="margin:0" data-t="tip"></p><div id="recent"></div></section>
+<main id="setup"><section class="box"><h2><label for="raw" data-t="raw"></label><span id="cnt"></span></h2><textarea id="raw" spellcheck="false" autocapitalize="off"></textarea><p class="tip" style="margin:0" data-t="tip"></p><div id="recent"></div><div id="own"></div></section>
   <section class="box"><h2><span data-t="clues" style="font:inherit"></span><button class="soft" id="bAI" style="font:700 16px/1 'Noto Sans TC'"></button></h2><p class="tip" role="status" id="msg" style="margin:0"></p><div class="items" id="items"></div>
     <div class="opt"><div><span data-t="show"></span><div class="seg" id="sShow"></div></div><div><span data-t="life"></span><div class="seg" id="sLife"></div></div><div><span data-t="time"></span><div class="seg" id="sTime"></div></div><div><span data-t="teams"></span><div class="seg" id="sTeams"></div></div></div>
     <div class="startrow"><button class="big" id="bStart" data-t="start"></button><p id="note"></p></div></section></main>
 <main id="game" hidden><div id="scene"></div><div id="desk"><p id="clue"></p><div id="word"></div><div id="keys"></div><div id="acts"></div></div></main>
 <script src="lab-sheet.js"></script>
+<script src="own-ai.js"></script>
 <script src="lab-game.js"></script>
 <script>
 {
@@ -107,14 +108,23 @@ addEventListener('keydown', e => { if (!g || !g.on || g.solve || $('sheet')) ret
 function items() {
   $('cnt').textContent = t('n', list.length); $('items').replaceChildren(...list.map(w => { const f = (key, val, ph) => { const e = el('input', { type: 'text', className: key, value: val, placeholder: t(ph), oninput: x => { S.data[w.k] = { ...info(w.k), [key]: x.target.value }; if (key === 'zh') { w.zh = ''; S.raw = list.map(y => y.en + (zhOf(y) ? ' ' + zhOf(y) : '')).join('\n'); $('raw').value = S.raw; } save(); } }); e.setAttribute('aria-label', w.en + ' ' + t(ph)); return e; }; return el('div', { className: 'item' }, el('b', { textContent: w.en }), f('zh', zhOf(w), 'zh'), f('c', clueOf(w), 'en')); }));
 }
+const ask = todo => `You are an experienced English teacher in Taiwan. Write one short clue in simple English (CEFR A2, under 11 words) for each word below. Never use the word itself or a form of it. Also give its short Traditional Chinese (Taiwan) meaning.
+Words: ${todo.map(w => w.en + (w.zh ? ` (${w.zh})` : '')).join('; ')}
+Format: {"items":[{"w":"word exactly as given","c":"clue","zh":""}]}`;
 async function write() {
   const todo = list.filter(w => !clueOf(w)); if (!todo.length) { $('msg').textContent = t(list.length ? 'full' : 'tip'); return; } busy = true; ui(); let m = 'err';
-  try { const r = await Lab.ai(`You are an experienced English teacher in Taiwan. Write one short clue in simple English (CEFR A2, under 11 words) for each word below. Never use the word itself or a form of it. Also give its short Traditional Chinese (Taiwan) meaning.
-Words: ${todo.map(w => w.en + (w.zh ? ` (${w.zh})` : '')).join('; ')}
-Format: {"items":[{"w":"word exactly as given","c":"clue","zh":""}]}`), a = Array.isArray(r.items) ? r.items : [];
+  try { const r = await Lab.ai(ask(todo)), a = Array.isArray(r.items) ? r.items : [];
     todo.forEach((w, i) => { const x = a.find(x => String(x.w || '').replace(/[^A-Za-z]/g, '').toUpperCase() === w.k) || (a.length === todo.length ? a[i] : null); if (x) S.data[w.k] = { c: String(x.c || ''), zh: zhOf(w) || String(x.zh || '') }; }); save(); m = 'okAI'; } catch (e) {}
   busy = false; ui(); $('msg').textContent = t(m);
 }
+const lacks = () => list.filter(w => !clueOf(w));   // 都寫好了，就整份重寫
+OwnAI($('own'), { busy: () => busy, snap() { const d = JSON.stringify(S.data); return () => { S.data = JSON.parse(d); save(); items(); }; },
+  ask() { const m = lacks(); return list.length ? ask(m.length ? m : list) : { msg: t('tip') }; },
+  take(r) {
+    const got = OwnAI.list(r), m = lacks(), to = m.length ? m : list; let n = 0;
+    to.forEach(w => { const g = got.find(x => OwnAI.key(x.w) === w.k); if (g && g.c) { n++; S.data[w.k] = { c: String(g.c), zh: zhOf(w) || String(g.zh || '') }; } });
+    if (n) { save(); items(); Lab.remember(list.map(w => ({ ...w, zh: zhOf(w) }))); } return { n, miss: to.length - n };
+  } });
 function use(raw) { S.raw = raw; list = Lab.words(raw, 40); $('raw').value = raw; save(); items(); }
 function ui() {
   document.documentElement.lang = Lab.lang === 'en' ? 'en' : 'zh-Hant-TW'; document.title = t('title'); document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); if (g) { hud(); if (g.on) acts(); return; }

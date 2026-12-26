@@ -34,13 +34,14 @@
 <section class="edit" id="vEdit">
   <div class="box"><div><label class="t" for="raw" id="lRaw"></label><textarea id="raw" spellcheck="false"></textarea><p class="tip" id="tRaw"></p><div id="recent"></div></div>
     <div><span class="t" id="lLev"></span><div class="seg" id="level"></div></div>
-    <button class="big" id="bAI"></button><p class="tip" id="msg" role="status" style="margin:0"></p></div>
+    <button class="big" id="bAI"></button><p class="tip" id="msg" role="status" style="margin:0"></p><div id="own"></div></div>
   <div class="box"><div class="row"><h2 id="lItems"></h2><span class="sp"></span><div class="seg" id="show"></div></div><p class="tip" id="tItems" style="margin:0"></p><div class="items" id="items"></div></div>
 </section>
 <section class="play" id="vPlay"></section>
 <section class="print" id="vPrint"><div class="pbar" id="pbar"></div><div id="paper"></div></section>
 </main>
 <script src="lab-sheet.js"></script>
+<script src="own-ai.js"></script>
 <script>
 {
 const { $, el } = Lab, KEY = 'jlab_match_v1', HUE = ['#FFC93C', '#FF9A85', '#8FE0AE', '#A9C8FF', '#D9C2FF', '#FFD9A0', '#B8F0E4', '#FFB3D1'];
@@ -76,17 +77,18 @@ function items() {
     const r = el('div', { className: 'item' + ((def ? clue(w) : gap(w)) ? '' : ' need') }, el('b', { textContent: w.en }), z, tx, el('button', { className: 'x', textContent: t('redo'), disabled: busy, onclick: () => write([w]) })); return r;
   }));
 }
+const ask = part => `You are an experienced English teacher in Taiwan. For each word or phrase below, write for CEFR ${S.level} students:
+"d": a short, simple English definition (under 14 words) that does not use the word itself;
+"s": one natural sentence (under 14 words) that uses the word once, with that word in square brackets, e.g. "I ate an [apple]." The sentence must give enough context to guess the word, and no other word in the list should fit;
+"zh": the Traditional Chinese (Taiwan) meaning, short.
+Words: ${part.map(w => w.en + (w.zh ? ` (${w.zh})` : '')).join('; ')}
+Format: {"items":[{"w":"word exactly as given","d":"","s":"","zh":""}]}`;
 async function write(only) {
   const todo = only || list.filter(w => !info(w).d || !gap(w)); if (!todo.length) { $('msg').textContent = t(list.length ? 'full' : 'rawT'); return; }
   busy = true; $('bAI').disabled = true; $('bAI').textContent = t('busy'); $('msg').textContent = ''; items();
   try {
     for (let i = 0; i < todo.length; i += 10) {
-      const part = todo.slice(i, i + 10), r = await Lab.ai(`You are an experienced English teacher in Taiwan. For each word or phrase below, write for CEFR ${S.level} students:
-"d": a short, simple English definition (under 14 words) that does not use the word itself;
-"s": one natural sentence (under 14 words) that uses the word once, with that word in square brackets, e.g. "I ate an [apple]." The sentence must give enough context to guess the word, and no other word in the list should fit;
-"zh": the Traditional Chinese (Taiwan) meaning, short.
-Words: ${part.map(w => w.en + (w.zh ? ` (${w.zh})` : '')).join('; ')}
-Format: {"items":[{"w":"word exactly as given","d":"","s":"","zh":""}]}`);
+      const part = todo.slice(i, i + 10), r = await Lab.ai(ask(part));
       const got = Array.isArray(r.items) ? r.items : [];
       part.forEach((w, j) => { const g = got.find(x => String(x.w || '').replace(/[^A-Za-z]/g, '').toUpperCase() === w.k) || (got.length === part.length ? got[j] : null); if (!g) return; const o = info(w);
         S.data[w.k] = { d: only && S.kind === 'def' || !o.d ? String(g.d || o.d || '') : o.d, s: only && S.kind === 'cloze' || !o.s ? String(g.s || o.s || '') : o.s, zh: o.zh || w.zh || String(g.zh || '') }; });
@@ -96,6 +98,15 @@ Format: {"items":[{"w":"word exactly as given","d":"","s":"","zh":""}]}`);
   } catch (e) { $('msg').textContent = t('err'); }
   busy = false; $('bAI').disabled = false; $('bAI').textContent = t('ai'); items(); Lab.recent($('recent'), use);
 }
+const lacks = () => list.filter(w => !info(w).d || !gap(w));   // 都寫好了，就整份重寫
+OwnAI($('own'), { busy: () => busy, snap() { const d = JSON.stringify(S.data); return () => { S.data = JSON.parse(d); save(); items(); }; },
+  ask() { clearTimeout(timer); parse(); save(); const m = lacks(); return list.length ? ask(m.length ? m : list) : { msg: t('rawT') }; },
+  take(r) {
+    const got = OwnAI.list(r), m = lacks(), all = !m.length, to = all ? list : m; let n = 0;
+    to.forEach(w => { const g = got.find(x => OwnAI.key(x.w) === w.k); if (!g || !(g.d || g.s)) return; const o = info(w), pick = (a, b) => String((all ? a || b : b || a) || ''); n++;
+      S.data[w.k] = { d: pick(g.d, o.d), s: all || !gap(w) ? String(g.s || o.s || '') : o.s, zh: o.zh || w.zh || String(g.zh || '') }; });
+    if (n) { save(); items(); Lab.remember(list.map(w => ({ ...w, zh: zhOf(w) }))); } return { n, miss: to.length - n };
+  } });
 
 // ── 線上玩 ──
 function start() { const q = Lab.shuffle(ready()), n = S.kind === 'def' ? 6 : 5, pages = []; while (q.length) pages.push(q.splice(0, q.length === n + 1 ? n + 1 : n)); G = { pages, p: 0, miss: 0, t0: Date.now(), ok: new Set(), sel: null }; deal(); }
