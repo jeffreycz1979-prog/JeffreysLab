@@ -55,7 +55,7 @@ async function api(action, p) {
   const j = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, params: { key, ...p } }) })).json();
   if (!j.ok) { const e = new Error(j.error); e.code = j.code; throw e; } return j.data;
 }
-const name = (x, i) => R.routes[x.card[0]].stops[i - 1].zh;
+const name = (x, i) => R.routes[x.card[0]].stops[i - 1];
 function where(x) {   // here＝在哪一站、to＝正要去哪一站
   const g = Object.keys(x.at).map(Number).sort((a, b) => x.at[b] - x.at[a]), last = g[0];
   if (x.back) return { t: `已回到後山埤 ${hhmm(x.back)}`, done: 1 };
@@ -74,15 +74,15 @@ function render() {
   const L = list.map((x) => { const w = where(x), min = Math.max(0, Math.floor((at - x.seen) / 60000)); return { x, w, min, old: !w.done && min >= OLD }; });
   const n = (f) => L.filter(f).length;
   $('sum').innerHTML = [['已登記', L.length], ['路上', n((l) => !l.w.done && !l.w.school)], ['已回來', n((l) => l.w.done)], ['久沒更新', n((l) => l.old)]].map(([t, c]) => `<div><b>${c}</b>${t}</div>`).join('');
-  const names = [...new Set(Object.values(R.routes).flatMap((r) => r.stops.map((s) => s.zh)))];
+  const names = [...new Set(Object.values(R.routes).flatMap((r) => r.stops))];
   $('stn').innerHTML = names.map((s) => { const h = n((l) => l.w.here === s), t = n((l) => l.w.to === s); return `<button data-s="${s}" class="${stn === s ? 'on' : ''}">${s}<span>在 <b>${h}</b>・往 <b>${t}</b></span></button>`; }).join('');
-  $('bar').innerHTML = [['all', '全部'], ['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D'], ['old', '久沒更新'], ['five', '五款達標'], ['out', '還沒兌換']].map(([k, t]) => `<button data-f="${k}" class="${flt === k ? 'on' : ''}">${t}</button>`).join('');
+  $('bar').innerHTML = [['all', '全部'], ...Object.keys(R.routes).map((k) => [k, k]), ['old', '久沒更新'], ['five', '五款達標'], ['out', '還沒兌換']].map(([k, t]) => `<button data-f="${k}" class="${flt === k ? 'on' : ''}">${t}</button>`).join('');
   const show = L.filter(({ x, w, old }) => (flt === 'all' || x.card[0] === flt || (flt === 'old' && old) || (flt === 'five' && Object.keys(x.cleared).length === 5) || (flt === 'out' && !x.stampOut))
     && (!stn || w.here === stn || w.to === stn) && (!q || (x.card + ' ' + x.name).toLowerCase().includes(q)));
   $('ls').innerHTML = show.map(({ x, w, min, old }) => { const g = Object.keys(x.cleared);
     return `<div class="k ${old ? 'old' : ''}"><div class="t"><i>${x.card}</i><b>${esc(x.name)}</b><span>${w.done ? '' : min < 1 ? '剛剛更新' : min < 120 ? `${min} 分鐘前更新` : `${hhmm(x.seen)} 更新`}</span></div>
       <div class="w">${w.t}</div><div class="d">${LV[x.lv] || ''}・到過 ${Object.keys(x.at).length} / 4 站・遊戲 ${g.length} / 5${g.length ? `（${g.map((k) => GN[k]).join('、')}）` : ''}${x.unlocked ? '・已掃快閃' : ''}${x.note ? `<br>📝 ${esc(x.note)}` : ''}</div>
-      <div class="r"><button data-m="stamp" data-c="${x.card}" class="${x.stampOut ? 'on' : ''}">${x.stampOut ? '✓ 集章已兌換' : '集章兌換'}</button><button data-m="game" data-c="${x.card}" class="${x.gameOut ? 'on' : ''}">${x.gameOut ? '✓ 成就已兌換' : '成就兌換'}</button></div></div>`; }).join('') || '<p class="msg">沒有符合的學生。</p>';
+      <div class="d" style="margin-top:6px">兌換：</div><div class="r" style="margin-top:2px"><button data-m="stamp" data-c="${x.card}" class="${x.stampOut ? 'on' : ''}">${x.stampOut ? '✓ 集章' : '集章'}</button><button data-m="game" data-c="${x.card}" class="${x.gameOut ? 'on' : ''}">${x.gameOut ? '✓ 成就' : '成就'}</button><button data-m="flash" data-c="${x.card}" class="${x.flashOut ? 'on' : ''}">${x.flashOut ? '✓ 快閃禮物' : '快閃禮物'}</button></div></div>`; }).join('') || '<p class="msg">沒有符合的學生。</p>';
 }
 async function load() {
   if (busy) return; if (!key) return stop('請用老師連結打開', '連結在「英文島後台」試算表：🏝️ 英文島 → 🚇 捷運活動：建立分頁、看老師連結。');
@@ -103,7 +103,7 @@ document.addEventListener('click', async (e) => {
   if (d.f) { flt = d.f; stn = ''; return render(); }
   if (d.s) { stn = stn === d.s ? '' : d.s; return render(); }
   if (d.m) {
-    const x = list.find((y) => y.card === d.c), f = d.m === 'stamp' ? 'stampOut' : 'gameOut', g = Object.keys(x.cleared).length;
+    const x = list.find((y) => y.card === d.c), f = d.m + 'Out', g = Object.keys(x.cleared).length;
     if (x[f] && !confirm(`${x.card} ${x.name}：取消已兌換？`)) return;
     if (!x[f] && d.m === 'game' && g < 5 && !confirm(`${x.name} 只達標 ${g} 款，還是要兌換？`)) return;
     b.disabled = true; b.textContent = '記錄中…';
