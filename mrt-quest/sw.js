@@ -1,11 +1,11 @@
 // 捷運解謎 - Service Worker（scope：/JeffreysLab/mrt-quest/）
 // 網路優先，3 秒沒回應或沒訊號才用快取；改了檔案把版本號 +1
-const CACHE_NAME = 'mrtquest-v4';
+const CACHE_NAME = 'mrtquest-v5';
 const B = '/JeffreysLab/', M = B + 'mrt-quest/';
 const PRECACHE_URLS = [
-  M, M + 'manifest.json', M + 'routes.json', M + 'puzzles.json', M + 'flash.json', M + 'words-a.csv', M + 'words-b.csv',
+  M, M + 'manifest.json', M + 'routes.json', M + 'puzzles.json', M + 'flash.json', M + 'words-a.csv', M + 'words-b.csv', M + 'words-e.csv',
   ...['sfx', 'jump', 'blaster', 'run', 'shoot', 'dino'].map((g) => M + `games/${g}.js?v=2`),
-  B + 'thp5/words.csv', B + 'thc6/words.csv', B + 'thc7/words.csv', B + 'english-island/thc10.csv', B + 'ia-core/words.csv',
+  B + 'thp5/words.csv', B + 'thc6/words.csv', B + 'thc7/words.csv', B + 'english-island/thc10.csv',
   B + 'icons/icon-192.png',
 ];
 self.addEventListener('install', (e) => e.waitUntil(

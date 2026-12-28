@@ -288,7 +288,7 @@ const LEVELS = [               // easy＝簡單版謎題；src＝題庫
   { id: 'b', name: 'THC 3–4', easy: true, src: ['words-b.csv'] },
   { id: 'c', name: '5–6 級', src: ['../thp5/words.csv', '../thc6/words.csv'] },
   { id: 'd', name: '7–10 級', src: ['../thc7/words.csv', '../english-island/thc10.csv'] },
-  { id: 'e', name: '11 級～IA', src: ['../ia-core/words.csv'] },
+  { id: 'e', name: '11 級', src: ['words-e.csv'] },
 ];
 const GAMES5 = [
   { id: 'jump', ic: '🚀', name: 'Word Jump', zh: '一直往上跳，掉下去就拼字' },
@@ -344,8 +344,8 @@ const MQ = {
 Object.keys(S.run).forEach((g) => { if (S.run[g]) MQ.bank(g, S.run[g]); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) MQ.pause(); });
 ['keydown', 'keyup'].forEach((k) => addEventListener(k, (e) => { if (MQC.held && !/INPUT/.test(e.target.tagName)) e.stopImmediatePropagation(); }, true));
-const distract = (w, n = 3) => {   // 干擾選項：同詞性優先，意思不重複
-  const seen = new Set([w.zh, w.word.toLowerCase()]), all = shuffle(st.words.filter((x) => x.id !== w.id));
+const distract = (w, n = 3) => {   // 干擾選項：同詞性優先，意思不重複（「證據」和「證據；證明」也算重複）
+  const zs = (x) => x.zh.split(/[；;，,、]/).map((t) => t.trim()), mine = zs(w), seen = new Set([w.zh, w.word.toLowerCase()]), all = shuffle(st.words.filter((x) => x.id !== w.id && !zs(x).some((t) => mine.includes(t))));
   return [...all.filter((x) => x.pos === w.pos), ...all.filter((x) => x.pos !== w.pos)].filter((x) => { const a = x.word.toLowerCase(); if (seen.has(a) || seen.has(x.zh)) return false; seen.add(a); seen.add(x.zh); return true; }).slice(0, n);
 };
 
