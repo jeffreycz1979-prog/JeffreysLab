@@ -1,0 +1,8 @@
+{
+  "date": null,
+  "announceMinutes": 3,
+  "events": [
+    { "id": "f1", "start": "14:30", "end": "14:50", "title": "快閃活動 1：解鎖小隊", "places": ["忠孝復興", "忠孝新生", "大安"], "text": "找到拿牌子的老師，掃 QR code 或輸入解鎖碼，整條路線的站名一次解鎖！", "effect": "unlock", "code": "MRT1" },
+    { "id": "f2", "start": "15:20", "end": "15:40", "title": "快閃活動 2：神祕禮物", "places": ["忠孝新生", "松江南京", "北門"], "text": "找到拿牌子的老師，領一份小禮物！", "effect": "gift" }
+  ]
+}

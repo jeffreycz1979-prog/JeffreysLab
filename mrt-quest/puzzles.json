@@ -1,0 +1,30 @@
+{
+  "A2": {
+    "easy": "The {brown|🟤|棕色} {line|🚇|路線} and the {green|🟢|綠色} line {meet|🔀|交會} here.",
+    "std": "Two lines {cross|🔀|交會} here. One is the color of {chocolate|🍫|巧克力}, and the other is the color of {leaves|🍃|葉子}. Two {roads|🛣️|道路} gave this station its name.",
+    "opts": [["南京復興", "Nanjing Fuxing"], ["松江南京", "Songjiang Nanjing"], ["忠孝復興", "Zhongxiao Fuxing"], ["大安", "Daan"]],
+    "hint": "看路網圖，找棕線和綠線交會的站。",
+    "fact": "站名來自南京東路和復興北路。"
+  },
+  "B2": {
+    "easy": "It is a very big {park|🌳|公園}. You can see many {trees|🌲|樹} and {birds|🐦|鳥}.",
+    "std": "People call this place \"the {lungs|🫁|肺} of Taipei.\" It is a {forest|🌲|森林} in the middle of the city. You may see {squirrels|🐿️|松鼠}, {turtles|🐢|烏龜}, and even {fireflies|✨|螢火蟲} in spring.",
+    "opts": [["大安森林公園", "Daan Park"], ["大安", "Daan"], ["北門", "Beimen"], ["市政府", "Taipei City Hall"]],
+    "hint": "大家說這裡是「臺北市的都市之肺」，坐紅線。",
+    "fact": "面積約 26 公頃，1994 年開放。"
+  },
+  "C2": {
+    "easy": "The {red|🔴|紅色} {line|🚇|路線} and the {brown|🟤|棕色} line {meet|🔀|交會} here.",
+    "std": "At this station, you can {change|🔀|轉乘} between the red line and the brown line. There is a big park one {stop|🚉|站} away, but do not go to the park!",
+    "opts": [["大安", "Daan"], ["大安森林公園", "Daan Park"], ["忠孝復興", "Zhongxiao Fuxing"], ["南京復興", "Nanjing Fuxing"]],
+    "hint": "看路網圖，找紅線和棕線交會的站。",
+    "fact": "大安和大安森林公園是不同的兩站，別下錯車！"
+  },
+  "D2": {
+    "easy": "This {station|🚉|車站} has a {school|🏫|學校} in its {name|🏷️|名字}.",
+    "std": "Take the brown line {north|⬆️|往北} for two {stops|🚉|站}. The station is {named after|🏷️|以……命名} a school for students who are about twelve to fifteen years old.",
+    "opts": [["中山國中", "Zhongshan Junior High School"], ["市政府", "Taipei City Hall"], ["南京復興", "Nanjing Fuxing"], ["大安", "Daan"]],
+    "hint": "站名裡有「國中」，坐棕線。",
+    "fact": "junior high school 就是國中。"
+  }
+}

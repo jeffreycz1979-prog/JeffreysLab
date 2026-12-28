@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a3a1a">
+<title>捷運解謎 MRT Quest</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Syne:wght@700;800&display=swap">
+<style>
+/* 捷運解謎 MRT Quest（試玩版）：規劃見 Project 文件「捷運解謎-活動架構」 */
+:root{--green:#1a3a1a;--lime:#CCFF00;--mint:#4ECDC4;--paper:#F4F1EB;--white:#fff;--dark:#1d2a1d;--soft:#5d6a5d;--rule:#d9d5ca;
+  --bg:#0a0a14;--panel:#131826;--line:#262d40;--ink:#eef2e6;--muted:#8a93a6;--coral:#ff6b57;--amber:#ffb547}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--paper);color:var(--dark);font-family:'Noto Sans TC',sans-serif;font-size:16px;line-height:1.6;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 12px;display:flex;align-items:baseline;gap:10px}
+header h1{font-size:20px;font-weight:700}
+header i{font:800 14px 'Syne',sans-serif;color:var(--lime);font-style:normal}
+header b{margin-left:auto;font-size:14px;font-weight:500}
+main{max-width:520px;margin:0 auto;padding:18px 18px 150px}
+h2{font-size:21px;font-weight:700;line-height:1.4}
+h2 small{display:block;font:700 13px 'Syne',sans-serif;color:var(--soft)}
+label,.lab{display:block;font-weight:700;margin:20px 0 8px}
+.inp{width:100%;padding:13px 14px;border:1.5px solid var(--rule);border-radius:12px;background:#fff;font-size:17px}
+.pick{display:grid;gap:8px}.pick.r{grid-template-columns:repeat(4,1fr)}
+.pick button{border:1.5px solid var(--rule);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;font-weight:500;min-height:48px}
+.pick.r button{text-align:center;font:800 22px 'Syne',sans-serif}
+.pick button.on{background:var(--green);border-color:var(--green);color:var(--lime)}
+.cta{width:100%;border:0;border-radius:14px;background:var(--green);color:var(--lime);font-weight:700;font-size:17px;padding:15px;margin-top:14px;min-height:52px}
+.cta:disabled{background:#dedacd;color:#77806f;cursor:default}
+.cta.sub{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.note{font-size:14px;color:var(--soft)}
+/* 路線圖 */
+.map{display:flex;margin:4px 0 20px}
+.map li{flex:1;list-style:none;text-align:center;font-size:12px;line-height:1.35;position:relative;padding-top:26px;color:var(--soft)}
+.map li::before{content:'';position:absolute;top:8px;left:-50%;width:100%;height:5px;background:var(--c,#c9c5b8)}
+.map li:first-child::before{display:none}
+.map li::after{content:'';position:absolute;top:1px;left:50%;width:19px;height:19px;margin-left:-9.5px;border-radius:50%;background:#fff;border:4px solid #c9c5b8;z-index:1}
+.map li.known{color:var(--dark);font-weight:700}.map li.known::after{border-color:var(--green)}
+.map li.now::after{background:var(--lime);border-color:var(--green)}
+.map li.done::after{background:var(--green);border-color:var(--green)}
+ul{padding:0}
+/* 目前這一站 */
+.stop{background:#fff;border-radius:18px;padding:18px;border:1.5px solid var(--rule)}
+.stop .big{font-size:32px;font-weight:700;line-height:1.25;margin-top:2px}
+.stop .en{font:700 15px 'Syne',sans-serif;color:var(--soft)}
+.chip{display:inline-block;color:#fff;border-radius:6px;font-size:13px;font-weight:700;padding:1px 8px;margin:8px 6px 0 0}
+.chip.O{color:#1d1500}
+.ride{margin-top:10px;font-size:15px}
+.steps{margin-top:18px;display:grid;gap:12px}
+.step{background:#fff;border:1.5px solid var(--rule);border-radius:18px;padding:16px}
+.step h3{font-size:17px;font-weight:700}
+.step.ok h3::after{content:' ✓';color:#0b7a4b}
+.bar{height:14px;border-radius:7px;background:#e6e2d6;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--mint);border-radius:7px;transition:width .4s}
+.step.ok .bar i{background:var(--lime);box-shadow:inset 0 0 0 1px var(--green)}
+/* 謎題 */
+.q{font-size:21px;line-height:1.9;font-weight:500;margin:14px 0 6px}
+.q.easy{line-height:1.5}
+.g{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 3px;font-weight:700}
+.g small{font-size:13px;font-weight:500;background:#e9f6d0;border-radius:6px;padding:0 6px;white-space:nowrap;line-height:1.6}
+.w{border:0;background:none;padding:0;font-weight:700;border-bottom:2px dotted var(--green)}
+.opt{display:grid;gap:9px;margin-top:14px}
+.opt button{border:1.5px solid var(--rule);background:#fff;border-radius:14px;padding:11px 15px;text-align:left;min-height:56px;font-weight:700;font-size:17px;line-height:1.35}
+.opt button small{display:block;font:700 13px 'Syne',sans-serif;color:var(--soft)}
+.hint{background:#fff3d6;border-radius:12px;padding:12px 14px;margin-top:12px}
+.fact{background:#e9f6d0;border-radius:12px;padding:12px 14px;margin-top:14px}
+/* 成就 */
+.badge{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1.5px solid var(--rule)}
+.badge .ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:23px;background:#e6e2d6;filter:grayscale(1);opacity:.6}
+.badge.go .ic,.badge.ok .ic{filter:none;opacity:1}.badge.ok .ic{background:var(--lime)}
+.badge b{font:800 17px 'Syne',sans-serif;display:block;line-height:1.3}
+.badge span{font-size:14px;color:var(--soft)}
+.prize{background:var(--green);color:#fff;border-radius:18px;padding:18px;margin:16px 0 8px}
+.prize b{color:var(--lime);font-size:18px}
+/* 底部 */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1.5px solid var(--rule);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .tabs{display:flex;max-width:520px;margin:0 auto}
+nav .tabs button{flex:1;border:0;background:none;padding:14px 0;font-weight:700;color:var(--soft)}
+nav .tabs button.on{color:var(--green);box-shadow:inset 0 3px var(--green)}
+#fbar{width:100%;border:0;background:var(--lime);color:#17210a;font-weight:700;padding:10px 16px;text-align:center;font-variant-numeric:tabular-nums}
+#fbar.wait{background:#e4eed2;font-weight:500}
+#fgame{position:fixed;z-index:140;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);border:0;border-radius:20px;background:var(--lime);color:#17210a;font-weight:700;font-size:14px;padding:9px 16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#pop{position:fixed;inset:0;z-index:150;background:rgba(8,18,8,.72);display:grid;place-items:center;padding:18px;overflow:auto}
+#pop .box{background:var(--lime);color:#17210a;border-radius:24px;padding:24px 20px 20px;width:100%;max-width:400px;text-align:center}
+#pop h2{font-size:24px}
+#pop .cd{font:800 54px/1.1 'Syne',sans-serif;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+#pop .pl{display:grid;gap:7px;margin:14px 0}
+#pop .pl b{background:#17210a;color:var(--lime);border-radius:12px;padding:9px;font-size:20px}
+#pop .cta{background:#17210a}
+#pop .row{display:flex;gap:8px;margin-top:12px}#pop .row input{flex:1;min-width:0;text-transform:uppercase;text-align:center;font-weight:700}
+#pop .row button{border:0;border-radius:12px;background:#17210a;color:var(--lime);font-weight:700;padding:0 18px}
+#toast{position:fixed;z-index:160;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 116px);transform:translateX(-50%);background:#17210a;color:#fff;border-radius:14px;padding:11px 18px;max-width:88vw;width:max-content;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+details.test{margin-top:34px;border:1.5px dashed #b9b4a5;border-radius:14px;padding:12px 14px;font-size:14px}
+details.test summary{font-weight:700;cursor:pointer}
+details.test button{border:1.5px solid var(--rule);background:#fff;border-radius:10px;padding:9px 12px;margin:8px 6px 0 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ── Word Jump（沿用英文島樣式） ── */
+.wj,.wj button{color:var(--ink)}
+.wj .wj-hud .wj-x{width:48px;height:44px;font-size:18px}
+.btn{border:none;border-radius:14px;padding:12px 18px;font-size:15px;font-weight:700;background:var(--lime)}
+.wj .btn{color:#10140a}.wj .btn.ghost{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
+.btn.wide{width:100%;padding:14px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pos{font-size:13px;color:var(--muted);font-style:italic}
+.wj .spk{width:44px;height:44px;border-radius:50%;border:none;background:var(--lime);font-size:18px}
+.qmid{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:95;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hintw{font-family:monospace;font-size:20px;letter-spacing:2px;color:var(--muted);margin-top:12px;line-height:1.7}
+.hintw .hw{display:inline-block;white-space:nowrap;margin:0 .55em}   /* 一個字一組，不會從字中間斷行 */
+.spellin{width:100%;margin-top:14px;border:2px solid var(--line);border-radius:14px;padding:13px;font-size:20px;text-align:center;
+  background:var(--panel);color:var(--ink);font-family:'Syne',sans-serif;font-weight:700}
+.spellin:focus{outline:none;border-color:var(--lime)}
+.spellin.ok{border-color:var(--mint);color:var(--mint)}.spellin.bad{border-color:var(--coral);color:var(--coral)}
+.wj{position:fixed;inset:0;z-index:130;background:#0a0a14;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+/* 電腦／橫向螢幕：遊戲區維持手機直式比例、置中，兩旁塗黑（不然畫面太寬、上下看得到的範圍太少） */
+.wj{left:50%;right:auto;width:min(100vw,62vh);width:min(100vw,62dvh);transform:translateX(-50%);box-shadow:0 0 0 100vmax #05050c}
+.wj.show{display:block}
+.wj canvas{position:absolute;inset:0;display:block}
+.wj-hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.wj-hud span{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:14px;padding:5px 10px;font-family:'Syne',sans-serif;font-weight:800;font-size:15px}
+.wj-t{margin-left:auto}.wj-t.low{color:var(--coral);border-color:var(--coral)}.wj-p{color:var(--lime)}
+.wj-x{pointer-events:auto;border:none;background:rgba(0,0,0,.45);color:#fff;border-radius:12px;width:36px;height:34px;font-size:15px}
+.wj-pane{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 58px);bottom:0;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 16px);
+  display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}   /* 說明太長時可以捲動 */
+.wj-card{width:100%;max-width:400px;background:rgba(19,24,38,.98);border:1.5px solid var(--lime);border-radius:22px;padding:16px 16px 0;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.wj-card > .btnrow{position:sticky;bottom:0;background:rgba(19,24,38,.98);padding:12px 0 16px;margin-top:4px;border-radius:0 0 22px 22px}   /* 開始按鈕固定在底部 */
+.wj-card > .btn.wide:last-child{margin-bottom:16px}
+.wj-card .wj-ic{font-size:42px;line-height:1.1}
+.wj-card h2{font-family:'Syne',sans-serif;font-size:26px;color:var(--lime);margin:4px 0 6px}
+.wj-card p{font-size:14px;color:var(--ink);line-height:1.6}
+.wj-rules{text-align:left;background:var(--panel);border-radius:14px;padding:8px 12px;margin:10px 0;font-size:12px;line-height:1.75}
+.wj-small{font-size:12px;color:var(--muted);margin:8px 0}
+.wj-kicker{font-size:13px;font-weight:700;color:var(--amber);margin-bottom:6px}
+.wj-mean{font-size:22px;font-weight:700;color:var(--lime);line-height:1.4}
+.wj-big{font-family:'Syne',sans-serif;font-weight:800;font-size:52px;color:#fff;line-height:1.1}
+.wj-pts{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;color:var(--lime);margin-top:6px}
+.wj-card.shake{animation:shake .3s}
+.wj-ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.wj-ctl button{border:1.5px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 6px;font-weight:700;font-size:15px}
+.wj-ctl button small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}
+.wj-ctl button.on{border-color:var(--lime);background:#26331a;color:var(--lime)}</style>
+</head>
+<body>
+<header><h1>捷運解謎</h1><i>MRT Quest</i><b id="who"></b></header>
+<main id="main"></main>
+<nav id="nav"><button id="fbar" hidden></button>
+  <div class="tabs"><button data-a="tab" data-t="play">闖關</button><button data-a="tab" data-t="ach">遊戲成就</button></div></nav>
+<button id="fgame" hidden></button>
+<div id="pop" hidden></div>
+<div id="toast" role="status"></div>
+<script>
+// ═══ 共用小工具（games/ 會用到的全域名稱和英文島一樣） ═══
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = (s) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+const answersOf = (w) => [...new Set([w.word.replace(/[()]/g, ''), w.word.replace(/\s*\([^)]*\)\s*/g, ' ')].flatMap((b) => {
+  const m = b.match(/^(.*?)(\S+)\/(\S+)(.*)$/); return m ? [m[1] + m[2] + m[4], m[1] + m[3] + m[4]] : [b]; }).map(norm))];
+const EN = () => false, L = (zh) => zh, meaning = (w) => w.zh;
+const GAME_ALL_WORDS = true;   // 題目從整份題庫抽，不分單元
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+function confetti(n = 60) { if (calm) return; const c = ['#CCFF00', '#4ECDC4', '#1a3a1a', '#ffb547'];
+  for (let i = 0; i < n; i++) { const e = document.createElement('div'); e.className = 'confetti'; e.style.cssText = `left:${Math.random() * 100}vw;background:${c[i % 4]};animation-duration:${1.6 + Math.random() * 1.6}s;z-index:145`; document.body.append(e); setTimeout(() => e.remove(), 3400); } }
+function say(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u); } catch (e) {} }
+const speak = (t) => { if (!st.set.sfxMute) say(t); };   // 車廂內預設靜音；按 🔊 才唸
+const unlockAudio = () => {};
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) say(b.dataset.say); });
+
+// ═══ 設定 ═══
+const GOAL = 20;               // 每款遊戲要累積幾顆星
+const KEY = 'mrtquest-trial';
+const LEVELS = [               // easy＝簡單版謎題；src＝題庫
+  { id: 'a', name: 'THC 1–2', easy: true, src: ['words-a.csv'] },
+  { id: 'b', name: 'THC 3–4', easy: true, src: ['words-b.csv'] },
+  { id: 'c', name: '5–6 級', src: ['../thp5/words.csv', '../thc6/words.csv'] },
+  { id: 'd', name: '7–10 級', src: ['../thc7/words.csv', '../english-island/thc10.csv'] },
+  { id: 'e', name: '11 級～IA', src: ['../ia-core/words.csv'] },
+];
+const GAMES5 = [['jump', '🚀', 'Word Jump'], ['blaster', '🛸', 'Word Blaster'], ['run', '🏃', 'Word Run'], ['shoot', '🏀', 'Word Shot'], ['dino', '🦖', 'Dino Quest']];
+const REWARD = '神祕獎勵，活動當天公布';
+
+// ═══ 進度（存在這支手機） ═══
+const fresh = () => ({ team: '', lv: '', route: '', started: false, bank: {}, run: {}, cleared: {}, at: false, tries: 0, solved: false, unlocked: false, seen: {}, safe: false, test: null, set: { sfxMute: true } });
+let S = fresh();
+try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const st = { set: S.set, words: [], profile: { avatar: '🐿️' } };
+const saveSet = () => save();
+let R = null, P = null, F = null, tab = 'play', view = 'home', order = null, offset = 0;
+
+// 星星：run＝這一局目前的星，bank＝已經存起來的。每得一顆就存，App 被關掉也不會不見
+const MQ = {
+  goal: GOAL,
+  stars: (g) => (S.bank[g] || 0) + (S.run[g] || 0),
+  live(g, n) { S.run[g] = n; this.check(g); save(); },
+  bank(g, n) { S.bank[g] = (S.bank[g] || 0) + n; S.run[g] = 0; this.check(g); save(); return S.bank[g]; },
+  check(g) { if (this.stars(g) >= GOAL && !S.cleared[g]) S.cleared[g] = Date.now(); },
+  closed() { render(); tick(); },
+};
+Object.keys(S.run).forEach((g) => { if (S.run[g]) MQ.bank(g, S.run[g]); });
+
+// ═══ 題庫 ═══
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) { const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; } else if (c !== '\r') f += c; }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+async function loadWords() {
+  const lv = LEVELS.find((l) => l.id === S.lv); if (!lv) return;
+  const parts = await Promise.all(lv.src.map(async (u) => {
+    const r = await fetch(u); if (!r.ok) throw new Error(u);
+    const rows = parseCSV(await r.text()), h = rows[0].map((x) => x.replace(/^\uFEFF/, '').trim()), g = (row, n) => (row[h.indexOf(n)] || '').trim();
+    return rows.slice(1).filter((x) => g(x, '單字') && g(x, '類型') !== '句子').map((x) => ({ id: g(x, 'ID'), word: g(x, '單字'), pos: g(x, '詞性'), zh: g(x, '中文'), unit: g(x, '單元'), key: g(x, '關鍵字') }));
+  }));
+  st.words = parts.flat();
+}
+
+// ═══ 畫面 ═══
+const stops = () => R.routes[S.route].stops;
+const lvl = () => LEVELS.find((l) => l.id === S.lv);
+const chips = (s) => s.lines.map((l) => `<span class="chip ${l}" style="background:${R.lines[l][1]}">${R.lines[l][0]}</span>`).join('');
+function render() {
+  $('who').textContent = S.started ? `${S.team}・${S.route} 路線` : '';
+  $('nav').hidden = !S.started;
+  document.querySelectorAll('[data-a="tab"]').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
+  $('main').innerHTML = !S.started ? vSetup() : tab === 'ach' ? vAch() : view === 'puzzle' ? vPuzzle() : vHome();
+}
+const vSetup = () => `<h2>準備出發<small>Get ready</small></h2>
+  <label for="team">隊名</label><input class="inp" id="team" maxlength="12" autocomplete="off" placeholder="例：小恐龍隊" value="${esc(S.team)}">
+  <div class="lab">孩子目前的級數</div><div class="pick">${LEVELS.map((l) => `<button data-a="lv" data-v="${l.id}" class="${S.lv === l.id ? 'on' : ''}">${l.name}</button>`).join('')}</div>
+  <div class="lab">路線（看集章卡上的英文字母）</div><div class="pick r">${Object.keys(R.routes).map((r) => `<button data-a="route" data-v="${r}" class="${S.route === r ? 'on' : ''}">${r}</button>`).join('')}</div>
+  <button class="cta" data-a="go" style="margin-top:24px">出發</button>`;
+function vMap() {
+  const ss = stops(), known = S.unlocked ? 4 : S.solved ? 2 : 1, now = S.solved ? 1 : 0;
+  return `<ul class="map"><li class="known done">${R.start}</li>${ss.map((s, i) => i < known
+    ? `<li class="known ${i < now ? 'done' : i === now ? 'now' : ''}" style="--c:${R.lines[s.lines[0]][1]}">${s.zh}</li>` : `<li>？</li>`).join('')}<li>${R.start}</li></ul>`;
+}
+function vHome() {
+  const ss = stops(), s = ss[S.solved ? 1 : 0], n = Math.min(GOAL, MQ.stars('jump')), ok = n >= GOAL;
+  const here = `<div class="stop"><span class="note">${S.solved ? '下一站' : '第 1 站'}</span><div class="big">${s.zh}</div><div class="en">${s.en}</div>${chips(s)}
+    <div class="ride">🚇 ${s.ride}</div><div class="note">印章：${s.stamp}（找不到請問站務員）</div></div>`;
+  let body;
+  if (S.solved) body = `<div class="fact"><b>答對了！</b><br>${esc(P[S.route + '2'].fact)}</div>
+    <p class="note" style="margin-top:14px">試玩版到這一站為止。正式版會繼續下一款遊戲，一直玩到回後山埤。</p>
+    <button class="cta" data-a="tab" data-t="ach">看遊戲成就</button><button class="cta sub" data-a="game">再玩 Word Jump</button>`;
+  else body = `<div class="steps">
+    <section class="step ${ok ? 'ok' : ''}"><h3>搭車時玩 Word Jump</h3><div class="bar"><i style="width:${n / GOAL * 100}%"></i></div>
+      <div class="note">${ok ? '達標了！想玩還是可以繼續玩。' : `${n} / ${GOAL} ⭐，可以分好幾局累積`}</div><button class="cta ${ok ? 'sub' : ''}" data-a="game">${ok ? '再玩一局' : n ? '繼續玩' : '開始玩'}</button></section>
+    <section class="step ${S.at ? 'ok' : ''}"><h3>到站蓋章</h3><div class="note">把章蓋在集章卡第 1 格，蓋好再按。</div>${S.at ? '' : '<button class="cta" data-a="at">我到了</button>'}</section>
+    <section class="step"><h3>解開謎題，找出下一站</h3>${S.unlocked ? '<div class="note">已經解鎖，不用解謎也看得到所有站名。</div>' : ''}
+      <button class="cta" data-a="puzzle" ${ok && S.at ? '' : 'disabled'}>${ok && S.at ? '看謎題' : !ok && !S.at ? '先達標、再到站' : ok ? '到站後才能解謎' : `還差 ${GOAL - n} ⭐`}</button></section></div>`;
+  const all = S.unlocked ? `<div class="step" style="margin-top:12px"><h3>整條路線都解鎖了</h3><div class="note">四站都要蓋到章，順序自己決定。照這個順序走最省時間：</div>${ss.map((x, i) => `<div style="margin-top:8px"><b>${i + 1}. ${x.zh}</b> <span class="note">${x.en}</span></div>`).join('')}</div>` : '';
+  return vMap() + here + all + body + vTest();
+}
+function rich(t, easy) {   // {字|圖示|中文}
+  return esc(t).replace(/\{([^|}]+)\|([^|}]+)\|([^}]+)\}/g, (_, w, i, z) => easy ? `<span class="g">${w}<small>${i} ${z}</small></span>` : `<button class="w" data-a="gloss" data-z="${i} ${w}：${z}">${w}</button>`);
+}
+function vPuzzle() {
+  const p = P[S.route + '2'], easy = !!lvl().easy;
+  order = order || shuffle(p.opts.map((_, i) => i));
+  return `<h2>下一站是哪裡？<small>Where is your next stop?</small></h2>
+    <p class="q ${easy ? 'easy' : ''}">${rich(easy ? p.easy : p.std, easy)}</p>${easy ? '' : '<p class="note">點有虛線的字看中文</p>'}
+    ${S.tries ? `<div class="hint">💡 ${esc(p.hint)}</div>` : ''}
+    <div class="opt">${order.map((i) => `<button data-a="ans" data-i="${i}">${p.opts[i][0]}<small>${p.opts[i][1]}</small></button>`).join('')}</div>
+    <button class="cta sub" data-a="home">先回路線</button>`;
+}
+function vAch() {
+  const done = GAMES5.filter(([g]) => S.cleared[g]).length;
+  return `<h2>遊戲成就<small>Game Achievements</small></h2>
+    <div class="prize"><b>已達標 ${done} / 5</b><br>${done === 5 ? '恭喜！下週到校找老師領獎。' : '五款遊戲都達標，就能獲得神祕獎勵！<br>Clear all five games to win a mystery reward!'}<br><small>獎勵：${REWARD}</small></div>
+    ${GAMES5.map(([g, ic, nm], i) => { const ok = S.cleared[g], n = Math.min(GOAL, MQ.stars(g));
+      return `<div class="badge ${ok ? 'ok' : n ? 'go' : ''}"><div class="ic">${ic}</div><div><b>${nm}</b><span>${ok ? '達標' : i ? '試玩版還沒開放' : n ? `累積中 ${n} / ${GOAL} ⭐` : '還沒開始'}</span></div><div>${ok ? '✅' : ''}</div></div>`; }).join('')}
+    <p class="note" style="margin-top:14px">路線有沒有完成，看紙本集章卡；這一頁只記錄遊戲。</p>`;
+}
+const vTest = () => `<details class="test" ${S.testOpen ? 'open' : ''}><summary>🧪 試玩工具（正式版會拿掉）</summary>
+  <button data-a="t5">+5 ⭐</button><button data-a="tflash">10 秒後跳出快閃通知</button><button data-a="treset">全部重來</button>
+  <div class="note" style="margin-top:8px">快閃測試：10 秒後跳通知，再 1 分鐘開始，進行 2 分鐘。解鎖碼 ${esc(F.events[0].code)}</div></details>`;
+
+// ═══ 快閃活動 ═══
+const now = () => Date.now() + offset;   // 用伺服器時間，手機時鐘不準也沒關係
+const hhmm = (t) => new Date(t).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Taipei' });
+const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600); return (h ? h + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0'); };
+function flashes() {
+  if (S.test) return [{ ...F.events[0], id: 'test' + S.test.start, ...S.test }];
+  if (!F.date) return [];
+  return F.events.map((e) => { const s = Date.parse(`${F.date}T${e.start}:00+08:00`); return { ...e, show: s - F.announceMinutes * 60000, start: s, end: Date.parse(`${F.date}T${e.end}:00+08:00`) }; });
+}
+let cur = null, open = null;
+function tick() {
+  if (!F || !S.started) return;
+  const t = now(); cur = flashes().find((e) => t < e.end) || null;
+  const pub = cur && t >= cur.show, inGame = typeof WJ !== 'undefined' && WJ.playing;
+  const msg = !cur ? '' : !pub ? `⚡ 神祕活動 ${mmss(cur.show - t)} 後公布` : t < cur.start ? `⚡ 快閃活動 ${mmss(cur.start - t)} 後開始` : `⚡ 快閃活動進行中，剩 ${mmss(cur.end - t)}`;
+  $('fbar').hidden = !cur; $('fbar').textContent = msg; $('fbar').classList.toggle('wait', !pub);
+  $('fgame').hidden = !(pub && inGame) || !!open; $('fgame').textContent = msg + '，點我看';
+  if (pub && !S.seen[cur.id] && !inGame) showFlash();
+  if (open) { if (!cur || cur.id !== open) { closePop(); if (!cur) toast('快閃活動結束了，下次再來！'); } else upd(t); }
+}
+const upd = (t) => { const c = $('cd'); if (c) { c.textContent = mmss(t < cur.start ? cur.start - t : cur.end - t); $('cdl').textContent = t < cur.start ? '後開始' : '後結束，快來！'; } };
+function showFlash() {
+  if (!cur || now() < cur.show) return;
+  S.seen[cur.id] = 1; save(); open = cur.id;
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+  $('pop').innerHTML = `<div class="box" role="dialog" aria-modal="true"><h2>⚡ ${esc(cur.title)}</h2>
+    <div class="cd" id="cd"></div><div id="cdl"></div><div style="margin-top:6px"><b>${hhmm(cur.start)}–${hhmm(cur.end)}</b></div>
+    <div class="pl">${cur.places.map((p) => `<b>${esc(p)}</b>`).join('')}</div><p>${esc(cur.text)}</p>
+    ${cur.effect === 'unlock' && !S.unlocked ? '<div class="row"><input class="inp" id="code" placeholder="輸入解鎖碼" autocomplete="off" autocapitalize="characters"><button data-a="code">解鎖</button></div>' : ''}
+    <button class="cta" data-a="pop">知道了</button></div>`;
+  $('pop').hidden = false; upd(now()); tick();
+}
+function closePop() { open = null; $('pop').hidden = true; }
+function useCode(c) {
+  const t = now(), e = flashes().find((x) => x.effect === 'unlock' && x.code === String(c).trim().toUpperCase());
+  if (!e) return toast('解鎖碼不對，再看一次');
+  if (t < e.start) return toast('活動還沒開始，等一下再輸入');
+  if (t > e.end) return toast('活動已經結束了');
+  S.unlocked = true; save(); closePop(); if (WJ.playing) WJ.close(); tab = 'play'; view = 'home'; render(); confetti(80); toast('整條路線都解鎖了！'); scrollTo(0, 0);
+}
+async function syncFlash() {   // 每分鐘看一次：當天改 flash.json 就會生效，順便對時
+  try { const a = Date.now(), r = await fetch('flash.json?t=' + a, { cache: 'no-store' }); if (!r.ok) return; const d = Date.parse(r.headers.get('date') || ''), b = Date.now(); F = await r.json(); if (d) { const o = d + 500 - (a + b) / 2; offset = Math.abs(o) > 3000 ? o : 0; } } catch (e) {}
+}
+
+// ═══ 操作 ═══
+const act = {
+  lv(b) { S.team = $('team').value; S.lv = b.dataset.v; save(); render(); },
+  route(b) { S.team = $('team').value; S.route = b.dataset.v; save(); render(); },
+  async go(b) {
+    S.team = $('team').value.trim();
+    if (!S.team) { toast('先取一個隊名'); return $('team').focus(); }
+    if (!S.lv) return toast('請選孩子目前的級數'); if (!S.route) return toast('請選路線');
+    b.disabled = true; b.textContent = '載入題庫中…';
+    try { await loadWords(); } catch (e) { b.disabled = false; b.textContent = '出發'; return toast('題庫下載失敗，檢查網路後再按一次'); }
+    S.started = true; save(); render(); scrollTo(0, 0); tick();
+  },
+  tab(b) { tab = b.dataset.t; if (tab === 'play') view = 'home'; render(); scrollTo(0, 0); },
+  home() { view = 'home'; render(); scrollTo(0, 0); },
+  async game() { if (!st.words.length) { try { await loadWords(); } catch (e) { return toast('題庫下載失敗，檢查網路後再試'); } } WJ.open(); },
+  at() { S.at = true; save(); render(); toast(MQ.stars('jump') >= GOAL ? '太好了，來解謎吧！' : `再累積 ${GOAL - MQ.stars('jump')} ⭐ 就能解謎`); },
+  puzzle() { view = 'puzzle'; order = null; render(); scrollTo(0, 0); },
+  gloss(b) { toast(b.dataset.z); },
+  ans(b) {
+    if (+b.dataset.i === 0) { S.solved = true; save(); view = 'home'; render(); scrollTo(0, 0); confetti(80); return; }
+    S.tries++; S.bank.jump = 0; S.run.jump = 0; save(); view = 'home'; render(); scrollTo(0, 0);   // 答錯：星星歸零重新累積（成就保留）
+    toast(`不是這一站！再累積 ${GOAL} ⭐，下次會有提示`);
+  },
+  pop: closePop, code() { useCode($('code').value); },
+  t5() { MQ.bank('jump', 5); S.testOpen = 1; render(); },
+  tflash() { const t = now(); S.test = { show: t + 10000, start: t + 70000, end: t + 190000 }; S.testOpen = 1; save(); tick(); toast('10 秒後跳通知，可以先去玩遊戲試試'); },
+  treset() { if (!confirm('清除這支手機上的試玩紀錄？')) return; try { localStorage.removeItem(KEY); } catch (e) {} location.href = location.pathname; },
+};
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act[b.dataset.a](b); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) closePop(); if (e.key === 'Enter' && e.target.id === 'code') useCode(e.target.value); });
+$('fbar').onclick = () => (cur && now() >= cur.show ? showFlash() : toast('公布的時候會跳出通知'));
+$('fgame').onclick = () => { WJ.pause(); showFlash(); };
+
+(async () => {
+  try { [R, P, F] = await Promise.all(['routes.json', 'puzzles.json', 'flash.json'].map((u) => fetch(u).then((r) => r.json()))); }
+  catch (e) { $('nav').hidden = true; $('main').innerHTML = '<h2>載入失敗</h2><p>請檢查網路，再重新整理一次。</p>'; return; }
+  await syncFlash(); render(); if (S.started) loadWords().catch(() => {});
+  tick(); setInterval(tick, 500); setInterval(syncFlash, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFlash().then(tick); });
+  const c = new URLSearchParams(location.search).get('unlock');   // 掃 QR：?unlock=MRT1
+  if (c) { history.replaceState(null, '', location.pathname); if (S.started) useCode(c); else toast('請用原本闖關的瀏覽器打開，或輸入解鎖碼'); }
+})();
+if ('serviceWorker' in navigator && location.pathname.startsWith('/JeffreysLab/')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<script src="games/sfx.js?v=1"></script>
+<script src="games/jump.js?v=1"></script>
+</body>
+</html>
