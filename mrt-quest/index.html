@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Syne:wght@700;800&display=swap">
 <style>
-/* 捷運解謎 MRT Quest（試玩版）：規劃見 Project 文件「捷運解謎-活動架構」 */
+/* 捷運解謎 MRT Quest：規劃見 Project 文件「捷運解謎-活動架構」 */
 :root{--green:#1a3a1a;--lime:#CCFF00;--mint:#4ECDC4;--paper:#F4F1EB;--white:#fff;--dark:#1d2a1d;--soft:#5d6a5d;--rule:#d9d5ca;
   --bg:#0a0a14;--panel:#131826;--line:#262d40;--ink:#eef2e6;--muted:#8a93a6;--coral:#ff6b57;--amber:#ffb547}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -68,9 +68,9 @@ ul{padding:0}
 .g{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 3px;font-weight:700}
 .g small{font-size:13px;font-weight:500;background:#e9f6d0;border-radius:6px;padding:0 6px;white-space:nowrap;line-height:1.6}
 .w{border:0;background:none;padding:0;font-weight:700;border-bottom:2px dotted var(--green)}
-.opt{display:grid;gap:9px;margin-top:14px}
-.opt button{border:1.5px solid var(--rule);background:#fff;border-radius:14px;padding:11px 15px;text-align:left;min-height:56px;font-weight:700;font-size:17px;line-height:1.35}
-.opt button small{display:block;font:700 13px 'Syne',sans-serif;color:var(--soft)}
+.ans{display:grid;gap:9px;margin-top:14px}
+.ans button{border:1.5px solid var(--rule);background:#fff;border-radius:14px;padding:11px 15px;text-align:left;min-height:56px;font-weight:700;font-size:17px;line-height:1.35}
+.ans button small{display:block;font:700 13px 'Syne',sans-serif;color:var(--soft)}
 .hint{background:#fff3d6;border-radius:12px;padding:12px 14px;margin-top:12px}
 .fact{background:#e9f6d0;border-radius:12px;padding:12px 14px;margin-top:14px}
 /* 成就 */
@@ -87,6 +87,14 @@ ul{padding:0}
 .st4 .nm{font-size:21px;font-weight:700;line-height:1.3}
 .st4 button{border:1.5px solid var(--green);background:#fff;border-radius:12px;padding:10px 12px;font-weight:700;min-height:48px}
 .st4 .got{background:#e9f6d0}.st4 .got button{background:var(--green);color:var(--lime)}
+/* 遊戲選單 */
+.gl{display:grid;gap:8px;margin-top:12px}
+.gl button{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--rule);background:#fff;border-radius:14px;padding:10px 12px;min-height:60px}
+.gl .ic{font-size:26px;text-align:center}.gl b{font:800 16px 'Syne',sans-serif;display:block;line-height:1.3}.gl small{font-size:14px;color:var(--soft)}
+.gl em{font-style:normal;font-weight:700;background:var(--green);color:var(--lime);border-radius:10px;padding:5px 12px}
+.gl .bar{display:block;height:8px;margin:5px 0 0}
+.gl button:disabled{background:#eeebe2;cursor:default}.gl button:disabled em{background:none;color:#0b7a4b}.gl button:disabled .ic{opacity:.45}
+.badge button{border:1.5px solid var(--green);background:#fff;border-radius:12px;padding:9px 16px;font-weight:700;min-height:44px}
 /* 底部 */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1.5px solid var(--rule);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav .tabs{display:flex;max-width:520px;margin:0 auto}
@@ -113,7 +121,10 @@ details.test button{border:1.5px solid var(--rule);background:#fff;border-radius
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ── Word Jump（沿用英文島樣式） ── */
 .wj,.wj button{color:var(--ink)}
-.wj .wj-hud .wj-x{width:48px;height:44px;font-size:18px}
+.wj .wj-hud .wj-x{width:48px;height:44px;font-size:18px;flex:none}
+.mq{position:fixed;inset:0;z-index:138;background:rgba(5,5,12,.6);padding-top:calc(env(safe-area-inset-top,0px) + 70px);color:var(--ink)}
+@media (orientation:landscape) and (max-height:500px){.mq{padding-top:14px}}
+.mq .btn{color:#10140a}.mq .btn.ghost{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
 .btn{border:none;border-radius:14px;padding:12px 18px;font-size:15px;font-weight:700;background:var(--lime)}
 .wj .btn{color:#10140a}.wj .btn.ghost{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
 .btn.wide{width:100%;padding:14px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -156,7 +167,71 @@ details.test button{border:1.5px solid var(--rule);background:#fff;border-radius
 .wj-ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .wj-ctl button{border:1.5px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 6px;font-weight:700;font-size:15px}
 .wj-ctl button small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}
-.wj-ctl button.on{border-color:var(--lime);background:#26331a;color:var(--lime)}</style>
+.wj-ctl button.on{border-color:var(--lime);background:#26331a;color:var(--lime)}@media (orientation:landscape) and (max-height:500px){#pop .box{padding:10px 14px;max-width:560px;width:100%}#pop h2{font-size:18px}#pop .cd{font-size:30px;line-height:1.1}#pop p{font-size:14px;margin:6px 0}#pop .pl{margin:6px 0}#pop .pl b{padding:6px}#pop .row{margin-top:6px}#pop .cta{margin-top:8px;min-height:44px;padding:8px}}
+/* 其他四款（沿用英文島） */
+.wj .qword{font:800 28px Syne,sans-serif;color:#fff;margin:6px 0}.wj .track{height:8px;border-radius:4px;background:var(--panel);overflow:hidden}.wj .track i{display:block;height:100%}
+.wj .opts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.wj .opt{border:1.5px solid var(--line);background:var(--panel);border-radius:14px;padding:13px 14px;font-size:16px;font-weight:500;text-align:left}
+.wj .opt.en{font-family:'Syne',sans-serif;font-weight:700}
+.wj .opt.ok{border-color:var(--mint);background:#123a37;color:var(--mint)}
+.wj .opt.bad{border-color:var(--coral);background:#3a1c18;color:var(--coral)}
+.wj .opt:disabled{opacity:1}
+.wj .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.wj .mgrid .col{display:flex;flex-direction:column;gap:8px}
+.wj .mt{border:1.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 8px;font-size:14px;min-height:52px}
+.wj .mt.en{font-family:'Syne',sans-serif;font-weight:700}
+.wj .mt.sel{border-color:var(--lime);background:#26331a}
+.wj .mt.ok{border-color:var(--mint);background:#123a37;color:var(--mint);opacity:.55}
+.wj .mt.bad{border-color:var(--coral);background:#3a1c18;animation:shake .3s}
+.wb-pw{position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 54px);display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:2}
+.wb-chip{position:relative;overflow:hidden;font-style:normal;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#fff;background:rgba(0,0,0,.6);border:2px solid var(--c);border-radius:14px;padding:4px 12px 7px;min-width:78px;box-shadow:0 0 12px var(--c)}
+.wb-chip i{position:absolute;left:0;bottom:0;height:4px;background:var(--c)}
+.wb-chip.new{animation:wbPop .5s ease-out 2}.wb-chip.end{animation:wbBlink .4s infinite}
+@keyframes wbPop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes wbBlink{50%{opacity:.35}}
+.wj-hud .wb-en{color:var(--lime)}
+.wb-banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:4;display:flex;align-items:center;gap:12px;
+  background:rgba(10,10,20,.92);border:3px solid var(--c);border-radius:20px;padding:12px 20px;box-shadow:0 0 30px var(--c);white-space:nowrap;transition:transform .18s,opacity .18s}
+.wb-banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.wb-banner .ic{font-size:40px}.wb-banner b{display:block;font-family:'Syne',sans-serif;font-size:22px;color:var(--c)}.wb-banner small{display:block;font-size:13px;color:#fff;opacity:.85;margin-top:2px}
+.wb-msg{margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:#123a37;border:1.5px solid var(--mint);color:var(--mint);font-weight:800;font-size:15px}
+.wb-msg small{display:block;font-weight:400;font-size:12px;color:#fff;opacity:.85;margin-top:2px}
+.wb-msg.pop{animation:wbPop2 .4s ease-out}
+@keyframes wbPop2{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+.wb-item.got{border-color:var(--mint);background:#123a37}
+.wb-item.pop{animation:wbPop2 .4s ease-out}
+.wb-own{display:inline-block;margin-left:8px;background:var(--mint);color:#06201e;border-radius:8px;padding:1px 7px;font-size:11px;vertical-align:1px}
+.wb-gear{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0;padding:8px 10px;border-radius:12px;background:var(--panel);font-size:13px}
+.wb-gear b{color:var(--amber);margin-right:4px}.wb-gear span{background:#06070f;border-radius:10px;padding:2px 8px;font-weight:700}.wb-gear .none{color:var(--muted);background:none}
+.wb-bomb i{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:700;color:var(--coral);white-space:nowrap}
+.wb-bomb{animation:wbBomb 1.4s ease-in-out infinite}
+/* Word Run：單字門題目固定在畫面上方，三格對齊三條跑道 */
+.wr .wj-hud .wr-coin{color:#ffd23f}
+.wr-gate{position:absolute;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:3;pointer-events:none;text-align:center}
+.wr-q{display:inline-flex;align-items:center;gap:8px;background:rgba(10,20,12,.88);border:2px solid var(--lime);border-radius:16px;padding:6px 10px 6px 14px;font-size:15px;color:var(--lime)}
+.wr-q b{font-family:'Syne',sans-serif;font-size:24px;color:#fff}
+.wr-q .spk{pointer-events:auto}
+.wr-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.wr-opts div{background:rgba(10,20,12,.85);border:2px solid var(--mint);border-radius:12px;padding:8px 4px;font-size:14px;font-weight:700;color:#fff;line-height:1.3;min-height:44px;display:flex;align-items:center;justify-content:center}
+.wr-opts div.on{border-color:var(--lime);background:rgba(204,255,0,.18);box-shadow:0 0 12px rgba(204,255,0,.5)}
+/* Word Run 的提示放在畫面最下方（角色腳下），不擋前方跑道 */
+.wr .wb-banner{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translate(-50%,10px) scale(.9);padding:6px 14px;gap:8px;border-width:2px;border-radius:14px;box-shadow:0 0 14px var(--c);background:rgba(10,10,20,.8);max-width:94vw}
+.wr .wb-banner.on{transform:translate(-50%,0) scale(1)}
+.wr .wb-banner .ic{font-size:22px}.wr .wb-banner b{display:inline;font-size:16px}.wr .wb-banner small{display:inline;font-size:12px;margin:0 0 0 8px}
+@keyframes wbBomb{50%{box-shadow:0 0 30px rgba(255,107,87,.9)}}
+.wb-bomb{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:3;border:2px solid var(--coral);background:rgba(58,28,24,.9);color:#fff;border-radius:50%;width:62px;height:62px;font-size:26px;box-shadow:0 0 18px rgba(255,107,87,.5)}
+.wb-bomb b{position:absolute;top:-4px;right:-4px;background:var(--coral);border-radius:10px;font-size:12px;padding:1px 6px;font-family:'Syne',sans-serif}
+.wb-st{border-color:var(--amber);padding-bottom:16px}
+.wb-st-top{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--amber)}
+.wb-st-top span:first-child{margin-right:auto}
+.wb-st-sec,.wb-st-en{font-family:'Syne',sans-serif;font-weight:800;background:var(--panel);border-radius:12px;padding:3px 10px;color:#fff}
+.wb-st-sec.low{color:var(--coral)} .wb-st-en{color:var(--lime)}
+.wb-st .opt{padding:11px 12px;font-size:15px}
+.wb-shop{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.wb-item{display:flex;align-items:center;gap:10px;border:1.5px solid var(--amber);background:var(--panel);border-radius:14px;padding:11px 12px;text-align:left;color:var(--ink)}
+.wb-item .ic{font-size:24px}.wb-item .nm{flex:1;font-weight:700;font-size:14px}.wb-item .co{font-family:'Syne',sans-serif;font-weight:800;color:var(--lime)}
+.wb-item:disabled{opacity:.4;border-color:var(--line)}
+</style>
 </head>
 <body>
 <header><h1>捷運解謎</h1><i>MRT Quest</i><b id="who"></b></header>
@@ -164,6 +239,7 @@ details.test button{border:1.5px solid var(--rule);background:#fff;border-radius
 <nav id="nav"><button id="fbar" hidden></button>
   <div class="tabs"><button data-a="tab" data-t="play">闖關</button><button data-a="tab" data-t="ach">遊戲成就</button></div></nav>
 <button id="fgame" hidden></button>
+<div id="mq" class="wj-pane mq" hidden></div>
 <div id="pop" hidden></div>
 <div id="toast" role="status"></div>
 <script>
@@ -185,9 +261,28 @@ const speak = (t) => { if (!st.set.sfxMute) say(t); };   // 車廂內預設靜�
 const unlockAudio = () => {};
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) say(b.dataset.say); });
 
+// ═══ 可以凍結的時鐘：遊戲裡的時間、計時器、動畫都走這裡，按暫停就整款停住 ═══
+const MQC = (() => {
+  const real = () => performance.now(), base = Date.now() - performance.now();
+  let held = 0, off = 0, seq = 1; const T = new Map(), Q = new Map();
+  const v = () => (held || real()) - off;
+  const armT = (id, t) => { t.h = setTimeout(() => { T.delete(id); t.f(); }, Math.max(0, t.at - v())); };
+  const armQ = (id, q) => { q.h = requestAnimationFrame(() => { Q.delete(id); q.f(v()); MQ.frame(); }); };
+  return {
+    Date: { now: () => Math.round(base + v()) }, performance: { now: v },
+    raf(f) { const id = seq++, q = { f }; Q.set(id, q); if (!held) armQ(id, q); return id; },
+    caf(id) { const q = Q.get(id); if (q) { cancelAnimationFrame(q.h); Q.delete(id); } },
+    after(f, ms = 0) { const id = seq++, t = { f, at: v() + ms }; T.set(id, t); if (!held) armT(id, t); return id; },
+    clear(id) { const t = T.get(id); if (t) { clearTimeout(t.h); T.delete(id); } },
+    hold() { if (held) return; held = real(); Q.forEach((q) => cancelAnimationFrame(q.h)); T.forEach((t) => clearTimeout(t.h)); },
+    go() { if (!held) return; off += real() - held; held = 0; Q.forEach((q, id) => armQ(id, q)); T.forEach((t, id) => armT(id, t)); },
+    get held() { return !!held; },
+  };
+})();
+
 // ═══ 設定 ═══
 const GOAL = 20;               // 每款遊戲要累積幾顆星
-const KEY = 'mrtquest-trial';
+const KEY = 'mrtquest-1';
 const LEVELS = [               // easy＝簡單版謎題；src＝題庫
   { id: 'a', name: 'THC 1–2', easy: true, src: ['words-a.csv'] },
   { id: 'b', name: 'THC 3–4', easy: true, src: ['words-b.csv'] },
@@ -195,11 +290,19 @@ const LEVELS = [               // easy＝簡單版謎題；src＝題庫
   { id: 'd', name: '7–10 級', src: ['../thc7/words.csv', '../english-island/thc10.csv'] },
   { id: 'e', name: '11 級～IA', src: ['../ia-core/words.csv'] },
 ];
-const GAMES5 = [['jump', '🚀', 'Word Jump'], ['blaster', '🛸', 'Word Blaster'], ['run', '🏃', 'Word Run'], ['shoot', '🏀', 'Word Shot'], ['dino', '🦖', 'Dino Quest']];
+const GAMES5 = [
+  { id: 'jump', ic: '🚀', name: 'Word Jump', zh: '一直往上跳，掉下去就拼字' },
+  { id: 'blaster', ic: '👾', name: 'Word Blaster', zh: '開飛機打外星人' },
+  { id: 'run', ic: '🏃', name: 'Word Run', zh: '跑進意思正確的那扇門' },
+  { id: 'shoot', ic: '🏀', name: 'Word Shot', zh: '把球投進正確的籃框' },
+  { id: 'dino', ic: '🦖', name: 'Dino Quest', zh: '恐龍冒險，手機要轉橫' },
+];
+const gm = (id) => GAMES5.find((g) => g.id === id);
 const REWARD = '神祕獎勵，活動當天公布';
 
 // ═══ 進度（存在這支手機） ═══
-const fresh = () => ({ team: '', card: '', lv: '', route: '', started: false, bank: {}, run: {}, cleared: {}, at: false, tries: 0, solved: false, unlocked: false, seen: {}, safe: false, test: null, got: {}, set: { sfxMute: true } });
+// step＝解了幾題（0＝還在分校；1～4＝正要去或已到第幾站；5＝全部解完）；used＝前面關卡用過的遊戲
+const fresh = () => ({ name: '', card: '', lv: '', route: '', started: false, step: 0, at: {}, used: [], bank: {}, run: {}, cleared: {}, tries: {}, fact: '', back: false, unlocked: false, seen: {}, test: null, set: { sfxMute: true } });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -207,16 +310,44 @@ const st = { set: S.set, words: [], profile: { avatar: '🐿️' } };
 const saveSet = () => save();
 let R = null, P = null, F = null, tab = 'play', view = 'home', order = null, offset = 0;
 
-// 星星：run＝這一局目前的星，bank＝已經存起來的。每得一顆就存，App 被關掉也不會不見
+// ═══ 遊戲與星星：run＝這一局目前的星，bank＝已經存起來的。每得一顆就存，網頁被關掉也不會不見 ═══
 const MQ = {
-  goal: GOAL,
+  goal: GOAL, G: null, last: null, free: false,
   stars: (g) => (S.bank[g] || 0) + (S.run[g] || 0),
-  live(g, n) { S.run[g] = n; this.check(g); save(); },
   bank(g, n) { S.bank[g] = (S.bank[g] || 0) + n; S.run[g] = 0; this.check(g); save(); return S.bank[g]; },
   check(g) { if (this.stars(g) >= GOAL && !S.cleared[g]) S.cleared[g] = Date.now(); },
-  closed() { render(); tick(); },
+  open(id) { this.G = { jump: WJ, blaster: WB, run: WR, shoot: WS, dino: WD }[id]; this.last = null; this.G.open(); },
+  frame() {   // 每一格畫面之後檢查星星
+    const G = this.G, g = G && G.game; if (!g || g.over) return;
+    if (g !== this.last) { this.last = g; this.free = (S.bank[G.id] || 0) >= GOAL; }
+    const n = G.pts; if (n !== (S.run[G.id] || 0)) { S.run[G.id] = n; this.check(G.id); save(); }
+    if (!this.free && !g.victory && this.stars(G.id) >= GOAL) G.end();   // 達標就提早結束
+  },
+  pause() {
+    const G = this.G; if (!G || !G.game || G.game.over || MQC.held) return;
+    MQC.hold(); GameSfx.hold(true);
+    this.box(`<div class="wj-ic">⏸</div><h2>暫停中</h2><p>時間停住了，下車、轉乘都不用急。</p><div class="wj-pts">這一局 ⭐ ${G.pts}</div>`, [['resume', '繼續玩 ▶'], ['leave', '先離開（保留 ⭐）', 1]]);
+  },
+  resume() { this.hide(); MQC.go(); GameSfx.hold(false); },
+  leave() { const G = this.G; if (G.game && !G.game.over) this.bank(G.id, G.pts); this.resume(); G.close(); },
+  result(id, n, detail) {
+    const total = this.bank(id, n), ok = total >= GOAL, G = this.G;
+    if (ok && !this.free) confetti(70);
+    this.box(`<div class="wj-kicker">${ok ? '達標了！' : '時間到！'}</div><div class="wj-big">+${n} ⭐</div><div class="wj-small">${detail}</div>
+      <div class="wj-pts">累積 ${Math.min(total, GOAL)} / ${GOAL} ⭐</div><p>${ok ? (this.free ? '這一款已經達標，盡情玩！' : nextTodo()) : `再 ${GOAL - total} 顆就達標，再來一局！`}</p>`, ok ? [['quit', '回到路線'], ['again', '再玩一局', 1]] : [['again', '再玩一局'], ['quit', '回到路線', 1]]);
+  },
+  box(html, btns) { $('mq').innerHTML = `<div class="wj-card">${html}<div class="btnrow" style="margin-top:10px">${btns.map(([a, t, g]) => `<button class="btn ${g ? 'ghost' : ''}" data-a="mq" data-m="${a}">${t}</button>`).join('')}</div></div>`; $('mq').hidden = false; },
+  hide() { $('mq').hidden = true; },
+  closed() { this.G = null; this.last = null; render(); tick(); },
+  get playing() { return !!(this.G && this.G.playing); },
 };
 Object.keys(S.run).forEach((g) => { if (S.run[g]) MQ.bank(g, S.run[g]); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) MQ.pause(); });
+['keydown', 'keyup'].forEach((k) => addEventListener(k, (e) => { if (MQC.held && !/INPUT/.test(e.target.tagName)) e.stopImmediatePropagation(); }, true));
+const distract = (w, n = 3) => {   // 干擾選項：同詞性優先，意思不重複
+  const seen = new Set([w.zh, w.word.toLowerCase()]), all = shuffle(st.words.filter((x) => x.id !== w.id));
+  return [...all.filter((x) => x.pos === w.pos), ...all.filter((x) => x.pos !== w.pos)].filter((x) => { const a = x.word.toLowerCase(); if (seen.has(a) || seen.has(x.zh)) return false; seen.add(a); seen.add(x.zh); return true; }).slice(0, n);
+};
 
 // ═══ 題庫 ═══
 function parseCSV(text) {
@@ -229,7 +360,7 @@ function parseCSV(text) {
   return rows;
 }
 async function loadWords() {
-  const lv = LEVELS.find((l) => l.id === S.lv); if (!lv) return;
+  const lv = lvl(); if (!lv) return;
   const parts = await Promise.all(lv.src.map(async (u) => {
     const r = await fetch(u); if (!r.ok) throw new Error(u);
     const rows = parseCSV(await r.text()), h = rows[0].map((x) => x.replace(/^\uFEFF/, '').trim()), g = (row, n) => (row[h.indexOf(n)] || '').trim();
@@ -241,73 +372,81 @@ async function loadWords() {
 // ═══ 畫面 ═══
 const stops = () => R.routes[S.route].stops;
 const lvl = () => LEVELS.find((l) => l.id === S.lv);
+const qKey = () => (S.step < 4 ? S.route + (S.step + 1) : 'Z');
 const chips = (s) => s.lines.map((l) => `<span class="chip ${l}" style="background:${R.lines[l][1]}">${R.lines[l][0]}</span>`).join('');
+const readyGame = () => GAMES5.map((g) => g.id).find((g) => !S.used.includes(g) && MQ.stars(g) >= GOAL);   // 可以拿來解這一關的遊戲
+const here = () => S.step === 0 || !!S.at[S.step];
+const nextTodo = () => (S.unlocked ? '又多一款達標了！' : S.step >= 5 ? '太厲害了！' : here() ? '可以解謎了！' : '到站蓋好章，就可以解謎了！');
 function render() {
-  $('who').textContent = S.started ? `${S.team}・${S.card || S.route + ' 路線'}` : '';
+  $('who').textContent = S.started ? `${S.name}・${S.card || S.route + ' 路線'}` : '';
   $('nav').hidden = !S.started;
   document.querySelectorAll('[data-a="tab"]').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
   $('main').innerHTML = !S.started ? (S.unlocked ? vUnlocked() : vSetup()) : tab === 'ach' ? vAch() : view === 'puzzle' ? vPuzzle() : vHome();
 }
 const vSetup = () => `<h2>準備出發<small>Get ready</small></h2>
-  <label for="team">隊名</label><input class="inp" id="team" maxlength="12" autocomplete="off" placeholder="例：小恐龍隊" value="${esc(S.team)}">
-  <div class="lab">孩子目前的級數</div><div class="pick">${LEVELS.map((l) => `<button data-a="lv" data-v="${l.id}" class="${S.lv === l.id ? 'on' : ''}">${l.name}</button>`).join('')}</div>
+  <label for="name">學生姓名</label><input class="inp" id="name" maxlength="14" autocomplete="off" placeholder="中文或英文名字都可以" value="${esc(S.name)}">
+  <div class="lab">目前的級數</div><div class="pick">${LEVELS.map((l) => `<button data-a="lv" data-v="${l.id}" class="${S.lv === l.id ? 'on' : ''}">${l.name}</button>`).join('')}</div>
   ${S.card ? `<div class="fact"><b>集章卡 ${esc(S.card)}</b>，走 ${S.route} 路線</div>` : ''}
   <div ${S.card ? 'hidden' : ''}><div class="lab">路線（看集章卡上的英文字母）</div><div class="pick r">${Object.keys(R.routes).map((r) => `<button data-a="route" data-v="${r}" class="${S.route === r ? 'on' : ''}">${r}</button>`).join('')}</div></div>
-  <button class="cta" data-a="go" style="margin-top:24px">出發</button>`;
+  <button class="cta" data-a="go" style="margin-top:24px">開始闖關</button>`;
 function vMap() {
-  const ss = stops(), known = S.unlocked ? 4 : S.solved ? 2 : 1, now = S.solved ? 1 : 0;
-  return `<ul class="map"><li class="known done">${R.start}</li>${ss.map((s, i) => i < known
-    ? `<li class="known ${i < now ? 'done' : i === now ? 'now' : ''}" style="--c:${R.lines[s.lines[0]][1]}">${s.zh}</li>` : `<li>？</li>`).join('')}<li>${R.start}</li></ul>`;
+  const ss = stops(), n = Math.min(S.step, 4), cls = (i) => (S.at[i] || i < S.step ? 'done' : i === S.step ? 'now' : '');
+  return `<ul class="map"><li class="known ${S.step ? 'done' : 'now'}">${R.start}</li>${ss.map((s, k) => { const i = k + 1; return i <= n ? `<li class="known ${cls(i)}" style="--c:${R.lines[s.lines[0]][1]}">${s.zh}</li>` : '<li>？</li>'; }).join('')}<li class="${S.step === 5 ? 'known ' + (S.back ? 'done' : 'now') : ''}" ${S.step === 5 ? `style="--c:${R.lines.BL[1]}"` : ''}>${R.start}</li></ul>`;
+}
+function vGames() {   // 這一關要玩哪一款：自己選，前面用過的不能重複
+  const rg = readyGame();
+  if (rg) return `<section class="step ok"><h3>${gm(rg).name} 達標</h3><div class="note">${GOAL} ⭐ 收集完成。想玩可以到「遊戲成就」繼續玩。</div></section>`;
+  return `<section class="step"><h3>${S.step ? '搭車時選一款遊戲' : '選一款遊戲'}</h3><div class="note">累積 ${GOAL} ⭐，可以分好幾局。前面玩過的不能重複。</div>
+    <div class="gl">${GAMES5.map((g) => { const u = S.used.includes(g.id), n = Math.min(GOAL, MQ.stars(g.id));
+      return `<button data-a="game" data-g="${g.id}" ${u ? 'disabled' : ''}><span class="ic">${g.ic}</span><span><b>${g.name}</b><small>${u ? '這一款用過了' : g.zh}</small>${n && !u ? `<span class="bar"><i style="width:${n / GOAL * 100}%"></i></span>` : ''}</span><em>${u ? '✓' : n ? `${n}/${GOAL}` : '玩'}</em></button>`; }).join('')}</div></section>`;
 }
 function vHome() {
   if (S.unlocked) return vUnlocked();
-  const ss = stops(), s = ss[S.solved ? 1 : 0], n = Math.min(GOAL, MQ.stars('jump')), ok = n >= GOAL;
-  const here = `<div class="stop"><span class="note">${S.solved ? '下一站' : '第 1 站'}</span><div class="big">${s.zh}</div><div class="en">${s.en}</div>${chips(s)}
-    <div class="ride">🚇 ${s.ride}</div><div class="note">印章：${s.stamp}（找不到請問站務員）</div></div>`;
-  let body;
-  if (S.solved) body = `<div class="fact"><b>答對了！</b><br>${esc(P[S.route + '2'].fact)}</div>
-    <p class="note" style="margin-top:14px">試玩版到這一站為止。正式版會繼續下一款遊戲，一直玩到回後山埤。</p>
-    <button class="cta" data-a="tab" data-t="ach">看遊戲成就</button><button class="cta sub" data-a="game">再玩 Word Jump</button>`;
-  else body = `<div class="steps">
-    <section class="step ${ok ? 'ok' : ''}"><h3>搭車時玩 Word Jump</h3><div class="bar"><i style="width:${n / GOAL * 100}%"></i></div>
-      <div class="note">${ok ? '達標了！想玩還是可以繼續玩。' : `${n} / ${GOAL} ⭐，可以分好幾局累積`}</div><button class="cta ${ok ? 'sub' : ''}" data-a="game">${ok ? '再玩一局' : n ? '繼續玩' : '開始玩'}</button></section>
-    <section class="step ${S.at ? 'ok' : ''}"><h3>到站蓋章</h3><div class="note">把章蓋在集章卡第 1 格，蓋好再按。</div>${S.at ? '' : '<button class="cta" data-a="at">我到了</button>'}</section>
-    <section class="step"><h3>解開謎題，找出下一站</h3>
-      <button class="cta" data-a="puzzle" ${ok && S.at ? '' : 'disabled'}>${ok && S.at ? '看謎題' : !ok && !S.at ? '先達標、再到站' : ok ? '到站後才能解謎' : `還差 ${GOAL - n} ⭐`}</button></section></div>`;
-  return vMap() + here + body + vTest();
+  const n = S.step, ok = !!readyGame(), fact = S.fact ? `<div class="fact" style="margin:0 0 14px"><b>答對了！</b><br>${esc(P[S.fact].fact)}</div>` : '';
+  if (n === 5) return vMap() + fact + `<div class="stop"><span class="note">最後一站</span><div class="big">${R.start}</div><div class="en">${R.startEn}</div>${chips({ lines: ['BL'] })}<div class="ride">🚇 ${R.routes[S.route].home}</div></div>
+    ${S.back ? `<div class="prize"><b>全部完成，辛苦了！</b><br>集章卡四格都蓋好了嗎？把卡片收好，下週到校找老師兌換。</div>` : '<button class="cta" data-a="back">我回來了</button>'}
+    <button class="cta sub" data-a="tab" data-t="ach">看遊戲成就</button>` + vTest();
+  const s = n ? stops()[n - 1] : null;
+  const top = n ? `<div class="stop"><span class="note">第 ${n} 站</span><div class="big">${s.zh}</div><div class="en">${s.en}</div>${chips(s)}
+      <div class="ride">🚇 ${s.ride}</div><div class="note">印章：${s.stamp}（找不到請問站務員）</div></div>`
+    : `<h2>第 1 站在哪裡？<small>Where is your first stop?</small></h2><p style="margin-top:6px">出發前先玩一款遊戲、解開謎題，就知道第一站要去哪裡。</p>`;
+  const at = n ? `<section class="step ${S.at[n] ? 'ok' : ''}"><h3>到站蓋章</h3><div class="note">蓋在集章卡第 ${n} 格，蓋好再按。</div>${S.at[n] ? '' : '<button class="cta" data-a="at">我到了</button>'}</section>` : '';
+  const can = ok && here();
+  const pz = `<section class="step"><h3>解開謎題，找出${n === 4 ? '最後一站' : n ? '下一站' : '第 1 站'}</h3><button class="cta" data-a="puzzle" ${can ? '' : 'disabled'}>${can ? '看謎題' : !ok ? '先讓一款遊戲達標' : '到站後才能解謎'}</button></section>`;
+  return vMap() + fact + top + `<div class="steps">${vGames()}${at}${pz}</div>` + vTest();
 }
 function vUnlocked() {   // 掃 QR 或輸入解鎖碼之後
-  const got = S.got || {}, n = [0, 1, 2, 3].filter((i) => got[i]).length;
+  const n = [1, 2, 3, 4].filter((i) => S.at[i]).length;
   const pick = `<div class="lab">你的路線（看集章卡上的英文字母）</div><div class="pick r">${Object.keys(R.routes).map((r) => `<button data-a="uroute" data-v="${r}" class="${S.route === r ? 'on' : ''}">${r}</button>`).join('')}</div>`;
   if (!S.route) return `<h2>🔓 解鎖成功！<small>Unlocked!</small></h2>${pick}`;
   return `<h2>🔓 整條路線都解鎖了<small>All stations unlocked</small></h2>
     <p style="margin-top:6px">不用再解謎。四站都要蓋到章，先去哪一站自己決定；照 1 到 4 走最省時間。</p>
-    <div class="st4">${stops().map((s, i) => `<div class="stop ${got[i] ? 'got' : ''}"><div><div class="nm">${i + 1}. ${s.zh}</div><div class="en">${s.en}</div>${chips(s)}<div class="note" style="margin-top:4px">印章：${s.stamp}</div></div><button data-a="got" data-i="${i}">${got[i] ? '蓋好了 ✓' : '我到了'}</button></div>`).join('')}</div>
-    <div class="fact">${n === 4 ? '<b>四個章都蓋好了！</b>坐藍線回後山埤，把集章卡收好。' : `已經蓋了 ${n} / 4 個章。有沒有完成，以紙本集章卡為準。`}</div>
-    ${S.started ? '<button class="cta" data-a="game">玩 Word Jump（自由參加）</button><button class="cta sub" data-a="tab" data-t="ach">看遊戲成就</button>' + vTest() : pick}`;
+    <div class="st4">${stops().map((s, k) => { const i = k + 1; return `<div class="stop ${S.at[i] ? 'got' : ''}"><div><div class="nm">${i}. ${s.zh}</div><div class="en">${s.en}</div>${chips(s)}<div class="note" style="margin-top:4px">印章：${s.stamp}</div></div><button data-a="got" data-i="${i}">${S.at[i] ? '蓋好了 ✓' : '我到了'}</button></div>`; }).join('')}</div>
+    <div class="fact">${n === 4 ? '<b>四個章都蓋好了！</b>坐藍線回後山埤，把集章卡收好，下週到校兌換。' : `已經蓋了 ${n} / 4 個章。有沒有完成，以紙本集章卡為準。`}</div>
+    ${S.started ? '<button class="cta" data-a="tab" data-t="ach">玩遊戲、看成就（自由參加）</button>' + vTest() : pick}`;
 }
 function rich(t, easy) {   // {字|圖示|中文}
-  return esc(t).replace(/\{([^|}]+)\|([^|}]+)\|([^}]+)\}/g, (_, w, i, z) => easy ? `<span class="g">${w}<small>${i} ${z}</small></span>` : `<button class="w" data-a="gloss" data-z="${i} ${w}：${z}">${w}</button>`);
+  return esc(t).replace(/\{([^|}]+)\|([^|}]+)\|([^}]+)\}([.,!?]?)/g, (_, w, i, z, p) => (easy ? `<span class="g"><span>${w}${p}</span><small>${i} ${z}</small></span>` : `<button class="w" data-a="gloss" data-z="${i} ${w}：${z}">${w}</button>${p}`));
 }
 function vPuzzle() {
-  const p = P[S.route + '2'], easy = !!lvl().easy;
+  const k = qKey(), p = P[k], easy = !!lvl().easy;
   order = order || shuffle(p.opts.map((_, i) => i));
-  return `<h2>下一站是哪裡？<small>Where is your next stop?</small></h2>
+  return `<h2>${S.step === 4 ? '最後一站是哪裡？' : S.step ? '下一站是哪裡？' : '第 1 站是哪裡？'}<small>Which station is it?</small></h2>
     <p class="q ${easy ? 'easy' : ''}">${rich(easy ? p.easy : p.std, easy)}</p>${easy ? '' : '<p class="note">點有虛線的字看中文</p>'}
-    ${S.tries ? `<div class="hint">💡 ${esc(p.hint)}</div>` : ''}
-    <div class="opt">${order.map((i) => `<button data-a="ans" data-i="${i}">${p.opts[i][0]}<small>${p.opts[i][1]}</small></button>`).join('')}</div>
+    ${S.tries[k] ? `<div class="hint">💡 ${esc(p.hint)}</div>` : ''}
+    <div class="ans">${order.map((i) => `<button data-a="ans" data-i="${i}">${p.opts[i][0]}<small>${p.opts[i][1]}</small></button>`).join('')}</div>
     <button class="cta sub" data-a="home">先回路線</button>`;
 }
 function vAch() {
-  const done = GAMES5.filter(([g]) => S.cleared[g]).length;
+  const done = GAMES5.filter((g) => S.cleared[g.id]).length;
   return `<h2>遊戲成就<small>Game Achievements</small></h2>
     <div class="prize"><b>已達標 ${done} / 5</b><br>${done === 5 ? '恭喜！下週到校找老師領獎。' : '五款遊戲都達標，就能獲得神祕獎勵！<br>Clear all five games to win a mystery reward!'}<br><small>獎勵：${REWARD}</small></div>
-    ${GAMES5.map(([g, ic, nm], i) => { const ok = S.cleared[g], n = Math.min(GOAL, MQ.stars(g));
-      return `<div class="badge ${ok ? 'ok' : n ? 'go' : ''}"><div class="ic">${ic}</div><div><b>${nm}</b><span>${ok ? '達標' : i ? '試玩版還沒開放' : n ? `累積中 ${n} / ${GOAL} ⭐` : '還沒開始'}</span></div><div>${ok ? '✅' : ''}</div></div>`; }).join('')}
+    ${GAMES5.map((g) => { const ok = S.cleared[g.id], n = Math.min(GOAL, MQ.stars(g.id));
+      return `<div class="badge ${ok ? 'ok' : n ? 'go' : ''}"><div class="ic">${g.ic}</div><div><b>${g.name}</b><span>${ok ? '✅ 達標' : n ? `累積中 ${n} / ${GOAL} ⭐` : g.zh}</span></div><button data-a="game" data-g="${g.id}">玩</button></div>`; }).join('')}
     <p class="note" style="margin-top:14px">路線有沒有完成，看紙本集章卡；這一頁只記錄遊戲。</p>`;
 }
 const vTest = () => `<details class="test" ${S.testOpen ? 'open' : ''}><summary>🧪 試玩工具（正式版會拿掉）</summary>
-  <button data-a="t5">+5 ⭐</button><button data-a="tflash">10 秒後跳出快閃通知</button><button data-a="treset">全部重來</button>
+  <button data-a="t20">這一關直接達標</button><button data-a="tflash">10 秒後跳出快閃通知</button><button data-a="treset">全部重來</button>
   <div class="note" style="margin-top:8px">快閃測試：10 秒後跳通知，再 1 分鐘開始，進行 2 分鐘。解鎖碼 ${esc(F.events[0].code)}</div></details>`;
 
 // ═══ 快閃活動 ═══
@@ -323,7 +462,7 @@ let cur = null, open = null;
 function tick() {
   if (!F || !S.started) return;
   const t = now(); cur = flashes().find((e) => t < e.end) || null;
-  const pub = cur && t >= cur.show, inGame = typeof WJ !== 'undefined' && WJ.playing;
+  const pub = cur && t >= cur.show, inGame = MQ.playing;
   const msg = !cur ? '' : !pub ? `⚡ 神祕活動 ${mmss(cur.show - t)} 後公布` : t < cur.start ? `⚡ 快閃活動 ${mmss(cur.start - t)} 後開始` : `⚡ 快閃活動進行中，剩 ${mmss(cur.end - t)}`;
   $('fbar').hidden = !cur; $('fbar').textContent = msg; $('fbar').classList.toggle('wait', !pub);
   $('fgame').hidden = !(pub && inGame) || !!open; $('fgame').textContent = msg + '，點我看';
@@ -349,7 +488,7 @@ function useCode(c) {
   if (!e && !trial) return toast('解鎖碼不對，再看一次');
   if (e && t < e.start) return toast('活動還沒開始，等一下再輸入');
   if (e && t > e.end) return toast('活動已經結束了');
-  S.unlocked = true; save(); closePop(); if (WJ.playing) WJ.close(); tab = 'play'; view = 'home'; render(); confetti(80); toast('整條路線都解鎖了！'); scrollTo(0, 0);
+  S.unlocked = true; save(); closePop(); if (MQ.playing) MQ.leave(); tab = 'play'; view = 'home'; render(); confetti(80); toast('整條路線都解鎖了！'); scrollTo(0, 0);
 }
 async function syncFlash() {   // 每分鐘看一次：當天改 flash.json 就會生效，順便對時
   try { const a = Date.now(), r = await fetch('flash.json?t=' + a, { cache: 'no-store' }); if (!r.ok) return; const d = Date.parse(r.headers.get('date') || ''), b = Date.now(); F = await r.json(); if (d) { const o = d + 500 - (a + b) / 2; offset = Math.abs(o) > 3000 ? o : 0; } } catch (e) {}
@@ -357,38 +496,41 @@ async function syncFlash() {   // 每分鐘看一次：當天改 flash.json 就�
 
 // ═══ 操作 ═══
 const act = {
-  lv(b) { S.team = $('team').value; S.lv = b.dataset.v; save(); render(); },
-  route(b) { S.team = $('team').value; S.route = b.dataset.v; save(); render(); },
+  lv(b) { S.name = $('name').value; S.lv = b.dataset.v; save(); render(); },
+  route(b) { S.name = $('name').value; S.route = b.dataset.v; save(); render(); },
   async go(b) {
-    S.team = $('team').value.trim();
-    if (!S.team) { toast('先取一個隊名'); return $('team').focus(); }
-    if (!S.lv) return toast('請選孩子目前的級數'); if (!S.route) return toast('請選路線');
+    S.name = $('name').value.trim();
+    if (!S.name) { toast('請填學生姓名'); return $('name').focus(); }
+    if (!S.lv) return toast('請選目前的級數'); if (!S.route) return toast('請選路線');
     b.disabled = true; b.textContent = '載入題庫中…';
-    try { await loadWords(); } catch (e) { b.disabled = false; b.textContent = '出發'; return toast('題庫下載失敗，檢查網路後再按一次'); }
+    try { await loadWords(); } catch (e) { b.disabled = false; b.textContent = '開始闖關'; return toast('題庫下載失敗，檢查網路後再按一次'); }
     S.started = true; save(); render(); scrollTo(0, 0); tick();
   },
   tab(b) { tab = b.dataset.t; if (tab === 'play') view = 'home'; render(); scrollTo(0, 0); },
   home() { view = 'home'; render(); scrollTo(0, 0); },
-  async game() { if (!st.words.length) { try { await loadWords(); } catch (e) { return toast('題庫下載失敗，檢查網路後再試'); } } WJ.open(); },
-  at() { S.at = true; save(); render(); toast(MQ.stars('jump') >= GOAL ? '太好了，來解謎吧！' : `再累積 ${GOAL - MQ.stars('jump')} ⭐ 就能解謎`); },
-  got(b) { S.got = S.got || {}; S.got[b.dataset.i] = S.got[b.dataset.i] ? 0 : 1; save(); render(); },
+  async game(b) { if (!st.words.length) { try { await loadWords(); } catch (e) { return toast('題庫下載失敗，檢查網路後再試'); } } MQ.open(b.dataset.g); },
+  mq(b) { const m = b.dataset.m; if (m === 'resume') MQ.resume(); if (m === 'leave') MQ.leave(); if (m === 'quit') { MQ.hide(); MQ.G.close(); scrollTo(0, 0); } if (m === 'again') { MQ.hide(); MQ.G.again(); } },
+  at() { S.at[S.step] = Date.now(); S.fact = ''; save(); render(); toast(readyGame() ? '太好了，來解謎吧！' : '章蓋好了！再讓一款遊戲達標就能解謎'); },
+  got(b) { const i = b.dataset.i; if (S.at[i]) delete S.at[i]; else S.at[i] = Date.now(); save(); render(); },
+  back() { S.back = true; save(); render(); confetti(120); },
   uroute(b) { S.route = b.dataset.v; save(); render(); },
   puzzle() { view = 'puzzle'; order = null; render(); scrollTo(0, 0); },
   gloss(b) { toast(b.dataset.z); },
   ans(b) {
-    if (+b.dataset.i === 0) { S.solved = true; save(); view = 'home'; render(); scrollTo(0, 0); confetti(80); return; }
-    S.tries++; S.bank.jump = 0; S.run.jump = 0; save(); view = 'home'; render(); scrollTo(0, 0);   // 答錯：星星歸零重新累積（成就保留）
+    const k = qKey(), g = readyGame(); if (!g) return act.home();
+    if (+b.dataset.i === 0) { S.used.push(g); S.step++; S.fact = k; save(); view = 'home'; render(); scrollTo(0, 0); confetti(80); return; }
+    S.tries[k] = (S.tries[k] || 0) + 1; S.bank[g] = 0; S.run[g] = 0; save(); view = 'home'; render(); scrollTo(0, 0);   // 答錯：這一款歸零重新累積（成就保留）
     toast(`不是這一站！再累積 ${GOAL} ⭐，下次會有提示`);
   },
   pop: closePop, code() { useCode($('code').value); },
-  t5() { MQ.bank('jump', 5); S.testOpen = 1; render(); },
+t20() { const g = GAMES5.map((x) => x.id).find((x) => !S.used.includes(x)); if (g && !readyGame()) MQ.bank(g, GOAL); S.testOpen = 1; save(); render(); },
   tflash() { const t = now(); S.test = { id: 'test' + t, show: t + 10000, start: t + 70000, end: t + 190000 }; S.testOpen = 1; save(); tick(); toast('10 秒後跳通知，可以先去玩遊戲試試'); },
   treset() { if (!confirm('清除這支手機上的試玩紀錄？')) return; try { localStorage.removeItem(KEY); } catch (e) {} location.href = location.pathname; },
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act[b.dataset.a](b); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) closePop(); if (e.key === 'Enter' && e.target.id === 'code') useCode(e.target.value); });
 $('fbar').onclick = () => (cur && now() >= cur.show ? showFlash() : toast('公布的時候會跳出通知'));
-$('fgame').onclick = () => { WJ.pause(); showFlash(); };
+$('fgame').onclick = () => { MQ.pause(); showFlash(); };
 
 (async () => {
   try { [R, P, F] = await Promise.all(['routes.json', 'puzzles.json', 'flash.json'].map((u) => fetch(u).then((r) => r.json()))); }
@@ -407,7 +549,11 @@ $('fgame').onclick = () => { WJ.pause(); showFlash(); };
 })();
 if ('serviceWorker' in navigator && location.pathname.startsWith('/JeffreysLab/')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<script src="games/sfx.js?v=1"></script>
-<script src="games/jump.js?v=1"></script>
+<script src="games/sfx.js?v=2"></script>
+<script src="games/jump.js?v=2"></script>
+<script src="games/blaster.js?v=2"></script>
+<script src="games/run.js?v=2"></script>
+<script src="games/shoot.js?v=2"></script>
+<script src="games/dino.js?v=2"></script>
 </body>
 </html>

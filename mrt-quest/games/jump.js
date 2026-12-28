@@ -1,7 +1,5 @@
-// 捷運解謎用的 Word Jump（從 english-island/games/jump.js v1.8 複製，不影響英文島）
-// 和英文島不同：可以暫停（切到背景自動暫停）、離開保留星星、星星交給 MQ 累加、達標就提早結束、預設手指操作
-// 依賴 index.html 的全域：st, $, esc, L, EN, meaning, speak, answersOf, norm, shuffle, saveSet, toast, confetti, MQ
-const WJ = (() => {
+// 由 src/build_games.py 從 english-island/games/jump.js 產生，不要直接改這個檔
+const WJ = ((Date, performance, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout) => {
   const ID = 'jump', NEED = 1;
   const TIME = 180;          // 秒
   const M_PER_PT = 60;       // 每 60 公尺 = 1 分（1200 m 滿分 20）；機器人實測：準 1390 m、普通 930 m、常失誤 780 m（不含真人拼字時間）
@@ -10,7 +8,7 @@ const WJ = (() => {
   const G = 0.38, JUMP = -11.5, SPRING = -19, RUN = 5.2;
   const PW = 66, PH = 12;
   const EDGE = 0.2;          // 手指模式：左右各 20% 是「穿牆區」，按著就一直往那邊跑
-  const VER = '1.8-mrt1';
+  const VER = '1.8';
 
   let cv, cx, root, S = 1, VH = 640;   // S＝縮放；VH＝邏輯高度
   let game = null, raf = 0, keys = { l: false, r: false };
@@ -21,7 +19,6 @@ const WJ = (() => {
   addEventListener('deviceorientation', (e) => { if (e.gamma != null) { tiltG = e.gamma; tiltSeen = Date.now(); } });
 
   // ── 解鎖與題庫 ──
-  const masteredUnits = () => [...new Set(st.ledger.bonus.filter((b) => b.k.startsWith('master:')).map((b) => b.k.slice(7)))];
   // 題目範圍（Jeffrey 2026/11/10）：第 N 款遊戲只出第 N 單元的字，對齊「精熟 N 個單元解鎖」；第 7～9 款另外處理。
   // 這個單元還沒開放就用所有開放單字；符合條件的字不到 6 個（例：THP5／THC6 的 U2 只有 2 個單字能拼），從前面最近的單元補到 6 個以上
   const SCOPE = 'U' + NEED;
@@ -55,13 +52,15 @@ const WJ = (() => {
   const wordPool = () => scoped(canSpell);
   const toPts = (m) => Math.min(CAP, Math.floor(m / M_PER_PT));
 
+  // ── 挑戰頁上的入口卡片 ──
+
   // ── 建立畫面 ──
   function mount() {
     if (root) return;
     root = document.createElement('div');
     root.className = 'wj';
     root.innerHTML = `<canvas></canvas>
-      <div class="wj-hud"><button class="wj-x" data-wj="pause" aria-label="暫停">⏸</button>${GameSfx.btn('data-wj="snd"')}
+      <div class="wj-hud"><button class="wj-x" data-wj="quit" aria-label="暫停">⏸</button>${GameSfx.btn('data-wj="snd"')}
         <span class="wj-t" id="wjT">3:00</span><span class="wj-h" id="wjH">0 m</span><span class="wj-p" id="wjP">⭐ 0</span></div>
       <div class="wj-pane" id="wjPane"></div>`;
     document.body.appendChild(root);
@@ -72,7 +71,6 @@ const WJ = (() => {
     cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') fingerX = null; });
     addEventListener('resize', resize);
     addEventListener('keydown', onKey); addEventListener('keyup', onKey);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   }
   function resize() {
     if (!root) return;
@@ -102,18 +100,18 @@ const WJ = (() => {
     pane(`<div class="wj-card">
       <div class="wj-ic">${esc(st.profile.avatar)}</div>
       <h2>Word Jump 🚀</h2>
-      <p>${L('一直往上跳，累積星星解開謎題！', 'Jump as high as you can!')}</p>
+      <p>${L('一直往上跳，看你能跳多高！', 'Jump as high as you can!')}</p>
       <div class="wj-ctl">
         <button class="${ctl() === 'tilt' ? 'on' : ''}" data-wj="ctl" data-c="tilt">📱 ${L('搖晃手機', 'Tilt')}<small>${L('左右傾斜手機', 'Tilt your phone')}</small></button>
         <button class="${ctl() === 'touch' ? 'on' : ''}" data-wj="ctl" data-c="touch">👆 ${L('手指跟隨', 'Finger')}<small>${L('按住螢幕跟著走，按兩側穿牆', 'Follow finger · edges wrap')}</small></button>
       </div>
       <div class="wj-rules">
-        <div>⏱ ${L('一局 3 分鐘，到站可以先按 ⏸ 暫停', '3 minutes')}</div>
+        <div>⏱ ${L('3 分鐘，時間到就結束', '3 minutes')}</div>
         <div>✏️ ${L('掉下去要拼對一個單字才能繼續（時間不會停）', 'Fall = spell a word to continue (the clock keeps running)')}</div>
-        <div>⭐ ${L(`每跳高 ${M_PER_PT} 公尺得 1 顆星，一局最多 ${CAP} 顆`, `1 point per ${M_PER_PT} m, up to ${CAP}`)}</div>
-        <div>➕ ${L(`星星可以多局累加，目前 ${MQ.stars(ID)} / ${MQ.goal} ⭐`, `Stars add up: ${MQ.stars(ID)} / ${MQ.goal}`)}</div>
+        <div>⭐ ${L(`每 ${M_PER_PT} 公尺 1 顆星，可以多局累加`, `1 point per ${M_PER_PT} m, up to ${CAP}`)}</div>
       </div>
-      <p class="wj-small">🚶 ${L('走路、搭電扶梯和站在月台邊時，請先暫停', 'Pause while walking, on escalators and near the platform edge')}</p>
+      <div class="wj-pts" style="font-size:18px;margin:6px 0">目前累積 ${Math.min(MQ.stars(ID), MQ.goal)} / ${MQ.goal} ⭐</div>
+      <p class="wj-small">🚶 走路、搭電扶梯和站在月台邊時，請先按 ⏸ 暫停</p>
       <div class="btnrow"><button class="btn" data-wj="start">${L('開始 Start ▶', 'Start ▶')}</button><button class="btn ghost" data-wj="close">${L('離開', 'Exit')}</button></div>
     </div>`);
     draw(true);
@@ -125,23 +123,6 @@ const WJ = (() => {
     MQ.closed();
   }
   const pane = (html) => { const p = root.querySelector('#wjPane'); p.innerHTML = html; p.style.display = html ? '' : 'none'; };
-
-  // ── 暫停 ──
-  function pause() {
-    if (!game || game.over || game.pausedAt) return;
-    game.pausedAt = Date.now(); cancelAnimationFrame(raf);
-    keys.l = keys.r = false; fingerX = null;
-    pane(`<div class="wj-card"><div class="wj-ic">⏸</div><h2>${L('暫停中', 'Paused')}</h2>
-      <p>${L('時間停住了，下車、轉乘都不用急。', 'The clock has stopped. Take your time.')}</p>
-      <div class="wj-pts">⭐ ${toPts(game.maxH)}</div>
-      <div class="btnrow" style="margin-top:12px"><button class="btn" data-wj="resume">${L('繼續玩 ▶', 'Resume ▶')}</button><button class="btn ghost" data-wj="leave">${L('先離開（保留 ⭐）', 'Leave (keep ⭐)')}</button></div></div>`);
-  }
-  function resume() {
-    if (!game || !game.pausedAt) return;
-    game.t0 += Date.now() - game.pausedAt; game.pausedAt = 0; game.last = performance.now();
-    if (game.spell) renderSpell(); else pane('');
-    loop();
-  }
 
   // ── 遊戲 ──
   async function begin() {   // iPhone 的陀螺儀要在按鈕裡請求權限
@@ -159,7 +140,7 @@ const WJ = (() => {
     fingerX = null; keys.l = keys.r = false;
     const y0 = 0;
     game = {
-      free: MQ.stars(ID) >= MQ.goal, t0: Date.now(), p: { x: LW / 2, y: y0 - 40, vx: 0, vy: JUMP }, cam: y0 - VH * 0.7, top: y0,
+      t0: Date.now(), p: { x: LW / 2, y: y0 - 40, vx: 0, vy: JUMP }, cam: y0 - VH * 0.7, top: y0,
       plats: [], nextY: y0, maxH: 0, falls: 0, spelled: 0, used: new Set(), spell: null, over: false, last: performance.now(),
       stars: Array.from({ length: 40 }, () => ({ x: Math.random() * LW, y: Math.random() * 2000, r: Math.random() * 1.6 + 0.4 })),
     };
@@ -202,7 +183,6 @@ const WJ = (() => {
     if (left <= 0) return end();
     hud(left);
     if (!game.spell) step(dt);
-    if (!game || game.over) return;
     draw();
   }
   function step(dt) {
@@ -246,7 +226,7 @@ const WJ = (() => {
     const h = height();
     if (h > game.maxH) {
       const before = toPts(game.maxH); game.maxH = h;
-      if (toPts(h) > before) { flash(`+1 ⭐`); GameSfx.play('star'); MQ.live(ID, toPts(h)); if (!game.free && MQ.stars(ID) >= MQ.goal) return end(); }
+      if (toPts(h) > before) { flash(`+1 ⭐`); GameSfx.play('star'); }
     }
     fill();
     if (p.y > game.cam + VH + 50) fall();
@@ -297,19 +277,9 @@ const WJ = (() => {
   // ── 結束 ──
   function end() {
     cancelAnimationFrame(raf);
-    if (game.over) return; game.over = true; game.spell = null;
-    const m = game.maxH, pts = toPts(m), total = MQ.bank(ID, pts), ok = total >= MQ.goal;
-    GameSfx.play('end');
-    if (ok) setTimeout(() => confetti(70), 150);
-    hud(0); draw();
-    pane(`<div class="wj-card">
-      <div class="wj-kicker">${ok ? L('達標了！', 'Goal reached!') : L('時間到！', "Time's up!")}</div>
-      <div class="wj-big">+${pts} ⭐</div>
-      <div class="wj-small">${m} m・${L(`掉下去 ${game.falls} 次`, `${game.falls} falls`)}</div>
-      <div class="wj-pts">${L('累積', 'Total')} ${Math.min(total, MQ.goal)} / ${MQ.goal} ⭐</div>
-      <p>${ok ? L('到站蓋好章，就可以解謎了！', 'Get your stamp, then solve the puzzle!') : L(`再 ${MQ.goal - total} 顆就達標，再來一局！`, `${MQ.goal - total} more to go!`)}</p>
-      <div class="btnrow" style="margin-top:10px"><button class="btn ${ok ? 'ghost' : ''}" data-wj="start">${L('再玩一局', 'Play again')}</button><button class="btn ${ok ? '' : 'ghost'}" data-wj="close">${L('回到路線', 'Back')}</button></div>
-    </div>`);
+    if (!game || game.over) return; game.over = true; game.spell = null; pane('');
+    GameSfx.play('end'); hud(0); draw();
+    MQ.result(ID, toPts(game.maxH), `${game.maxH} m・掉下去 ${game.falls} 次`);
   }
 
   // ── 畫面 ──
@@ -352,7 +322,7 @@ const WJ = (() => {
       // 角色（頭像）
       const p = game.p;
       cx.font = '34px "Apple Color Emoji","Segoe UI Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'bottom';
-      cx.fillText(st.profile.avatar, p.x, p.y - cam + 4);
+      cx.fillText(st.profile ? st.profile.avatar : '🦊', p.x, p.y - cam + 4);
       cx.textBaseline = 'alphabetic';
       // 飄字
       flashes = flashes.filter((f) => f.a > 0);
@@ -392,11 +362,9 @@ const WJ = (() => {
     if (a === 'snd') return GameSfx.toggle(t);
     if (a === 'close') close();
     if (a === 'check') check();
-    if (a === 'pause') { if (game && !game.over) pause(); else close(); }
-    if (a === 'resume') resume();
-    if (a === 'leave') { MQ.bank(ID, toPts(game.maxH)); close(); }
+    if (a === 'quit') { if (game && !game.over) MQ.pause(); else close(); }
   }
   // 測試用
-  const _t = { get game() { return game; }, pause, resume, check, fall, end, toPts, fill, get fingerX() { return fingerX; } };
-  return { id: ID, open, close, pause, get playing() { return !!(root && root.classList.contains('show')); }, _t };
-})();
+  const _t = { get game() { return game; }, check, fall, end, toPts, fill, get fingerX() { return fingerX; } };
+  return { id: ID, open, close, end, again: () => begin(), get game() { return game; }, get pts() { return game ? toPts(game.maxH) : 0; }, get playing() { return !!(root && root.classList.contains('show')); }, _t };
+})(MQC.Date, MQC.performance, MQC.raf, MQC.caf, MQC.after, MQC.clear);

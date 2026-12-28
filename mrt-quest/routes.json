@@ -1,26 +1,26 @@
 {
-  "start": "後山埤",
-  "lines": { "BL": ["藍線", "#0070bd"], "BR": ["棕線", "#a8741f"], "R": ["紅線", "#d90023"], "G": ["綠線", "#007a4d"], "O": ["橘線", "#f5a200"] },
+  "start": "後山埤", "startEn": "Houshanpi",
+  "lines": {"BL": ["藍線", "#0070bd"], "BR": ["棕線", "#a8741f"], "R": ["紅線", "#d90023"], "G": ["綠線", "#007a4d"], "O": ["橘線", "#f5a200"]},
   "routes": {
-    "A": { "stops": [
-      { "zh": "國父紀念館", "en": "Sun Yat-Sen Memorial Hall", "lines": ["BL"], "stamp": "3 號出口附近", "ride": "後山埤搭藍線（往頂埔、亞東醫院方向）" },
-      { "zh": "南京復興", "en": "Nanjing Fuxing", "lines": ["BR", "G"], "stamp": "1、5、7 號出口附近", "ride": "搭藍線到忠孝復興，換棕線坐 1 站" },
-      { "zh": "行天宮", "en": "Xingtian Temple", "lines": ["O"], "stamp": "3 號出口附近", "ride": "搭綠線到松江南京，換橘線坐 1 站" },
-      { "zh": "忠孝新生", "en": "Zhongxiao Xinsheng", "lines": ["BL", "O"], "stamp": "1、7 號出口附近", "ride": "搭橘線坐 2 站" } ] },
-    "B": { "stops": [
-      { "zh": "忠孝敦化", "en": "Zhongxiao Dunhua", "lines": ["BL"], "stamp": "3 號出口附近", "ride": "後山埤搭藍線（往頂埔、亞東醫院方向）" },
-      { "zh": "大安森林公園", "en": "Daan Park", "lines": ["R"], "stamp": "6 號出口附近", "ride": "搭藍線到忠孝復興，換棕線到大安，再換紅線坐 1 站" },
-      { "zh": "東門", "en": "Dongmen", "lines": ["R", "O"], "stamp": "3、4 號出口附近", "ride": "搭紅線坐 1 站" },
-      { "zh": "善導寺", "en": "Shandao Temple", "lines": ["BL"], "stamp": "1 號出口附近", "ride": "搭橘線到忠孝新生，換藍線坐 1 站" } ] },
-    "C": { "stops": [
-      { "zh": "市政府", "en": "Taipei City Hall", "lines": ["BL"], "stamp": "1 號出口附近", "ride": "後山埤搭藍線（往頂埔、亞東醫院方向）" },
-      { "zh": "大安", "en": "Daan", "lines": ["BR", "R"], "stamp": "1、4 號出口附近", "ride": "搭藍線到忠孝復興，換棕線坐 1 站" },
-      { "zh": "中正紀念堂", "en": "Chiang Kai-Shek Memorial Hall", "lines": ["R", "G"], "stamp": "2、5 號出口附近", "ride": "搭紅線坐 3 站" },
-      { "zh": "松江南京", "en": "Songjiang Nanjing", "lines": ["G", "O"], "stamp": "1、4 號出口附近", "ride": "搭綠線，不用換車" } ] },
-    "D": { "stops": [
-      { "zh": "忠孝復興", "en": "Zhongxiao Fuxing", "lines": ["BL", "BR"], "stamp": "1、2 號出口附近", "ride": "後山埤搭藍線（往頂埔、亞東醫院方向）" },
-      { "zh": "中山國中", "en": "Zhongshan Junior High School", "lines": ["BR"], "stamp": "出口旁", "ride": "搭棕線坐 2 站" },
-      { "zh": "台北小巨蛋", "en": "Taipei Arena", "lines": ["G"], "stamp": "3 號出口附近", "ride": "搭棕線到南京復興，換綠線坐 1 站" },
-      { "zh": "北門", "en": "Beimen", "lines": ["G"], "stamp": "3 號出口附近", "ride": "搭綠線，不用換車" } ] }
+    "A": { "home": "搭藍線（往南港展覽館方向），不用換車", "stops": [
+      {"zh": "國父紀念館", "en": "Sun Yat-Sen Memorial Hall", "lines": ["BL"], "stamp": "3 號出口附近", "ride": "後山埤搭藍線（往頂埔、亞東醫院方向）"},
+      {"zh": "南京復興", "en": "Nanjing Fuxing", "lines": ["BR", "G"], "stamp": "1、5、7 號出口附近", "ride": "搭藍線到忠孝復興，換棕線坐 1 站"},
+      {"zh": "行天宮", "en": "Xingtian Temple", "lines": ["O"], "stamp": "3 號出口附近", "ride": "搭綠線到松江南京，換橘線坐 1 站"},
+      {"zh": "忠孝新生", "en": "Zhongxiao Xinsheng", "lines": ["BL", "O"], "stamp": "1、7 號出口附近", "ride": "搭橘線坐 2 站"} ] },
+    "B": { "home": "搭藍線（往南港展覽館方向），不用換車", "stops": [
+      {"zh": "忠孝敦化", "en": "Zhongxiao Dunhua", "lines": ["BL"], "stamp": "3 號出口附近", "ride": "後山埤搭藍線（往頂埔、亞東醫院方向）"},
+      {"zh": "大安森林公園", "en": "Daan Park", "lines": ["R"], "stamp": "6 號出口附近", "ride": "搭藍線到忠孝復興，換棕線到大安，再換紅線坐 1 站"},
+      {"zh": "東門", "en": "Dongmen", "lines": ["R", "O"], "stamp": "3、4 號出口附近", "ride": "搭紅線坐 1 站"},
+      {"zh": "善導寺", "en": "Shandao Temple", "lines": ["BL"], "stamp": "1 號出口附近", "ride": "搭橘線到忠孝新生，換藍線坐 1 站"} ] },
+    "C": { "home": "搭橘線到忠孝新生，換藍線（往南港展覽館方向）", "stops": [
+      {"zh": "市政府", "en": "Taipei City Hall", "lines": ["BL"], "stamp": "1 號出口附近", "ride": "後山埤搭藍線（往頂埔、亞東醫院方向）"},
+      {"zh": "大安", "en": "Daan", "lines": ["BR", "R"], "stamp": "1、4 號出口附近", "ride": "搭藍線到忠孝復興，換棕線坐 1 站"},
+      {"zh": "中正紀念堂", "en": "Chiang Kai-Shek Memorial Hall", "lines": ["R", "G"], "stamp": "2、5 號出口附近", "ride": "搭紅線坐 3 站"},
+      {"zh": "松江南京", "en": "Songjiang Nanjing", "lines": ["G", "O"], "stamp": "1、4 號出口附近", "ride": "搭綠線，不用換車"} ] },
+    "D": { "home": "搭綠線到西門，換藍線（往南港展覽館方向）", "stops": [
+      {"zh": "忠孝復興", "en": "Zhongxiao Fuxing", "lines": ["BL", "BR"], "stamp": "1、2 號出口附近", "ride": "後山埤搭藍線（往頂埔、亞東醫院方向）"},
+      {"zh": "中山國中", "en": "Zhongshan Junior High School", "lines": ["BR"], "stamp": "出口旁", "ride": "搭棕線坐 2 站"},
+      {"zh": "台北小巨蛋", "en": "Taipei Arena", "lines": ["G"], "stamp": "3 號出口附近", "ride": "搭棕線到南京復興，換綠線坐 1 站"},
+      {"zh": "北門", "en": "Beimen", "lines": ["G"], "stamp": "3 號出口附近", "ride": "搭綠線，不用換車"} ] }
   }
 }

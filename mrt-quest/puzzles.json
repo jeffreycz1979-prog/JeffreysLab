@@ -1,10 +1,38 @@
 {
+  "A1": {
+    "easy": "The Taipei {Dome|🏟️|大巨蛋} is {next to|👉|在旁邊} this station. People play {baseball|⚾|棒球} there!",
+    "std": "A {huge|📏|巨大的} baseball {dome|🏟️|巨蛋} stands beside this station, but the station is not {named after|🏷️|以……命名} it. It is named after a {leader|🧑‍💼|領袖} who was once a doctor.",
+    "opts": [["國父紀念館", "Sun Yat-Sen Memorial Hall"], ["忠孝新生", "Zhongxiao Xinsheng"], ["東門", "Dongmen"], ["北門", "Beimen"]],
+    "hint": "坐藍線，找臺北大巨蛋旁邊的站。",
+    "fact": "去大巨蛋從 5 號出口出站最近。"
+  },
   "A2": {
     "easy": "The {brown|🟤|棕色} {line|🚇|路線} and the {green|🟢|綠色} line {meet|🔀|交會} here.",
     "std": "Two lines {cross|🔀|交會} here. One is the color of {chocolate|🍫|巧克力}, and the other is the color of {leaves|🍃|葉子}. Two {roads|🛣️|道路} gave this station its name.",
     "opts": [["南京復興", "Nanjing Fuxing"], ["松江南京", "Songjiang Nanjing"], ["忠孝復興", "Zhongxiao Fuxing"], ["大安", "Daan"]],
     "hint": "看路網圖，找棕線和綠線交會的站。",
     "fact": "站名來自南京東路和復興北路。"
+  },
+  "A3": {
+    "easy": "Take the {orange|🟠|橘色} {line|🚇|路線}. {Get off|🚶|下車} at the big {temple|🙏|廟}.",
+    "std": "People come here to {pray|🙏|祈禱} to Lord Guan, a famous {general|⚔️|將軍} with a red face. In 2014, this {temple|🏮|廟} stopped burning {incense|🕯️|香}.",
+    "opts": [["行天宮", "Xingtian Temple"], ["善導寺", "Shandao Temple"], ["北門", "Beimen"], ["東門", "Dongmen"]],
+    "hint": "橘線上的廟，拜的是關公。",
+    "fact": "行天宮從 2014 年 8 月起不燒香，用雙手合十拜拜。"
+  },
+  "A4": {
+    "easy": "Do you want a new {computer|💻|電腦}? Go to {Guang Hua|🏬|光華商場}! The {blue|🔵|藍色} {line|🚇|路線} and the {orange|🟠|橘色} line {meet|🔀|交會} here.",
+    "std": "Your computer is {broken|💥|壞掉的}, and you need new {parts|🔩|零件}. Get off here and walk to {Guang Hua Digital Plaza|🏬|光華商場}. You can change between the blue line and the orange line at this station.",
+    "opts": [["忠孝新生", "Zhongxiao Xinsheng"], ["忠孝復興", "Zhongxiao Fuxing"], ["松江南京", "Songjiang Nanjing"], ["東門", "Dongmen"]],
+    "hint": "光華商場附近，藍線和橘線交會的站。",
+    "fact": "光華商場是臺北有名的電腦和 3C 商場。"
+  },
+  "B1": {
+    "easy": "Take the {blue|🔵|藍色} {line|🚇|路線}. It is {between|↔️|在……中間} Sun Yat-Sen Memorial Hall and Zhongxiao Fuxing.",
+    "std": "Start at Houshanpi and ride the blue line {toward|➡️|往} Taipei Main Station. Get off one {stop|🚉|站} before you can {change|🔀|轉乘} to the brown line.",
+    "opts": [["忠孝敦化", "Zhongxiao Dunhua"], ["國父紀念館", "Sun Yat-Sen Memorial Hall"], ["忠孝新生", "Zhongxiao Xinsheng"], ["市政府", "Taipei City Hall"]],
+    "hint": "可以換棕線的是忠孝復興，往回一站就是答案。",
+    "fact": "站名來自忠孝東路和敦化南路。"
   },
   "B2": {
     "easy": "It is a very big {park|🌳|公園}. You can see many {trees|🌲|樹} and {birds|🐦|鳥}.",
@@ -13,6 +41,27 @@
     "hint": "大家說這裡是「臺北市的都市之肺」，坐紅線。",
     "fact": "面積約 26 公頃，1994 年開放。"
   },
+  "B3": {
+    "easy": "Yongkang {Street|🛣️|街} is here. You can eat {beef noodles|🍜|牛肉麵}!",
+    "std": "The name of this station {means|💬|意思是} \"East Gate.\" Many {visitors|🧳|遊客} come to Yongkang Street nearby for beef noodles and {soup dumplings|🥟|小籠包}.",
+    "opts": [["東門", "Dongmen"], ["北門", "Beimen"], ["松江南京", "Songjiang Nanjing"], ["中山國中", "Zhongshan Junior High School"]],
+    "hint": "永康街在這裡，紅線和橘線交會。",
+    "fact": "Dong 是東、men 是門，合起來就是東門。"
+  },
+  "B4": {
+    "easy": "This {station|🚉|車站} is on the {blue|🔵|藍色} {line|🚇|路線}. It has a {temple|🙏|廟} in its {name|🏷️|名字}.",
+    "std": "This blue line station is {between|↔️|在……中間} Taipei Main Station and Zhongxiao Xinsheng. The {temple|🙏|廟} here looks like a {modern|🏢|現代的} tall building.",
+    "opts": [["善導寺", "Shandao Temple"], ["行天宮", "Xingtian Temple"], ["忠孝敦化", "Zhongxiao Dunhua"], ["北門", "Beimen"]],
+    "hint": "在台北車站的隔壁，藍線上名字有「寺」的站。",
+    "fact": "善導寺現在的外觀是現代化的十層高樓。"
+  },
+  "C1": {
+    "easy": "The {mayor|🧑‍💼|市長} of Taipei {works|💼|工作} here.",
+    "std": "Who {takes care of|🤲|照顧} Taipei City? The {mayor|🧑‍💼|市長} does! Get off at the station {closest|📍|最近的} to the mayor's office.",
+    "opts": [["市政府", "Taipei City Hall"], ["中正紀念堂", "Chiang Kai-Shek Memorial Hall"], ["忠孝敦化", "Zhongxiao Dunhua"], ["南京復興", "Nanjing Fuxing"]],
+    "hint": "mayor 是市長。市長在哪裡上班？",
+    "fact": "早期規劃時，這一站原本叫「基隆路」站。"
+  },
   "C2": {
     "easy": "The {red|🔴|紅色} {line|🚇|路線} and the {brown|🟤|棕色} line {meet|🔀|交會} here.",
     "std": "At this station, you can {change|🔀|轉乘} between the red line and the brown line. There is a big park one {stop|🚉|站} away, but do not go to the park!",
@@ -20,11 +69,53 @@
     "hint": "看路網圖，找紅線和棕線交會的站。",
     "fact": "大安和大安森林公園是不同的兩站，別下錯車！"
   },
+  "C3": {
+    "easy": "{Look for|👀|尋找} a big white {building|🏛️|建築物}. Its {roof|🔺|屋頂} is {blue|🔵|藍色}.",
+    "std": "{Climb|🧗|爬} 89 {steps|🪜|階梯} to reach the main hall of this white building with a blue {roof|🔺|屋頂}. The National {Theater|🎭|劇院} and the National {Concert|🎻|音樂會} Hall are here, too.",
+    "opts": [["中正紀念堂", "Chiang Kai-Shek Memorial Hall"], ["國父紀念館", "Sun Yat-Sen Memorial Hall"], ["市政府", "Taipei City Hall"], ["善導寺", "Shandao Temple"]],
+    "hint": "白牆、藍屋頂，旁邊有國家戲劇院和音樂廳。",
+    "fact": "正面的大階梯有 89 階。"
+  },
+  "C4": {
+    "easy": "The {green|🟢|綠色} {line|🚇|路線} and the {orange|🟠|橘色} line {meet|🔀|交會} here.",
+    "std": "{Change|🔀|轉乘} from the green line to the orange line here. If you ride the orange line {north|⬆️|往北} for one {stop|🚉|站}, you will {reach|📍|到達} Xingtian Temple.",
+    "opts": [["松江南京", "Songjiang Nanjing"], ["南京復興", "Nanjing Fuxing"], ["忠孝新生", "Zhongxiao Xinsheng"], ["東門", "Dongmen"]],
+    "hint": "看路網圖，找綠線和橘線交會的站。",
+    "fact": "站名來自松江路和南京東路。"
+  },
+  "D1": {
+    "easy": "The {blue|🔵|藍色} {line|🚇|路線} and the {brown|🟤|棕色} line {meet|🔀|交會} here.",
+    "std": "One train runs {under|⬇️|在下面} the street, and the other runs {above|⬆️|在上面} it. From Houshanpi, take the blue line to the first station where you can {change|🔀|轉乘} lines.",
+    "opts": [["忠孝復興", "Zhongxiao Fuxing"], ["忠孝新生", "Zhongxiao Xinsheng"], ["南京復興", "Nanjing Fuxing"], ["大安", "Daan"]],
+    "hint": "從後山埤坐藍線，第一個可以換棕線的站。",
+    "fact": "這裡的藍線在地下，棕線在高架上。"
+  },
   "D2": {
     "easy": "This {station|🚉|車站} has a {school|🏫|學校} in its {name|🏷️|名字}.",
     "std": "Take the brown line {north|⬆️|往北} for two {stops|🚉|站}. The station is {named after|🏷️|以……命名} a school for students who are about twelve to fifteen years old.",
     "opts": [["中山國中", "Zhongshan Junior High School"], ["市政府", "Taipei City Hall"], ["南京復興", "Nanjing Fuxing"], ["大安", "Daan"]],
     "hint": "站名裡有「國中」，坐棕線。",
     "fact": "junior high school 就是國中。"
+  },
+  "D3": {
+    "easy": "You can go {ice skating|⛸️|溜冰} here!",
+    "std": "It may be hot {outside|☀️|外面}, but you can still {skate|⛸️|溜冰} on {ice|🧊|冰} in this building. Many singers have {concerts|🎤|演唱會} here, too.",
+    "opts": [["台北小巨蛋", "Taipei Arena"], ["國父紀念館", "Sun Yat-Sen Memorial Hall"], ["大安森林公園", "Daan Park"], ["松江南京", "Songjiang Nanjing"]],
+    "hint": "可以溜冰，也可以聽演唱會，坐綠線。",
+    "fact": "這裡的冰上樂園是臺灣規模最大、符合國際標準的冰場。"
+  },
+  "D4": {
+    "easy": "Take the {green|🟢|綠色} {line|🚇|路線}. Find the very {old|🕰️|古老的} {gate|🏯|城門}!",
+    "std": "Long ago, Taipei had a city {wall|🧱|城牆} with five {gates|🏯|城門}. This gate was {built|🏗️|建造} in 1884, and it is the only one that still looks the way it did then.",
+    "opts": [["北門", "Beimen"], ["東門", "Dongmen"], ["善導寺", "Shandao Temple"], ["中正紀念堂", "Chiang Kai-Shek Memorial Hall"]],
+    "hint": "臺北府城的城門，在綠線上。men 是「門」。",
+    "fact": "北門的正式名稱是「承恩門」。"
+  },
+  "Z": {
+    "easy": "This {station|🚉|車站} is {near|📍|靠近} our HESS {school|🏫|學校}. Let's go {home|🏠|回家}!",
+    "std": "You have {visited|👣|拜訪} four stations today. Now go back to where your trip {began|🏁|開始}. It is the station {closest|📍|最近的} to HESS Songshan.",
+    "opts": [["後山埤", "Houshanpi"], ["市政府", "Taipei City Hall"], ["忠孝敦化", "Zhongxiao Dunhua"], ["國父紀念館", "Sun Yat-Sen Memorial Hall"]],
+    "hint": "今天從哪一站出發，就回到哪一站。",
+    "fact": "從 1 號出口出站，對面就是何嘉仁松山分校。"
   }
 }

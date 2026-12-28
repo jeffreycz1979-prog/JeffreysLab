@@ -184,9 +184,11 @@ const GameSfx = (() => {
     try { mus.gain.gain.setTargetAtTime(d ? MUS_VOL * 0.25 : MUS_VOL, ac.currentTime, 0.15); } catch (e) {}
   }
   const MUS_VOL = 0.5;
+  let held = false;
+  function hold(h) { held = h; if (ac && mus) (h ? ac.suspend() : ac.resume()).catch(() => {}); }
   document.addEventListener('visibilitychange', () => {   // 切到背景：音樂停住，回來再繼續
     if (!ac || !mus) return;
-    if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {});
+    if (document.hidden || held) ac.suspend().catch(() => {}); else ac.resume().catch(() => {});
   });
 
   function play(name, ...a) {
@@ -204,5 +206,5 @@ const GameSfx = (() => {
     if (el) el.textContent = icon();
     if (on()) play('right');
   }
-  return { play, on, btn, toggle, icon, music, stopMusic, duck };
+  return { hold, play, on, btn, toggle, icon, music, stopMusic, duck };
 })();
