@@ -283,6 +283,8 @@ const MQC = (() => {
 // ═══ 設定 ═══
 const GOAL = 20;               // 每款遊戲要累積幾顆星
 const KEY = 'mrtquest-1';
+const CARD_MAX = 30;           // 每條路線的集章卡張數（含備用），要和後台 捷運.gs 的 ISL_MQ_PER 一樣
+const API = 'https://script.google.com/macros/s/AKfycbxmJlWTArNJDbuGzpUm0OC3wxqx6FS1aGNonU4RMFyKbEeY31SOQxPhc323PEiZS8DgQA/exec';   // 英文島後台（捷運.gs）
 const LEVELS = [               // easy＝簡單版謎題；src＝題庫
   { id: 'a', name: 'THC 1–2', easy: true, src: ['words-a.csv'] },
   { id: 'b', name: 'THC 3–4', easy: true, src: ['words-b.csv'] },
@@ -302,7 +304,7 @@ const REWARD = '神祕獎勵，活動當天公布';
 
 // ═══ 進度（存在這支手機） ═══
 // step＝解了幾題（0＝還在分校；1～4＝正要去或已到第幾站；5＝全部解完）；used＝前面關卡用過的遊戲
-const fresh = () => ({ name: '', card: '', lv: '', route: '', started: false, step: 0, at: {}, used: [], bank: {}, run: {}, cleared: {}, tries: {}, fact: '', back: false, unlocked: false, seen: {}, test: null, set: { sfxMute: true } });
+const fresh = () => ({ start: 0, sent: '', conflict: false, name: '', card: '', lv: '', route: '', started: false, step: 0, at: {}, used: [], bank: {}, run: {}, cleared: {}, tries: {}, fact: '', back: false, unlocked: false, seen: {}, test: null, set: { sfxMute: true } });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -315,7 +317,7 @@ const MQ = {
   goal: GOAL, G: null, last: null, free: false,
   stars: (g) => (S.bank[g] || 0) + (S.run[g] || 0),
   bank(g, n) { S.bank[g] = (S.bank[g] || 0) + n; S.run[g] = 0; this.check(g); save(); return S.bank[g]; },
-  check(g) { if (this.stars(g) >= GOAL && !S.cleared[g]) S.cleared[g] = Date.now(); },
+  check(g) { if (this.stars(g) >= GOAL && !S.cleared[g]) S.cleared[g] = now(); },
   open(id) { this.G = { jump: WJ, blaster: WB, run: WR, shoot: WS, dino: WD }[id]; this.last = null; this.G.open(); },
   frame() {   // 每一格畫面之後檢查星星
     const G = this.G, g = G && G.game; if (!g || g.over) return;
@@ -349,6 +351,33 @@ const distract = (w, n = 3) => {   // 干擾選項：同詞性優先，意思不
   return [...all.filter((x) => x.pos === w.pos), ...all.filter((x) => x.pos !== w.pos)].filter((x) => { const a = x.word.toLowerCase(); if (seen.has(a) || seen.has(x.zh)) return false; seen.add(a); seen.add(x.zh); return true; }).slice(0, n);
 };
 
+// ═══ 回報給老師：有變化就送「目前完整進度」，沒網路就等一下再送；失敗完全不影響闖關 ═══
+const okCard = (c) => /^[A-D]\d{2}$/.test(c) && +c.slice(1) >= 1 && +c.slice(1) <= CARD_MAX;
+const DEV = (() => { let d = ''; try { d = localStorage.getItem('mrtquest-dev') || ''; if (!d) { d = Array.from({ length: 12 }, () => Math.floor(Math.random() * 36).toString(36)).join(''); localStorage.setItem('mrtquest-dev', d); } } catch (e) { d = 'x' + Date.now().toString(36); } return d; })();
+const SYNC = { busy: false, next: 0, fail: 0 };
+const snap = () => ({ card: S.card, dev: DEV, name: S.name, lv: S.lv, start: S.start, step: S.step, at: S.at, used: S.used, cleared: S.cleared, unlocked: S.unlocked, back: S.back });
+async function sync(force) {
+  if (!S.started || !okCard(S.card) || SYNC.busy || (!force && (S.conflict || Date.now() < SYNC.next))) return;
+  const body = snap(), key = JSON.stringify(body); if (!force && key === S.sent) return;
+  SYNC.busy = true;
+  const ab = new AbortController(), to = setTimeout(() => ab.abort(), 25000);
+  try {
+    const j = await (await fetch(API, { method: 'POST', redirect: 'follow', signal: ab.signal, body: JSON.stringify({ action: 'mqSync', params: { ...body, force: !!force } }) })).json();
+    const d = (j && j.data) || {};
+    if (!j || !j.ok || d.off) { SYNC.next = Date.now() + 10 * 60000; return; }   // 後台還沒開
+    SYNC.fail = 0; SYNC.next = Date.now() + 3000;
+    if (S.card !== body.card || !S.started) return;   // 等回應時換卡或重來了
+    const was = S.conflict; S.conflict = !!d.conflict;
+    if (d.restore) { const x = d.restore; Object.assign(S, { step: x.step, at: x.at, used: x.used, cleared: { ...x.cleared, ...S.cleared }, unlocked: S.unlocked || x.unlocked, back: x.back, start: x.start || S.start, fact: '' }); toast('進度接回來了！'); }
+    else if (!d.conflict) S.sent = key;
+    save(); if ((was !== S.conflict || d.restore) && !MQ.playing && view === 'home') render(); else showSync();
+  } catch (e) { SYNC.fail++; SYNC.next = Date.now() + Math.min(120, 8 * 2 ** Math.min(SYNC.fail, 4)) * 1000 * (0.7 + Math.random() * 0.6); showSync(); if (force) toast('現在連不上，等一下再按一次'); }
+  finally { clearTimeout(to); SYNC.busy = false; }
+}
+const syncText = () => (S.sent && S.sent === JSON.stringify(snap()) ? '☁️ 進度已回報給老師' : SYNC.fail ? '☁️ 沒有網路，連上後會自動回報' : '');
+const showSync = () => { const e = $('sync'); if (e) e.textContent = syncText(); };
+const vSync = () => (S.conflict ? `<div class="fact" style="margin:14px 0"><b>集章卡 ${esc(S.card)} 正在另一支手機上使用</b><br>同一個孩子換手機，按「換到這支手機」，進度會接回來；卡號打錯，按「改卡號」。<div class="btnrow" style="margin-top:10px;display:flex;gap:8px"><button class="cta" data-a="mine" style="margin:0">換到這支手機</button><button class="cta sub" data-a="recard" style="margin:0">改卡號</button></div></div>` : `<p class="note" id="sync" style="margin-top:14px">${syncText()}</p>`);
+
 // ═══ 題庫 ═══
 function parseCSV(text) {
   const rows = []; let row = [], f = '', q = false;
@@ -381,14 +410,15 @@ function render() {
   $('who').textContent = S.started ? `${S.name}・${S.card || S.route + ' 路線'}` : '';
   $('nav').hidden = !S.started;
   document.querySelectorAll('[data-a="tab"]').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
-  $('main').innerHTML = !S.started ? (S.unlocked ? vUnlocked() : vSetup()) : tab === 'ach' ? vAch() : view === 'puzzle' ? vPuzzle() : vHome();
+  $('main').innerHTML = !S.started ? (S.unlocked && !S.recard ? vUnlocked() : vSetup()) : tab === 'ach' ? vAch() : view === 'puzzle' ? vPuzzle() : vHome();
 }
 const vSetup = () => `<h2>準備出發<small>Get ready</small></h2>
   <label for="name">學生姓名</label><input class="inp" id="name" maxlength="14" autocomplete="off" placeholder="中文或英文名字都可以" value="${esc(S.name)}">
   <div class="lab">目前的級數</div><div class="pick">${LEVELS.map((l) => `<button data-a="lv" data-v="${l.id}" class="${S.lv === l.id ? 'on' : ''}">${l.name}</button>`).join('')}</div>
-  ${S.card ? `<div class="fact"><b>集章卡 ${esc(S.card)}</b>，走 ${S.route} 路線</div>` : ''}
-  <div ${S.card ? 'hidden' : ''}><div class="lab">路線（看集章卡上的英文字母）</div><div class="pick r">${Object.keys(R.routes).map((r) => `<button data-a="route" data-v="${r}" class="${S.route === r ? 'on' : ''}">${r}</button>`).join('')}</div></div>
-  <button class="cta" data-a="go" style="margin-top:24px">開始闖關</button>`;
+  ${okCard(S.card) && !S.recard ? `<div class="fact"><b>集章卡 ${esc(S.card)}</b>，走 ${S.card[0]} 路線</div>`
+    : `<label for="card">集章卡卡號</label><input class="inp" id="card" maxlength="3" autocomplete="off" autocapitalize="characters" placeholder="例：A07" value="${esc(S.card)}" style="text-transform:uppercase">`}
+  <button class="cta" data-a="go" style="margin-top:24px">開始闖關</button>
+  <p class="note" style="margin-top:12px">活動中會把學生姓名、卡號、到站時間和遊戲達標傳給帶隊老師，方便知道大家走到哪裡；兌換結束後刪除。</p>`;
 function vMap() {
   const ss = stops(), n = Math.min(S.step, 4), cls = (i) => (S.at[i] || i < S.step ? 'done' : i === S.step ? 'now' : '');
   return `<ul class="map"><li class="known ${S.step ? 'done' : 'now'}">${R.start}</li>${ss.map((s, k) => { const i = k + 1; return i <= n ? `<li class="known ${cls(i)}" style="--c:${R.lines[s.lines[0]][1]}">${s.zh}</li>` : '<li>？</li>'; }).join('')}<li class="${S.step === 5 ? 'known ' + (S.back ? 'done' : 'now') : ''}" ${S.step === 5 ? `style="--c:${R.lines.BL[1]}"` : ''}>${R.start}</li></ul>`;
@@ -405,7 +435,7 @@ function vHome() {
   const n = S.step, ok = !!readyGame(), fact = S.fact ? `<div class="fact" style="margin:0 0 14px"><b>答對了！</b><br>${esc(P[S.fact].fact)}</div>` : '';
   if (n === 5) return vMap() + fact + `<div class="stop"><span class="note">最後一站</span><div class="big">${R.start}</div><div class="en">${R.startEn}</div>${chips({ lines: ['BL'] })}<div class="ride">🚇 ${R.routes[S.route].home}</div></div>
     ${S.back ? `<div class="prize"><b>全部完成，辛苦了！</b><br>集章卡四格都蓋好了嗎？把卡片收好，下週到校找老師兌換。</div>` : '<button class="cta" data-a="back">我回來了</button>'}
-    <button class="cta sub" data-a="tab" data-t="ach">看遊戲成就</button>` + vTest();
+    <button class="cta sub" data-a="tab" data-t="ach">看遊戲成就</button>` + vSync() + vTest();
   const s = n ? stops()[n - 1] : null;
   const top = n ? `<div class="stop"><span class="note">第 ${n} 站</span><div class="big">${s.zh}</div><div class="en">${s.en}</div>${chips(s)}
       <div class="ride">🚇 ${s.ride}</div><div class="note">印章：${s.stamp}（找不到請問站務員）</div></div>`
@@ -413,7 +443,7 @@ function vHome() {
   const at = n ? `<section class="step ${S.at[n] ? 'ok' : ''}"><h3>到站蓋章</h3><div class="note">蓋在集章卡第 ${n} 格，蓋好再按。</div>${S.at[n] ? '' : '<button class="cta" data-a="at">我到了</button>'}</section>` : '';
   const can = ok && here();
   const pz = `<section class="step"><h3>解開謎題，找出${n === 4 ? '最後一站' : n ? '下一站' : '第 1 站'}</h3><button class="cta" data-a="puzzle" ${can ? '' : 'disabled'}>${can ? '看謎題' : !ok ? '先讓一款遊戲達標' : '到站後才能解謎'}</button></section>`;
-  return vMap() + fact + top + `<div class="steps">${vGames()}${at}${pz}</div>` + vTest();
+  return (S.conflict ? vSync() : '') + vMap() + fact + top + `<div class="steps">${vGames()}${at}${pz}</div>` + (S.conflict ? '' : vSync()) + vTest();
 }
 function vUnlocked() {   // 掃 QR 或輸入解鎖碼之後
   const n = [1, 2, 3, 4].filter((i) => S.at[i]).length;
@@ -422,8 +452,9 @@ function vUnlocked() {   // 掃 QR 或輸入解鎖碼之後
   return `<h2>🔓 整條路線都解鎖了<small>All stations unlocked</small></h2>
     <p style="margin-top:6px">不用再解謎。四站都要蓋到章，先去哪一站自己決定；照 1 到 4 走最省時間。</p>
     <div class="st4">${stops().map((s, k) => { const i = k + 1; return `<div class="stop ${S.at[i] ? 'got' : ''}"><div><div class="nm">${i}. ${s.zh}</div><div class="en">${s.en}</div>${chips(s)}<div class="note" style="margin-top:4px">印章：${s.stamp}</div></div><button data-a="got" data-i="${i}">${S.at[i] ? '蓋好了 ✓' : '我到了'}</button></div>`; }).join('')}</div>
-    <div class="fact">${n === 4 ? '<b>四個章都蓋好了！</b>坐藍線回後山埤，把集章卡收好，下週到校兌換。' : `已經蓋了 ${n} / 4 個章。有沒有完成，以紙本集章卡為準。`}</div>
-    ${S.started ? '<button class="cta" data-a="tab" data-t="ach">玩遊戲、看成就（自由參加）</button>' + vTest() : pick}`;
+    <div class="fact">${S.back ? '<b>全部完成，辛苦了！</b>把集章卡收好，下週到校兌換。' : n === 4 ? '<b>四個章都蓋好了！</b>坐藍線回後山埤，把集章卡收好，下週到校兌換。' : `已經蓋了 ${n} / 4 個章。有沒有完成，以紙本集章卡為準。`}</div>
+    ${S.started && n === 4 && !S.back ? '<button class="cta" data-a="back">我回來了</button>' : ''}
+    ${S.started ? '<button class="cta" data-a="tab" data-t="ach">玩遊戲、看成就（自由參加）</button>' + vSync() + vTest() : pick}`;
 }
 function rich(t, easy) {   // {字|圖示|中文}
   return esc(t).replace(/\{([^|}]+)\|([^|}]+)\|([^}]+)\}([.,!?]?)/g, (_, w, i, z, p) => (easy ? `<span class="g"><span>${w}${p}</span><small>${i} ${z}</small></span>` : `<button class="w" data-a="gloss" data-z="${i} ${w}：${z}">${w}</button>${p}`));
@@ -440,7 +471,7 @@ function vPuzzle() {
 function vAch() {
   const done = GAMES5.filter((g) => S.cleared[g.id]).length;
   return `<h2>遊戲成就<small>Game Achievements</small></h2>
-    <div class="prize"><b>已達標 ${done} / 5</b><br>${done === 5 ? '恭喜！下週到校找老師領獎。' : '五款遊戲都達標，就能獲得神祕獎勵！<br>Clear all five games to win a mystery reward!'}<br><small>獎勵：${REWARD}</small></div>
+    <div class="prize"><b>已達標 ${done} / 5</b><br>${done === 5 ? '恭喜！下週到校給老師看集章卡 ' + esc(S.card) + '，領取獎勵。' : '五款遊戲都達標，就能獲得神祕獎勵！<br>Clear all five games to win a mystery reward!'}<br><small>獎勵：${REWARD}</small></div>
     ${GAMES5.map((g) => { const ok = S.cleared[g.id], n = Math.min(GOAL, MQ.stars(g.id));
       return `<div class="badge ${ok ? 'ok' : n ? 'go' : ''}"><div class="ic">${g.ic}</div><div><b>${g.name}</b><span>${ok ? '✅ 達標' : n ? `累積中 ${n} / ${GOAL} ⭐` : g.zh}</span></div><button data-a="game" data-g="${g.id}">玩</button></div>`; }).join('')}
     <p class="note" style="margin-top:14px">路線有沒有完成，看紙本集章卡；這一頁只記錄遊戲。</p>`;
@@ -461,6 +492,7 @@ function flashes() {
 let cur = null, open = null;
 function tick() {
   if (!F || !S.started) return;
+  sync();
   const t = now(); cur = flashes().find((e) => t < e.end) || null;
   const pub = cur && t >= cur.show, inGame = MQ.playing;
   const msg = !cur ? '' : !pub ? `⚡ 神祕活動 ${mmss(cur.show - t)} 後公布` : t < cur.start ? `⚡ 快閃活動 ${mmss(cur.start - t)} 後開始` : `⚡ 快閃活動進行中，剩 ${mmss(cur.end - t)}`;
@@ -495,24 +527,27 @@ async function syncFlash() {   // 每分鐘看一次：當天改 flash.json 就�
 }
 
 // ═══ 操作 ═══
+const keep = () => { S.name = $('name').value; if ($('card')) S.card = $('card').value.trim().toUpperCase(); };
 const act = {
-  lv(b) { S.name = $('name').value; S.lv = b.dataset.v; save(); render(); },
-  route(b) { S.name = $('name').value; S.route = b.dataset.v; save(); render(); },
+  lv(b) { keep(); S.lv = b.dataset.v; save(); render(); },
   async go(b) {
-    S.name = $('name').value.trim();
+    keep(); S.name = S.name.trim();
     if (!S.name) { toast('請填學生姓名'); return $('name').focus(); }
-    if (!S.lv) return toast('請選目前的級數'); if (!S.route) return toast('請選路線');
+    if (!S.lv) return toast('請選目前的級數'); if (!okCard(S.card)) { toast(`卡號是一個英文字母加兩個數字，例如 A07`); return $('card') && $('card').focus(); }
+    if (S.route !== S.card[0]) Object.assign(S, { route: S.card[0], step: 0, at: {}, used: [], fact: '', back: 0 });   // 換了路線就從頭解
     b.disabled = true; b.textContent = '載入題庫中…';
     try { await loadWords(); } catch (e) { b.disabled = false; b.textContent = '開始闖關'; return toast('題庫下載失敗，檢查網路後再按一次'); }
-    S.started = true; save(); render(); scrollTo(0, 0); tick();
+    S.started = true; S.recard = false; S.conflict = false; S.start = S.start || now(); SYNC.next = 0; save(); render(); scrollTo(0, 0); tick();
   },
   tab(b) { tab = b.dataset.t; if (tab === 'play') view = 'home'; render(); scrollTo(0, 0); },
   home() { view = 'home'; render(); scrollTo(0, 0); },
   async game(b) { if (!st.words.length) { try { await loadWords(); } catch (e) { return toast('題庫下載失敗，檢查網路後再試'); } } MQ.open(b.dataset.g); },
   mq(b) { const m = b.dataset.m; if (m === 'resume') MQ.resume(); if (m === 'leave') MQ.leave(); if (m === 'quit') { MQ.hide(); MQ.G.close(); scrollTo(0, 0); } if (m === 'again') { MQ.hide(); MQ.G.again(); } },
-  at() { S.at[S.step] = Date.now(); S.fact = ''; save(); render(); toast(readyGame() ? '太好了，來解謎吧！' : '章蓋好了！再讓一款遊戲達標就能解謎'); },
-  got(b) { const i = b.dataset.i; if (S.at[i]) delete S.at[i]; else S.at[i] = Date.now(); save(); render(); },
-  back() { S.back = true; save(); render(); confetti(120); },
+  mine() { sync(true); },
+  recard() { S.started = false; S.recard = true; S.conflict = false; save(); render(); scrollTo(0, 0); },
+  at() { S.at[S.step] = now(); S.fact = ''; save(); render(); toast(readyGame() ? '太好了，來解謎吧！' : '章蓋好了！再讓一款遊戲達標就能解謎'); },
+  got(b) { const i = b.dataset.i; if (S.at[i]) delete S.at[i]; else S.at[i] = now(); save(); render(); },
+  back() { S.back = now(); save(); render(); confetti(120); },
   uroute(b) { S.route = b.dataset.v; save(); render(); },
   puzzle() { view = 'puzzle'; order = null; render(); scrollTo(0, 0); },
   gloss(b) { toast(b.dataset.z); },
@@ -536,7 +571,7 @@ $('fgame').onclick = () => { MQ.pause(); showFlash(); };
   try { [R, P, F] = await Promise.all(['routes.json', 'puzzles.json', 'flash.json'].map((u) => fetch(u).then((r) => r.json()))); }
   catch (e) { $('nav').hidden = true; $('main').innerHTML = '<h2>載入失敗</h2><p>請檢查網路，再重新整理一次。</p>'; return; }
   const q = new URLSearchParams(location.search), card = (q.get('c') || '').toUpperCase();   // 集章卡 QR：?c=A07（路線＋卡號）
-  if (/^[A-D]\d{2}$/.test(card) && card !== S.card) {
+  if (okCard(card) && card !== S.card) {
     const busy = S.started || S.unlocked;
     if (!busy || confirm(`這支手機已經在闖關（${S.card || S.route + ' 路線'}）。要改用集章卡 ${card} 重新開始嗎？原本的進度會清掉。`)) { S = { ...fresh(), card, route: card[0] }; st.set = S.set; save(); }
   }

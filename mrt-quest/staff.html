@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>捷運解謎・老師頁面</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Syne:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--green:#1a3a1a;--lime:#CCFF00;--mint:#4ECDC4;--bg:#F4F1EB;--rule:#d8d2c4;--soft:#5b6350}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 'Noto Sans TC',sans-serif;background:var(--bg);color:#17210a}
+button,input{font:inherit;color:inherit}
+header{background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;display:flex;align-items:center;gap:12px}
+h1{font:800 18px Syne,'Noto Sans TC',sans-serif;white-space:nowrap}h1 small{color:var(--lime);font-size:13px;margin-left:4px}
+#stat{margin-left:auto;font-size:13px;text-align:right}
+main{max-width:860px;margin:auto;padding:16px 16px 60px}
+h2{font-size:18px;margin:20px 0 8px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sum div{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;color:var(--soft)}
+.sum b{display:block;font-size:24px;line-height:1.2;color:#17210a}
+.stn{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.stn button{display:flex;justify-content:space-between;gap:6px;align-items:center;background:#fff;border:1px solid var(--rule);border-radius:10px;padding:8px 10px;text-align:left;min-height:44px}
+.stn button.on{border:2px solid var(--green);background:#f1ffd0}
+.stn span{white-space:nowrap;font-size:13px;color:var(--soft)}.stn span b{color:#17210a;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bar button{border:1.5px solid var(--rule);background:#fff;border-radius:20px;padding:7px 14px;min-height:40px}
+.bar button.on{background:var(--green);border-color:var(--green);color:var(--lime);font-weight:700}
+input{width:100%;border:1.5px solid var(--rule);border-radius:12px;padding:10px 12px;background:#fff;margin-bottom:10px}
+.k{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.k.old{border-left:6px solid #e0a100}
+.k .t{display:flex;gap:8px;align-items:baseline}.k .t b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k .t i{font:800 14px Syne,sans-serif;background:var(--green);color:var(--lime);border-radius:8px;padding:2px 8px}
+.k .t span{margin-left:auto;font-size:13px;color:var(--soft);white-space:nowrap}
+.k.old .t span{color:#8a5a00;font-weight:700}
+.k .w{font-weight:700;margin-top:2px}.k .d{font-size:14px;color:var(--soft)}
+.k .r{display:flex;gap:8px;margin-top:8px}
+.k .r button{flex:1;border:1.5px solid var(--green);background:#fff;border-radius:10px;padding:8px;min-height:44px;font-weight:700;font-size:15px}
+.k .r button.on{background:#dff5ea;border-color:#0b7a4b;color:#0b7a4b}
+.msg{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:16px;margin-top:16px}
+.note{font-size:13px;color:var(--soft);margin:6px 0 10px}
+</style>
+</head>
+<body>
+<header><h1>捷運解謎 <small>Staff</small></h1><div id="stat"></div></header>
+<main id="main"><p class="msg">載入中…</p></main>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbxmJlWTArNJDbuGzpUm0OC3wxqx6FS1aGNonU4RMFyKbEeY31SOQxPhc323PEiZS8DgQA/exec';
+const EVERY = 30000, OLD = 30;   // 每 30 秒更新；超過 30 分鐘沒動靜標黃
+const $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const LV = { a: 'THC 1–2', b: 'THC 3–4', c: '5–6 級', d: '7–10 級', e: '11 級' };
+const GN = { jump: 'Jump', blaster: 'Blaster', run: 'Run', shoot: 'Shot', dino: 'Dino' };
+let key = '', R = null, list = [], at = 0, flt = 'all', stn = '', q = '', built = false, busy = false;
+try { const m = /[#&]k=([A-Z0-9]+)/.exec(location.hash); if (m) { localStorage.setItem('mrtquest-staff', m[1]); history.replaceState(null, '', location.pathname); } key = localStorage.getItem('mrtquest-staff') || ''; } catch (e) {}
+const hhmm = (t) => new Date(t).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Taipei' });
+async function api(action, p) {
+  const j = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, params: { key, ...p } }) })).json();
+  if (!j.ok) { const e = new Error(j.error); e.code = j.code; throw e; } return j.data;
+}
+const name = (x, i) => R.routes[x.card[0]].stops[i - 1].zh;
+function where(x) {   // here＝在哪一站、to＝正要去哪一站
+  const g = Object.keys(x.at).map(Number).sort((a, b) => x.at[b] - x.at[a]), last = g[0];
+  if (x.back) return { t: `已回到後山埤 ${hhmm(x.back)}`, done: 1 };
+  if (x.unlocked) return g.length === 4 ? { t: '四站都到了，回程中', home: 1 } : { t: `已解鎖，自由走${last ? `；最後在 ${name(x, last)} ${hhmm(x.at[last])}` : ''}`, here: last && name(x, last) };
+  if (!x.step) return { t: '還在分校', school: 1 };
+  if (x.step === 5) return { t: '回程中', home: 1 };
+  const s = name(x, x.step);
+  return x.at[x.step] ? { t: `在 ${s}（${hhmm(x.at[x.step])} 到）`, here: s } : { t: `往 ${s}`, to: s };
+}
+function render() {
+  if (!built) {
+    $('main').innerHTML = `<div class="sum" id="sum"></div><h2>各站大約幾組</h2><p class="note">依最後一次回報估計。點站名只看那一站。</p><div class="stn" id="stn"></div>
+      <h2>名單</h2><div class="bar" id="bar"></div><input id="q" placeholder="找姓名或卡號" autocomplete="off"><div id="ls"></div>`;
+    $('q').oninput = (e) => { q = e.target.value.trim().toLowerCase(); render(); }; built = true;
+  }
+  const L = list.map((x) => { const w = where(x), min = Math.max(0, Math.floor((at - x.seen) / 60000)); return { x, w, min, old: !w.done && min >= OLD }; });
+  const n = (f) => L.filter(f).length;
+  $('sum').innerHTML = [['已登記', L.length], ['路上', n((l) => !l.w.done && !l.w.school)], ['已回來', n((l) => l.w.done)], ['久沒更新', n((l) => l.old)]].map(([t, c]) => `<div><b>${c}</b>${t}</div>`).join('');
+  const names = [...new Set(Object.values(R.routes).flatMap((r) => r.stops.map((s) => s.zh)))];
+  $('stn').innerHTML = names.map((s) => { const h = n((l) => l.w.here === s), t = n((l) => l.w.to === s); return `<button data-s="${s}" class="${stn === s ? 'on' : ''}">${s}<span>在 <b>${h}</b>・往 <b>${t}</b></span></button>`; }).join('');
+  $('bar').innerHTML = [['all', '全部'], ['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D'], ['old', '久沒更新'], ['five', '五款達標'], ['out', '還沒兌換']].map(([k, t]) => `<button data-f="${k}" class="${flt === k ? 'on' : ''}">${t}</button>`).join('');
+  const show = L.filter(({ x, w, old }) => (flt === 'all' || x.card[0] === flt || (flt === 'old' && old) || (flt === 'five' && Object.keys(x.cleared).length === 5) || (flt === 'out' && !x.stampOut))
+    && (!stn || w.here === stn || w.to === stn) && (!q || (x.card + ' ' + x.name).toLowerCase().includes(q)));
+  $('ls').innerHTML = show.map(({ x, w, min, old }) => { const g = Object.keys(x.cleared);
+    return `<div class="k ${old ? 'old' : ''}"><div class="t"><i>${x.card}</i><b>${esc(x.name)}</b><span>${w.done ? '' : min < 1 ? '剛剛更新' : min < 120 ? `${min} 分鐘前更新` : `${hhmm(x.seen)} 更新`}</span></div>
+      <div class="w">${w.t}</div><div class="d">${LV[x.lv] || ''}・到過 ${Object.keys(x.at).length} / 4 站・遊戲 ${g.length} / 5${g.length ? `（${g.map((k) => GN[k]).join('、')}）` : ''}${x.unlocked ? '・已掃快閃' : ''}${x.note ? `<br>📝 ${esc(x.note)}` : ''}</div>
+      <div class="r"><button data-m="stamp" data-c="${x.card}" class="${x.stampOut ? 'on' : ''}">${x.stampOut ? '✓ 集章已兌換' : '集章兌換'}</button><button data-m="game" data-c="${x.card}" class="${x.gameOut ? 'on' : ''}">${x.gameOut ? '✓ 成就已兌換' : '成就兌換'}</button></div></div>`; }).join('') || '<p class="msg">沒有符合的學生。</p>';
+}
+async function load() {
+  if (busy) return; if (!key) return stop('請用老師連結打開', '連結在「英文島後台」試算表：🏝️ 英文島 → 🚇 捷運活動：建立分頁、看老師連結。');
+  busy = true; $('stat').textContent = '更新中…';
+  try {
+    if (!R) R = await (await fetch('routes.json')).json();
+    const d = await api('mqList'); if (d.off) return stop('活動還沒開啟', '到「英文島後台」試算表按：🏝️ 英文島 → 🚇 捷運活動：建立分頁、看老師連結。');
+    list = d.list; at = d.now; render(); $('stat').textContent = `${hhmm(at)} 更新`;
+  } catch (e) {
+    if (e.code === 'KEY') return stop('連結不對', e.message);
+    if (/沒有這個 action/.test(e.message)) return stop('後台還沒更新', '請先合併 island-gas 的 PR。');
+    if (built) $('stat').textContent = '連不上，稍後再試'; else stop('連不上後台', '檢查網路，會自動再試。');
+  } finally { busy = false; }
+}
+function stop(t, m) { built = false; $('stat').textContent = ''; $('main').innerHTML = `<div class="msg"><b>${t}</b><br>${esc(m)}</div>`; }
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.f) { flt = d.f; stn = ''; return render(); }
+  if (d.s) { stn = stn === d.s ? '' : d.s; return render(); }
+  if (d.m) {
+    const x = list.find((y) => y.card === d.c), f = d.m === 'stamp' ? 'stampOut' : 'gameOut', g = Object.keys(x.cleared).length;
+    if (x[f] && !confirm(`${x.card} ${x.name}：取消已兌換？`)) return;
+    if (!x[f] && d.m === 'game' && g < 5 && !confirm(`${x.name} 只達標 ${g} 款，還是要兌換？`)) return;
+    b.disabled = true; b.textContent = '記錄中…';
+    try { await api('mqMark', { card: d.c, what: d.m, on: !x[f] }); const y = list.find((z) => z.card === d.c); if (y) y[f] = !x[f]; } catch (err) { alert('沒有記錄成功，請再按一次'); }
+    render();
+  }
+});
+load(); setInterval(() => { if (!document.hidden) load(); }, EVERY);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>
