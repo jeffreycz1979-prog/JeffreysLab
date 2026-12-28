@@ -1,6 +1,6 @@
 // 捷運解謎 - Service Worker（scope：/JeffreysLab/mrt-quest/）
 // 網路優先，3 秒沒回應或沒訊號才用快取；改了檔案把版本號 +1
-const CACHE_NAME = 'mrtquest-v2';
+const CACHE_NAME = 'mrtquest-v3';
 const B = '/JeffreysLab/', M = B + 'mrt-quest/';
 const PRECACHE_URLS = [
   M, M + 'manifest.json', M + 'routes.json', M + 'puzzles.json', M + 'flash.json', M + 'words-a.csv', M + 'words-b.csv',

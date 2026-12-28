@@ -199,7 +199,7 @@ const GAMES5 = [['jump', '🚀', 'Word Jump'], ['blaster', '🛸', 'Word Blaster
 const REWARD = '神祕獎勵，活動當天公布';
 
 // ═══ 進度（存在這支手機） ═══
-const fresh = () => ({ team: '', lv: '', route: '', started: false, bank: {}, run: {}, cleared: {}, at: false, tries: 0, solved: false, unlocked: false, seen: {}, safe: false, test: null, got: {}, set: { sfxMute: true } });
+const fresh = () => ({ team: '', card: '', lv: '', route: '', started: false, bank: {}, run: {}, cleared: {}, at: false, tries: 0, solved: false, unlocked: false, seen: {}, safe: false, test: null, got: {}, set: { sfxMute: true } });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -243,7 +243,7 @@ const stops = () => R.routes[S.route].stops;
 const lvl = () => LEVELS.find((l) => l.id === S.lv);
 const chips = (s) => s.lines.map((l) => `<span class="chip ${l}" style="background:${R.lines[l][1]}">${R.lines[l][0]}</span>`).join('');
 function render() {
-  $('who').textContent = S.started ? `${S.team}・${S.route} 路線` : '';
+  $('who').textContent = S.started ? `${S.team}・${S.card || S.route + ' 路線'}` : '';
   $('nav').hidden = !S.started;
   document.querySelectorAll('[data-a="tab"]').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
   $('main').innerHTML = !S.started ? (S.unlocked ? vUnlocked() : vSetup()) : tab === 'ach' ? vAch() : view === 'puzzle' ? vPuzzle() : vHome();
@@ -251,7 +251,8 @@ function render() {
 const vSetup = () => `<h2>準備出發<small>Get ready</small></h2>
   <label for="team">隊名</label><input class="inp" id="team" maxlength="12" autocomplete="off" placeholder="例：小恐龍隊" value="${esc(S.team)}">
   <div class="lab">孩子目前的級數</div><div class="pick">${LEVELS.map((l) => `<button data-a="lv" data-v="${l.id}" class="${S.lv === l.id ? 'on' : ''}">${l.name}</button>`).join('')}</div>
-  <div class="lab">路線（看集章卡上的英文字母）</div><div class="pick r">${Object.keys(R.routes).map((r) => `<button data-a="route" data-v="${r}" class="${S.route === r ? 'on' : ''}">${r}</button>`).join('')}</div>
+  ${S.card ? `<div class="fact"><b>集章卡 ${esc(S.card)}</b>，走 ${S.route} 路線</div>` : ''}
+  <div ${S.card ? 'hidden' : ''}><div class="lab">路線（看集章卡上的英文字母）</div><div class="pick r">${Object.keys(R.routes).map((r) => `<button data-a="route" data-v="${r}" class="${S.route === r ? 'on' : ''}">${r}</button>`).join('')}</div></div>
   <button class="cta" data-a="go" style="margin-top:24px">出發</button>`;
 function vMap() {
   const ss = stops(), known = S.unlocked ? 4 : S.solved ? 2 : 1, now = S.solved ? 1 : 0;
@@ -392,10 +393,16 @@ $('fgame').onclick = () => { WJ.pause(); showFlash(); };
 (async () => {
   try { [R, P, F] = await Promise.all(['routes.json', 'puzzles.json', 'flash.json'].map((u) => fetch(u).then((r) => r.json()))); }
   catch (e) { $('nav').hidden = true; $('main').innerHTML = '<h2>載入失敗</h2><p>請檢查網路，再重新整理一次。</p>'; return; }
+  const q = new URLSearchParams(location.search), card = (q.get('c') || '').toUpperCase();   // 集章卡 QR：?c=A07（路線＋卡號）
+  if (/^[A-D]\d{2}$/.test(card) && card !== S.card) {
+    const busy = S.started || S.unlocked;
+    if (!busy || confirm(`這支手機已經在闖關（${S.card || S.route + ' 路線'}）。要改用集章卡 ${card} 重新開始嗎？原本的進度會清掉。`)) { S = { ...fresh(), card, route: card[0] }; st.set = S.set; save(); }
+  }
+  if (q.get('c')) history.replaceState(null, '', location.pathname);
   await syncFlash(); render(); if (S.started) loadWords().catch(() => {});
   tick(); setInterval(tick, 500); setInterval(syncFlash, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFlash().then(tick); });
-  const c = new URLSearchParams(location.search).get('unlock');   // 掃 QR：?unlock=MRT1
+  const c = q.get('unlock');   // 掃 QR：?unlock=MRT1
   if (c) { history.replaceState(null, '', location.pathname); useCode(c); }
 })();
 if ('serviceWorker' in navigator && location.pathname.startsWith('/JeffreysLab/')) navigator.serviceWorker.register('sw.js').catch(() => {});
