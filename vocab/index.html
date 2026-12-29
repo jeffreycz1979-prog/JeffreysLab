@@ -136,6 +136,33 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 /* ── 單字庫列表 ── */
 .search{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;font-size:15px;background:#fff;font-family:inherit}
 .search:focus{outline:none;border-color:var(--mint)}
+/* 單字庫頁：全部單字／主題 */
+.lseg{display:grid;grid-template-columns:1fr 1fr;background:#e6e1d5;border-radius:14px;padding:4px;margin-bottom:10px}
+.lseg button{border:none;background:none;border-radius:11px;padding:9px 0;font:700 15px 'Noto Sans TC',sans-serif;color:#55594e}
+.lseg button.on{background:var(--green);color:var(--lime)}
+.tsub{font-size:15px;font-weight:700;color:var(--green);margin:18px 0 8px}
+.tsub small{font-size:12px;font-weight:400;color:var(--muted);margin-left:4px}
+.trow{display:block;width:100%;text-align:left;border:none;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px;font-family:inherit;color:var(--ink)}
+.trow .th1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.trow b{font-size:16px;color:var(--green)}
+.trow small{font-size:12px;color:var(--muted);flex:none}
+.trow .th2{display:block;font-size:13px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tback{border:none;background:none;color:var(--green2);font:700 14px 'Noto Sans TC',sans-serif;padding:8px 8px 8px 0}
+.thead{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 10px}
+.thead h2{font-size:24px;color:var(--green);margin:0}
+.thead span{font-size:13px;color:var(--muted)}
+.tgo{width:100%}
+.tiles{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.tile{background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer}
+.tile .tf{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tt{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:20px}
+.tile .w{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;line-height:1.15;color:var(--green);margin:3px 0;overflow-wrap:anywhere}
+.tile .w.sm{font-size:13px}
+.tile .w.xs{font-size:11.5px}
+.tile.wide{grid-column:1/-1}
+.tile .tag{flex:none;padding:2px 6px}
+.tile .tz{font-size:13px;line-height:1.45}
+.tile .dot{display:inline-block;margin-right:6px;vertical-align:1px}
 .list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
 .row{background:#fff;border-radius:14px;padding:11px 12px;display:flex;align-items:center;gap:10px}
 .row .main{flex:1;min-width:0}
@@ -296,13 +323,17 @@ nav button.on{color:var(--green);font-weight:700}
 
   <!-- ═══ 單字庫 ═══ -->
   <section class="view" id="v-list">
+    <div class="lseg" id="listSeg"></div>
     <input class="search" id="search" type="search" placeholder="搜尋英文或中文…">
+    <div id="themeBox"></div>
+    <div id="wordBox">
     <div class="flabel">狀態</div>
     <div class="chips" id="fStatus"></div>
     <div class="flabel">難度 <small style="font-weight:400">可複選</small></div>
     <div class="chips" id="fListLv"></div>
     <div class="count" id="listCount"></div>
     <div class="list" id="list"></div>
+    </div>
   </section>
 
   <!-- ═══ 進度 ═══ -->
@@ -465,6 +496,7 @@ const st = {
   sess: { total: 0, done: 0, again: 0 }, undoStack: [],
   listStatus: 'all',
   listLevels: [],
+  listMode: 'words', theme: null, themeTop: 0,   // 單字庫頁：words／themes；theme＝目前打開的主題
 };
 const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const $ = (id) => document.getElementById(id);
@@ -497,7 +529,7 @@ function rowsToWords(rows) {
   const col = (name) => h.indexOf(name);
   const C = { id: col('ID'), w: col('單字'), type: col('類型'), pos: col('詞性'), ipa: col('音標'), zh: col('中文'),
     def: col('英文定義'), ex: col('例句'), lv: col('難度'), dom: col('領域'), topic: col('原圖主題'), status: col('狀態'), note: col('備註'), simple: col('簡單同義字'), group: col('語義群組'), syn: col('同義反義'),
-    ladder: col('升級階梯'), diff: col('差在哪裡'), theme: col('情境主題') };
+    ladder: col('升級階梯'), diff: col('差在哪裡'), theme: col('情境主題'), sub: col('主題小組') };
   if (C.w < 0) throw new Error('CSV 找不到「單字」欄');
   const g = (r, i) => (i >= 0 && r[i] != null ? r[i].trim() : '');
   return rows.slice(1).filter((r) => g(r, C.w)).map((r, i) => ({
@@ -505,7 +537,7 @@ function rowsToWords(rows) {
     word: g(r, C.w), type: g(r, C.type), pos: g(r, C.pos), ipa: g(r, C.ipa), zh: g(r, C.zh), def: g(r, C.def),
     ex: g(r, C.ex), lv: g(r, C.lv).toUpperCase(), dom: g(r, C.dom), topic: g(r, C.topic), status: g(r, C.status), note: g(r, C.note),
     simple: g(r, C.simple), group: g(r, C.group), syn: g(r, C.syn),
-    ladder: g(r, C.ladder), diff: g(r, C.diff), theme: g(r, C.theme),
+    ladder: g(r, C.ladder), diff: g(r, C.diff), theme: g(r, C.theme), sub: g(r, C.sub),
   }));
 }
 function setWords(words) {
@@ -923,7 +955,63 @@ function toggleFilter(grp, val) {
   saveSet(); renderFilters(); buildQueue();
 }
 
+// ── 主題：情境主題（同一場景）＋語義群組（意思相近或相反）──
+function themeList(kind) {
+  const m = new Map();
+  st.words.forEach((w) => (kind === 'theme' ? w.theme.split('、') : [w.group]).filter(Boolean)
+    .forEach((n) => (m.get(n) || m.set(n, []).get(n)).push(w)));
+  const a = [...m].map(([name, ws]) => ({ kind, name, ws }));
+  return kind === 'group' ? a.sort((x, y) => y.ws.length - x.ws.length) : a.reverse();   // 情境主題：新的在前
+}
+const themeWords = () => { const t = st.theme && themeList(st.theme.kind).find((x) => x.name === st.theme.name); return t ? t.ws : []; };
+const learnedN = (ws) => ws.filter((w) => st.prog[w.id]).length;
+function themeRow(t) {
+  const n = learnedN(t.ws);
+  return `<button class="trow" data-tk="${t.kind}" data-tn="${esc(t.name)}"><span class="th1"><b>${esc(t.name)}</b><small>${n ? `學過 ${n}／` : ''}${t.ws.length} 個字</small></span>
+    <span class="th2">${esc(t.ws.slice(0, 5).map((w) => w.word).join('、'))}${t.ws.length > 5 ? '…' : ''}</span></button>`;
+}
+function tileHTML(w) {
+  const from = w.ladder ? w.ladder.split('>').map((x) => x.replace(/\s*\([ABC][12]\)\s*$/, '').trim()).join(' → ') : w.simple;
+  const len = Math.max(...w.word.split(/[\s-]/).map((x) => x.length));   // 長字縮小、特別長的佔整排，不切成兩行
+  return `<div class="tile ${len > 13 ? 'wide' : ''}" data-id="${esc(w.id)}"><div class="tt"><span class="tf">${from ? esc(from) + ' →' : ''}</span><span class="tag lv">${esc(w.lv)}</span></div>
+    <div class="w ${len > 13 ? '' : len > 11 ? 'xs' : len > 8 ? 'sm' : ''}">${esc(w.word)}</div>
+    <div class="tz"><i class="dot ${STATUS[statusOf(w)][1]}"></i>${esc(w.zh)}</div></div>`;
+}
+function renderThemes() {
+  const box = $('themeBox'), ws = themeWords();
+  $('search').style.display = ws.length ? 'none' : '';
+  if (ws.length) {   // 主題頁：依「主題小組」分組，沒有小組就整批列出
+    const subs = new Map(), n = learnedN(ws);
+    ws.forEach((w) => {
+      const hit = st.theme.kind === 'theme' && w.sub.split('、').find((x) => x.startsWith(st.theme.name + '：'));
+      const k = hit ? hit.slice(st.theme.name.length + 1) : '';
+      (subs.get(k) || subs.set(k, []).get(k)).push(w);
+    });
+    box.innerHTML = `<button class="tback" data-act="tback">‹ 所有主題</button>
+      <div class="thead"><h2>${esc(st.theme.name)}</h2><span>學過 ${n}／${ws.length}</span></div>
+      <button class="btn tgo" data-act="tgo">複習這個主題（${ws.length} 個字）</button>` +
+      [...subs].map(([k, a]) => `${k ? `<div class="tsub">${esc(k)}</div>` : ''}<div class="tiles">${a.map(tileHTML).join('')}</div>`).join('');
+    return;
+  }
+  const q = $('search').value.trim().toLowerCase();
+  const ok = (t) => !q || t.name.includes(q) || t.ws.some((w) => w.word.toLowerCase().includes(q) || w.zh.includes(q));
+  const A = themeList('theme').filter(ok), B = themeList('group').filter(ok);
+  box.innerHTML = (A.length ? `<div class="tsub">情境主題 <small>同一個場景會用到的字</small></div>${A.map(themeRow).join('')}` : '') +
+    (B.length ? `<div class="tsub">語義群組 <small>意思相近或相反的字・${B.length} 組</small></div>${B.map(themeRow).join('')}` : '') ||
+    '<p class="hint" style="margin-top:20px">沒有符合的主題</p>';
+}
+function openTheme(kind, name) {
+  const m = document.querySelector('main');
+  st.themeTop = m.scrollTop; st.theme = { kind, name }; renderList(); m.scrollTo(0, 0);
+}
 function renderList() {
+  const themes = st.listMode === 'themes';
+  $('listSeg').innerHTML = [['words', '全部單字'], ['themes', '主題']].map(([k, l]) => `<button class="${st.listMode === k ? 'on' : ''}" data-lm="${k}">${l}</button>`).join('');
+  $('wordBox').style.display = themes ? 'none' : '';
+  $('themeBox').style.display = themes ? '' : 'none';
+  $('search').placeholder = themes ? '搜尋主題或單字…' : '搜尋英文或中文…';
+  if (themes) return renderThemes();
+  $('search').style.display = '';
   const q = $('search').value.trim().toLowerCase();
   const sts = [['all', '全部'], ['new', '未學'], ['learn', '學習中'], ['known', '已記得'], ['hard', '頑固字']];
   $('fStatus').innerHTML = sts.map(([k, l]) => `<button class="chip ${st.listStatus === k ? 'on' : ''}" data-st="${k}">${l}</button>`).join('');
@@ -1359,6 +1447,10 @@ document.addEventListener('click', (e) => {
   if (t.dataset.v) return showView(t.dataset.v);
   if (t.dataset.grp) return toggleFilter(t.dataset.grp, t.dataset.val);
   if (t.dataset.g) return flyOut(+t.dataset.g);
+  if (t.dataset.lm) { st.listMode = t.dataset.lm; st.theme = null; renderList(); return document.querySelector('main').scrollTo(0, 0); }
+  if (t.dataset.tn) return openTheme(t.dataset.tk, t.dataset.tn);
+  if (t.dataset.act === 'tback') { st.theme = null; renderList(); return document.querySelector('main').scrollTo(0, st.themeTop); }
+  if (t.dataset.act === 'tgo') return reviewIds(themeWords().map((w) => w.id));
   if (t.dataset.st) { st.listStatus = t.dataset.st; return renderList(); }
   if (t.dataset.llv !== undefined) {   // 單字庫難度：可複選，點「全部」清空
     const v = t.dataset.llv;
@@ -1375,7 +1467,7 @@ document.addEventListener('click', (e) => {
     if (!confirm('重設這個字的學習進度？')) return;
     delete st.prog[t.dataset.reset]; saveProg(); $('modal').classList.remove('show'); renderList(); return;
   }
-  if (t.dataset.id && t.classList.contains('row')) return openDetail(t.dataset.id);
+  if (t.dataset.id && (t.classList.contains('row') || t.classList.contains('tile'))) return openDetail(t.dataset.id);
 });
 $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('modal').classList.remove('show'); });
 $('undoBtn').onclick = undo;
