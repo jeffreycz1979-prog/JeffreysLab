@@ -94,6 +94,16 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .card.flipped .ipa{font-size:14px}
 .card.flipped .front .spk{width:38px;height:38px;font-size:17px;box-shadow:none}
 .card.flipped .back{touch-action:pan-y}   /* 背面內容可上下捲動 */
+.ladder,.tag.th{display:none}   /* 正面不顯示，避免先看到提示 */
+.card.flipped .tag.th{display:inline-block}
+.card.flipped .front.lad{position:relative;padding-top:14px;align-items:flex-start;text-align:left}
+.card.flipped .front.lad .ladder{display:grid;gap:5px;font-size:17px;color:var(--muted)}
+.card.flipped .front.lad .ladder div{display:flex;align-items:center;gap:10px}
+.card.flipped .front.lad .word{background:linear-gradient(transparent 58%,rgba(204,255,0,.65) 58%)}
+.card.flipped .front.lad .spk{position:absolute;right:0;top:14px}
+.card.flipped .front.lad ~ .back .zh{text-align:left}
+.tag.ol{background:#fff;color:var(--muted);box-shadow:inset 0 0 0 1.5px #b9b5a7}
+.diff{background:#f3f7ec;border-radius:12px;padding:10px 12px}
 .zh{font-size:22px;font-weight:700;color:var(--ink);text-align:center}
 .sec{font-size:11px;font-weight:700;color:var(--mint);letter-spacing:.6px;margin-bottom:3px}
 .def{font-size:15px;line-height:1.5}
@@ -486,7 +496,8 @@ function rowsToWords(rows) {
   const h = rows[0].map((x) => x.trim());
   const col = (name) => h.indexOf(name);
   const C = { id: col('ID'), w: col('單字'), type: col('類型'), pos: col('詞性'), ipa: col('音標'), zh: col('中文'),
-    def: col('英文定義'), ex: col('例句'), lv: col('難度'), dom: col('領域'), topic: col('原圖主題'), status: col('狀態'), note: col('備註'), simple: col('簡單同義字'), group: col('語義群組'), syn: col('同義反義') };
+    def: col('英文定義'), ex: col('例句'), lv: col('難度'), dom: col('領域'), topic: col('原圖主題'), status: col('狀態'), note: col('備註'), simple: col('簡單同義字'), group: col('語義群組'), syn: col('同義反義'),
+    ladder: col('升級階梯'), diff: col('差在哪裡'), theme: col('情境主題') };
   if (C.w < 0) throw new Error('CSV 找不到「單字」欄');
   const g = (r, i) => (i >= 0 && r[i] != null ? r[i].trim() : '');
   return rows.slice(1).filter((r) => g(r, C.w)).map((r, i) => ({
@@ -494,6 +505,7 @@ function rowsToWords(rows) {
     word: g(r, C.w), type: g(r, C.type), pos: g(r, C.pos), ipa: g(r, C.ipa), zh: g(r, C.zh), def: g(r, C.def),
     ex: g(r, C.ex), lv: g(r, C.lv).toUpperCase(), dom: g(r, C.dom), topic: g(r, C.topic), status: g(r, C.status), note: g(r, C.note),
     simple: g(r, C.simple), group: g(r, C.group), syn: g(r, C.syn),
+    ladder: g(r, C.ladder), diff: g(r, C.diff), theme: g(r, C.theme),
   }));
 }
 function setWords(words) {
@@ -756,6 +768,14 @@ function highlight(ex, word) {
   const re = new RegExp('\\b(' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (word.includes(' ') ? '' : '\\w*') + ')', 'gi');
   return e.replace(re, '<mark>$1</mark>');
 }
+// 升級階梯：'bad(A1) > poor(B1)' → 每一階一行；翻面後才顯示
+function ladderHTML(w) {
+  if (!w.ladder) return '';
+  return '<div class="ladder">' + w.ladder.split('>').map((x) => {
+    const m = x.trim().match(/^(.*?)\s*\(([ABC][12])\)$/);
+    return `<div>${m ? `<span class="tag ol">${m[2]}</span>` : ''}<span>${esc(m ? m[1] : x.trim())}</span></div>`;
+  }).join('') + '</div>';
+}
 function cardHTML(w, flipped) {
   const p = st.prog[w.id];
   const s = statusOf(w);
@@ -763,10 +783,12 @@ function cardHTML(w, flipped) {
     <div class="tags">
       ${w.lv ? `<span class="tag lv">${esc(w.lv)}</span>` : ''}
       ${w.dom ? `<span class="tag">${esc(w.dom)}</span>` : ''}
+      ${w.theme ? w.theme.split('、').map((t) => `<span class="tag th">${esc(t)}</span>`).join('') : ''}
       ${!p ? '<span class="tag warn">新字</span>' : ''}
       ${s === 'hard' ? '<span class="tag stub">頑固字</span>' : ''}
     </div>
-    <div class="front">
+    <div class="front${w.ladder ? ' lad' : ''}">
+      ${ladderHTML(w)}
       <div class="word">${esc(w.word)}</div>
       ${w.ipa ? `<div class="ipa">${esc(w.ipa)}</div>` : ''}
       ${w.pos ? `<div class="pos">${esc(w.pos)}</div>` : ''}
@@ -775,6 +797,7 @@ function cardHTML(w, flipped) {
     </div>
     <div class="back">
       <div class="zh">${esc(w.zh)}</div>
+      ${w.diff ? `<div class="diff"><div class="sec">差在哪裡</div><div class="def">${esc(w.diff)}</div></div>` : ''}
       ${w.def ? `<div><div class="sec">DEFINITION</div><div class="def">${esc(w.def)}</div></div>` : ''}
       ${w.ex ? `<div><div class="sec">EXAMPLE</div><div class="ex"><span>${highlight(w.ex, w.word)}</span>
         <button class="spk small" data-say="${esc(w.ex)}" aria-label="朗讀例句">🔊</button></div></div>` : ''}
