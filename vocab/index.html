@@ -161,12 +161,21 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .tile{background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer}
 .tile .tf{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .tt{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:20px}
-.tile .w{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;line-height:1.15;color:var(--green);margin:3px 0;overflow-wrap:anywhere}
+.tile .w{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;line-height:1.15;color:var(--green);margin:3px 0}
 .tile .w.sm{font-size:13px}
 .tile .w.xs{font-size:11.5px}
 .tile.wide{grid-column:1/-1}
 .tile .tag{flex:none;padding:2px 6px}
 .tile .tz{font-size:13px;line-height:1.45}
+@media (max-width:359px){.tiles{grid-template-columns:minmax(0,1fr)} .tile .w.sm,.tile .w.xs{font-size:16px}}   /* 窄螢幕：一排一個 */
+@media (max-height:740px){   /* 矮螢幕：翻面後把空間留給解釋 */
+  .card.flipped{padding-top:14px;padding-bottom:12px}
+  .card.flipped .front.lad{padding-top:8px;gap:2px}
+  .card.flipped .front.lad .ladder{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px;padding-right:48px}
+  .card.flipped .front.lad .ladder div{gap:6px}
+  .card.flipped .front.lad .spk{top:4px}
+  .rbtn{padding-top:8px;padding-bottom:8px}
+}
 .tile .dot{display:inline-block;margin-right:6px;vertical-align:1px}
 .list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
 .row{background:#fff;border-radius:14px;padding:11px 12px;display:flex;align-items:center;gap:10px}
@@ -848,14 +857,16 @@ function cardHTML(w, flipped) {
 }
 // 長單字自動縮小字級，不切成兩行（片語仍可在空格換行）
 function fitWord() {
-  document.querySelectorAll('.card .word,.qword').forEach((el) => {
+  document.querySelectorAll('.card .word,.qword,.tile .w').forEach((el) => {
     el.style.fontSize = '';
     let n = parseFloat(getComputedStyle(el).fontSize);
-    while (el.scrollWidth > el.clientWidth + 1 && n > 11) el.style.fontSize = (n -= 1) + 'px';
+    while (el.scrollWidth > el.clientWidth + 1 && n > 9) el.style.fontSize = (n -= 1) + 'px';
+    const c = el.closest('#card:not(.flipped)'), f = c && c.querySelector('.front');   // 正面：片語太長、超出卡片高度時也縮小
+    while (f && f.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom - 12 && n > 16) el.style.fontSize = (n -= 1) + 'px';
   });
 }
 // iPhone 主畫面 App：網頁自己量到的高度會少算狀態列，直接用螢幕實際高度
-const APP_VER = 'v12';
+const APP_VER = 'v13';
 function setAppH() {
   const full = navigator.standalone && innerHeight > innerWidth && innerWidth === screen.width;
   document.documentElement.style.setProperty('--app-h', full ? screen.height + 'px' : '100%');
@@ -1022,6 +1033,7 @@ function renderThemes() {
       <div class="thead"><h2>${esc(st.theme.name)}</h2><span>學過 ${n}／${ws.length}</span></div>
       <button class="btn tgo" data-act="tgo">複習這個主題（${ws.length} 個字）</button>` +
       [...subs].map(([k, a]) => `${k ? `<div class="tsub">${esc(k)}</div>` : ''}<div class="tiles">${a.map(tileHTML).join('')}</div>`).join('');
+    fitWord();
     return;
   }
   const q = $('search').value.trim().toLowerCase();
