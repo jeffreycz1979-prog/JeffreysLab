@@ -40,6 +40,8 @@ button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #
 #hud i:nth-child(3){left:18px;bottom:18px;border-right:0;border-top:0}#hud i:nth-child(4){right:18px;bottom:18px;border-left:0;border-top:0}
 #alt{position:absolute;left:34px;top:calc(30px + env(safe-area-inset-top));font-size:16px;font-variant-numeric:tabular-nums}
 #hud p{position:absolute;left:0;right:0;bottom:92px;margin:0;text-align:center;font-size:15px}
+#films{position:absolute;left:0;right:0;bottom:calc(124px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px}
+#films a{pointer-events:auto;background:#a8402c;color:#fff8e6;text-shadow:none;text-decoration:none;font-size:15px;font-weight:600;line-height:44px;padding:0 13px;border-radius:4px;box-shadow:0 4px 7px rgba(40,50,30,.38)}
 #land{position:absolute;left:50%;bottom:calc(32px + env(safe-area-inset-bottom));transform:translateX(-50%);pointer-events:auto;background:#fbf3df}
 #mem{position:fixed;inset:0;z-index:7;display:grid;place-content:center;background:rgba(40,52,36,.72)}
 #mem>div{width:min(340px,86vw);box-sizing:border-box;background:#fbf5e6;border-radius:4px;padding:16px;display:grid;gap:12px;box-shadow:0 12px 28px rgba(0,0,0,.45)}
@@ -69,7 +71,10 @@ button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #
 <div id="talk"><div id="tabs" role="group" aria-label="Who is talking"><button type="button" id="wj" aria-pressed="true">Jeffrey</button><button type="button" id="wp" aria-pressed="false">Pawel</button></div><form id="form"><input id="line" maxlength="40" autocomplete="off" aria-label="What to say" placeholder="Make Jeffrey say something"><button id="sayit">Say</button></form></div>
 <div class="b"><button id="go">Go up</button><button id="snap">Photo</button><button id="drone">Drone</button><button id="far">Wide</button><button id="fold">Fold</button></div></div>
 <div id="card" hidden><img id="photo" alt="Jeffrey and Pawel on Xiaozi Shan, in paper"><div class="b"><button id="save">Save photo</button><button id="close">Keep walking</button></div></div>
-<div id="hud"><i></i><i></i><i></i><i></i><span id="alt">Drone view</span><p>Swipe left or right to turn the camera</p><button id="land">Land</button></div>
+<div id="hud"><i></i><i></i><i></i><i></i><span id="alt">Drone view</span><p>Swipe left or right to turn the camera</p><div id="films">
+<a href="https://photos.app.goo.gl/3Zyn1gmNdvrc4eej8" target="_blank" rel="noopener">▶ Pingxi hike</a>
+<a href="https://photos.app.goo.gl/WzLrhH3VZFjfPow38" target="_blank" rel="noopener">▶ Lingjiao Falls</a>
+</div><button id="land">Land</button></div>
 <div id="mem" hidden><div role="dialog" aria-modal="true" aria-labelledby="mt"><div id="top"><h2 id="mt"></h2><button type="button" id="mc">Close</button></div><p id="empty"></p><div id="log"></div>
 <form id="door" hidden><div class="b" role="group" aria-label="Who are you"><button type="button" id="dj" aria-pressed="false">I'm Jeffrey</button><button type="button" id="dp" aria-pressed="true">I'm Pawel</button></div><input id="pass" type="password" autocomplete="off" maxlength="60" aria-label="Passphrase" placeholder="Passphrase"><button id="enter">Open the log</button></form>
 <form id="write" hidden><img id="mp" alt="Photo you are about to post" hidden><textarea id="mn" rows="2" maxlength="280" aria-label="A line about this spot" placeholder="Write a line about this spot"></textarea><input id="file" type="file" accept="image/*" hidden><div class="b"><button type="button" id="pick">Add photo</button><button id="post">Post</button></div></form><div id="foot"><p id="ms" role="status"></p><button type="button" id="leave" hidden>Sign out</button></div></div></div>
