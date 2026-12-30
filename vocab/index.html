@@ -19,11 +19,11 @@
   --bg:#F4F1EB; --card:#ffffff; --ink:#1c1f1a; --muted:#6c6f63; --line:#e2ddd2;
   --coral:#e8604c; --amber:#e8a33c;
   --safe-b:env(safe-area-inset-bottom,0px);
-  --gap:0px;   /* iPhone 主畫面 App 底部少算的高度，由 fixGap() 補上 */
+  --app-h:100%;   /* 整個 App 的高度；iPhone 主畫面 App 由 setAppH() 改成螢幕實際高度 */
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{height:calc(100% + var(--gap))}
-body{height:100%}
+html{height:var(--app-h)}
+body{height:var(--app-h);position:relative;overflow:hidden}
 body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--bg);color:var(--ink);
   overscroll-behavior:none;display:flex;flex-direction:column}
 button{font-family:inherit;cursor:pointer}
@@ -39,7 +39,7 @@ header .sp{flex:1}
 .pill b{color:var(--lime)}
 
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.view{display:none;padding:14px 16px calc(84px + var(--safe-b));max-width:560px;margin:0 auto}
+.view{display:none;padding:14px 16px 16px;max-width:560px;margin:0 auto}
 .view.active{display:block}
 #v-review.active{display:flex;flex-direction:column;height:100%;position:relative}
 
@@ -245,7 +245,7 @@ h3{font-size:14px;margin:20px 0 8px}
 .spellin:focus{outline:none;border-color:var(--green)}
 .spellin.ok{border-color:var(--mint);color:#0f6e66}.spellin.bad{border-color:var(--coral);color:#a83a26}
 .btn.wide{width:100%;margin-top:10px}
-.qbar{position:fixed;left:0;right:0;bottom:calc(62px + var(--safe-b) - var(--gap));z-index:60;padding:8px 16px}
+.qbar{position:fixed;left:0;right:0;bottom:calc(62px + var(--safe-b));z-index:60;padding:8px 16px}
 .qbar .in{max-width:528px;margin:0 auto;display:flex;align-items:center;gap:10px;border-radius:18px;padding:10px 10px 10px 14px;box-shadow:0 6px 20px rgba(26,58,26,.18)}
 .qbar .in.ok{background:#dcf5f2;color:#0f6e66}.qbar .in.bad{background:#fde7e2;color:#a83a26}
 .qbar .txt{flex:1;min-width:0;text-align:left;font-size:13px;line-height:1.45}
@@ -274,17 +274,18 @@ h3{font-size:14px;margin:20px 0 8px}
 .lgd i{width:14px;height:3px;border-radius:2px;display:inline-block}
 
 /* ── 底部分頁 ── */
-nav{position:fixed;left:0;right:0;bottom:calc(0px - var(--gap));background:#fff;border-top:1px solid var(--line);display:flex;
+nav{flex:none;position:relative;   /* 排在版面最後，不用 fixed：iPhone 主畫面 App 的 fixed 底部會少一截 */
+  background:#fff;border-top:1px solid var(--line);display:flex;
   padding-bottom:var(--safe-b);z-index:50}
 nav button{flex:1;border:none;background:none;padding:8px 0 9px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button i{font-style:normal;font-size:20px;line-height:1.1}
 nav button.on{color:var(--green);font-weight:700}
 
 /* ── 單字詳情 ── */
-.modal{position:fixed;inset:0;background:rgba(10,20,10,.45);display:none;align-items:flex-end;justify-content:center;z-index:80}
+.modal{position:absolute;inset:0;background:rgba(10,20,10,.45);display:none;align-items:flex-end;justify-content:center;z-index:80}
 .modal.show{display:flex}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:86vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + var(--safe-b))}
-.toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b) - var(--gap));transform:translateX(-50%);background:var(--green);color:#fff;
+.toast{position:absolute;left:50%;bottom:calc(92px + var(--safe-b));transform:translateX(-50%);background:var(--green);color:#fff;
   font-size:13px;padding:9px 16px;border-radius:20px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:90;white-space:nowrap}
 .toast.show{opacity:1}
 </style>
@@ -406,6 +407,7 @@ nav button.on{color:var(--green);font-weight:700}
       </div>
     </div>
     <p class="hint">電腦版快捷鍵：空白鍵翻面　← 不熟　→ 記得　↑ 太簡單　P 發音　Z 復原</p>
+    <p class="hint" id="verInfo"></p>
   </section>
 </main>
 
@@ -852,13 +854,18 @@ function fitWord() {
     while (el.scrollWidth > el.clientWidth + 1 && n > 11) el.style.fontSize = (n -= 1) + 'px';
   });
 }
-// iPhone 主畫面 App：畫面高度有時少算狀態列，底部會空一條；補上差距
-function fixGap() {
-  const g = navigator.standalone && innerHeight > innerWidth ? screen.height - innerHeight : 0;
-  document.documentElement.style.setProperty('--gap', (g > 0 && g < 100 ? g : 0) + 'px');
+// iPhone 主畫面 App：網頁自己量到的高度會少算狀態列，直接用螢幕實際高度
+const APP_VER = 'v12';
+function setAppH() {
+  const full = navigator.standalone && innerHeight > innerWidth && innerWidth === screen.width;
+  document.documentElement.style.setProperty('--app-h', full ? screen.height + 'px' : '100%');
 }
-fixGap();
-window.addEventListener('resize', () => { fixGap(); fitWord(); });
+setAppH();
+function showVer() {   // 設定頁最下面：版本與畫面尺寸，版面有問題時截圖就看得出原因
+  const c = document.documentElement.clientHeight, n = document.querySelector('nav').getBoundingClientRect();
+  $('verInfo').textContent = `版本 ${APP_VER}・${navigator.standalone ? '主畫面 App' : '瀏覽器'}・螢幕 ${screen.width}×${screen.height}・視窗 ${innerHeight}・版面 ${c}・按鈕列底 ${Math.round(n.bottom)}`;
+}
+window.addEventListener('resize', () => { setAppH(); fitWord(); showVer(); });
 if (document.fonts) document.fonts.addEventListener('loadingdone', fitWord);
 function renderCard() {
   const stage = $('stage');
@@ -1118,6 +1125,7 @@ function renderSettings() {
 
 function showView(id) {
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === id));
+  if (id === 'v-set') showVer();
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === id));
   if (id === 'v-list') renderList();
   if (id === 'v-stats') renderStats();
