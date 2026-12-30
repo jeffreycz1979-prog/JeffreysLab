@@ -2097,7 +2097,7 @@ function heroCanvas(pose, flip) {   // 自己的角色（含寵物）＋頭上�
   return avatarCanvas(hero3dLook(), pose, flip, tags);
 }
 const island3dHost = {
-  ride: () => lookOf().ride,   // 出海用的交通工具（商店買的）
+  ride: () => rideKey(lookOf()),   // 出海用的交通工具（商店買的）
   hexTheme: 'meadow',   // 六角群島版：綠野春天島（森林、雪山、麥田、牧場）
   layout() { const n = Math.min(9, allUnits().length + (st.lockedUnits || []).length), lay = n <= 6 ? 6 : 9; return { lay, pos: ISLAND_POS[lay], road: ISLAND_ROAD[lay] }; },
   units() {
@@ -2135,7 +2135,7 @@ function ensure3D() {
   i3dLoading = (async () => {
     try {
       // 六角群島版（各島共用 /JeffreysLab/island3d-hex.js）；?hex=0 看舊版
-      const mod = await import(/[?&]hex=0\b/.test(location.search) ? './island3d.js?v=4' : '/JeffreysLab/island3d-hex.js?v=15');
+      const mod = await import(/[?&]hex=0\b/.test(location.search) ? './island3d.js?v=4' : '/JeffreysLab/island3d-hex.js?v=17');
       i3d = await mod.createIsland3D($('island3d'), island3dHost);
       $('island3d').classList.add('ready');
     } catch (e) {
@@ -2317,6 +2317,38 @@ async function buyPetUp(v) {
   confetti(110); toast(L(`✨ 進化成功：${petName(v, lv + 1)}！剩 ${walletPts()} 積分`, `✨ Evolved: ${petName(v, lv + 1)}! ${walletPts()} left`));
   return lv + 1;
 }
+// 交通工具進化（2026/12/30 學生許願）：同一台重複買＝升一級，每次都是原價的一半，最多 Lv3；跟寵物一樣，點有的等級可以換回以前的造型
+// 等級＝ledger.shop 裡同一個 key 的筆數（跟著簽章、轉移碼、換島搬家走）；選哪一級記在 look.rideLv
+const RIDE_EVO = {
+  MAX: 3,
+  NAMES: { dragon: ['飛龍', '火焰龍', '黃金神龍'] },
+  NAMES_EN: { dragon: ['Dragon', 'Fire Dragon', 'Golden Dragon'] },
+  ABIL: { dragon: [['', ''], ['🔥 紅色火焰龍，飛行時會噴火', '🔥 Red fire dragon that breathes fire'], ['✨ 金色神龍，更大、拖著金光、飛得更快', '✨ Golden dragon: bigger, sparkling trail, faster']] },
+};
+const rideUpPr = (v) => Math.round((AV_PRICE['ride:' + v] || 0) / 2);   // 進化一次的價錢（原價一半）
+const rideMax = (v) => Math.min(RIDE_EVO.MAX, (st.ledger.shop || []).filter((b) => b.k === 'ride:' + v).length);
+const rideName = (v, lv) => (EN() ? RIDE_EVO.NAMES_EN : RIDE_EVO.NAMES)[v][lv - 1];
+const rideKey = (look) => { const v = look.ride, lv = (look.rideLv || {})[v] || 1; return RIDE_EVO.NAMES[v] && lv > 1 ? v + '@' + lv : v; };   // 畫圖、3D 用的代號：dragon 或 dragon@3
+async function buyRideUp(v) {
+  const pr = rideUpPr(v), lv = rideMax(v);
+  if (!pr || !RIDE_EVO.NAMES[v] || lv < 1 || lv >= RIDE_EVO.MAX) return 0;
+  if (walletPts() < pr) { toast(L(`還差 ${pr - walletPts()} 積分，多練習就能進化 💪`, `${pr - walletPts()} more points to evolve 💪`)); return 0; }
+  st.ledger.shop = [...st.ledger.shop, { k: 'ride:' + v, p: pr, t: Date.now() }];
+  await saveLedger();
+  if (st.profile.look) { st.profile = { ...st.profile, look: { ...st.profile.look, rideLv: { ...(st.profile.look.rideLv || {}), [v]: lv + 1 } } }; await db.set('profile', st.profile); }
+  confetti(110); toast(L(`✨ 進化成功：${rideName(v, lv + 1)}！剩 ${walletPts()} 積分`, `✨ Evolved: ${rideName(v, lv + 1)}! ${walletPts()} left`));
+  return lv + 1;
+}
+// 交通工具進化列：點已經有的等級＝換造型；點下一級＝先看看，再決定要不要花積分
+function rideEvoRow(d) {
+  const v = d.ride; if (!RIDE_EVO.NAMES[v] || !owns('ride:' + v)) return '';
+  const m = rideMax(v), cur = (d.rideLv || {})[v] || 1, pr = rideUpPr(v), w = walletPts();
+  return `<div class="flabel">${L(`✨ ${rideName(v, 1)}的進化`, `✨ ${rideName(v, 1)} evolution`)}</div><div class="evorow">${[1, 2, 3].map((lv) => {
+    const have = lv <= m, next = lv === m + 1;
+    return `<div class="evoc"><button class="avopt evo ${lv === cur ? 'on' : ''} ${have || next ? '' : 'evohide'}" data-ridelv="${v}:${lv}" aria-pressed="${lv === cur}">
+      <b class="evolv">Lv${lv}</b>${rideThumb(lv > 1 ? v + '@' + lv : v)}<span>${have || next ? esc(rideName(v, lv)) : '？？？'}</span>${have ? '' : next ? `<small class="${pr > w ? 'short' : ''}">💰 ${pr} ${L('進化', 'evolve')}</small>` : `<small class="soon">🔒 Lv${lv - 1}</small>`}</button></div>`;
+  }).join('')}</div><p class="avprog">${m >= RIDE_EVO.MAX ? L('👑 已經是最高級了！點一下可以換回以前的造型', '👑 Max level! Tap to switch looks') : L(`進化一次 ${pr} 積分（原價一半）。點有的等級可以換造型`, `Evolve for ${pr} points (half price). Tap a level you own to switch looks`)}</p>`;
+}
 const COLOR_KEY = { hairC: 'hair', topC: 'top', botC: 'bot' };   // 膚色免費，不在這裡
 const colorLock = (k) => (COLOR_KEY[k] ? avLock('color', COLOR_KEY[k]) : null);
 async function buyItem(key) {
@@ -2487,6 +2519,8 @@ function sanitizeLook(l) {   // 還沒解鎖的東西換回預設（例如解鎖
   ['top', 'hat', 'deco', 'ear', 'acc', 'hold', 'pet', 'pet2', 'pet3', 'ride'].forEach((k) => { if (!AV_OPTS[k].some((o) => o[0] === out[k]) || avLock(k, out[k])) out[k] = DEFAULT_LOOK[k]; });
   if (out.pet3 !== 'none' && (out.pet3 === out.pet || out.pet3 === out.pet2 || !owns('slot:pet2'))) out.pet3 = 'none';   // 同一隻不能帶兩次
   if (out.pet2 !== 'none' && out.pet2 === out.pet) out.pet2 = 'none';
+  const rl = (l && l.rideLv) || {}; out.rideLv = {};   // 交通工具用哪一級的造型：沒選過＝目前最高級
+  Object.keys(RIDE_EVO.NAMES).forEach((v) => { const m = rideMax(v); if (m > 1) out.rideLv[v] = Number.isInteger(rl[v]) && rl[v] >= 1 ? Math.min(m, rl[v]) : m; });
   const pl = (l && l.petLv) || {}; out.petLv = {};   // 每隻寵物用哪一級的造型：沒選過＝目前最高級
   Object.keys(PET_EVO.NAMES).forEach((v) => { const m = petMax(v); if (m > 1) out.petLv[v] = Number.isInteger(pl[v]) && pl[v] >= 1 ? Math.min(m, pl[v]) : m; });
   if (colorLock('hairC')) out.hairC = DEFAULT_LOOK.hairC;
@@ -2498,6 +2532,7 @@ const lookOf = () => sanitizeLook((st.profile && st.profile.look) || {});
 // 別人的造型（從後台拿到的）：每一欄都只接受已知的選項和顏色編號，其他一律換回預設，避免奇怪的資料混進畫面
 function safeLook(l) {
   const out = { ...DEFAULT_LOOK }; if (!l || typeof l !== 'object') return out;
+  out.rideLv = {}; if (l.rideLv && typeof l.rideLv === 'object') Object.keys(RIDE_EVO.NAMES).forEach((v) => { const n = l.rideLv[v]; if (Number.isInteger(n) && n > 1 && n <= RIDE_EVO.MAX) out.rideLv[v] = n; });
   out.petLv = {}; if (l.petLv && typeof l.petLv === 'object') Object.keys(PET_EVO.NAMES).forEach((v) => { const n = l.petLv[v]; if (Number.isInteger(n) && n > 1 && n <= PET_EVO.MAX) out.petLv[v] = n; });
   Object.keys(AV_OPTS).forEach((k) => { if (AV_OPTS[k].some((o) => o[0] === l[k])) out[k] = l[k]; });
   [['skin', AV_SKIN], ['hairC', AV_HAIRC], ['topC', AV_TOPC], ['botC', AV_BOTC]].forEach(([k, a]) => { if (Number.isInteger(l[k]) && l[k] >= 0 && l[k] < a.length) out[k] = l[k]; });
@@ -2946,7 +2981,9 @@ const RIDE_THUMB = {
   balloon: `<path d="M30 4 c-14 0 -20 10 -20 18 c0 9 8 15 14 20 h12 c6 -5 14 -11 14 -20 c0 -8 -6 -18 -20 -18 Z" fill="#FF6B57" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M30 4 c-6 6 -7 26 -3 38 h6 c4 -12 3 -32 -3 -38 Z" fill="#CCFF00" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 42 l1 6 M36 42 l-1 6" stroke="#1a3a1a" stroke-width="1.2"/><rect x="23" y="48" width="14" height="9" rx="2" fill="#B07A45" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/>`,
   whale: `<path d="M6 34 c0 -12 12 -18 26 -18 c10 0 16 6 18 12 l6 -6 l-1 12 l-5 -2 c-3 8 -12 12 -22 12 c-14 0 -22 -4 -22 -10 Z" fill="#4A7FD0" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 38 c6 6 28 8 38 -2 c-6 10 -34 12 -38 2 Z" fill="#DCEBFA"/><circle cx="16" cy="30" r="2" fill="#1a3a1a"/><path d="M26 14 q-3 -8 -8 -8 M26 14 q3 -8 8 -8" fill="none" stroke="#7FD3FF" stroke-width="2.5" stroke-linecap="round"/>`,
   plane: `<path d="M6 30 q0 -6 8 -6 h30 q10 0 10 6 q0 6 -10 6 h-30 q-8 0 -8 -6 Z" fill="#fff" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M26 30 l-10 16 h8 l14 -16 Z M26 26 l-6 -12 h6 l10 12 Z" fill="#FF6B57" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 26 l-4 -10 h6 l6 8 Z" fill="#CCFF00" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M55 20 v20" stroke="#1a3a1a" stroke-width="2.5" stroke-linecap="round"/><circle cx="42" cy="29" r="3" fill="#7FD3FF" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/>`,
-  dragon: `<path d="M4 40 q8 -2 12 -8 q6 -10 18 -8 q6 -10 14 -8 q8 2 8 10 l-6 4 h-8 q-2 12 -14 14 q-14 2 -24 -4 Z" fill="#4FB36A" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 26 l-6 -20 l16 12 l6 -10 l2 16 Z" fill="#FFB547" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M44 16 l2 -8 M50 18 l4 -7" stroke="#FFD84D" stroke-width="3" stroke-linecap="round"/><circle cx="49" cy="25" r="1.8" fill="#1a3a1a"/><path d="M14 44 q10 4 22 0" fill="none" stroke="#FFD84D" stroke-width="2.5" stroke-linecap="round"/>`,
+  dragon: `<path d="M17 41 Q9 45 6 37" fill="none" stroke="#1a3a1a" stroke-width="7.5" stroke-linecap="round"/><path d="M17 41 Q9 45 6 37" fill="none" stroke="#3FA45E" stroke-width="4.5" stroke-linecap="round"/><path d="M6 37 l-4 1 l1 -6 l5 3 Z" fill="#FFB547" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 46 l-1 7 h4 l1 -6 M33 46 l1 7 h4 l-1 -7" fill="#2E7D47" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="27" cy="41" rx="13" ry="8" fill="#3FA45E" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 44 q10 5 21 -1" fill="none" stroke="#E3F2A6" stroke-width="2.6" stroke-linecap="round"/><path d="M35 37 Q43 31 44 20" fill="none" stroke="#1a3a1a" stroke-width="9" stroke-linecap="round"/><path d="M35 37 Q43 31 44 20" fill="none" stroke="#3FA45E" stroke-width="6" stroke-linecap="round"/><path d="M40 13 l-5 -6 l7 4 Z" fill="#FFF1C9" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M39 18 q1 -8 9 -7 q5 1 6 5 l4 1 q1 4 -2 5 h-12 q-5 1 -5 -4 Z" fill="#3FA45E" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="46" cy="15" r="1.9" fill="#FFD84D" stroke="#1a3a1a" stroke-width="1"/><circle cx="56.5" cy="18" r="0.8" fill="#1a3a1a"/><path d="M24 34 L15 5 Q20 13 26 13 L32 6 Q32 16 37 24 L31 34 Z" fill="#FF9F43" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 34 L31 11 M27 13 L15 5 M31 11 L32 6" stroke="#C4561E" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M14 37 l2 -4 l2 4 M33 33 l2 -4 l1 4" fill="#FFB547" stroke="#1a3a1a" stroke-width="1"/>`,   // v2 2026/12/30：長脖子、龍頭、蝙蝠翼、箭頭尾巴
+  'dragon@2': `<path d="M17 41 Q9 45 6 37" fill="none" stroke="#1a3a1a" stroke-width="7.5" stroke-linecap="round"/><path d="M17 41 Q9 45 6 37" fill="none" stroke="#D9443A" stroke-width="4.5" stroke-linecap="round"/><path d="M6 37 l-4 1 l1 -6 l5 3 Z" fill="#FFB547" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 46 l-1 7 h4 l1 -6 M33 46 l1 7 h4 l-1 -7" fill="#A8302A" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="27" cy="41" rx="13" ry="8" fill="#D9443A" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 44 q10 5 21 -1" fill="none" stroke="#FFD9A0" stroke-width="2.6" stroke-linecap="round"/><path d="M35 37 Q43 31 44 20" fill="none" stroke="#1a3a1a" stroke-width="9" stroke-linecap="round"/><path d="M35 37 Q43 31 44 20" fill="none" stroke="#D9443A" stroke-width="6" stroke-linecap="round"/><path d="M40 13 l-5 -6 l7 4 Z" fill="#FFD84D" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M39 18 q1 -8 9 -7 q5 1 6 5 l4 1 q1 4 -2 5 h-12 q-5 1 -5 -4 Z" fill="#D9443A" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="46" cy="15" r="1.9" fill="#FFD84D" stroke="#1a3a1a" stroke-width="1"/><circle cx="56.5" cy="18" r="0.8" fill="#1a3a1a"/><path d="M24 34 L15 5 Q20 13 26 13 L32 6 Q32 16 37 24 L31 34 Z" fill="#FF7A1F" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 34 L31 11 M27 13 L15 5 M31 11 L32 6" stroke="#7A1E12" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M14 37 l2 -4 l2 4 M33 33 l2 -4 l1 4" fill="#FFB547" stroke="#1a3a1a" stroke-width="1"/><path d="M57 19 q4 -1 3 3 q-2 2 -1 4 q-3 0 -3 -3 Z" fill="#FFD84D" stroke="#FF6B57" stroke-width="1"/>`,   // 火焰龍
+  'dragon@3': `<path d="M17 41 Q9 45 6 37" fill="none" stroke="#1a3a1a" stroke-width="7.5" stroke-linecap="round"/><path d="M17 41 Q9 45 6 37" fill="none" stroke="#F5C542" stroke-width="4.5" stroke-linecap="round"/><path d="M6 37 l-4 1 l1 -6 l5 3 Z" fill="#FFB547" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 46 l-1 7 h4 l1 -6 M33 46 l1 7 h4 l-1 -7" fill="#D9A21E" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="27" cy="41" rx="13" ry="8" fill="#F5C542" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 44 q10 5 21 -1" fill="none" stroke="#FFF4C2" stroke-width="2.6" stroke-linecap="round"/><path d="M35 37 Q43 31 44 20" fill="none" stroke="#1a3a1a" stroke-width="9" stroke-linecap="round"/><path d="M35 37 Q43 31 44 20" fill="none" stroke="#F5C542" stroke-width="6" stroke-linecap="round"/><path d="M40 13 l-5 -6 l7 4 Z" fill="#ffffff" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M39 18 q1 -8 9 -7 q5 1 6 5 l4 1 q1 4 -2 5 h-12 q-5 1 -5 -4 Z" fill="#F5C542" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="46" cy="15" r="1.9" fill="#FFD84D" stroke="#1a3a1a" stroke-width="1"/><circle cx="56.5" cy="18" r="0.8" fill="#1a3a1a"/><path d="M24 34 L15 5 Q20 13 26 13 L32 6 Q32 16 37 24 L31 34 Z" fill="#FFF1A8" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 34 L31 11 M27 13 L15 5 M31 11 L32 6" stroke="#D9A21E" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M14 37 l2 -4 l2 4 M33 33 l2 -4 l1 4" fill="#FFB547" stroke="#1a3a1a" stroke-width="1"/><path d="M8 22 l1.5 3 l3 1.5 l-3 1.5 l-1.5 3 l-1.5 -3 l-3 -1.5 l3 -1.5 Z M50 4 l1 2 l2 1 l-2 1 l-1 2 l-1 -2 l-2 -1 l2 -1 Z" fill="#FFD84D" stroke="#D9A21E" stroke-width="0.8"/>`,   // 黃金神龍
   rocket: `<g transform="rotate(-35 30 30)"><path d="M12 30 q0 -8 8 -8 h18 q14 2 16 8 q-2 6 -16 8 h-18 q-8 0 -8 -8 Z" fill="#fff" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M38 22 q14 2 16 8 q-2 6 -16 8 Z" fill="#FF6B57" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 22 l-8 -8 h10 l6 8 Z M18 38 l-8 8 h10 l6 -8 Z" fill="#FF6B57" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="30" cy="30" r="4" fill="#7FD3FF" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 30 l-10 -4 l4 4 l-4 4 Z" fill="#FFB547" stroke="#1a3a1a" stroke-width="1.6" stroke-linejoin="round"/></g>`,
 };
 const rideThumb = (v) => `<svg viewBox="0 0 60 60" aria-hidden="true">${RIDE_THUMB[v] || ''}</svg>`;
@@ -3001,6 +3038,11 @@ async function confirmBuy() {
     if (lv) { st.avBuy = null; st.avDraft.petLv = { ...(st.avDraft.petLv || {}), [b.up]: lv }; renderHeader(); renderIsland(); st.avEvo = b.up; PET_EVO.celebrate(b.up, lv); }
     renderAvCreator(); st.avEvo = null; return;
   }
+  if (b.rup) {
+    const lv = await buyRideUp(b.rup);
+    if (lv) { st.avBuy = null; st.avDraft.rideLv = { ...(st.avDraft.rideLv || {}), [b.rup]: lv }; renderHeader(); renderIsland(); }
+    renderAvCreator(); return;
+  }
   if (await buyItem(b.key)) { st.avBuy = null; renderHeader(); renderInstallTip(); }
   renderAvCreator();
 }
@@ -3023,7 +3065,7 @@ function renderAvCreator() {
   const opt = (k, label, vb = 'head', ownedOnly) => `<div class="flabel">${label}</div><div class="avopts">${AV_OPTS[k].filter(([v]) => !ownedOnly || v === 'none' || owns('pet:' + v)).map(([v, name]) => {
     const pr = avLock(k, v), on = d[k] === v, soon = pr && soonOf(k + ':' + v);
     return `<button class="avopt ${on ? 'on' : ''} ${pr ? 'avlocked' : ''}" data-avopt="${k}:${v}" aria-label="${esc(name)}${pr ? L(`（${pr} 積分）`, ` (${pr} points)`) : ''}" aria-pressed="${on}">
-      ${k.startsWith('pet') ? petThumb(petKey({ p: v, petLv: d.petLv }, 'p')) : k === 'ride' ? rideThumb(v) : avatarSVG({ ...d, pet: 'none', [k]: v }, '', vb)}<span>${esc(name)}</span>${soon ? `<small class="soon">🔒 ${soon} ${L('開放', 'opens')}</small>` : pr && clawOnly(k + ':' + v) ? `<small class="soon">🕹️ ${L('抓娃娃機限定', 'Claw only')}</small>` : pr ? tag(pr, k + ':' + v) : ''}${pr && !soon && AV_NEW.includes(k + ':' + v) ? '<i class="avnew">NEW</i>' : ''}</button>`;
+      ${k.startsWith('pet') ? petThumb(petKey({ p: v, petLv: d.petLv }, 'p')) : k === 'ride' ? rideThumb(rideKey({ ride: v, rideLv: d.rideLv })) : avatarSVG({ ...d, pet: 'none', [k]: v }, '', vb)}<span>${esc(name)}</span>${soon ? `<small class="soon">🔒 ${soon} ${L('開放', 'opens')}</small>` : pr && clawOnly(k + ':' + v) ? `<small class="soon">🕹️ ${L('抓娃娃機限定', 'Claw only')}</small>` : pr ? tag(pr, k + ':' + v) : ''}${pr && !soon && AV_NEW.includes(k + ':' + v) ? '<i class="avnew">NEW</i>' : ''}</button>`;
   }).join('')}</div>`;
   const col = (k, list, label) => {
     const pr = colorLock(k);
@@ -3035,15 +3077,15 @@ function renderAvCreator() {
   const tab = st.avTab;
   const prog = TAB_KEYS[tab] ? tabProgress(tab) : null;
   const progLine = prog ? `<p class="avprog">${L(`已擁有 ${prog[0]} / ${prog[1]} 樣・點一下可以先試穿・買東西不會扣總積分和等級`, `Own ${prog[0]} / ${prog[1]} · tap to try on · shopping never lowers your total or rank`)}</p>` : '';
-  const b = st.avBuy, bp = b ? (b.up ? petUpPr(b.up) : AV_PRICE[b.key]) : 0;
-  const buyBar = b ? `<div class="avbuy"><div>${L(`試穿中：<b>${esc(b.up ? petName(b.up, petMax(b.up) + 1) : avKeyName(b.key))}</b>`, `Trying on: <b>${esc(b.up ? petName(b.up, petMax(b.up) + 1) : avKeyName(b.key))}</b>`)}<small>${L(`要 ${bp} 積分・你有 ${w}`, `${bp} points · you have ${w}`)}${b.up ? `<br>${PET_EVO.ABIL[petMax(b.up) + 1][0]} ${PET_EVO.abil(petMax(b.up) + 1)}` : ''}</small></div>
-      <button class="btn" data-act="avbuy" ${bp > w ? 'disabled' : ''}>${bp > w ? L(`還差 ${bp - w}`, `Need ${bp - w}`) : b.up ? L('✨ 進化', '✨ Evolve') : L('買下', 'Buy')}</button>
+  const b = st.avBuy, bp = b ? (b.up ? petUpPr(b.up) : b.rup ? rideUpPr(b.rup) : AV_PRICE[b.key]) : 0;
+  const buyBar = b ? `<div class="avbuy"><div>${L(`試穿中：<b>${esc(b.up ? petName(b.up, petMax(b.up) + 1) : b.rup ? rideName(b.rup, rideMax(b.rup) + 1) : avKeyName(b.key))}</b>`, `Trying on: <b>${esc(b.up ? petName(b.up, petMax(b.up) + 1) : b.rup ? rideName(b.rup, rideMax(b.rup) + 1) : avKeyName(b.key))}</b>`)}<small>${L(`要 ${bp} 積分・你有 ${w}`, `${bp} points · you have ${w}`)}${b.up ? `<br>${PET_EVO.ABIL[petMax(b.up) + 1][0]} ${PET_EVO.abil(petMax(b.up) + 1)}` : ''}${b.rup ? `<br>${L(...RIDE_EVO.ABIL[b.rup][rideMax(b.rup)])}` : ''}</small></div>
+      <button class="btn" data-act="avbuy" ${bp > w ? 'disabled' : ''}>${bp > w ? L(`還差 ${bp - w}`, `Need ${bp - w}`) : b.up || b.rup ? L('✨ 進化', '✨ Evolve') : L('買下', 'Buy')}</button>
       <button class="btn ghost" data-act="avbuyno">${L('不要', 'No')}</button></div>` : '';
   const body = tab === 'face' ? col('skin', AV_SKIN, L('膚色', 'Skin')) + opt('eyes', L('眼睛', 'Eyes')) + opt('mouth', L('嘴巴', 'Mouth')) + opt('ear', L('耳環', 'Earrings'))
     : tab === 'hair' ? opt('hair', L('髮型', 'Style')) + col('hairC', AV_HAIRC, L('髮色', 'Color')) + opt('deco', L('髮飾', 'Hair accessory'))
     : tab === 'clothes' ? progLine + opt('top', L('服裝', 'Outfit'), 'body') + col('topC', AV_TOPC, L('上衣顏色', 'Top color')) + col('botC', AV_BOTC, L('褲子／裙子顏色', 'Pants / skirt color'))
     : tab === 'acc' ? progLine + opt('hat', L('帽子', 'Hat')) + opt('acc', L('配件', 'Extra'), 'body') + opt('hold', L('手拿', 'In hand'), 'body')
-    : tab === 'ride' ? progLine + `<p class="avprog">${L('🗺️ 在 3D 地圖點遠方的島，角色就會搭上交通工具出海去看看', '🗺️ Tap a faraway island on the 3D map to ride out and see it')}</p>` + opt('ride', L('交通工具', 'Ride'))
+    : tab === 'ride' ? progLine + `<p class="avprog">${L('🗺️ 在 3D 地圖點遠方的島，角色就會搭上交通工具出海去看看', '🗺️ Tap a faraway island on the 3D map to ride out and see it')}</p>` + opt('ride', L('交通工具', 'Ride')) + rideEvoRow(d)
     : progLine + opt('pet', L('寵物', 'Pet'), 'pet') + petEvoRow(d) + petSlots(opt);
   $('sheet').innerHTML = `<div class="avc">
       <div class="avc-stage ${st.avWalk ? 'walking' : ''} ${st.avEvo ? 'evoing' : ''}">${avatarSVG(d, st.avWalk ? 'walk' : 'idle')}</div>
@@ -4109,6 +4151,15 @@ document.addEventListener('click', (e) => {
   if (t.dataset.i3v) { if (i3d) i3d.setView(t.dataset.i3v === 'reset' ? 'bird' : t.dataset.i3v); return; }
   if (t.id === 'mapTog') { st.set.map3d = !use3D(); saveSet(); renderIsland(); return; }
   if (t.dataset.evoflip) return t.closest('.evoc').classList.toggle('flip');
+  if (t.dataset.ridelv) {
+    const [v, n] = t.dataset.ridelv.split(':'), lv = +n, m = rideMax(v);
+    if (lv > m + 1) return toast(L(`先進化到 Lv${lv - 1}，才看得到它的樣子 👀`, `Reach Lv${lv - 1} first to reveal it 👀`));
+    if (st.avBuy) cancelBuy(false);
+    const prev = st.avDraft.rideLv || {};
+    if (lv === m + 1) st.avBuy = { key: 'ride:' + v, k: 'rideLv', prev, rup: v };   // 先看看新造型，按「進化」才扣積分
+    st.avDraft.rideLv = { ...prev, [v]: lv };
+    return renderAvCreator();
+  }
   if (t.dataset.petlv) {
     const [v, n] = t.dataset.petlv.split(':'), lv = +n, m = petMax(v);
     if (lv > m + 1) return toast(L(`先進化到 Lv${lv - 1}，才看得到它的樣子 👀`, `Reach Lv${lv - 1} first to reveal it 👀`));

@@ -1095,13 +1095,19 @@ export async function createIsland3D(el, host) {
     glider:  { sc: 1, dur: 11, air: 8,  speed: 11, seat: 0,    zh: '飛行傘', icon: '🪂' },
     balloon: { sc: 1, dur: 13, air: 10, speed: 8,  seat: 0.2, zh: '熱氣球', icon: '🎈' },
     plane:   { sc: 1.4, dur: 8, air: 11, speed: 20, seat: 0.8,  zh: '飛機', icon: '✈️' },
-    dragon:  { sc: 1.3, dur: 9, air: 10, speed: 18, seat: 1.05, zh: '飛龍', icon: '🐉' },
+    dragon:  { sc: 1.3, dur: 9, air: 10, speed: 18, seat: 1.05, zh: '飛龍', icon: '🐉',
+      evo: [null, { zh: '火焰龍', icon: '🔥' }, { zh: '黃金神龍', icon: '✨', sc: 1.6, dur: 7.5, speed: 24 }] },   // 進化（2026/12/30）：dragon@2、dragon@3
     rocket:  { sc: 1.4, dur: 6.5, air: 16, speed: 30, seat: 0.8,  zh: '火箭太空梭', icon: '🚀' },
   };
   const rideG = new THREE.Group(); rideG.visible = false; scene.add(rideG);
   let rideKind = '', rideAnim = [], riding = null;
-  function buildRide(kind) {   // 模型朝 +x；原點＝水面／角色腳下
-    if (kind === rideKind) return; rideKind = kind; rideG.clear(); rideAnim = []; rideG.scale.setScalar(RIDES[kind].sc);
+  const rideOf = (key) => {   // 'dragon@3' → { kind: 'dragon', lv: 3, R: 合併進化數值後的設定 }
+    const [k, n] = String(key || '').split('@'), kind = RIDES[k] ? k : 'boat', base = RIDES[kind];
+    const lv = base.evo && base.evo[(+n || 1) - 1] ? +n : 1;
+    return { kind, lv, R: lv > 1 ? { ...base, ...base.evo[lv - 1] } : base };
+  };
+  function buildRide(kind, lv = 1) {   // 模型朝 +x；原點＝水面／角色腳下
+    if (kind + '@' + lv === rideKind) return; rideKind = kind + '@' + lv; rideG.clear(); rideAnim = []; rideG.scale.setScalar(rideOf(kind + '@' + lv).R.sc);
     const g = rideG, A = (m) => { m.castShadow = false; g.add(m); return m; };
     const along = (geo) => { geo.rotateZ(-Math.PI / 2); return geo; };   // 圓柱／圓錐改成朝 +x
     const rod = (a, b, r, c) => {   // 兩點之間的細桿（繩子）
@@ -1147,14 +1153,69 @@ export async function createIsland3D(el, host) {
       A(mesh(new THREE.BoxGeometry(0.8, 0.12, 2.2), M(C.coral), -1.7, 0.4, 0, false)); A(mesh(new THREE.BoxGeometry(0.8, 1.0, 0.12), M(C.lime), -1.7, 0.9, 0, false));
       const pr = A(mesh(new THREE.BoxGeometry(0.08, 2.2, 0.22), M(C.ink), 2.75, 0.3, 0, false)); rideAnim.push((t) => (pr.rotation.x = t * 30));
       [-1, 1].forEach((sd) => A(mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.14, 8), M(C.ink), 0.6, -0.5, sd * 0.8, false)).rotation.x = Math.PI / 2);
-    } else if (kind === 'dragon') {
-      const GC = 0x4FB36A, GD = 0x3A9455;
-      [[1.2, 0.95], [0.3, 1.05], [-0.7, 0.95], [-1.6, 0.75], [-2.4, 0.55], [-3.1, 0.38]].forEach(([x, r], i) => { const sg = A(mesh(new THREE.SphereGeometry(r, 8, 6), M(i % 2 ? GD : GC), x, 0.2, 0, false)); if (i > 2) rideAnim.push((t) => (sg.position.y = 0.2 + Math.sin(t * 5 - i * 0.8) * 0.25)); });
-      A(mesh(new THREE.SphereGeometry(0.85, 8, 6), M(GC), 2.3, 0.8, 0, false)); A(mesh(new THREE.BoxGeometry(0.9, 0.5, 0.7), M(GC), 3.0, 0.65, 0, false));
-      [-1, 1].forEach((sd) => { A(mesh(new THREE.ConeGeometry(0.16, 0.6, 5), M(0xFFD84D), 2.1, 1.7, sd * 0.4, false)); A(mesh(new THREE.SphereGeometry(0.12, 6, 5), M(C.ink), 2.75, 1.05, sd * 0.5, false));
-        const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1.6, 0, sd * 3.4, -1.6, 0, sd * 2.6, 0, 0, 0, -1.6, 0, sd * 2.6, -1.2, 0, 0], 3)); wg.computeVertexNormals();
-        const wing = new THREE.Mesh(wg, M(0xFFB547, { side: THREE.DoubleSide })); wing.position.set(0.2, 0.9, sd * 0.6); g.add(wing); rideAnim.push((t) => (wing.rotation.x = -sd * Math.sin(t * 7) * 0.55)); });
-      [0.9, 0, -0.9].forEach((x) => A(mesh(new THREE.ConeGeometry(0.2, 0.5, 4), M(0xFFD84D), x, 1.25, 0, false)));
+    } else if (kind === 'dragon') {   // v2（2026/12/30）：孩子說舊版像長翅膀的毛毛蟲 → 長脖子、龍頭、蝙蝠翼、四隻腳、箭頭尾巴
+      const PAL = [[0x3FA45E, 0x2E7D47, 0xE3F2A6, 0xFFF1C9, 0xFFB547, 0xFF9F43, 0xC4561E],   // Lv1 飛龍
+        [0xD9443A, 0xA8302A, 0xFFD9A0, 0xFFD84D, 0xFFD84D, 0xFF7A1F, 0x7A1E12],                     // Lv2 火焰龍
+        [0xF5C542, 0xD9A21E, 0xFFF4C2, 0xFFFFFF, 0xFFFFFF, 0xFFF1A8, 0xD9A21E]][lv - 1];          // Lv3 黃金神龍
+      const [GC, GD, BELLY, HORN, SPIKE, WING, BONE] = PAL;
+      const seg = (a, b, r1, r2, c) => {   // 兩點之間、兩端粗細不同的一節（脖子、尾巴、腳）
+        const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, va.distanceTo(vb), 10), M(c));
+        m.position.copy(va).add(vb).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); return m;
+      };
+      const body = A(mesh(new THREE.SphereGeometry(1, 16, 12), M(GC), 0, 0.25, 0, false)); body.scale.set(1.75, 0.8, 0.85);
+      const belly = A(mesh(new THREE.SphereGeometry(1, 14, 10), M(BELLY), 0.1, 0.02, 0, false)); belly.scale.set(1.5, 0.62, 0.72);
+      // 脖子往前上方彎，頭朝前
+      A(seg([1.3, 0.55, 0], [2.0, 1.25, 0], 0.55, 0.42, GC)); A(seg([2.0, 1.25, 0], [2.45, 1.95, 0], 0.42, 0.34, GC));
+      const head = new THREE.Group(); head.position.set(2.6, 2.1, 0); g.add(head);
+      const skull = mesh(new THREE.SphereGeometry(0.5, 12, 10), M(GC), 0, 0, 0, false); skull.scale.set(1.15, 0.9, 0.95); head.add(skull);
+      const snout = mesh(new THREE.BoxGeometry(0.85, 0.36, 0.5), M(GC), 0.62, -0.1, 0, false); head.add(snout);
+      const jaw = mesh(new THREE.BoxGeometry(0.75, 0.14, 0.44), M(BELLY), 0.55, -0.32, 0, false); head.add(jaw);
+      [-1, 1].forEach((sd) => {
+        head.add(mesh(new THREE.SphereGeometry(0.05, 6, 5), M(C.ink), 1.02, -0.02, sd * 0.13, false));            // 鼻孔
+        head.add(mesh(new THREE.SphereGeometry(0.13, 8, 6), M(0xFFD84D), 0.25, 0.14, sd * 0.4, false));          // 眼睛
+        head.add(mesh(new THREE.SphereGeometry(0.065, 6, 5), M(C.ink), 0.32, 0.15, sd * 0.49, false));           // 瞳孔
+        const horn = mesh(new THREE.ConeGeometry(0.11, 0.7, 6), M(HORN), -0.3, 0.42, sd * 0.24, false); horn.rotation.z = Math.PI / 2.6; head.add(horn);   // 往後彎的角
+      });
+      rideAnim.push((t) => { head.rotation.z = Math.sin(t * 2) * 0.08; jaw.rotation.z = -Math.max(0, Math.sin(t * 1.3)) * 0.25; });
+      // 背上的刺（角色坐在 x = 0，那裡留空）
+      [[1.15, 0.95, 0.3], [0.8, 1.05, 0.26], [-0.85, 1.0, 0.26], [-1.25, 0.88, 0.22]].forEach(([x, y, h]) => A(mesh(new THREE.ConeGeometry(0.13, h * 1.6, 4), M(SPIKE), x, y, 0, false)));
+      // 尾巴：越來越細、會擺，尾端是箭頭
+      const tail = new THREE.Group(); tail.position.set(-1.55, 0.3, 0); g.add(tail);
+      tail.add(seg([0, 0, 0], [-1.1, 0.25, 0], 0.42, 0.26, GC)); 
+      const t2 = new THREE.Group(); t2.position.set(-1.1, 0.25, 0); tail.add(t2);
+      t2.add(seg([0, 0, 0], [-1.0, 0.35, 0], 0.26, 0.12, GD));
+      const tip = mesh(new THREE.OctahedronGeometry(0.32, 0), M(SPIKE), -1.15, 0.4, 0, false); tip.scale.set(1.4, 0.9, 0.35); t2.add(tip);
+      rideAnim.push((t) => { tail.rotation.y = Math.sin(t * 3) * 0.25; t2.rotation.y = Math.sin(t * 3 - 0.9) * 0.4; t2.rotation.z = Math.sin(t * 3) * 0.12; });
+      // 四隻腳（飛行時往後收）＋白爪子
+      [[0.85, 1], [0.85, -1], [-0.85, 1], [-0.85, -1]].forEach(([x, sd]) => {
+        const leg = new THREE.Group(); leg.position.set(x, -0.15, sd * 0.55); leg.rotation.z = -0.7; g.add(leg);
+        leg.add(seg([0, 0, 0], [0, -0.55, 0], 0.2, 0.15, GD));
+        [-0.08, 0.08].forEach((dz) => { const cl = mesh(new THREE.ConeGeometry(0.05, 0.18, 4), M(HORN), 0.1, -0.62, dz, false); cl.rotation.z = -Math.PI / 2; leg.add(cl); });
+      });
+      if (lv >= 2) {   // 火焰：每 2.5 秒噴一次，從嘴巴往前
+        const fire = mesh(new THREE.ConeGeometry(0.32, 1.6, 8), lampMat.clone(), 1.75, -0.2, 0, false); fire.rotation.z = Math.PI / 2;
+        fire.material.emissiveIntensity = 1.6; fire.material.color.set(lv === 3 ? 0xFFE27A : 0xFF8A3D); fire.material.emissive.set(lv === 3 ? 0xFFD84D : 0xFF5A1F); head.add(fire);
+        rideAnim.push((t) => { const k = (t % 2.5) / 2.5, on = k < 0.35 ? Math.sin(k / 0.35 * Math.PI) : 0; fire.visible = on > 0.02; fire.scale.set(on * (1 + Math.sin(t * 40) * 0.15), 0.6 + on * 0.6, 0.6 + on * 0.6); fire.position.x = 1.0 + on * 0.75; });
+      }
+      if (lv >= 3) {   // 金光：尾巴後面一串閃閃的光點
+        for (let i = 0; i < 9; i++) {
+          const sp = mesh(new THREE.OctahedronGeometry(0.16, 0), lampMat.clone(), -4.2 - i * 0.55, 0.6, 0, false); sp.material.emissiveIntensity = 2; sp.material.color.set(0xFFF4C2); sp.material.emissive.set(0xFFD84D); g.add(sp);
+          rideAnim.push((t) => { const k = (t * 1.2 + i * 0.37) % 1; sp.position.set(-4.2 - k * 4.5, 0.6 + Math.sin(t * 3 + i) * 0.5, Math.cos(t * 2 + i * 1.7) * 0.6); sp.scale.setScalar(1 - k); sp.rotation.y = t * 4; });
+        }
+      }
+      // 蝙蝠翼：手臂骨＋三根指骨，膜在指骨之間凹進去
+      [-1, 1].forEach((sd) => {
+        const wing = new THREE.Group(); wing.position.set(0.45, 0.8, sd * 0.55); g.add(wing);
+        const P = (x, z) => [x, 0, sd * z];
+        const W = P(0.9, 1.8), O = P(0.45, 0.05);
+        const rim = [P(0.25, 3.9), P(-0.2, 3.05), P(-0.95, 3.25), P(-0.85, 2.3), P(-1.6, 1.95), P(-1.0, 0.95), P(-1.15, 0.15), O];
+        const v = []; for (let i = 0; i < rim.length - 1; i++) v.push(...W, ...rim[i], ...rim[i + 1]);
+        const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); wg.computeVertexNormals();
+        wing.add(new THREE.Mesh(wg, M(WING, { side: THREE.DoubleSide })));
+        wing.add(seg([0, 0, 0], W, 0.09, 0.07, BONE));
+        [rim[0], rim[2], rim[4]].forEach((f) => wing.add(seg(W, f, 0.06, 0.03, BONE)));
+        rideAnim.push((t) => { wing.rotation.x = -sd * (0.2 + Math.sin(t * 5) * 0.55); });
+      });
     } else if (kind === 'rocket') {
       A(mesh(along(new THREE.CylinderGeometry(0.75, 0.75, 3.4, 12)), M(0xffffff), 0, 0.3, 0, false));
       A(mesh(along(new THREE.ConeGeometry(0.75, 1.5, 12)), M(C.coral), 2.45, 0.3, 0, false));
@@ -1168,8 +1229,8 @@ export async function createIsland3D(el, host) {
   function startRide(key) {
     if (riding || walking) return;
     const tg = worldG.children.find((c) => c.userData.key === key); if (!tg) return;
-    const kind = RIDES[host.ride && host.ride()] ? host.ride() : 'boat', R0 = RIDES[kind];
-    buildRide(kind);
+    const RO = rideOf(host.ride && host.ride()), kind = RO.kind, R0 = RO.R;
+    buildRide(kind, RO.lv);
     // 去程路線：在自己的群島外海繞小半圈 → 開向目標 → 繞目標島一圈 → 停在岸邊（讓交通工具有得看）
     const T = tg.position, th = Math.atan2(T.z, T.x), ux = Math.cos(th), uz = Math.sin(th), way = [];
     const SW = 150 * Math.PI / 180, HR = 40;

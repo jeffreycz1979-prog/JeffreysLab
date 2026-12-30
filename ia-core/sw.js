@@ -1,6 +1,6 @@
 // 英文島 IA Core 課文導讀 - Service Worker（scope：/JeffreysLab/ia-core/）
 // 頁面與程式改成網路優先；改了檔案仍建議把版本號 +1，舊快取會自動清除
-const CACHE_NAME = 'iacore-v30';
+const CACHE_NAME = 'iacore-v32';
 
 const PRECACHE_URLS = [
   '/JeffreysLab/ia-core/',
@@ -9,7 +9,7 @@ const PRECACHE_URLS = [
   '/JeffreysLab/ia-core/grammar.json',
   '/JeffreysLab/ia-core/words.csv',
   '/JeffreysLab/ia-core/island3d.js?v=4',
-  '/JeffreysLab/island3d-hex.js?v=15',
+  '/JeffreysLab/island3d-hex.js?v=17',
   '/JeffreysLab/island-pets.js?v=3',
   '/JeffreysLab/island-news.js?v=4',
   '/JeffreysLab/island-gate.js?v=2',
