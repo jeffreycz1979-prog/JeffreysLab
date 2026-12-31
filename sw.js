@@ -49,8 +49,8 @@ const PRECACHE_URLS = [
   '/JeffreysLab/connect.html',
   '/JeffreysLab/sets.html',       // 我的題組：老師頁
   '/JeffreysLab/play.html',       // 我的題組：學生頁
-  '/JeffreysLab/sets-game.css?v=3',
-  '/JeffreysLab/sets-game.js?v=3',    // 我的題組：兩頁共用的遊戲、計分、排行榜
+  '/JeffreysLab/sets-game.css?v=4',
+  '/JeffreysLab/sets-game.js?v=4',    // 我的題組：兩頁共用的遊戲、計分、排行榜
   '/JeffreysLab/grammar.html',
   '/JeffreysLab/quiz.html',
   '/JeffreysLab/crossword.html',

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1B2340">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lab-sheet.css">
-<link rel="stylesheet" href="sets-game.css?v=3">
+<link rel="stylesheet" href="sets-game.css?v=4">
 <style>
 .wrap{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
@@ -60,7 +60,7 @@
 </main>
 <script src="lab-sheet.js"></script>
 <script src="own-ai.js"></script>
-<script src="sets-game.js?v=3"></script>
+<script src="sets-game.js?v=4"></script>
 <script>
 {
 const { $, el } = Lab, KEY = 'jlab_sets_v1', MAX = 40;
@@ -82,7 +82,7 @@ const t = (k, ...a) => { const v = T[Lab.lang][k]; return typeof v === 'function
 const EARTH = [['recycle', '回收', 'to turn old things into new things', 'We [recycle] old paper and bottles to make new things.'], ['reuse', '重複使用', 'to use something again instead of throwing it away', "Don't throw that jar away; wash it and [reuse] it for candy."], ['pollution', '汙染', 'dirty things that hurt the air, water, or land', 'The [pollution] from cars and factories makes the air dirty.'], ['planet', '行星', 'a very large round thing that moves around a star', 'Earth is the only [planet] that people live on.'], ['litter', '亂丟垃圾', 'to drop trash on the ground in public places', "Please don't [litter] in the park; use the trash can."], ['solar', '太陽能的', 'using or coming from the light of the sun', 'On sunny days, the [solar] panels on our roof make electricity.'], ['protect', '保護', 'to keep someone or something safe from danger', 'We must [protect] sea turtles from hunters and keep them safe.'], ['plastic', '塑膠', 'a light, strong material used to make bottles and bags', "Bring your own cloth bag, so you don't need a [plastic] one."], ['endangered', '瀕臨絕種的', 'in danger of disappearing from the world forever', 'Only a few of these tigers are left, so they are [endangered].'], ['plant', '種植', 'to put a seed or young tree in the ground', 'Every Earth Day, we dig holes and [plant] young trees at school.']];
 // 題組格式：每題用 t 標題型，之後加 gap、fix、order… 舊遊戲和舊題組都不用改；不認得的 t 會留著、不顯示
 const word = (en, zh = '', d = '', s = '') => ({ t: 'word', en, zh, d, s });
-const blank = o => ({ v: 1, id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: '', level: 'A2', topic: '', num: 10, src: 'topic', show: 1, mode: 'team', groups: Lab.lang === 'zh' ? '第 1 組\n第 2 組\n第 3 組\n第 4 組' : 'Group 1\nGroup 2\nGroup 3\nGroup 4', roster: '', runs: [], due: '', code: '', open: true, sent: '', game: 'match', items: [], ...o });
+const blank = o => ({ v: 1, id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: '', level: 'A2', topic: '', num: 10, src: 'topic', show: 1, mode: 'solo', groups: Lab.lang === 'zh' ? '第 1 組\n第 2 組\n第 3 組\n第 4 組' : 'Group 1\nGroup 2\nGroup 3\nGroup 4', roster: '', runs: [], due: '', code: '', open: true, sent: '', game: 'match', items: [], ...o });
 let DB = { gone: {}, sets: [blank({ id: 'earth', name: '地球日', topic: '地球日和環保', items: EARTH.map(a => word(...a)) })] };
 // 開好幾個分頁也不會互相蓋掉：每份題組記最後修改時間 at，存檔前先跟瀏覽器裡的合併，新的留下；刪掉的記在 gone
 const disk = () => { try { const o = JSON.parse(Lab.get(KEY)); if (o && Array.isArray(o.sets)) return { gone: o.gone || {}, sets: o.sets.filter(s => s && s.id && Array.isArray(s.items)).map(s => ({ ...blank(), at: 0, ...s })) }; } catch (e) {} return null; };
@@ -116,7 +116,7 @@ function cards() {
 // ── 出題 ──
 const PIC = { match: '<rect x="4" y="6" width="22" height="14" rx="4" fill="#2459C9"/><rect x="4" y="32" width="22" height="14" rx="4" fill="#2459C9"/><rect x="46" y="6" width="22" height="14" rx="4" fill="#fff" stroke="#1B2340" stroke-width="2"/><rect x="46" y="32" width="22" height="14" rx="4" fill="#fff" stroke="#1B2340" stroke-width="2"/><path d="M26 13C36 13 36 39 46 39M26 39C36 39 36 13 46 13" fill="none" stroke="#1B2340" stroke-width="3"/>', cloze: '<rect x="6" y="4" width="60" height="44" rx="6" fill="#fff" stroke="#1B2340" stroke-width="2"/><path d="M14 18h16M54 18h4M14 36h44" stroke="#1B2340" stroke-width="4" stroke-linecap="round"/><rect x="34" y="9" width="16" height="13" rx="3" fill="#FFC93C"/>', space: '<path d="M36 2c10 9 12 20 9 33H27C24 22 26 11 36 2z" fill="#fff" stroke="#1B2340" stroke-width="2"/><circle cx="36" cy="19" r="5" fill="#2459C9"/><path d="M27 26l-9 12 9-2zM45 26l9 12-9-2z" fill="#FF9A85"/><path d="M31 37h10l-5 13z" fill="#FFC93C"/>', spell: '<path d="M22 32L34 50M50 32L38 50" stroke="#1B2340" stroke-width="2"/><ellipse cx="22" cy="18" rx="13" ry="15" fill="#FF9A85"/><ellipse cx="50" cy="18" rx="13" ry="15" fill="#8FE0AE"/><text x="22" y="24" font-size="17" font-weight="700" text-anchor="middle" fill="#1B2340">A</text><text x="50" y="24" font-size="17" font-weight="700" text-anchor="middle" fill="#1B2340">B</text>' };
 // 遊戲各自說明能用哪些題目；live＝已經接好
-const GAMES = [{ id: 'match', live: true, use: s => SetGame.use(s) }, { id: 'cloze', live: true, use: s => SetGame.use(s, 'cloze') }, { id: 'space', use: s => ws(s).filter(w => w.zh) }, { id: 'spell', live: true, use: s => SetGame.use(s, 'spell') }];
+const GAMES = [{ id: 'match', live: true, use: s => SetGame.use(s) }, { id: 'cloze', live: true, use: s => SetGame.use(s, 'cloze') }, { id: 'space', live: true, use: s => SetGame.use(s, 'space') }, { id: 'spell', live: true, use: s => SetGame.use(s, 'spell') }];
 function games() {
   let ok = false;
   $('games').replaceChildren(...GAMES.map(g => { const can = g.live && g.use(C).length > 1; ok ||= can; const b = el('button', { className: can ? 'on' : '', disabled: !can, onclick: () => { C.game = g.id; save(); C.code && C.open && C.sent === sig(C) ? (window.open(link(C.code, g.id), '_blank'), soft()) : go('play'); } }); b.innerHTML = `<svg viewBox="0 0 72 52" aria-hidden="true">${PIC[g.id]}</svg>`; b.append(t(g.id), el('small', { textContent: t(g.live ? can ? 'ready' : 'few' : 'soon') })); if (g.live && !can) b.lastChild.textContent = '—'; return b; }));
