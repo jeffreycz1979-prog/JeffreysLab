@@ -9,18 +9,18 @@
 <meta name="theme-color" content="#1B2340">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lab-sheet.css">
-<link rel="stylesheet" href="sets-game.css">
+<link rel="stylesheet" href="sets-game.css?v=2">
 </head>
 <body>
 <header class="head"><h1 id="h1">單字挑戰</h1><button id="bLang">EN</button></header>
 <main><p class="warn" id="late" style="border-radius:0" hidden></p><section class="play" id="vPlay"></section></main>
 <script src="lab-sheet.js"></script>
-<script src="sets-game.js"></script>
+<script src="sets-game.js?v=2"></script>
 <script>
-// 學生頁：網址 play.html?s=題組代碼。不用登入、不用專屬碼，也沒有 AI
+// 學生頁：網址 play.html?s=題組代碼&g=遊戲（沒寫就是定義配對）。不用登入、不用專屬碼，也沒有 AI
 {
-const { $, el } = Lab, P = $('vPlay'), code = new URLSearchParams(location.search).get('s') || '', device = SetAPI.device();
-const T = { zh: { h: '單字挑戰', load: '題組打開中…', none: '這個連結不完整，請跟老師再要一次。', closed: '老師已經關閉這份題組。', err: '連不上，請檢查網路。', retry: '再試一次', late: d => `這份作業的截止日是 ${d}，現在還可以玩，成績會標成補交。` }, en: { h: 'Word Challenge', load: 'Opening…', none: 'This link isn’t complete. Please ask your teacher for it again.', closed: 'Your teacher has closed this set.', err: 'Can’t connect. Please check your internet.', retry: 'Try again', late: d => `This was due on ${d}. You can still play, and your score will be marked late.` } };
+const { $, el } = Lab, P = $('vPlay'), Q = new URLSearchParams(location.search), code = Q.get('s') || '', game = SetGame.GAMES[Q.get('g')] ? Q.get('g') : 'match', device = SetAPI.device();
+const T = { zh: { h: '單字挑戰', load: '題組打開中…', none: '這個連結不完整，請跟老師再要一次。', few: '這份題組還沒有這個遊戲的題目，請跟老師說。', closed: '老師已經關閉這份題組。', err: '連不上，請檢查網路。', retry: '再試一次', late: d => `這份作業的截止日是 ${d}，現在還可以玩，成績會標成補交。` }, en: { h: 'Word Challenge', load: 'Opening…', none: 'This link isn’t complete. Please ask your teacher for it again.', few: 'This set has no questions for this game yet. Please tell your teacher.', closed: 'Your teacher has closed this set.', err: 'Can’t connect. Please check your internet.', retry: 'Try again', late: d => `This was due on ${d}. You can still play, and your score will be marked late.` } };
 const t = (k, ...a) => { const v = T[Lab.lang][k]; return typeof v === 'function' ? v(...a) : v; };
 let D = null, G = null, say = null;
 const show = (k, again, own) => { say = () => P.replaceChildren(el('div', { className: 'none' }, own || t(k), ...(again ? [el('button', { className: 'big', textContent: t('retry'), onclick: open })] : []))); say(); };
@@ -28,8 +28,8 @@ function ui() { document.documentElement.lang = Lab.lang === 'en' ? 'en' : 'zh-H
 async function open() {
   if (!code) return show('none'); show('load');
   try {
-    D = await SetAPI.call('open', { code, device }); if (!D.open) { ui(); return show('closed'); } ui(); say = null;
-    G = SetGame(P, { set: D, names: () => D.names, board: () => D.board, async submit(p) { D.board = (await SetAPI.call('submit', { ...p, code, device })).board; }, async reload() { D.board = (await SetAPI.call('open', { code, device })).board || []; } });
+    D = await SetAPI.call('open', { code, device, game }); if (!D.open) { ui(); return show('closed'); } ui(); if (SetGame.use(D, game).length < 1) return show('few'); say = null;
+    G = SetGame(P, { game, set: D, names: () => D.names, board: () => D.board, async submit(p) { D.board = (await SetAPI.call('submit', { ...p, code, device })).board; }, async reload() { D.board = (await SetAPI.call('open', { code, device, game })).board || []; } });
   } catch (e) { D = null; ui(); show('err', e.code !== 'NOTFOUND', e.show); }
 }
 $('bLang').onclick = () => { Lab.swap(); ui(); G ? G.redraw() : say && say(); };
