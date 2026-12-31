@@ -1,7 +1,7 @@
 // Jeffrey's Lab 共用：我的題組的遊戲（登入 → 玩 → 計分 → 排行榜）
 // 老師頁 sets.html 和學生頁 play.html 都用這支；先載入 lab-sheet.js
 // SetGame(放在哪個元素, host)
-//   host.game    match 定義配對｜cloze 克漏字
+//   host.game    match 定義配對｜cloze 克漏字｜spell 解碼拼字
 //   host.set     { mode: team｜solo｜list, show: 1｜2｜3, items }
 //   host.names() 組名或名單
 //   host.board() 目前排行榜 [{ name, score, acc, sec, me }]
@@ -10,8 +10,8 @@
 const SetGame = (P, host) => {
   const { el } = Lab, HUE = ['#FFC93C', '#FF9A85', '#8FE0AE', '#A9C8FF', '#D9C2FF', '#FFD9A0', '#B8F0E4', '#FFB3D1'], WHO = 'jlab_set_name';
   const X = {
-    zh: { match: '定義配對', cloze: '克漏字', fs: '全螢幕', who: '輸入名字，再開始', whoP: '英文名或暱稱', whoT: '排行榜會讓大家看到，請不要打全名。', go: '開始', pick: '選你們的組別', pickMe: '點自己的名字', best: n => `最高 ${n} 分`, noG: '還沒有組名，請老師先到「玩法設定」填寫。', noL: '還沒有名單，請老師先到「玩法設定」填寫。', rank: '排行榜', re: '更新', first: '第一個上榜的就是你！', pt: '分', acc: '正確率', spd: '時間', plus: n => `＋${n} 分`, clock: s => s < 60 ? `${s} 秒` : `${Math.floor(s / 60)} 分 ${s % 60} 秒`, retry: '再玩一次', nextT: '換下一組', nextP: '換人玩', stop: '結束這局', kept: n => `這次沒有超過最高分 ${n}，排行榜保留原來的成績。`, left: n => `還有 ${n} 題`, miss: n => `錯 ${n} 次`, send: '成績送出中…', sent: '成績已經送出。', fail: '成績還沒送出去，請檢查網路。', again: '再送一次' },
-    en: { match: 'Matching', cloze: 'Fill in', fs: 'Full screen', who: 'Type your name to start', whoP: 'English name or nickname', whoT: 'Everyone can see the leaderboard, so don’t use your full name.', go: 'Start', pick: 'Choose your group', pickMe: 'Tap your name', best: n => `Best: ${n}`, noG: 'No groups yet. Your teacher can add them in Game settings.', noL: 'No class list yet. Your teacher can add it in Game settings.', rank: 'Leaderboard', re: 'Refresh', first: 'Be the first on the board!', pt: 'points', acc: 'Accuracy', spd: 'Time', plus: n => `+${n}`, clock: s => s < 60 ? `${s} sec` : `${Math.floor(s / 60)} min ${s % 60} sec`, retry: 'Play again', nextT: 'Next group', nextP: 'New player', stop: 'End this game', kept: n => `Your best is still ${n}, so the board stays the same.`, left: n => `${n} to go`, miss: n => n === 1 ? '1 mistake' : `${n} mistakes`, send: 'Sending your score…', sent: 'Your score was sent.', fail: 'Your score wasn’t sent. Please check your connection.', again: 'Send again' }
+    zh: { match: '定義配對', cloze: '克漏字', spell: '解碼拼字', hint: '提示一個字母（破 1 顆氣球）', lost: '氣球破光了，記住這個字，等一下會再來一次。', bal: n => `還有 ${n} 顆氣球`, fs: '全螢幕', who: '輸入名字，再開始', whoP: '英文名或暱稱', whoT: '排行榜會讓大家看到，請不要打全名。', go: '開始', pick: '選你們的組別', pickMe: '點自己的名字', best: n => `最高 ${n} 分`, noG: '還沒有組名，請老師先到「玩法設定」填寫。', noL: '還沒有名單，請老師先到「玩法設定」填寫。', rank: '排行榜', re: '更新', first: '第一個上榜的就是你！', pt: '分', acc: '正確率', spd: '時間', plus: n => `＋${n} 分`, clock: s => s < 60 ? `${s} 秒` : `${Math.floor(s / 60)} 分 ${s % 60} 秒`, retry: '再玩一次', nextT: '換下一組', nextP: '換人玩', stop: '結束這局', kept: n => `這次沒有超過最高分 ${n}，排行榜保留原來的成績。`, left: n => `還有 ${n} 題`, miss: n => `錯 ${n} 次`, send: '成績送出中…', sent: '成績已經送出。', fail: '成績還沒送出去，請檢查網路。', again: '再送一次' },
+    en: { match: 'Matching', cloze: 'Fill in', spell: 'Decoder', hint: 'Show a letter (pops 1 balloon)', lost: 'No balloons left. Remember this word, because it will come back.', bal: n => n === 1 ? '1 balloon left' : `${n} balloons left`, fs: 'Full screen', who: 'Type your name to start', whoP: 'English name or nickname', whoT: 'Everyone can see the leaderboard, so don’t use your full name.', go: 'Start', pick: 'Choose your group', pickMe: 'Tap your name', best: n => `Best: ${n}`, noG: 'No groups yet. Your teacher can add them in Game settings.', noL: 'No class list yet. Your teacher can add it in Game settings.', rank: 'Leaderboard', re: 'Refresh', first: 'Be the first on the board!', pt: 'points', acc: 'Accuracy', spd: 'Time', plus: n => `+${n}`, clock: s => s < 60 ? `${s} sec` : `${Math.floor(s / 60)} min ${s % 60} sec`, retry: 'Play again', nextT: 'Next group', nextP: 'New player', stop: 'End this game', kept: n => `Your best is still ${n}, so the board stays the same.`, left: n => `${n} to go`, miss: n => n === 1 ? '1 mistake' : `${n} mistakes`, send: 'Sending your score…', sent: 'Your score was sent.', fail: 'Your score wasn’t sent. Please check your connection.', again: 'Send again' }
   };
   const t = (k, ...a) => { const v = X[Lab.lang][k]; return typeof v === 'function' ? v(...a) : v; }, S = () => host.set;
   let G = null, dead = false, rz;
@@ -32,10 +32,10 @@ const SetGame = (P, host) => {
   }
 
   // ── 出題：一頁幾題，最後剩一題就併進前一頁 ──
-  function start(name) { const q = Lab.shuffle(words), z = SetGame.GAMES[game].page, pages = []; while (q.length) pages.push(q.splice(0, q.length === z + 1 ? z + 1 : z)); G = { name, pages, p: 0, miss: 0, t0: Date.now(), ok: new Set(), sel: null }; deal(); }
-  function deal() { G.cur = G.pages[G.p]; G.right = Lab.shuffle(G.cur); G.sel = null; board(); }
+  function start(name) { const q = Lab.shuffle(words), z = SetGame.GAMES[game].page, pages = []; while (q.length) pages.push(q.splice(0, z > 1 && q.length === z + 1 ? z + 1 : z)); G = { name, pages, p: 0, miss: 0, t0: Date.now(), ok: new Set(), sel: null }; deal(); }
+  function deal() { G.cur = G.pages[G.p]; G.right = Lab.shuffle(G.cur); G.sel = null; G.sp = { got: new Set(), bad: new Set(), left: 6, end: false }; board(); }
   const headT = () => G.name + '　' + t('left', words.length - G.ok.size) + (G.miss ? '　' + t('miss', G.miss) : '');
-  const board = () => game === 'cloze' ? fill() : match();
+  const board = () => game === 'spell' ? spell() : game === 'cloze' ? fill() : match();
   const right = (w, say, ms) => { G.ok.add(w); G.sel = null; Lab.ding(true); setTimeout(() => Lab.speak(say), 250); const g = G, all = G.ok.size === words.length; if (all) finish(); board(); if (all || G.cur.every(x => G.ok.has(x))) setTimeout(() => { if (G !== g || dead) return; if (all) result(); else { G.p++; deal(); } }, ms); };
   const wrong = b => { G.miss++; Lab.ding(false); Lab.shake(b); P.querySelector('.bar h2').textContent = headT(); };
   const pick = (b, sel) => { P.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); G.sel = sel; b.classList.add('sel'); };
@@ -58,11 +58,29 @@ const SetGame = (P, host) => {
     P.replaceChildren(bar(headT(), btn('soft', 'stop', lobby)), bank, el('ol', { id: 'lines' }, ...G.cur.map((w, i) => { const [a, x, z] = SetGame.gap(w), ok = G.ok.has(w), b = el('button', { type: 'button', className: 'gap' + (ok ? ' done' : ''), textContent: ok ? x : '\u00a0', onclick: () => ok ? Lab.speak(say(w)) : G.sel && G.sel.word ? check(w, G.sel.word, b) : pick(b, { gap: w }) }); if (!ok) b.setAttribute('aria-label', '___'); return el('li', { className: ok ? 'ok' : '' }, el('b', { textContent: i + 1 + '.' }), el('span', {}, a, b, z)); })));
   }
 
+  // ── 解碼拼字：看提示猜字母，猜錯破一顆氣球；破光了先看答案，排到最後再來一次 ──
+  const flat = c => c.normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 1), need = w => new Set([...w.en].map(flat).filter(Boolean)), POP = ['#FF9A85', '#FFC93C', '#8FE0AE', '#A9C8FF', '#D9C2FF', '#FFB3D1'];
+  function spell() {
+    const w = G.cur[0], s = G.sp, done = G.ok.has(w), open = done || s.end, zh = s.end || done ? [w.d, w.zh].filter(Boolean).join('　') : clue(w);
+    const bal = el('div', { className: 'bals', role: 'img' }); bal.setAttribute('aria-label', t('bal', s.left)); bal.innerHTML = POP.map((c, i) => `<svg viewBox="0 0 40 62" class="${i < s.left ? '' : i === s.left && s.pop ? 'pop' : 'gone'}"><path d="M20 44v17" stroke="#fff" stroke-width="2"/><path d="M15 47l5-5 5 5z" fill="${c}"/><ellipse cx="20" cy="23" rx="17" ry="21" fill="${c}"/><ellipse cx="14" cy="15" rx="4" ry="6" fill="#fff" opacity=".6"/></svg>`).join(''); s.pop = false;
+    const parts = w.en.split(/\s+/), long = Math.max(...parts.map(x => x.length)), word = el('div', { className: 'word' }, ...parts.map(p => el('div', {}, ...[...p].map(c => { const k = flat(c); return el('span', { className: !k ? 'sign' : s.got.has(k) || done ? 'on' : s.end ? 'late' : '', textContent: !k || open || s.got.has(k) ? c : '\u00a0' }); })))); word.style.setProperty('--n', long);
+    const keys = el('div', { className: 'keys' }, ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(k => el('button', { type: 'button', textContent: k, disabled: open || s.got.has(k) || s.bad.has(k), className: s.got.has(k) ? 'ok' : s.bad.has(k) ? 'no' : '', onclick: () => guess(k) })));
+    P.replaceChildren(bar(headT(), btn('soft', 'stop', lobby)), el('div', { className: 'card spell' }, el('p', { className: 'clue', textContent: zh }), word, s.end ? el('p', { role: 'status', textContent: t('lost') }) : el('span')), bal, keys, el('div', { className: 'row', style: 'justify-content:center' }, el('button', { type: 'button', className: 'soft hint', textContent: t('hint'), disabled: open || s.left < 2, onclick: () => { const r = Lab.shuffle([...need(w)].filter(k => !s.got.has(k))); lose(); hit(r[0]); } })));
+  }
+  function lose() { G.miss++; G.sp.left--; G.sp.pop = true; Lab.ding(false); }
+  function hit(k) { const w = G.cur[0]; G.sp.got.add(k); if ([...need(w)].every(x => G.sp.got.has(x))) return right(w, w.en, 1700); Lab.ding(true); board(); }
+  function guess(k) {
+    const w = G.cur[0], s = G.sp; if (s.end || G.ok.has(w) || s.got.has(k) || s.bad.has(k)) return; if (need(w).has(k)) return hit(k);
+    s.bad.add(k); lose(); if (s.left) return board(); s.end = true; G.pages.push([w]); board(); setTimeout(() => Lab.speak(w.en), 250); const g = G; setTimeout(() => { if (G === g && !dead) { G.p++; deal(); } }, 3200);
+  }
+  const type = e => { if (game !== 'spell' || !G || G.r || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : (/^Key([A-Z])$/.exec(e.code) || [])[1]; if (k) { e.preventDefault(); guess(k); } };   // 開著注音也認得實體鍵盤
+  addEventListener('keydown', type);
+
   // ── 結算 ──
-  function finish() { G.sec = Math.max(1, Math.round((Date.now() - G.t0) / 1000)); G.r = SetGame.score(words.length, G.miss, G.sec, game); const o = S().mode === 'solo' ? null : host.board().find(x => x.name === G.name); G.old = o && o.score >= G.r.score ? o.score : null; G.rid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); send(G); }
+  function finish() { G.sec = Math.max(1, Math.round((Date.now() - G.t0) / 1000)); G.n = game === 'spell' ? words.reduce((n, w) => n + need(w).size, 0) : words.length; G.r = SetGame.score(G.n, G.miss, G.sec, game); const o = S().mode === 'solo' ? null : host.board().find(x => x.name === G.name); G.old = o && o.score >= G.r.score ? o.score : null; G.rid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); send(G); }
   async function send(g) {
     g.st = 'send'; if (G === g && P.querySelector('.pts')) result();
-    try { await host.submit({ name: g.name, ok: words.length, miss: g.miss, sec: g.sec, rid: g.rid, game }); g.st = 'sent'; } catch (e) { g.st = 'fail'; g.why = e && e.show || ''; g.stop = !!(e && e.code) && !/BUSY|ERR/.test(e.code); }
+    try { await host.submit({ name: g.name, ok: g.n, miss: g.miss, sec: g.sec, rid: g.rid, game }); g.st = 'sent'; } catch (e) { g.st = 'fail'; g.why = e && e.show || ''; g.stop = !!(e && e.code) && !/BUSY|ERR/.test(e.code); }
     if (G === g && !dead && P.querySelector('.pts')) result();
   }
   function result() {
@@ -71,12 +89,14 @@ const SetGame = (P, host) => {
     P.replaceChildren(bar(t(game)), el('div', { className: 'lobby' }, el('div', { className: 'card' }, el('h2', { textContent: n }), el('div', { className: 'pts' }, String(r.score), el('small', { textContent: t('pt') })), el('div', { className: 'sum' }, row(t('acc'), r.acc + '%', r.a), row(t('spd'), t('clock', G.sec), r.b)), ...note, el('div', { className: 'row' }, btn('big', 'retry', () => start(n)), btn('soft', S().mode === 'team' ? 'nextT' : 'nextP', lobby))), rank(n)));
   }
   const size = () => { clearTimeout(rz); rz = setTimeout(lines, 200); }; addEventListener('resize', size); lobby();
-  return { redraw() { G ? G.r && P.querySelector('.pts') ? result() : board() : lobby(); }, end() { dead = true; G = null; removeEventListener('resize', size); if (document.fullscreenElement) document.exitFullscreen(); 'speechSynthesis' in window && speechSynthesis.cancel(); P.textContent = ''; } };
+  return { redraw() { G ? G.r && P.querySelector('.pts') ? result() : board() : lobby(); }, end() { dead = true; G = null; removeEventListener('resize', size); removeEventListener('keydown', type); if (document.fullscreenElement) document.exitFullscreen(); 'speechSynthesis' in window && speechSynthesis.cancel(); P.textContent = ''; } };
 };
 // 句子切成 前／答案／後；沒有框 [ ] 就找單字本身
 SetGame.gap = w => { const s = String(w.s || '').replace(/[’‘]/g, "'").trim(), m = s.match(/^(.*?)\[([^\]]+)\](.*)$/s); if (m) return m.slice(1, 4); if (!w.en) return null; const e = w.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), n = s.match(new RegExp('^(.*?)(?<![A-Za-z])(' + e + '(?:s|es|d|ed|ing)?)(?![A-Za-z])(.*)$', 'is')); return n ? n.slice(1, 4) : null; };
+const OwnKey = s => String(s || '').normalize('NFD').replace(/[^A-Za-z]/g, '').length;
 // use 能用的題目（不認得的題型直接跳過）；page 一頁幾題；平均一題 full 秒內速度滿分、zero 秒以上 0 分（後台 QS_GAMES 也有一份）
-SetGame.GAMES = { match: { use: w => w.en && (w.d || w.zh), page: 6, full: 3, zero: 20 }, cloze: { use: w => !!SetGame.gap(w), page: 5, full: 6, zero: 40 } };
+SetGame.GAMES = { match: { use: w => w.en && (w.d || w.zh), page: 6, full: 3, zero: 20 }, cloze: { use: w => !!SetGame.gap(w), page: 5, full: 6, zero: 40 },
+  spell: { use: w => OwnKey(w.en) > 1 && (w.d || w.zh), page: 1, full: 1.5, zero: 8 } };   // 解碼拼字用字母數算：平均一個字母幾秒
 SetGame.use = (s, game = 'match') => s.items.filter(w => w.t === 'word' && SetGame.GAMES[game].use(w));
 // 正確率 700、速度 300。後台 題組後台.gs 的 QS_score_ 有同一條，要一起改
 SetGame.score = (ok, miss, sec, game = 'match') => { const g = SetGame.GAMES[game], acc = ok / (ok + miss), sp = Math.min(1, Math.max(0, (g.zero - sec / ok) / (g.zero - g.full))), a = Math.round(700 * acc), b = Math.round(300 * sp * acc); return { acc: Math.round(acc * 100), a, b, score: a + b }; };
