@@ -49,6 +49,8 @@ button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #
 #mn{border:1px solid #8c7a60;border-radius:3px;background:#fffdf6;padding:10px;flex:none}#ms{margin:0;font-size:14px;color:#5f5140;min-height:1.3em}
 #mem .b button{flex:1}#pick{background:#a8402c;color:#fff8e6}
 @media(max-width:389px){.b{gap:6px}.b button{padding:0 9px;font-size:15px}}
+#bar{grid-template-columns:minmax(0,1fr)}#bar .b{width:min(420px,100%);gap:clamp(4px,1.6vw,8px)}#bar .b button{flex:1 1 auto;min-width:0;padding:0 2px;font-size:clamp(13px,4.1vw,16px)}
+@media(max-height:480px){#bar{gap:6px;bottom:calc(8px + env(safe-area-inset-bottom))}#hint{display:none}#bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}#hint{grid-column:1/-1}#hud p{display:none}#films{bottom:calc(86px + env(safe-area-inset-bottom))}}
 #mem>div{max-height:min(86vh,720px);width:min(380px,92vw);display:flex;flex-direction:column;gap:10px}
 #top{display:flex;justify-content:space-between;align-items:center;gap:10px}#mc{background:#ece0c3}#empty{margin:0;font-size:16px;line-height:1.4;color:#5f5140}
 #log{overflow-y:auto;min-height:0;display:grid;gap:12px;overscroll-behavior:contain}
