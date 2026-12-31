@@ -38,7 +38,7 @@
 <script src="lab-gate.js"></script>
 <header class="head"><h1 id="h1">我的題組</h1><button id="bBack" hidden></button><button id="bLang">EN</button></header>
 <main>
-<section class="wrap" id="vList"><div id="cards"></div><p id="lMsg" role="status"></p><button class="soft" id="bCloud"></button></section>
+<section class="wrap" id="vList"><div id="cards"></div><p id="lMsg" role="status"></p><p id="cMsg" role="status"></p><button class="soft" id="bCloud"></button></section>
 <section class="edit" id="vEdit" hidden>
   <div class="box side">
     <div><label class="t" for="name" id="lName"></label><input type="text" id="name" maxlength="40"></div>
@@ -70,13 +70,13 @@ const T = {
     games: '選遊戲', soon: '下一步接', ready: '可以玩', few: '至少要兩個有內容的單字才能玩。', match: '定義配對', cloze: '克漏字', space: '太空任務', spell: '解碼拼字',
     items: n => `單字　${n} 個`, itT: '直接點就能改，會自動存。句子裡的答案用 [ ] 框起來。', lack: n => `還有 ${n} 個字沒寫完，紅框是缺的地方。`, one: '＋ 加一個字', en: '英文', zh: '中文', d: '英文定義', s: '句子，例如：I eat an [apple].', none: '還沒有單字。左邊給主題或貼單字，就會出現在這裡。',
     m1: '英文定義', m2: '英文＋中文', m3: '中文', set: '玩法設定', show: '右邊顯示什麼', mode: '誰來玩', solo: '臨時登入', team: '分組', list: '固定名單', groups: '組名，一行一組', roster: '學生名單，一行一個（用英文名，不要放全名）', due: '截止日（可以不填）', rule: '滿分 1000：正確率最多 700，速度最多 300。錯越多，速度分也會變少。同一個人只留最高分。',
-    share: '分享給學生', shT: '產生連結後，學生在家或教室用手機打開就能玩，不用帳號。排行榜和作業紀錄會存到雲端。', which: '學生玩哪個遊戲（連結和成績各自分開）', mk: '產生學生連結', upd: '更新連結內容', dirty: '題組改過了，學生看到的還是舊內容。', saving: '存檔中…', copy: '複製連結', copied: '複製好了', openIt: '打開學生頁', close: '停用連結', reopen: '重新開放', closed: '連結已停用，學生打不開。', see: '看成績', reload: '更新成績', wipe: '清空成績', sure: '確定清空？再按一次', res: n => n ? `目前 ${n} 人玩過` : '還沒有人玩', hw: (a, b) => `作業追蹤　${a}／${b} 人完成`, notYet: '還沒做', done: (d, n) => `${d} 完成，玩 ${n} 次`, late: '（補交）', dev: n => `用過 ${n} 台裝置`, acc: '正確率', pt: '分', rm: '移除', lost: '這份題組在雲端找不到，請重新產生連結。', err: '連不上後台，請稍後再試。', cloud: '帶回雲端題組', got: n => n ? `帶回 ${n} 份題組。` : '沒有需要帶回的題組。', live: '已分享', still: '學生連結還能用；要停用請先還原，再按「停用連結」。' },
+    share: '分享給學生', shT: '產生連結後，學生在家或教室用手機打開就能玩，不用帳號。排行榜和作業紀錄會存到雲端。', which: '學生玩哪個遊戲（連結和成績各自分開）', mk: '產生學生連結', upd: '更新連結內容', dirty: '題組改過了，學生看到的還是舊內容。', saving: '存檔中…', copy: '複製連結', copied: '複製好了', openIt: '打開學生頁', close: '停用連結', reopen: '重新開放', closed: '連結已停用，學生打不開。', see: '看成績', reload: '更新成績', wipe: '清空成績', sure: '確定清空？再按一次', res: n => n ? `目前 ${n} 人玩過` : '還沒有人玩', hw: (a, b) => `作業追蹤　${a}／${b} 人完成`, notYet: '還沒做', done: (d, n) => `${d} 完成，玩 ${n} 次`, late: '（補交）', dev: n => `用過 ${n} 台裝置`, acc: '正確率', pt: '分', rm: '移除', lost: '這份題組在雲端找不到，請重新產生連結。', err: '連不上後台，請稍後再試。', cIng: '正在跟雲端同步…', cOk: n => `題組都存到雲端了，換電腦也看得到。（專屬連結：${n}）`, cNo: '雲端現在連不上。題組先存在這台電腦，連上後會自動補存。', cTry: '這條專屬連結是大家共用的，題組只存在這台電腦。', cBig: '有題組太長，沒有存到雲端，請分成兩份。', cloud: '找回分享過的題組', got: n => n ? `帶回 ${n} 份題組。` : '沒有需要帶回的題組。', live: '已分享', still: '學生連結還能用；要停用請先還原，再按「停用連結」。' },
   en: { h: 'My Sets', back: '← All sets', toEdit: 'Back to set', add: '+ New set', n: n => n === 1 ? '1 word' : `${n} words`, open: 'Open', del: 'Delete', gone: s => `Deleted “${s}”.`, undo: 'Undo', un: 'Untitled set', copyOf: 'Copy', cp: s => s + ' 2',
     name: 'Set name', nameP: 'For example: Earth Day', s1: 'Topic', s2: 'My words', topic: 'Topic', topicP: 'For example: Earth Day', num: 'How many words', words: 'Words, one per line', wordsP: 'recycle\nplanet', put: 'Add to set', lev: 'Level', ai: 'Write it with AI', busy: 'Writing…', aiOk: n => `AI wrote ${n}. Please check them.`, aiErr: 'No answer from AI. Try again later, or use your own AI below.', needT: 'Type a topic first, or switch to “My words”.', needW: 'Paste your words first.', added: n => `Added ${n}. Now ask AI for definitions and sentences.`, dup: 'Those words are already in the set.', all: 'Every word is complete.',
     games: 'Choose a game', soon: 'Coming next', ready: 'Ready', few: 'You need at least two finished words to play.', match: 'Matching', cloze: 'Fill in', space: 'Space Mission', spell: 'Decoder',
     items: n => `Words: ${n}`, itT: 'Click to edit. Changes save by themselves. Put [ ] around the answer in a sentence.', lack: n => `${n} unfinished. Red boxes are missing.`, one: '+ Add a word', en: 'English', zh: 'Chinese', d: 'Definition', s: 'Sentence, like: I eat an [apple].', none: 'No words yet. Give a topic or paste words to start.',
     m1: 'English', m2: 'English + 中文', m3: '中文', set: 'Game settings', show: 'Show on the right', mode: 'Who plays', solo: 'Quick name', team: 'Groups', list: 'Class list', groups: 'Group names, one per line', roster: 'Students, one per line (English names only)', due: 'Due date (optional)', rule: 'Out of 1000: up to 700 for accuracy and 300 for speed. Mistakes also lower the speed points. Each player keeps the best score.',
-    share: 'Share with students', shT: 'Students open the link on any phone and play. No account needed. Scores and homework are saved online.', which: 'Which game (each has its own link and scores)', mk: 'Create student link', upd: 'Update the link', dirty: 'You changed this set. Students still see the old one.', saving: 'Saving…', copy: 'Copy link', copied: 'Copied', openIt: 'Open student page', close: 'Turn off link', reopen: 'Turn on link', closed: 'The link is off. Students can’t open it.', see: 'See scores', reload: 'Refresh scores', wipe: 'Clear scores', sure: 'Clear all? Press again', res: n => n ? `${n} played so far` : 'No scores yet', hw: (a, b) => `Homework: ${a} of ${b} done`, notYet: 'Not yet', done: (d, n) => `Done ${d}, played ${n === 1 ? 'once' : n + ' times'}`, late: ' (late)', dev: n => `${n} devices used`, acc: 'Accuracy', pt: 'points', rm: 'Remove', lost: 'This set isn’t online any more. Please create the link again.', err: 'Can’t reach the server. Please try again later.', cloud: 'Get my online sets', got: n => n ? `Added ${n}.` : 'Nothing new to add.', live: 'Shared', still: 'Its student link still works. To turn it off, press Undo, then “Turn off link”.' }
+    share: 'Share with students', shT: 'Students open the link on any phone and play. No account needed. Scores and homework are saved online.', which: 'Which game (each has its own link and scores)', mk: 'Create student link', upd: 'Update the link', dirty: 'You changed this set. Students still see the old one.', saving: 'Saving…', copy: 'Copy link', copied: 'Copied', openIt: 'Open student page', close: 'Turn off link', reopen: 'Turn on link', closed: 'The link is off. Students can’t open it.', see: 'See scores', reload: 'Refresh scores', wipe: 'Clear scores', sure: 'Clear all? Press again', res: n => n ? `${n} played so far` : 'No scores yet', hw: (a, b) => `Homework: ${a} of ${b} done`, notYet: 'Not yet', done: (d, n) => `Done ${d}, played ${n === 1 ? 'once' : n + ' times'}`, late: ' (late)', dev: n => `${n} devices used`, acc: 'Accuracy', pt: 'points', rm: 'Remove', lost: 'This set isn’t online any more. Please create the link again.', err: 'Can’t reach the server. Please try again later.', cIng: 'Syncing…', cOk: n => `All sets are saved online. You can open them on any computer. (Link: ${n})`, cNo: 'Can’t reach the cloud. Sets are saved on this computer and will upload later.', cTry: 'This link is shared by several teachers, so sets stay on this computer only.', cBig: 'One set is too long to save online. Please split it in two.', cloud: 'Find sets I shared', got: n => n ? `Added ${n}.` : 'Nothing new to add.', live: 'Shared', still: 'Its student link still works. To turn it off, press Undo, then “Turn off link”.' }
 };
 const t = (k, ...a) => { const v = T[Lab.lang][k]; return typeof v === 'function' ? v(...a) : v; };
 const EARTH = [['recycle', '回收', 'to turn old things into new things', 'We [recycle] old paper and bottles to make new things.'], ['reuse', '重複使用', 'to use something again instead of throwing it away', "Don't throw that jar away; wash it and [reuse] it for candy."], ['pollution', '汙染', 'dirty things that hurt the air, water, or land', 'The [pollution] from cars and factories makes the air dirty.'], ['planet', '行星', 'a very large round thing that moves around a star', 'Earth is the only [planet] that people live on.'], ['litter', '亂丟垃圾', 'to drop trash on the ground in public places', "Please don't [litter] in the park; use the trash can."], ['solar', '太陽能的', 'using or coming from the light of the sun', 'On sunny days, the [solar] panels on our roof make electricity.'], ['protect', '保護', 'to keep someone or something safe from danger', 'We must [protect] sea turtles from hunters and keep them safe.'], ['plastic', '塑膠', 'a light, strong material used to make bottles and bags', "Bring your own cloth bag, so you don't need a [plastic] one."], ['endangered', '瀕臨絕種的', 'in danger of disappearing from the world forever', 'Only a few of these tigers are left, so they are [endangered].'], ['plant', '種植', 'to put a seed or young tree in the ground', 'Every Earth Day, we dig holes and [plant] young trees at school.']];
@@ -87,15 +87,54 @@ let DB = { gone: {}, sets: [blank({ id: 'earth', name: '地球日', topic: '地�
 // 開好幾個分頁也不會互相蓋掉：每份題組記最後修改時間 at，存檔前先跟瀏覽器裡的合併，新的留下；刪掉的記在 gone
 const disk = () => { try { const o = JSON.parse(Lab.get(KEY)); if (o && Array.isArray(o.sets)) return { gone: o.gone || {}, sets: o.sets.filter(s => s && s.id && Array.isArray(s.items)).map(s => ({ ...blank(), at: 0, ...s })) }; } catch (e) {} return null; };
 const strip = s => JSON.stringify({ ...s, at: 0 }), seen = new Map();
-DB = disk() || DB; DB.sets.forEach(s => seen.set(s.id, strip(s)));
+DB = disk() || DB;
+// 範例題組原本每台電腦的編號都叫 earth，同步會互相蓋掉，所以加上裝置編號
+const demo = s => s.id.startsWith('earth_') && !s.at && !s.code && JSON.stringify(s.items) === JSON.stringify(EARTH.map(a => word(...a)));
+DB.sets.forEach(s => { if (s.id === 'earth') { s.id = 'earth_' + SetAPI.device(); DB.gone.earth = Date.now(); } seen.set(s.id, strip(s)); });
 let C = null, view = 'list', G = null, trash = null, busy = false, res = null, resMsg = '';
-function sync() {
-  const o = disk(); if (!o) return; for (const k in o.gone) DB.gone[k] = Math.max(DB.gone[k] || 0, o.gone[k]);
+const sync = () => { const o = disk(); if (o) absorb(o); };
+function absorb(o) {
+  for (const k in o.gone) DB.gone[k] = Math.max(DB.gone[k] || 0, o.gone[k]);
   const add = o.sets.filter(d => { const m = DB.sets.find(s => s.id === d.id); if (!m) return true; if (d.at > (m.at || 0)) { Object.assign(m, d); seen.set(m.id, strip(m)); } return false; }); add.forEach(d => seen.set(d.id, strip(d)));
   DB.sets = [...add, ...DB.sets].filter(s => s === C && view !== 'list' || !(DB.gone[s.id] >= (s.at || 0)));
 }
-function save() { const now = Date.now(); DB.sets.forEach(s => { const x = strip(s); if (seen.get(s.id) !== x) { s.at = now; seen.set(s.id, x); } }); sync(); Lab.put(KEY, JSON.stringify(DB)); }
+function save() { const now = Date.now(); DB.sets.forEach(s => { const x = strip(s); if (seen.get(s.id) !== x) { s.at = Math.max(now, (s.at || 0) + 1, (DB.gone[s.id] || 0) + 1); seen.set(s.id, x); } }); sync(); Lab.put(KEY, JSON.stringify(DB)); later(); }
 addEventListener('storage', e => { if (e.key !== KEY) return; const old = C && strip(C); sync(); if (view === 'list') cards(); else if (view === 'edit' && strip(C) !== old) go('edit'); });
+
+// ── 自動存雲端 ──：改完 4 秒存一次；打開或切回這頁時先拿雲端比較新的。have＝雲端有的 {編號: [修改, 刪除]}
+let have = null, cMsg = '', cName = '', cBusy = false, cWait = 0, cAt = 0, solo = false; const skip = new Set();
+const say = k => { cMsg = k; $('cMsg').textContent = k ? t(k, cName) : ''; };
+function later() { if (solo || !tk()) return; clearTimeout(cWait); cWait = setTimeout(() => { cWait = 0; cloud(); }, 4000); }
+function todo() {
+  const sets = DB.sets.filter(s => !skip.has(s.id + s.at) && !demo(s) && (s.items.length || s.name || s.topic) && (!have[s.id] || (s.at || 0) > have[s.id][0])).slice(0, 10), gone = {};
+  for (const k in DB.gone) if (have[k] && !have[k][1] && DB.gone[k] >= have[k][0] && !DB.sets.some(s => s.id === k)) gone[k] = DB.gone[k];
+  return { sets, gone, n: sets.length + Object.keys(gone).length };
+}
+function fromCloud(d) {
+  const old = C && strip(C), list = () => DB.sets.map(s => s.id + s.at).join(), was = list(), got = d.sets.filter(s => s && s.id && Array.isArray(s.items)).map(s => ({ ...blank(), at: 0, ...s, runs: (DB.sets.find(m => m.id === s.id) || {}).runs || [] })), gone = {};
+  sync(); for (const k in d.have) if (d.have[k][1]) gone[k] = d.have[k][0];
+  const sets = got.filter(x => {                       // 同一個學生連結在兩台電腦各有一份：留比較新的
+    const m = x.code && DB.sets.find(s => s.code === x.code && s.id !== x.id); if (!m || m === C) return true;
+    if (x.at < (m.at || 0)) { DB.gone[x.id] = Math.max(Date.now(), x.at); return false; } DB.gone[m.id] = Math.max(Date.now(), m.at || 0); return true;
+  });
+  absorb({ gone, sets }); if (DB.sets.some(s => !demo(s))) DB.sets = DB.sets.filter(s => !demo(s) || s === C && view !== 'list');
+  Lab.put(KEY, JSON.stringify(DB)); if (list() === was) return; if (view === 'list') cards(); else if (view === 'edit' && strip(C) !== old) go('edit');
+}
+async function cloud(pull) {
+  if (cBusy) return later(); if (solo || !tk()) return; cBusy = true; clearTimeout(cWait); cWait = 0;
+  try {
+    for (let i = 0; i < 40; i++) {
+      const o = have ? todo() : { sets: [], gone: {}, n: 0 }; if (have && !pull && !o.n) break; if (cMsg !== 'cOk') say('cIng');
+      const sent = o.sets.map(s => { const { runs, ...x } = s; return x; }), d = await SetAPI.call('tSync', { known: Object.fromEntries(DB.sets.map(s => [s.id, s.at || 0])), sets: sent, gone: o.gone }, tk());
+      cName = d.name; if (d.shared) { solo = true; break; } pull = false; have = d.have; sent.forEach(s => { if (d.skip.includes(s.id)) skip.add(s.id + s.at); }); fromCloud(d);
+    }
+    cAt = Date.now(); say(solo ? 'cTry' : skip.size ? 'cBig' : 'cOk');
+  } catch (e) { say(e && e.code === 'NOACTION' ? '' : 'cNo'); }
+  cBusy = false;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) cWait && cloud(); else if (Date.now() - cAt > 20000) cloud(true); });
+addEventListener('online', () => cloud(true));
+
 const ws = (s = C) => s.items.filter(w => w.t === 'word'), key = w => OwnAI.key(w.en), txt = x => String(x ?? '').trim();
 const hasGap = w => !!SetGame.gap(w);
 const lacks = w => !w.en || !w.zh || !w.d || !hasGap(w);
@@ -108,7 +147,7 @@ function cards() {
   $('cards').replaceChildren(el('button', { className: 'new', id: 'bNew', textContent: t('add'), onclick: () => { C = blank(); DB.sets.unshift(C); save(); go('edit'); $('name').focus(); } }), ...DB.sets.map(s => {
     const l = ws(s), nm = s.name || s.topic || t('un');
     return el('article', { className: 'set' }, el('h2', { textContent: nm }), el('p', { textContent: `${t('n', l.length)}　${s.level}${s.code ? '　' + t('live') : ''}` }), el('p', { className: 'w', textContent: l.slice(0, 6).map(w => w.en).join(', ') + (l.length > 6 ? '…' : '') }),
-      el('div', { className: 'row' }, el('button', { className: 'big', textContent: t('open'), onclick: () => { C = s; go('edit'); } }), el('button', { className: 'soft', textContent: t('del'), onclick: () => { trash = { s, at: DB.sets.indexOf(s) }; DB.sets.splice(trash.at, 1); DB.gone[s.id] = Date.now(); save(); cards(); } })));
+      el('div', { className: 'row' }, el('button', { className: 'big', textContent: t('open'), onclick: () => { C = s; go('edit'); } }), el('button', { className: 'soft', textContent: t('del'), onclick: () => { trash = { s, at: DB.sets.indexOf(s) }; DB.sets.splice(trash.at, 1); DB.gone[s.id] = Math.max(Date.now(), s.at || 0); save(); cards(); } })));
   }));
   $('lMsg').replaceChildren(...(trash ? [t('gone', trash.s.name || trash.s.topic || t('un')) + ' ' + (trash.s.code && trash.s.open ? t('still') + ' ' : ''), el('button', { className: 'soft', textContent: t('undo'), onclick: () => { if (!DB.sets.some(x => x.id === trash.s.id)) { trash.s.at = DB.gone[trash.s.id] + 1; DB.sets.splice(trash.at, 0, trash.s); } trash = null; save(); cards(); } })] : []));
 }
@@ -184,7 +223,7 @@ function share(note = '') {
 function fail(e, c) { if (e && e.code === 'NOTFOUND') { c.code = ''; c.sent = ''; save(); if (C === c && view === 'edit') share(t('lost')); } else if (C === c && view === 'edit') share(msgOf(e)); }
 async function push() {
   if (busy) return; busy = true; const c = C, s = pack(c), g = sig(c); share(t('saving')); $('sh').querySelectorAll('button').forEach(b => b.disabled = true);
-  try { const r = await SetAPI.call('tSave', { code: c.code || undefined, set: s }, tk()); c.code = r.code; c.open = r.open; c.sent = g; save(); busy = false; if (C === c && view === 'edit') share(); } catch (e) { busy = false; fail(e, c); }
+  try { const r = await SetAPI.call('tSave', { code: c.code || undefined, set: s }, tk()); c.code = r.code; c.open = r.open; c.sent = g; save(); cloud(); busy = false; if (C === c && view === 'edit') share(); } catch (e) { busy = false; fail(e, c); }
 }
 let lib; function qr(box, u) { lib ||= new Promise((ok, no) => document.head.append(el('script', { src: 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', onload: ok, onerror: () => { lib = null; no(); } }))); lib.then(() => box.isConnected && !box.firstChild && new QRCode(box, { text: u, width: 150, height: 150 })).catch(() => {}); }
 const when = ms => { const a = new Date(ms), p = n => String(n).padStart(2, '0'); return `${a.getMonth() + 1}/${a.getDate()} ${p(a.getHours())}:${p(a.getMinutes())}`; };
@@ -203,7 +242,7 @@ function go(v) { view = v; if (v === 'edit') { $('name').value = C.name; $('topi
 function ui() {
   document.documentElement.lang = Lab.lang === 'en' ? 'en' : 'zh-Hant-TW'; $('bLang').textContent = Lab.lang === 'zh' ? 'EN' : '中文';
   $('h1').textContent = view === 'list' ? t('h') : C.name || C.topic || t('un'); $('bBack').hidden = view === 'list'; $('bBack').textContent = view === 'play' ? t('toEdit') : `${t('back')}（${DB.sets.length}）`; $('bBack').classList.toggle('big', view === 'edit');
-  $('vList').hidden = view !== 'list'; $('vEdit').hidden = view !== 'edit'; $('vPlay').hidden = view !== 'play'; if (view === 'list') { cards(); $('bCloud').textContent = t('cloud'); } if (view !== 'edit') return; shown = '';
+  $('vList').hidden = view !== 'list'; $('vEdit').hidden = view !== 'edit'; $('vPlay').hidden = view !== 'play'; if (view === 'list') { cards(); $('bCloud').textContent = t('cloud'); say(cMsg); } if (view !== 'edit') return; shown = '';
   for (const [i, k] of [['lName', 'name'], ['lTopic', 'topic'], ['lNum', 'num'], ['lWords', 'words'], ['bAdd', 'put'], ['lLev', 'lev'], ['bAI', 'ai'], ['lGames', 'games'], ['bOne', 'one'], ['lSet', 'set'], ['lShow', 'show'], ['lMode', 'mode'], ['lGroups', 'groups'], ['lDue', 'due'], ['lRule', 'rule'], ['lShare', 'share']]) $(i).textContent = t(k);
   $('name').placeholder = t('nameP'); $('topic').placeholder = t('topicP'); $('words').placeholder = t('wordsP'); $('pTopic').hidden = C.src !== 'topic'; $('pWords').hidden = C.src === 'topic';
   const s = (id, list, k) => Lab.seg($(id), list, C[k], v => { C[k] = v; save(); ui(); }); s('src', [['topic', t('s1')], ['words', t('s2')]], 'src'); s('num', [5, 10, 15, 20].map(v => [v, String(v)]), 'num'); s('level', ['A1', 'A2', 'B1', 'B2'].map(v => [v, v]), 'level'); s('show', [[1, t('m1')], [2, t('m2')], [3, t('m3')]], 'show'); s('mode', [['team', t('team')], ['solo', t('solo')], ['list', t('list')]], 'mode'); $('pGroups').hidden = C.mode === 'solo'; $('lGroups').textContent = t(C.mode === 'list' ? 'roster' : 'groups'); $('groups').value = C.mode === 'list' ? C.roster : C.groups; $('groups').placeholder = C.mode === 'list' ? 'Amy\nBen\nCindy' : ''; items();
@@ -222,11 +261,11 @@ $('bAI').onclick = async () => {
   busy = false; $('bAI').disabled = false; $('bAI').textContent = t('ai'); if (C === c && view === 'edit') { $('msg').textContent = n ? t('aiOk', n) : t('aiErr'); items(); }
 };
 $('bCloud').onclick = async e => {
-  const b = e.target; b.disabled = true; try { const r = await SetAPI.call('tList', {}, tk()); let n = 0; r.list.forEach(x => { if (DB.sets.some(s => s.code === x.code)) return; const s = blank({ name: x.name, level: x.level || 'A2', show: x.show || 1, mode: x.mode, due: x.due || '', code: x.code, open: x.open, items: x.items }); if (x.mode === 'list') s.roster = x.names.join('\n'); if (x.mode === 'team') s.groups = x.names.join('\n'); s.sent = sig(s); DB.sets.push(s); n++; }); save(); cards(); $('lMsg').textContent = t('got', n); } catch (x) { $('lMsg').textContent = msgOf(x); } b.disabled = false;
+  const b = e.target; b.disabled = true; await cloud(true); try { const r = await SetAPI.call('tList', {}, tk()); let n = 0; r.list.forEach(x => { if (DB.sets.some(s => s.code === x.code)) return; const s = blank({ name: x.name, level: x.level || 'A2', show: x.show || 1, mode: x.mode, due: x.due || '', code: x.code, open: x.open, items: x.items }); if (x.mode === 'list') s.roster = x.names.join('\n'); if (x.mode === 'team') s.groups = x.names.join('\n'); s.sent = sig(s); s.at = 1; seen.set(s.id, strip(s)); DB.sets.push(s);   /* at 最小：原本那份之後同步過來時以原本的為準 */ n++; }); save(); cards(); $('lMsg').textContent = t('got', n); } catch (x) { $('lMsg').textContent = msgOf(x); } b.disabled = false;
 };
-$('bBack').onclick = () => { if (view === 'play') { G.end(); G = null; go('edit'); } else { DB.sets = DB.sets.filter(s => s.items.length || s.name || s.topic || !(DB.gone[s.id] = Date.now())); go('list'); save(); cards(); } };
+$('bBack').onclick = () => { if (view === 'play') { G.end(); G = null; go('edit'); } else { DB.sets = DB.sets.filter(s => s.items.length || s.name || s.topic || !(DB.gone[s.id] = Math.max(Date.now(), s.at || 0))); go('list'); save(); cards(); } };
 $('bLang').onclick = () => { Lab.swap(); ui(); if (G) G.redraw(); };
-ui();
+ui(); cloud(true);
 }
 </script>
 </body>
