@@ -111,6 +111,10 @@ dialog::backdrop{background:#1B2340B0}
 .send{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.send select{max-width:190px}
 .ask{position:relative;background:var(--blue);color:#fff;border-radius:26px;padding:clamp(14px,2.6dvh,28px) 90px;text-align:center}
 .prog{position:absolute;right:20px;top:16px;font:700 clamp(18px,1.5vw,24px)/1 var(--nf)}
+.clock{position:absolute;left:14px;top:10px;min-height:0;padding:6px 12px;background:#173F94;color:#fff;text-align:left;font:700 clamp(16px,1.3vw,21px)/1.35 var(--nf);font-variant-numeric:tabular-nums}.clock span{display:block}.clock b{color:var(--gold)}
+.ask:has(.clock:not([hidden])){padding-left:150px;padding-right:150px}
+#tm-dlg .sum{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}#tm-dlg .sum div{flex:1 1 130px;background:var(--sky);border-radius:16px;padding:10px 14px;text-align:center}#tm-dlg .sum b{display:block;font:700 clamp(28px,3vw,42px)/1.2 var(--nf)}
+#tm-list{max-height:42dvh;overflow:auto;display:grid;gap:5px}#tm-list div{display:grid;grid-template-columns:2em 1fr auto;gap:10px;align-items:center;padding:7px 12px;border-radius:9px;background:var(--sky)}#tm-list .slow{background:#FFE3DC}#tm-list span{overflow-wrap:anywhere}#tm-list b{font-family:var(--nf)}
 .ag-def,.ss-sent-hint{font:400 clamp(28px,min(4vw,7dvh),60px)/1.25 var(--hf);min-height:1.25em}
 .ag-hint-word{font:700 clamp(24px,min(3vw,5.4dvh),46px)/1.3 var(--nf);letter-spacing:.08em;color:var(--gold)}
 .blur{filter:blur(14px);user-select:none}
@@ -141,7 +145,7 @@ dialog::backdrop{background:#1B2340B0}
  #lot-board{flex:none;flex-direction:column}#pane-lottery>.bar>span:not(.sp){display:none}.mono-board,.scatter-board{flex:none}.mono-board,.scatter-board{height:auto;gap:4px;padding:6px;border-radius:18px}.mono-board{grid-template:repeat(6,72px)/repeat(6,minmax(0,1fr))}.scatter-board{grid-auto-rows:82px}
  .lot-cell{border-width:3px;border-radius:9px;padding:0 1px}.cell-num{display:none}.cell-label{font-size:12.5px}.cell-val{display:none}
  #lot-ctrl{padding:8px;gap:8px;border-radius:14px}.lot-show{gap:6px;flex-direction:column}.dice-display{font-size:52px}.steps-info{font-size:16px;min-height:0}.result-box{flex:none;min-height:0;width:100%;padding:4px}.result-icon{display:none}.result-label{font-size:22px}.result-val{font-size:24px}#lot-ctrl .big{min-height:46px;padding:0 12px;font-size:16px}
- .side #lot-ctrl{width:100%}.ask{padding:44px 14px 16px}.ed-row{grid-template-columns:70px 1fr 84px}
+ .side #lot-ctrl{width:100%}.ask,.ask:has(.clock:not([hidden])){padding:58px 14px 16px}.clock span{display:inline;margin-right:8px}.ed-row{grid-template-columns:70px 1fr 84px}
 }
 </style>
 </head><body>
@@ -252,6 +256,7 @@ dialog::backdrop{background:#1B2340B0}
     </div>
     <button class="tog" id="ag-tog-word" onclick="agToggleWord()" data-zh="看單字" data-en="Word"></button>
     <button class="tog on" id="ag-tog-def" onclick="agToggleDef()" data-zh="看定義" data-en="Meaning"></button>
+    <button class="tog on" id="ag-tog-time" onclick="tmToggle()" data-zh="計時" data-en="Timer"></button>
     <button class="tog on" id="ag-tog-vocab" onclick="agToggleVocab()"></button>
     <span class="sp"></span>
     <span class="score-now"><span id="ag-topstats-score">0 / 0</span><small id="ag-topstats-pct"></small></span>
@@ -265,7 +270,7 @@ dialog::backdrop{background:#1B2340B0}
     <div class="aibox" id="ag-ai"></div>
   </div>
   <div id="ag-main" class="game" style="display:none">
-    <div class="ask"><span class="prog" id="ag-prog"></span><div class="ag-def" id="ag-def"></div><div class="ag-hint-word" id="ag-hint-word"></div><span id="ag-img" hidden></span></div>
+    <div class="ask"><button class="clock" id="ag-clock" onclick="tmOpen('ag')"></button><span class="prog" id="ag-prog"></span><div class="ag-def" id="ag-def"></div><div class="ag-hint-word" id="ag-hint-word"></div><span id="ag-img" hidden></span></div>
     <div class="slots-area" id="ag-slots"></div>
     <div class="tiles-area" id="ag-tiles"></div>
     <div class="ag-result" id="ag-result" aria-live="polite"></div>
@@ -286,6 +291,7 @@ dialog::backdrop{background:#1B2340B0}
       <button onclick="ssSetJudge('test')" id="ss-btn-test" data-zh="測驗" data-en="Test"></button>
     </div>
     <button class="tog on" id="ss-tog-hint" onclick="ssToggleHint()" data-zh="看提示" data-en="Hint"></button>
+    <button class="tog on" id="ss-tog-time" onclick="tmToggle()" data-zh="計時" data-en="Timer"></button>
     <button class="tog on" id="ss-tog-vocab" onclick="ssToggleVocab()"></button>
     <span class="sp"></span>
     <span class="score-now"><span id="ss-topstats-score">0 / 0</span><small id="ss-topstats-pct"></small></span>
@@ -299,7 +305,7 @@ dialog::backdrop{background:#1B2340B0}
     <div class="aibox" id="ss-ai"></div>
   </div>
   <div id="ss-main" class="game" style="display:none">
-    <div class="ask"><span class="prog" id="ss-sent-num"></span><div class="ss-sent-hint" id="ss-sent-hint"></div><div id="ss-prog"></div></div>
+    <div class="ask"><button class="clock" id="ss-clock" onclick="tmOpen('ss')"></button><span class="prog" id="ss-sent-num"></span><div class="ss-sent-hint" id="ss-sent-hint"></div><div id="ss-prog"></div></div>
     <div class="ss-slots-area" id="ss-slots"></div>
     <div class="ss-tiles-area" id="ss-tiles"></div>
     <div class="ss-result" id="ss-result" aria-live="polite"></div>
@@ -313,6 +319,14 @@ dialog::backdrop{background:#1B2340B0}
 </div>
 
 <div id="drag-ghost"></div>
+
+<!-- 花費時間（重組單字、句子重組共用） -->
+<dialog id="tm-dlg">
+  <h2 id="tm-title"></h2>
+  <div class="sum" id="tm-sum"></div>
+  <div id="tm-list"></div>
+  <div class="foot"><button class="big" id="tm-again" data-zh="再玩一次" data-en="Play again"></button><button class="navy" onclick="document.getElementById('tm-dlg').close()" data-zh="關閉" data-en="Close"></button></div>
+</dialog>
 
 <script>
 // ════════════════════════════════════════
@@ -644,6 +658,42 @@ function lotApplyPreset(i){const P=lang==='zh'?LOT_PRESETS_ZH:LOT_PRESETS_EN;con
 function lotReset(){lotPos=0;lotSpinning=false;lotHistory=[];lotEditIdx=null;document.getElementById('lot-btn-dice').disabled=false;document.getElementById('lot-btn-random').disabled=false;document.getElementById('lot-dice').textContent='🎲';document.getElementById('lot-steps').textContent='';document.getElementById('lot-result').style.borderColor='';document.getElementById('lot-score-send').className='score-send';lotIdle();lotCloseEdit();lotRenderBoard();}
 
 // ════════════════════════════════════════
+// 計時：每題各自算，總時間是每題加起來
+// 答完、切到別的工具、打開字彙庫或視窗時會暫停；答對的題目重做才會重新算
+// ════════════════════════════════════════
+const TM={ag:{t:[],done:[]},ss:{t:[],done:[]}};let tmOn=true,tmLast=performance.now();
+try{tmOn=localStorage.getItem('jlab_toolkit_timer')!=='0';}catch(e){}
+const tmNow=id=>id==='ag'?{i:agIdx,n:agList.length,ans:agAnswered,put:agSlots.some(x=>x!==null),edit:agVocabOpen}:{i:ssIdx,n:ssSents.length,ans:ssAnswered,put:ssPlaced.length>0,edit:ssVocabOpen};
+const tmClock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const tmText=ms=>{const s=Math.round(ms/100)/10;return s<60?s.toFixed(1)+Z(' 秒',' s'):Z(`${Math.floor(s/60)} 分 ${Math.floor(s%60)} 秒`,`${Math.floor(s/60)} min ${Math.floor(s%60)} s`);};
+const tmSum=id=>TM[id].t.reduce((a,b)=>a+b,0);
+function tmReset(id,n){TM[id]={t:Array(n).fill(0),done:Array(n).fill(false)};tmLast=performance.now();tmDraw(id);}
+function tmDraw(id){const m=TM[id],c=document.getElementById(id+'-clock');c.hidden=!tmOn||!m.t.length;if(c.hidden)return;const h=`<span>${Z('這題','This')} <b>${tmClock(m.t[tmNow(id).i]||0)}</b></span><span>${Z('全部','Total')} <b>${tmClock(tmSum(id))}</b></span>`;if(c._h!==h)c.innerHTML=c._h=h;}
+function tmTick(){
+  const now=performance.now(),d=Math.min(now-tmLast,2000);tmLast=now;
+  for(const id of ['ag','ss']){
+    if(!document.getElementById('pane-'+id.replace('ag','anagram').replace('ss','sentence')).classList.contains('active'))continue;
+    const m=TM[id],q=tmNow(id);
+    if(q.n&&!q.ans&&!q.edit&&!document.hidden&&!document.querySelector('dialog[open]')&&(!m.done[q.i]||q.put)){if(m.done[q.i]){m.done[q.i]=false;m.t[q.i]=0;}m.t[q.i]+=d;}
+    tmDraw(id);
+  }
+}
+function tmFinish(id,ok){                // 在標記「已作答」之前呼叫，才會算到最後一刻
+  tmTick();const m=TM[id];if(!ok)return;m.done[tmNow(id).i]=true;
+  if(tmOn&&m.done.every(Boolean))setTimeout(()=>{if(TM[id]===m&&m.done.every(Boolean))tmOpen(id);},1200);
+}
+function tmOpen(id){
+  tmTick();const m=TM[id],dlg=document.getElementById('tm-dlg'),used=m.t.filter(x=>x>0),all=m.done.every(Boolean),ok=m.done.filter(Boolean).length,max=Math.max(...m.t);if(!m.t.length||dlg.open)return;
+  document.getElementById('tm-title').textContent=all?Z('全部完成！','All done!'):Z('花費時間','Time spent');
+  const box=(k,v)=>`<div>${k}<b>${v}</b></div>`;
+  document.getElementById('tm-sum').innerHTML=box(Z('總時間','Total'),tmText(tmSum(id)))+box(Z('平均一題','Average'),tmText(used.length?tmSum(id)/used.length:0))+box(Z('答對','Solved'),`${ok} / ${m.t.length}`);
+  document.getElementById('tm-list').replaceChildren(...m.t.map((ms,i)=>{const e=document.createElement('div'),a=document.createElement('b'),w=document.createElement('span'),b=document.createElement('b');a.textContent=i+1;w.textContent=m.done[i]?(id==='ag'?agList[i].word:ssSents[i].sent):Z('還沒答對','Not solved yet');b.textContent=ms?tmText(ms):'–';if(all&&m.t.length>1&&ms===max){e.className='slow';b.textContent+=Z('（最久）',' (longest)');}e.append(a,w,b);return e;}));
+  document.getElementById('tm-again').onclick=()=>{dlg.close();if(id==='ag')agRestart();else ssRestart();};dlg.showModal();
+}
+function tmToggle(){tmOn=!tmOn;try{localStorage.setItem('jlab_toolkit_timer',tmOn?'1':'0');}catch(e){}tmShow();}
+function tmShow(){for(const id of ['ag','ss']){document.getElementById(id+'-tog-time').className='tog'+(tmOn?' on':'');tmDraw(id);}}
+
+// ════════════════════════════════════════
 // ANAGRAM
 // ════════════════════════════════════════
 let agJudge='practice',agInput='click',agShowWord=false,agShowDef=true,agVocabOpen=true,agLogOpen=false;
@@ -661,10 +711,13 @@ function agApplyVocab(){
   const raw=document.getElementById('ag-vocab-ta').value;
   agVocab=raw.split('\n').map(line=>{const parts=line.trim().split(',');return{word:(parts[0]||'').trim(),def:(parts[1]||'').trim(),pos:(parts[2]||'').trim(),imgSrc:''};}).filter(v=>v.word);
   if(!agVocab.length)return;
-  agList=[...agVocab];agIdx=0;agScore={correct:0,total:0};agLogs=[];agAnswered=false;
+  agList=[...agVocab];agRestart();
+}
+function agRestart(){
+  agIdx=0;agScore={correct:0,total:0};agLogs=[];agAnswered=false;
   document.getElementById('ag-main').style.display='';
   if(agVocabOpen)agToggleVocab();
-  agRenderCard();agUpdateStats();
+  agRenderCard();agUpdateStats();tmReset('ag',agList.length);
   document.getElementById('ag-log').innerHTML=noLog();
   if(agLogOpen){agLogOpen=false;document.getElementById('ag-log-wrap').style.display='none';}
 }
@@ -715,7 +768,7 @@ function agCheckSlot(si){const word=agList[agIdx].word.toUpperCase();const s=doc
 function agCheckAll(){const word=agList[agIdx].word.toUpperCase();const ok=agSlots.join('')===word;agFinish(ok);}
 function agSubmit(){const word=agList[agIdx].word.toUpperCase();agFinish(agSlots.join('')===word);}
 function agFinish(ok){
-  agAnswered=true;agLastCorrect=ok;
+  tmFinish('ag',ok);agAnswered=true;agLastCorrect=ok;
   document.querySelectorAll('.ag-slot').forEach((el,i)=>{el.className='ag-slot '+(agSlots[i]===agList[agIdx].word.toUpperCase()[i]?'correct':'wrong');});
   const res=document.getElementById('ag-result');res.textContent=ok?T('correct'):T('wrong');res.className='ag-result '+(ok?'ok':'no');
   // Always reveal the word after answering
@@ -774,10 +827,13 @@ function ssApplySents(){
   const raw=document.getElementById('ss-sent-ta').value;
   ssSents=raw.split('\n').map(line=>{const parts=line.split('|');return{sent:(parts[0]||'').trim(),hint:(parts[1]||'').trim()};}).filter(s=>s.sent.length>1);
   if(!ssSents.length)return;
+  ssRestart();
+}
+function ssRestart(){
   ssIdx=0;ssScore={correct:0,total:0};ssLogs=[];ssAnswered=false;
   document.getElementById('ss-main').style.display='';
   if(ssVocabOpen)ssToggleVocab();
-  ssRenderCard();ssUpdateStats();
+  ssRenderCard();ssUpdateStats();tmReset('ss',ssSents.length);
   document.getElementById('ss-log').innerHTML=noLog();
   if(ssLogOpen){ssLogOpen=false;document.getElementById('ss-log-wrap').style.display='none';}
 }
@@ -837,7 +893,7 @@ function ssRemoveFromSlot(i){if(ssAnswered)return;ssPlaced.splice(i,1);document.
 function ssSubmit(){
   const target=ssTokenize(ssSents[ssIdx].sent);
   const ok=ssPlaced.join(' ')===target.join(' ');
-  ssAnswered=true;ssLastCorrect=ok;
+  tmFinish('ss',ok);ssAnswered=true;ssLastCorrect=ok;
   Array.from(document.getElementById('ss-slots').children).forEach(el=>{el.className='ss-word-chip '+(ok?'correct-flash':'wrong-flash');});
   const res=document.getElementById('ss-result');res.textContent=ok?T('ssCorrect'):T('ssWrong');res.className='ss-result '+(ok?'ok':'no');
   if(ok)ssScore.correct++;ssScore.total++;
@@ -871,7 +927,7 @@ function ssSendScore(){
 // ════════════════════════════════════════
 lotInit();lotRenderBoard();lotRenderPresetChips();
 document.getElementById('sc-log-list').innerHTML=noLog();
-applyLang();
+applyLang();tmShow();setInterval(tmTick,200);
 // 網址加 #lottery、#anagram、#sentence 可以直接開到那個工具
 function openHash(){const id=location.hash.slice(1);if(document.getElementById('pane-'+id))showPane(id);}
 addEventListener('hashchange',openHash);openHash();
