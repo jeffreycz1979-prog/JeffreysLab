@@ -70,7 +70,7 @@ SetGame.score = (ok, miss, sec) => { const acc = ok / (ok + miss), sp = Math.min
 
 // 題組後台（老師要帶專屬碼，學生不用）
 const SetAPI = {
-  URL: '',   // ← 部署後把 /exec 網址填在這裡
+  URL: 'https://script.google.com/macros/s/AKfycbx2fUycu46WAk1e0shm3zFSE5Igesg-5XedOus4nQe-Xs-HRAA2nYpgWQKYnDupUATtTA/exec',   // 後台程式：題組後台.gs
   async call(action, params = {}, token = '') {
     if (!this.URL) throw Object.assign(new Error('NOURL'), { show: Lab.lang === 'en' ? 'Sharing isn’t set up yet.' : '分享功能還沒設定好。' });
     const r = await fetch(this.URL, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token, params }) }), d = await r.json();
