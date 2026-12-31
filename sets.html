@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>我的題組 My Sets</title>
+<meta name="description" content="我的題組 My Sets：老師打主題或貼單字，把 AI 的回答貼進來，就有英文、中文、定義和句子，取名存起來，再選遊戲來玩。A word set maker for English teachers, similar to Wordwall: save a set once, then groups or students play it as a matching game with scores and a leaderboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1B2340">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lab-sheet.css">
+<link rel="stylesheet" href="sets-game.css">
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.set{background:#fff;border-radius:24px;padding:18px 20px;box-shadow:0 6px 0 #B9C9E8;display:flex;flex-direction:column;gap:10px;min-height:196px}
+.set h2{overflow-wrap:anywhere}.set p{margin:0;font-size:15px}.set .w{font:700 16px/1.5 var(--nf);flex:1;overflow-wrap:anywhere}.set .row button{flex:1}
+.new{background:var(--gold);box-shadow:0 6px 0 var(--goldE);border-radius:24px;font:400 26px/1.3 var(--hf);min-height:196px}
+.side,.main{display:grid;gap:18px;align-content:start}
+.topic{display:grid;gap:12px}#words{height:150px;font:700 17px/1.6 var(--nf)}
+#games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#games button{background:var(--sky);border-radius:18px;padding:12px 8px;display:grid;gap:6px;justify-items:center;align-content:start;line-height:1.35}
+#games svg{width:72px;height:52px}#games small{font-weight:500;font-size:13px}
+#games .on{background:var(--gold);box-shadow:0 5px 0 var(--goldE)}
+#games button:disabled{opacity:.62}
+.item{grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;align-items:start}
+.item .a,.item .b{display:grid;gap:8px}.item .en{font:700 19px/1.3 var(--nf)}
+.item input.need1,.item textarea.need1{border-color:#FF9A85;background:#FFF6F4}
+.edit .seg{flex-wrap:wrap}.edit .seg button{flex:1 1 auto;white-space:normal;line-height:1.25;padding:4px 10px}
+.set2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;align-items:start}#groups{height:122px}
+@media(max-width:620px){.wrap{padding:14px 12px 30px}.set2{grid-template-columns:minmax(0,1fr)}#games{grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:minmax(0,1fr) auto}.item .b{grid-column:1/-1;grid-row:2}}
+@media(max-width:900px){.main{display:contents}#vEdit.has .gbox{order:-1}}
+@media(max-width:700px){.head h1{flex:1 1 0;width:auto;order:0}.head #bBack,.head #bLang{order:1;padding:0 12px}}
+
+#sh{display:grid;gap:14px}#link{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start}#qr{background:#fff;padding:8px;border:2px solid #A9C8FF;border-radius:12px;line-height:0}#qr:empty{display:none}#link .r{display:grid;gap:10px}#link a{font:700 17px/1.5 var(--nf);color:var(--blue);overflow-wrap:anywhere}#res ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:8px}#res li{background:#DDF6E6;border-radius:12px;padding:8px 8px 8px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;overflow-wrap:anywhere}#res li.no{background:#FFE1DB}#res li button{background:#fff;grid-row:1/4;grid-column:2;padding:0 10px;font-size:14px}#res b,#res small{grid-column:1}#res small{font-size:14px}input[type=date]{border:2px solid #A9C8FF;border-radius:12px;padding:9px 12px;min-height:46px;background:#fff}@media(max-width:620px){#link{grid-template-columns:minmax(0,1fr)}#qr{justify-self:center}}</style>
+</head>
+<body>
+<script src="lab-gate.js"></script>
+<header class="head"><h1 id="h1">我的題組</h1><button id="bBack" hidden></button><button id="bLang">EN</button></header>
+<main>
+<section class="wrap" id="vList"><div id="cards"></div><p id="lMsg" role="status"></p><button class="soft" id="bCloud"></button></section>
+<section class="edit" id="vEdit" hidden>
+  <div class="box side">
+    <div><label class="t" for="name" id="lName"></label><input type="text" id="name" maxlength="40"></div>
+    <div class="seg" id="src"></div>
+    <div class="topic" id="pTopic"><div><label class="t" for="topic" id="lTopic"></label><input type="text" id="topic" maxlength="120"></div><div><span class="t" id="lNum"></span><div class="seg" id="num"></div></div></div>
+    <div class="topic" id="pWords"><div><label class="t" for="words" id="lWords"></label><textarea id="words" spellcheck="false"></textarea></div><button class="soft" id="bAdd"></button></div>
+    <div><span class="t" id="lLev"></span><div class="seg" id="level"></div></div>
+    <button class="big" id="bAI"></button><p class="tip" id="msg" role="status" style="margin:0"></p>
+    <div id="own"></div>
+  </div>
+  <div class="main">
+    <div class="box gbox"><h2 id="lGames"></h2><div id="games"></div><p class="tip" id="gMsg" style="margin:0"></p></div>
+    <div class="box"><h2 id="lSet"></h2><div class="set2"><div><span class="t" id="lShow"></span><div class="seg" id="show"></div></div><div><span class="t" id="lMode"></span><div class="seg" id="mode"></div></div><div id="pGroups"><label class="t" for="groups" id="lGroups"></label><textarea id="groups"></textarea></div><div><label class="t" for="due" id="lDue"></label><input type="date" id="due"></div></div><p class="tip" id="lRule" style="margin:0"></p></div>
+    <div class="box"><h2 id="lShare"></h2><div id="sh"></div></div>
+    <div class="box"><div class="row"><h2 id="lItems"></h2><span class="sp"></span><button class="soft" id="bOne"></button></div><p class="tip" id="tItems" style="margin:0"></p><div class="items" id="items"></div></div>
+  </div>
+</section>
+<section class="play" id="vPlay" hidden></section>
+</main>
+<script src="lab-sheet.js"></script>
+<script src="own-ai.js"></script>
+<script src="sets-game.js"></script>
+<script>
+{
+const { $, el } = Lab, KEY = 'jlab_sets_v1', MAX = 40;
+const T = {
+  zh: { h: '我的題組', back: '回題組清單', toEdit: '回題組', add: '＋ 新增題組', n: n => `${n} 個單字`, open: '打開', del: '刪除', gone: s => `已刪除「${s}」。`, undo: '還原', un: '未命名題組', copyOf: '複製', cp: s => s + ' 2',
+    name: '題組名稱', nameP: '例如：地球日', s1: '給主題', s2: '貼單字', topic: '主題', topicP: '例如：地球日和環保', num: '要幾個字', words: '單字，一行一個', wordsP: 'recycle 回收\nplanet 行星', put: '加到題組', lev: '難度', ai: 'AI 幫我出題', busy: '出題中…', aiOk: n => `AI 寫好 ${n} 個，請看一下對不對。`, aiErr: 'AI 沒有回應，請稍後再試，或用下面「用自己的 AI」。', needT: '先打主題，或改用「貼單字」。', needW: '先貼上單字。', added: n => `加了 ${n} 個單字。再請 AI 補定義和句子。`, dup: '這些字已經在題組裡了。', all: '每個字都有內容了，不用再出。',
+    games: '選遊戲', soon: '下一步接', ready: '可以玩', few: '至少要兩個有內容的單字才能玩。', match: '定義配對', cloze: '克漏字', space: '太空任務', dec: '解碼拼字',
+    items: n => `單字　${n} 個`, itT: '直接點就能改，會自動存。句子裡的答案用 [ ] 框起來。', lack: n => `還有 ${n} 個字沒寫完，紅框是缺的地方。`, one: '＋ 加一個字', en: '英文', zh: '中文', d: '英文定義', s: '句子，例如：I eat an [apple].', none: '還沒有單字。左邊給主題或貼單字，就會出現在這裡。',
+    m1: '英文定義', m2: '英文＋中文', m3: '中文', set: '玩法設定', show: '右邊顯示什麼', mode: '誰來玩', solo: '臨時登入', team: '分組', list: '固定名單', groups: '組名，一行一組', roster: '學生名單，一行一個（用英文名，不要放全名）', due: '截止日（可以不填）', rule: '滿分 1000：正確率最多 700，速度最多 300。錯越多，速度分也會變少。同一個人只留最高分。',
+    share: '分享給學生', shT: '產生連結後，學生在家或教室用手機打開就能玩，不用帳號。排行榜和作業紀錄會存到雲端。', mk: '產生學生連結', upd: '更新連結內容', dirty: '題組改過了，學生看到的還是舊內容。', saving: '存檔中…', copy: '複製連結', copied: '複製好了', openIt: '打開學生頁', close: '停用連結', reopen: '重新開放', closed: '連結已停用，學生打不開。', see: '看成績', reload: '更新成績', wipe: '清空成績', sure: '確定清空？再按一次', res: n => n ? `目前 ${n} 人玩過` : '還沒有人玩', hw: (a, b) => `作業追蹤　${a}／${b} 人完成`, notYet: '還沒做', done: (d, n) => `${d} 完成，玩 ${n} 次`, late: '（補交）', dev: n => `用過 ${n} 台裝置`, acc: '正確率', pt: '分', rm: '移除', lost: '這份題組在雲端找不到，請重新產生連結。', err: '連不上後台，請稍後再試。', cloud: '帶回雲端題組', got: n => n ? `帶回 ${n} 份題組。` : '沒有需要帶回的題組。', live: '已分享', still: '學生連結還能用；要停用請先還原，再按「停用連結」。' },
+  en: { h: 'My Sets', back: 'All sets', toEdit: 'Back to set', add: '+ New set', n: n => n === 1 ? '1 word' : `${n} words`, open: 'Open', del: 'Delete', gone: s => `Deleted “${s}”.`, undo: 'Undo', un: 'Untitled set', copyOf: 'Copy', cp: s => s + ' 2',
+    name: 'Set name', nameP: 'For example: Earth Day', s1: 'Topic', s2: 'My words', topic: 'Topic', topicP: 'For example: Earth Day', num: 'How many words', words: 'Words, one per line', wordsP: 'recycle\nplanet', put: 'Add to set', lev: 'Level', ai: 'Write it with AI', busy: 'Writing…', aiOk: n => `AI wrote ${n}. Please check them.`, aiErr: 'No answer from AI. Try again later, or use your own AI below.', needT: 'Type a topic first, or switch to “My words”.', needW: 'Paste your words first.', added: n => `Added ${n}. Now ask AI for definitions and sentences.`, dup: 'Those words are already in the set.', all: 'Every word is complete.',
+    games: 'Choose a game', soon: 'Coming next', ready: 'Ready', few: 'You need at least two finished words to play.', match: 'Matching', cloze: 'Fill in', space: 'Space Mission', dec: 'Decoder',
+    items: n => `Words: ${n}`, itT: 'Click to edit. Changes save by themselves. Put [ ] around the answer in a sentence.', lack: n => `${n} unfinished. Red boxes are missing.`, one: '+ Add a word', en: 'English', zh: 'Chinese', d: 'Definition', s: 'Sentence, like: I eat an [apple].', none: 'No words yet. Give a topic or paste words to start.',
+    m1: 'English', m2: 'English + 中文', m3: '中文', set: 'Game settings', show: 'Show on the right', mode: 'Who plays', solo: 'Quick name', team: 'Groups', list: 'Class list', groups: 'Group names, one per line', roster: 'Students, one per line (English names only)', due: 'Due date (optional)', rule: 'Out of 1000: up to 700 for accuracy and 300 for speed. Mistakes also lower the speed points. Each player keeps the best score.',
+    share: 'Share with students', shT: 'Students open the link on any phone and play. No account needed. Scores and homework are saved online.', mk: 'Create student link', upd: 'Update the link', dirty: 'You changed this set. Students still see the old one.', saving: 'Saving…', copy: 'Copy link', copied: 'Copied', openIt: 'Open student page', close: 'Turn off link', reopen: 'Turn on link', closed: 'The link is off. Students can’t open it.', see: 'See scores', reload: 'Refresh scores', wipe: 'Clear scores', sure: 'Clear all? Press again', res: n => n ? `${n} played so far` : 'No scores yet', hw: (a, b) => `Homework: ${a} of ${b} done`, notYet: 'Not yet', done: (d, n) => `Done ${d}, played ${n === 1 ? 'once' : n + ' times'}`, late: ' (late)', dev: n => `${n} devices used`, acc: 'Accuracy', pt: 'points', rm: 'Remove', lost: 'This set isn’t online any more. Please create the link again.', err: 'Can’t reach the server. Please try again later.', cloud: 'Get my online sets', got: n => n ? `Added ${n}.` : 'Nothing new to add.', live: 'Shared', still: 'Its student link still works. To turn it off, press Undo, then “Turn off link”.' }
+};
+const t = (k, ...a) => { const v = T[Lab.lang][k]; return typeof v === 'function' ? v(...a) : v; };
+const EARTH = [['recycle', '回收', 'to turn old things into new things', 'We [recycle] old paper and bottles to make new things.'], ['reuse', '重複使用', 'to use something again instead of throwing it away', "Don't throw that jar away; wash it and [reuse] it for candy."], ['pollution', '汙染', 'dirty things that hurt the air, water, or land', 'The [pollution] from cars and factories makes the air dirty.'], ['planet', '行星', 'a very large round thing that moves around a star', 'Earth is the only [planet] that people live on.'], ['litter', '亂丟垃圾', 'to drop trash on the ground in public places', "Please don't [litter] in the park; use the trash can."], ['solar', '太陽能的', 'using or coming from the light of the sun', 'On sunny days, the [solar] panels on our roof make electricity.'], ['protect', '保護', 'to keep someone or something safe from danger', 'We must [protect] sea turtles from hunters and keep them safe.'], ['plastic', '塑膠', 'a light, strong material used to make bottles and bags', "Bring your own cloth bag, so you don't need a [plastic] one."], ['endangered', '瀕臨絕種的', 'in danger of disappearing from the world forever', 'Only a few of these tigers are left, so they are [endangered].'], ['plant', '種植', 'to put a seed or young tree in the ground', 'Every Earth Day, we dig holes and [plant] young trees at school.']];
+// 題組格式：每題用 t 標題型，之後加 gap、fix、order… 舊遊戲和舊題組都不用改；不認得的 t 會留著、不顯示
+const word = (en, zh = '', d = '', s = '') => ({ t: 'word', en, zh, d, s });
+const blank = o => ({ v: 1, id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: '', level: 'A2', topic: '', num: 10, src: 'topic', show: 1, mode: 'team', groups: Lab.lang === 'zh' ? '第 1 組\n第 2 組\n第 3 組\n第 4 組' : 'Group 1\nGroup 2\nGroup 3\nGroup 4', roster: '', runs: [], due: '', code: '', open: true, sent: '', items: [], ...o });
+let DB = { sets: [blank({ name: '地球日', topic: '地球日和環保', items: EARTH.map(a => word(...a)) })] };
+try { const o = JSON.parse(Lab.get(KEY)); if (o && Array.isArray(o.sets)) DB = { ...o, sets: o.sets.filter(s => s && s.id && Array.isArray(s.items)).map(s => ({ ...blank(), ...s })) }; } catch (e) {}
+let C = null, view = 'list', G = null, trash = null, busy = false, res = null, resMsg = '';
+const save = () => Lab.put(KEY, JSON.stringify(DB)), ws = (s = C) => s.items.filter(w => w.t === 'word'), key = w => OwnAI.key(w.en), txt = x => String(x ?? '').trim();
+const hasGap = w => /\[[^\]]+\]/.test(w.s) || !!w.en && w.s.toLowerCase().includes(w.en.toLowerCase());
+const lacks = w => !w.en || !w.zh || !w.d || !hasGap(w);
+const tk = () => Lab.get('newcore_tools_token') || '', link = c => new URL('play.html?s=' + c, location.href.split(/[?#]/)[0]).href;
+const teams = (s = C) => [...new Set((s.mode === 'list' ? s.roster : s.groups).split(/[\n,，、]/).map(x => x.trim().slice(0, 16)).filter(Boolean))].slice(0, s.mode === 'list' ? 40 : 12);
+const pack = s => ({ name: s.name || s.topic || t('un'), level: s.level, show: s.show, mode: s.mode, names: s.mode === 'solo' ? [] : teams(s), due: s.due, items: s.items.filter(w => w.t !== 'word' || w.en && (w.d || w.zh)) });
+
+// ── 清單 ──
+function cards() {
+  $('cards').replaceChildren(el('button', { className: 'new', id: 'bNew', textContent: t('add'), onclick: () => { C = blank(); DB.sets.unshift(C); save(); go('edit'); $('name').focus(); } }), ...DB.sets.map(s => {
+    const l = ws(s), nm = s.name || s.topic || t('un');
+    return el('article', { className: 'set' }, el('h2', { textContent: nm }), el('p', { textContent: `${t('n', l.length)}　${s.level}${s.code ? '　' + t('live') : ''}` }), el('p', { className: 'w', textContent: l.slice(0, 6).map(w => w.en).join(', ') + (l.length > 6 ? '…' : '') }),
+      el('div', { className: 'row' }, el('button', { className: 'big', textContent: t('open'), onclick: () => { C = s; go('edit'); } }), el('button', { className: 'soft', textContent: t('del'), onclick: () => { trash = { s, at: DB.sets.indexOf(s) }; DB.sets.splice(trash.at, 1); save(); cards(); } })));
+  }));
+  $('lMsg').replaceChildren(...(trash ? [t('gone', trash.s.name || trash.s.topic || t('un')) + ' ' + (trash.s.code && trash.s.open ? t('still') + ' ' : ''), el('button', { className: 'soft', textContent: t('undo'), onclick: () => { DB.sets.splice(trash.at, 0, trash.s); trash = null; save(); cards(); } })] : []));
+}
+
+// ── 出題 ──
+const PIC = { match: '<rect x="4" y="6" width="22" height="14" rx="4" fill="#2459C9"/><rect x="4" y="32" width="22" height="14" rx="4" fill="#2459C9"/><rect x="46" y="6" width="22" height="14" rx="4" fill="#fff" stroke="#1B2340" stroke-width="2"/><rect x="46" y="32" width="22" height="14" rx="4" fill="#fff" stroke="#1B2340" stroke-width="2"/><path d="M26 13C36 13 36 39 46 39M26 39C36 39 36 13 46 13" fill="none" stroke="#1B2340" stroke-width="3"/>', cloze: '<rect x="6" y="4" width="60" height="44" rx="6" fill="#fff" stroke="#1B2340" stroke-width="2"/><path d="M14 18h16M54 18h4M14 36h44" stroke="#1B2340" stroke-width="4" stroke-linecap="round"/><rect x="34" y="9" width="16" height="13" rx="3" fill="#FFC93C"/>', space: '<path d="M36 2c10 9 12 20 9 33H27C24 22 26 11 36 2z" fill="#fff" stroke="#1B2340" stroke-width="2"/><circle cx="36" cy="19" r="5" fill="#2459C9"/><path d="M27 26l-9 12 9-2zM45 26l9 12-9-2z" fill="#FF9A85"/><path d="M31 37h10l-5 13z" fill="#FFC93C"/>', dec: '<path d="M22 32L34 50M50 32L38 50" stroke="#1B2340" stroke-width="2"/><ellipse cx="22" cy="18" rx="13" ry="15" fill="#FF9A85"/><ellipse cx="50" cy="18" rx="13" ry="15" fill="#8FE0AE"/><text x="22" y="24" font-size="17" font-weight="700" text-anchor="middle" fill="#1B2340">A</text><text x="50" y="24" font-size="17" font-weight="700" text-anchor="middle" fill="#1B2340">B</text>' };
+// 遊戲各自說明能用哪些題目；live＝已經接好
+const GAMES = [{ id: 'match', live: true, use: SetGame.use }, { id: 'cloze', use: s => ws(s).filter(hasGap) }, { id: 'space', use: s => ws(s).filter(w => w.zh) }, { id: 'dec', use: s => ws(s) }];
+function games() {
+  let ok = false;
+  $('games').replaceChildren(...GAMES.map(g => { const can = g.live && g.use(C).length > 1; ok ||= can; const b = el('button', { className: can ? 'on' : '', disabled: !can, onclick: () => C.code && C.open && C.sent === sig(C) ? window.open(link(C.code), '_blank') : go('play') }); b.innerHTML = `<svg viewBox="0 0 72 52" aria-hidden="true">${PIC[g.id]}</svg>`; b.append(t(g.id), el('small', { textContent: t(g.live ? can ? 'ready' : 'few' : 'soon') })); if (g.live && !can) b.lastChild.textContent = '—'; return b; }));
+  $('vEdit').classList.toggle('has', ok); $('gMsg').textContent = ok ? '' : t('few'); $('gMsg').hidden = ok;
+}
+function counts() { const l = ws(), n = l.filter(lacks).length; $('lItems').textContent = t('items', l.length); $('tItems').textContent = !l.length ? t('none') : n ? t('lack', n) + ' ' + t('itT') : t('itT'); games(); soft(); }
+function items() {
+  $('items').replaceChildren(...ws().map(w => {
+    const f = (k, tag, o) => { const e = el(tag, { value: w[k] || '', placeholder: t(k), ...o }), chk = () => e.classList.toggle('need1', k === 's' ? !hasGap(w) : !w[k]); e.setAttribute('aria-label', (k === 'en' ? '' : w.en + ' ') + t(k)); e.oninput = () => { w[k] = e.value.trim(); save(); chk(); counts(); }; chk(); return e; };
+    return el('div', { className: 'item' }, el('div', { className: 'a' }, f('en', 'input', { type: 'text', className: 'en' }), f('zh', 'input', { type: 'text' })), el('div', { className: 'b' }, f('d', 'textarea', { rows: 1 }), f('s', 'textarea', { rows: 1 })), el('button', { className: 'x', textContent: t('del'), onclick: () => { C.items.splice(C.items.indexOf(w), 1); save(); items(); } }));
+  })); counts();
+}
+const TAILP = `"d": a short, simple English definition (under 14 words) that does not use the word itself;
+"s": one natural sentence (under 14 words) that uses the word once, with that word in square brackets, e.g. "I ate an [apple]." The sentence must give enough context to guess the word, and no other word in the list should fit;
+"zh": the Traditional Chinese (Taiwan) meaning, short.`;
+function ask(max = 99) {
+  const l = ws().filter(w => w.en), who = 'You are an experienced English teacher in Taiwan. ';
+  if (C.src === 'topic') {
+    if (!C.topic.trim()) return { msg: t('needT') };
+    return `${who}Choose exactly ${C.num} different useful English words or short phrases about this topic for CEFR ${C.level} students: ${C.topic.trim()}
+${l.length ? `Do not use these words: ${l.map(w => w.en).join('; ')}\n` : ''}For each one write:
+"w": the word or phrase in its base form;
+${TAILP}
+Format: {"items":[{"w":"","d":"","s":"","zh":""}]}`;
+  }
+  pull(); const m = ws().filter(w => w.en && lacks(w)).slice(0, max); if (!m.length) return { msg: t(ws().length ? 'all' : 'needW') };
+  return `${who}For each word or phrase below, write for CEFR ${C.level} students:
+${TAILP}
+Words: ${m.map(w => w.en + (w.zh ? ` (${w.zh})` : '')).join('; ')}
+Format: {"items":[{"w":"word exactly as given","d":"","s":"","zh":""}]}`;
+}
+function pull() {                                     // 把「貼單字」的內容加到題組
+  const has = new Set(ws().map(key)), l = Lab.words($('words').value).filter(w => !has.has(w.k)).slice(0, MAX - ws().length); if (!l.length) return 0;
+  C.items.push(...l.map(w => word(w.en, w.zh))); $('words').value = ''; save(); items(); return l.length;
+}
+function take(r) {                                    // 題組裡有的字補空白，沒有的字直接加進來
+  let n = 0, miss = 0;
+  OwnAI.list(r).forEach(g => {
+    const en = txt(g.w || g.en || g.word), k = OwnAI.key(en), d = txt(g.d), s = txt(g.s), zh = txt(g.zh); if (k.length < 2 || !(d || s || zh)) return miss++;
+    const o = ws().find(w => key(w) === k);
+    if (o) { if (!lacks(o)) return miss++; o.zh ||= zh; o.d ||= d; if (!hasGap(o)) o.s = s || o.s; n++; } else if (ws().length < MAX) { C.items.push(word(en, zh, d, s)); n++; } else miss++;
+  });
+  if (n) { save(); items(); } return n ? { n, miss } : null;
+}
+OwnAI($('own'), { busy: () => busy, ask: () => ask(), take, unit: '個', snap() { const c = C, old = JSON.stringify(C.items); return () => { c.items = JSON.parse(old); save(); if (C === c && view === 'edit') items(); }; } });
+
+// ── 在這台裝置上玩（還沒分享時）；分享後「選遊戲」會直接開學生頁，成績都進同一個排行榜 ──
+const local = () => ({ set: C, names: () => teams(), board: () => C.runs.filter(x => x.mode === C.mode).sort((a, b) => b.score - a.score || a.sec - b.sec),
+  submit(p) { const r = SetGame.score(p.ok, p.miss, p.sec), i = C.runs.findIndex(x => x.mode === C.mode && x.name === p.name), old = C.runs[i]; if (old && old.score >= r.score) return; const n = { name: p.name, mode: C.mode, score: r.score, acc: r.acc, sec: p.sec, at: Date.now() }; i < 0 ? C.runs.push(n) : C.runs[i] = n; save(); } });
+
+// ── 分享和成績 ──
+const sig = s => JSON.stringify(pack(s)), msgOf = e => e && e.show || t('err');
+let shown = '';
+const look = () => [C.id, C.code, C.open, C.sent === sig(C), SetGame.use(C).length > 1].join(), soft = () => { if (!busy && look() !== shown) share(); };   // 打字時狀態沒變就不重畫
+function share(note = '') {
+  shown = look();
+  const B = $('sh'), c = C, b = (cl, k, f, off) => el('button', { type: 'button', className: cl, textContent: t(k), disabled: !!off, onclick: f }), can = SetGame.use(C).length > 1, st = el('p', { className: 'tip', role: 'status', style: 'margin:0', textContent: note });
+  if (!C.code) return B.replaceChildren(el('p', { textContent: t('shT'), style: 'margin:0' }), el('div', { className: 'row' }, b('big', 'mk', push, !can)), ...(can ? [] : [el('p', { className: 'tip', textContent: t('few') })]), st);
+  const u = link(C.code), q = el('div', { id: 'qr' }), dirty = C.sent !== sig(C), more = [];
+  if (!C.open) more.push(el('p', { className: 'warn', textContent: t('closed') })); else if (dirty) more.push(el('p', { className: 'warn' }, t('dirty') + ' ', b('soft', 'upd', push, !can)));
+  B.replaceChildren(...more, el('div', { id: 'link' }, q, el('div', { className: 'r' }, el('a', { href: u, target: '_blank', rel: 'noopener', textContent: u }), el('div', { className: 'row' }, el('button', { type: 'button', className: 'big', textContent: t('copy'), onclick: async e => { let ok = true; try { await navigator.clipboard.writeText(u); } catch (x) { ok = false; } if (ok) { e.target.textContent = t('copied'); setTimeout(() => e.target.textContent = t('copy'), 1500); } else getSelection().selectAllChildren(B.querySelector('#link a')); } }), b('soft', C.open ? 'close' : 'reopen', async () => { try { const r = await SetAPI.call('tState', { code: c.code, open: !c.open }, tk()); c.open = r.open; save(); if (C === c) share(); } catch (e) { fail(e, c); } })), st)), el('div', { id: 'res' }));
+  if (C.open) qr(q, u); results();
+}
+function fail(e, c) { if (e && e.code === 'NOTFOUND') { c.code = ''; c.sent = ''; save(); if (C === c && view === 'edit') share(t('lost')); } else if (C === c && view === 'edit') share(msgOf(e)); }
+async function push() {
+  if (busy) return; busy = true; const c = C, s = pack(c), g = sig(c); share(t('saving')); $('sh').querySelectorAll('button').forEach(b => b.disabled = true);
+  try { const r = await SetAPI.call('tSave', { code: c.code || undefined, set: s }, tk()); c.code = r.code; c.open = r.open; c.sent = g; save(); busy = false; if (C === c && view === 'edit') share(); } catch (e) { busy = false; fail(e, c); }
+}
+let lib; function qr(box, u) { lib ||= new Promise((ok, no) => document.head.append(el('script', { src: 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', onload: ok, onerror: () => { lib = null; no(); } }))); lib.then(() => box.isConnected && !box.firstChild && new QRCode(box, { text: u, width: 150, height: 150 })).catch(() => {}); }
+const when = ms => { const a = new Date(ms), p = n => String(n).padStart(2, '0'); return `${a.getMonth() + 1}/${a.getDate()} ${p(a.getHours())}:${p(a.getMinutes())}`; };
+async function load(act, p) { const c = C; resMsg = ''; $('res').querySelectorAll('button').forEach(b => b.disabled = true); try { if (act) await SetAPI.call(act, { code: c.code, ...p }, tk()); const r = await SetAPI.call('tRuns', { code: c.code }, tk()); res = { c, l: r.people }; } catch (e) { resMsg = msgOf(e); } if (C === c && view === 'edit' && $('res')) results(); }
+function results() {                                  // 誰沒做作業，只有老師這頁看得到
+  const B = $('res'), on = res && res.c === C, row = el('div', { className: 'row' }); if (!B) return; let armed = false;
+  row.append(el('button', { type: 'button', className: 'soft', textContent: t(on ? 'reload' : 'see'), onclick: () => load() })); if (on && res.l.length) row.append(el('button', { type: 'button', className: 'soft', textContent: t('wipe'), onclick: e => { if (armed) return load('tHide', { all: true }); armed = true; e.target.textContent = t('sure'); setTimeout(() => { armed = false; e.target.textContent = t('wipe'); }, 4000); } }));
+  if (resMsg) row.append(el('span', { role: 'status', textContent: resMsg })); if (!on) return B.replaceChildren(row);
+  const li = x => el('li', {}, el('b', { textContent: x.name }), el('small', { textContent: t('done', when(x.first), x.plays) + (x.late ? t('late') : '') }), el('small', { textContent: `${x.score} ${t('pt')}　${t('acc')} ${x.acc}%${C.mode === 'list' && x.devices > 1 ? '　' + t('dev', x.devices) : ''}` }), el('button', { type: 'button', textContent: t('rm'), onclick: () => load('tHide', { key: x.key }) }));
+  const g = C.mode === 'list' ? teams() : [], no = g.filter(n => !res.l.some(x => x.name === n));
+  B.replaceChildren(row, el('p', { className: 't', style: 'margin:10px 0 0', textContent: g.length ? t('hw', g.length - no.length, g.length) : t('res', res.l.length) }), el('ul', {}, ...no.map(n => el('li', { className: 'no' }, el('b', { textContent: n }), el('small', { textContent: t('notYet') }))), ...res.l.map(li)));
+}
+
+// ── 切換 ──
+function go(v) { view = v; if (v === 'edit') { $('name').value = C.name; $('topic').value = C.topic; $('words').value = ''; $('due').value = C.due; res = null; resMsg = ''; $('msg').textContent = ''; } if (v !== 'list') trash = null; ui(); if (v === 'play') G = SetGame($('vPlay'), local()); scrollTo(0, 0); }
+function ui() {
+  document.documentElement.lang = Lab.lang === 'en' ? 'en' : 'zh-Hant-TW'; $('bLang').textContent = Lab.lang === 'zh' ? 'EN' : '中文';
+  $('h1').textContent = view === 'list' ? t('h') : C.name || C.topic || t('un'); $('bBack').hidden = view === 'list'; $('bBack').textContent = t(view === 'play' ? 'toEdit' : 'back');
+  $('vList').hidden = view !== 'list'; $('vEdit').hidden = view !== 'edit'; $('vPlay').hidden = view !== 'play'; if (view === 'list') { cards(); $('bCloud').textContent = t('cloud'); } if (view !== 'edit') return; shown = '';
+  for (const [i, k] of [['lName', 'name'], ['lTopic', 'topic'], ['lNum', 'num'], ['lWords', 'words'], ['bAdd', 'put'], ['lLev', 'lev'], ['bAI', 'ai'], ['lGames', 'games'], ['bOne', 'one'], ['lSet', 'set'], ['lShow', 'show'], ['lMode', 'mode'], ['lGroups', 'groups'], ['lDue', 'due'], ['lRule', 'rule'], ['lShare', 'share']]) $(i).textContent = t(k);
+  $('name').placeholder = t('nameP'); $('topic').placeholder = t('topicP'); $('words').placeholder = t('wordsP'); $('pTopic').hidden = C.src !== 'topic'; $('pWords').hidden = C.src === 'topic';
+  const s = (id, list, k) => Lab.seg($(id), list, C[k], v => { C[k] = v; save(); ui(); }); s('src', [['topic', t('s1')], ['words', t('s2')]], 'src'); s('num', [5, 10, 15, 20].map(v => [v, String(v)]), 'num'); s('level', ['A1', 'A2', 'B1', 'B2'].map(v => [v, v]), 'level'); s('show', [[1, t('m1')], [2, t('m2')], [3, t('m3')]], 'show'); s('mode', [['team', t('team')], ['solo', t('solo')], ['list', t('list')]], 'mode'); $('pGroups').hidden = C.mode === 'solo'; $('lGroups').textContent = t(C.mode === 'list' ? 'roster' : 'groups'); $('groups').value = C.mode === 'list' ? C.roster : C.groups; $('groups').placeholder = C.mode === 'list' ? 'Amy\nBen\nCindy' : ''; items();
+}
+
+$('name').oninput = e => { C.name = e.target.value.trim(); save(); $('h1').textContent = C.name || C.topic || t('un'); soft(); };
+$('topic').oninput = e => { C.topic = e.target.value; save(); $('h1').textContent = C.name || C.topic || t('un'); soft(); };
+$('groups').oninput = e => { C[C.mode === 'list' ? 'roster' : 'groups'] = e.target.value; save(); soft(); };
+$('due').onchange = e => { C.due = e.target.value; save(); soft(); };
+$('bAdd').onclick = () => { const some = $('words').value.trim(), n = pull(); $('msg').textContent = n ? t('added', n) : t(some ? 'dup' : 'needW'); };
+$('bOne').onclick = () => { if (ws().length >= MAX) return; C.items.push(word('')); save(); items(); $('items').lastChild.querySelector('input').focus(); };
+$('bAI').onclick = async () => {
+  if (busy) return; const c = C; let n = 0, a = ask(10); if (typeof a !== 'string') { $('msg').textContent = a.msg; return; }
+  busy = true; $('bAI').disabled = true; $('bAI').textContent = t('busy'); $('msg').textContent = '';
+  try { do { const d = await Lab.ai(a); if (C !== c) break; const r = take(d); if (!r) break; n += r.n; a = C.src === 'topic' ? null : ask(10); } while (typeof a === 'string'); } catch (e) {}   // 貼單字時一次補 10 個，補到完
+  busy = false; $('bAI').disabled = false; $('bAI').textContent = t('ai'); if (C === c && view === 'edit') { $('msg').textContent = n ? t('aiOk', n) : t('aiErr'); items(); }
+};
+$('bCloud').onclick = async e => {
+  const b = e.target; b.disabled = true; try { const r = await SetAPI.call('tList', {}, tk()); let n = 0; r.list.forEach(x => { if (DB.sets.some(s => s.code === x.code)) return; const s = blank({ name: x.name, level: x.level || 'A2', show: x.show || 1, mode: x.mode, due: x.due || '', code: x.code, open: x.open, items: x.items }); if (x.mode === 'list') s.roster = x.names.join('\n'); if (x.mode === 'team') s.groups = x.names.join('\n'); s.sent = sig(s); DB.sets.push(s); n++; }); save(); cards(); $('lMsg').textContent = t('got', n); } catch (x) { $('lMsg').textContent = msgOf(x); } b.disabled = false;
+};
+$('bBack').onclick = () => { if (view === 'play') { G.end(); G = null; go('edit'); } else { DB.sets = DB.sets.filter(s => s.items.length || s.name || s.topic); save(); go('list'); } };
+$('bLang').onclick = () => { Lab.swap(); ui(); if (G) G.redraw(); };
+ui();
+}
+</script>
+</body>
+</html>
