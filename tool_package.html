@@ -103,6 +103,9 @@ dialog::backdrop{background:#1B2340B0}
 
 /* 重組單字、句子重組 */
 .vocab{background:#fff;border-radius:24px;padding:22px}.vocab h2{margin-bottom:10px}.vocab .big{margin-top:14px}
+.vocab{display:grid;gap:22px;align-items:start}@media(min-width:900px){.vocab{grid-template-columns:minmax(0,1fr) minmax(320px,420px)}}
+.aibox{background:var(--sky);border-radius:20px;padding:18px;display:grid;gap:12px}.aibox h2{margin:0;font-size:clamp(20px,1.6vw,26px)}.aibox label{font-weight:700;display:grid;gap:4px}.aibox .big{margin:0;width:100%}.aibox p{font-size:15px}.aibox p:empty,.aibox [hidden]{display:none}
+.aibox .seg-sm button{flex:1;padding:0 8px}.aibox .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.soft{background:var(--soft)}.aibox .own .r button{white-space:normal;line-height:1.25;padding:6px 10px}
 .game{flex:1;width:100%;max-width:1320px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2dvh,22px);container-type:inline-size}
 .score-now{font:700 clamp(24px,2vw,32px)/1 var(--nf)}.score-now small{font-size:.7em;color:var(--grey);margin-left:6px}
 .send{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.send select{max-width:190px}
@@ -256,9 +259,10 @@ dialog::backdrop{background:#1B2340B0}
     <div class="drop"><button class="pale" id="ag-tog-log" onclick="agToggleLog()" data-zh="記錄" data-en="Log"></button><div class="panel" id="ag-log-wrap" style="display:none"><div class="log-list" id="ag-log"></div></div></div>
   </div>
   <div id="ag-vocab-panel" class="vocab">
-    <h2 id="t-ag-vocab"></h2>
+    <div><h2 id="t-ag-vocab"></h2>
     <textarea id="ag-vocab-ta" rows="8" placeholder="apple,蘋果,n.&#10;banana,香蕉,n.&#10;elephant,大象,n."></textarea>
-    <button class="big" onclick="agApplyVocab()" id="t-ag-apply"></button>
+    <button class="big" onclick="agApplyVocab()" id="t-ag-apply"></button></div>
+    <div class="aibox" id="ag-ai"></div>
   </div>
   <div id="ag-main" class="game" style="display:none">
     <div class="ask"><span class="prog" id="ag-prog"></span><div class="ag-def" id="ag-def"></div><div class="ag-hint-word" id="ag-hint-word"></div><span id="ag-img" hidden></span></div>
@@ -289,9 +293,10 @@ dialog::backdrop{background:#1B2340B0}
     <div class="drop"><button class="pale" id="ss-tog-log" onclick="ssToggleLog()" data-zh="記錄" data-en="Log"></button><div class="panel" id="ss-log-wrap" style="display:none"><div class="log-list" id="ss-log"></div></div></div>
   </div>
   <div id="ss-vocab-panel" class="vocab">
-    <h2 id="t-ss-input"></h2>
+    <div><h2 id="t-ss-input"></h2>
     <textarea id="ss-sent-ta" rows="8" placeholder="She goes to school every day. | 她每天去上學。&#10;I like to eat apples and bananas. | 我喜歡吃蘋果和香蕉。&#10;The cat is sitting on the mat. | 貓坐在墊子上。"></textarea>
-    <button class="big" onclick="ssApplySents()" id="t-ss-apply"></button>
+    <button class="big" onclick="ssApplySents()" id="t-ss-apply"></button></div>
+    <div class="aibox" id="ss-ai"></div>
   </div>
   <div id="ss-main" class="game" style="display:none">
     <div class="ask"><span class="prog" id="ss-sent-num"></span><div class="ss-sent-hint" id="ss-sent-hint"></div><div id="ss-prog"></div></div>
@@ -354,6 +359,7 @@ function applyLang(){
   document.getElementById('lang-btn').textContent=lang==='zh'?'EN':'中';
   document.documentElement.lang=lang==='zh'?'zh-Hant-TW':'en';document.title=Z('教學工具包｜Jeffrey\'s Lab','Teaching Toolkit | Jeffrey\'s Lab');
   document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=e.dataset[lang]);
+  document.querySelectorAll('[data-pzh]').forEach(e=>e.placeholder=lang==='zh'?e.dataset.pzh:e.dataset.pen);
   document.getElementById('ag-tog-vocab').textContent=agVocabOpen?Z('收起字彙庫','Hide word list'):Z('編輯字彙庫','Edit word list');
   document.getElementById('ss-tog-vocab').textContent=ssVocabOpen?Z('收起句子庫','Hide sentences'):Z('編輯句子庫','Edit sentences');
   // 沒改過的樂透格子、自動取的組名，跟著語言換
@@ -873,5 +879,86 @@ addEventListener('hashchange',openHash);openHash();
 addEventListener('load',()=>{const back=scLoad();scReady=true;if(!back&&!students.length&&document.getElementById('stu-ta').value.trim())applyStudents();});
 document.addEventListener('click',e=>{document.querySelectorAll('.drop').forEach(d=>{if(d.contains(e.target))return;const p=d.querySelector('.panel');if(p.id==='ag-log-wrap'){if(agLogOpen)agToggleLog();}else if(p.id==='ss-log-wrap'){if(ssLogOpen)ssToggleLog();}else p.hidden=true;});});
 </script>
-<script src="lab-memory.js" data-fields="stu-ta,ag-vocab-ta,ss-sent-ta"></script>
+<script src="lab-sheet.js"></script>
+<script src="own-ai.js"></script>
+<script>
+// ════════════════════════════════════════
+// AI 出題：內建 AI（走中台，要有專屬連結）＋用自己的 AI（own-ai.js）
+// ════════════════════════════════════════
+{
+const WHO='You are an experienced English teacher in Taiwan. ',ZH='in Traditional Chinese as used in Taiwan',txt=x=>String(x??'').replace(/\s+/g,' ').trim();
+// 每個工具：ta 輸入框、read 把一行拆開、line 組回一行、key 比對用、make 依主題出題、fill 補中文
+const words={ta:'ag-vocab-ta',unit:['個單字','words'],
+  read(l){const p=l.split(/[,，]/).map(x=>x.trim()),c=p[0].search(/[\u3400-\u9fff]/);return{en:c<0?p[0]:p[0].slice(0,c).trim(),zh:p[1]||(c<0?'':p[0].slice(c)),pos:p[2]||''};},
+  line:o=>[o.en,o.zh.replace(/[,，]/g,'、'),o.pos.replace(/[,，]/g,'/')].join(',').replace(/,$/,''),
+  ok:en=>/^[A-Za-z][A-Za-z'-]{1,14}$/.test(en),
+  make:(n,lv,tp,has)=>`${WHO}Choose exactly ${n} different useful English words about this topic for CEFR ${lv} students: ${tp}
+Rules: single words only, no phrases, 3 to 12 letters, base form, lower case unless it is a proper noun.${has?`\nDo not use these words: ${has}`:''}
+"zh": the meaning ${ZH}, under 10 characters, without commas. "pos": the part of speech, such as n. / v. / adj. / adv.
+Format: {"items":[{"en":"apple","zh":"蘋果","pos":"n."}]}`,
+  fill:(lv,l)=>`${WHO}For each English word below, give its most common meaning for CEFR ${lv} students.
+"en": the word exactly as given. "zh": the meaning ${ZH}, under 10 characters, without commas. "pos": the part of speech, such as n. / v. / adj. / adv.
+Words: ${l.join('; ')}
+Format: {"items":[{"en":"apple","zh":"蘋果","pos":"n."}]}`};
+const sents={ta:'ss-sent-ta',unit:['個句子','sentences'],
+  read(l){const p=l.split('|').map(x=>x.trim());return{en:p[0],zh:p[1]||'',pos:''};},
+  line:o=>o.en+(o.zh?' | '+o.zh.replace(/\|/g,' '):''),
+  ok:en=>{const n=en.split(' ').length;return n>2&&n<19&&!en.includes('|');},
+  make:(n,lv,tp,has)=>`${WHO}Write exactly ${n} different English sentences for a "put the words in order" game for CEFR ${lv} students. Topic or grammar to practice: ${tp}
+Rules: each sentence is natural and correct, 5 to 12 words, with a capital letter at the start and punctuation at the end. The words must have only ONE correct order, so avoid adverbs, time phrases or lists that could move to another place.${has?`\nDo not repeat these sentences: ${has}`:''}
+"zh": a natural translation ${ZH}.
+Format: {"items":[{"en":"She goes to school every day.","zh":"她每天去上學。"}]}`,
+  fill:(lv,l)=>`${WHO}Translate each English sentence below.
+"en": the sentence exactly as given. "zh": a natural translation ${ZH}.
+Sentences:
+${l.join('\n')}
+Format: {"items":[{"en":"She goes to school every day.","zh":"她每天去上學。"}]}`};
+
+function aiBox(id,K){
+  const $=x=>document.getElementById(id+'-'+x),ta=document.getElementById(K.ta),w=id==='ag';let mode='make',busy=false,back=null;
+  document.getElementById(id+'-ai').innerHTML=`<h2 data-zh="AI 幫忙出題" data-en="Make it with AI"></h2>
+    <div class="seg-sm"><button class="active" id="${id}-m-make" data-zh="${w?'依主題出單字':'依主題出句子'}" data-en="${w?'New words':'New sentences'}"></button><button id="${id}-m-fill" data-zh="補上中文" data-en="Add Chinese"></button></div>
+    <label id="${id}-topic-l"><span data-zh="${w?'主題':'主題或文法'}" data-en="${w?'Topic':'Topic or grammar'}"></span><input id="${id}-topic" data-pzh="${w?'例如：動物園、交通工具':'例如：過去式、去動物園'}" data-pen="${w?'For example: zoo, transport':'For example: past simple, a zoo trip'}"></label>
+    <p id="${id}-fill-t" hidden data-zh="${w?'字彙庫':'句子庫'}只打英文、一行一${w?'個':'句'}，AI 會補上中文${w?'和詞性':''}。已經有中文的不會動。" data-en="Type English only in the list, one per line. AI adds the Chinese. Lines that already have it stay the same."></p>
+    <div class="two"><label><span data-zh="難度" data-en="Level"></span><select id="${id}-lev"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option></select></label>
+    <label id="${id}-num-l"><span data-zh="${w?'幾個':'幾句'}" data-en="How many"></span><select id="${id}-num"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label></div>
+    <button class="big" id="${id}-go"></button><button class="soft" id="${id}-undo" hidden data-zh="還原" data-en="Undo"></button><p id="${id}-msg" role="status"></p><div id="${id}-own"></div>`;
+  const rows=()=>ta.value.split('\n').map(l=>l.trim()?K.read(l.trim()):null),lacks=()=>rows().filter(o=>o&&o.en&&!o.zh);
+  const put=v=>{ta.value=v;ta.dispatchEvent(new Event('input',{bubbles:true}));},say=m=>$('msg').textContent=m,label=()=>$('go').textContent=busy?Z('出題中…','Writing…'):Z('請 AI 幫忙','Ask AI');
+  const snap=()=>{const old=ta.value;return()=>put(old);};
+  function ask(max=99){
+    if(mode==='make'){const tp=$('topic').value.trim();return tp?K.make($('num').value,$('lev').value,tp,rows().filter(o=>o&&o.en).map(o=>o.en).join('; ')):{msg:Z('先寫主題。','Write a topic first.')};}
+    const l=lacks();return l.length?K.fill($('lev').value,l.slice(0,max).map(o=>o.en)):{msg:ta.value.trim()?Z('每一行都有中文了。','Every line already has Chinese.'):Z('先輸入英文，一行一個。','Type some English first, one per line.')};
+  }
+  function take(r){                     // 已經有的補中文，沒有的加在最後面
+    let n=0,miss=0;const all=rows(),out=ta.value.split('\n'),add=[];
+    OwnAI.list(r).forEach(g=>{
+      const en=txt(g.en||g.w||g.word||g.s),zh=txt(g.zh),k=OwnAI.key(en);if(!k||!zh)return miss++;
+      const same=all.map((o,i)=>o&&OwnAI.key(o.en)===k?i:-1).filter(i=>i>=0);
+      if(same.length){const e=same.filter(i=>!all[i].zh);if(!e.length)return miss++;e.forEach(i=>{const o=all[i];o.zh=zh;o.pos=o.pos||txt(g.pos);out[i]=K.line(o);});n++;}
+      else if(mode==='make'&&K.ok(en)&&!add.some(o=>OwnAI.key(o.en)===k)){add.push({en,zh,pos:txt(g.pos)});n++;}
+      else miss++;
+    });
+    if(!n)return null;
+    put([out.join('\n').trimEnd(),...add.map(K.line)].filter(Boolean).join('\n'));return{n,miss};
+  }
+  const setMode=m=>{if(busy)return;mode=m;for(const x of ['make','fill'])$('m-'+x).className=m===x?'active':'';$('topic-l').hidden=$('num-l').hidden=m==='fill';$('fill-t').hidden=m!=='fill';say('');};
+  $('m-make').onclick=()=>setMode('make');$('m-fill').onclick=()=>setMode('fill');
+  $('undo').onclick=()=>{if(back)back();back=null;$('undo').hidden=true;say(Z('還原了。','Undone.'));};
+  $('go').onclick=async()=>{
+    if(busy)return;let a=ask(20),n=0;if(typeof a!=='string')return say(a.msg);
+    if(!Lab.get('newcore_tools_token'))return say(Z('內建 AI 要有專屬連結才能用，請先點一次你的連結。也可以用下面的「用自己的 AI」。','Built-in AI needs your personal link. Open it once first, or use your own AI below.'));
+    busy=true;ta.readOnly=true;$('go').disabled=true;label();say('');const undo=snap();
+    try{do{const r=take(await Lab.ai(a));if(!r)break;n+=r.n;a=mode==='make'?null:ask(20);}while(typeof a==='string');}catch(e){}   // 補中文一次 20 行，補到完
+    busy=false;ta.readOnly=false;$('go').disabled=false;label();
+    if(n){back=undo;$('undo').hidden=false;}
+    say(n?Z(`放好 ${n} ${K.unit[0]}，上課前先看一遍，再按「開始練習」。`,`${n} ${K.unit[1]} ready. Check them, then press Start.`):Z('AI 沒有回應，請稍後再試，或用自己的 AI。','No answer from AI. Try again later, or use your own AI.'));
+  };
+  OwnAI($('own'),{busy:()=>busy,ask:()=>ask(),take,snap,unit:K.unit[0]});
+  label();new MutationObserver(()=>{label();say('');}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+}
+aiBox('ag',words);aiBox('ss',sents);applyLang();
+}
+</script>
+<script src="lab-memory.js" data-fields="stu-ta,ag-vocab-ta,ss-sent-ta,ag-topic,ag-lev,ag-num,ss-topic,ss-lev,ss-num"></script>
 </body></html>
