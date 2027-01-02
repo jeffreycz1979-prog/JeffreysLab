@@ -866,7 +866,7 @@ function fitWord() {
   });
 }
 // iPhone 主畫面 App：網頁自己量到的高度會少算狀態列，直接用螢幕實際高度
-const APP_VER = 'v13';
+const APP_VER = 'v14';
 function setAppH() {
   const full = navigator.standalone && innerHeight > innerWidth && innerWidth === screen.width;
   document.documentElement.style.setProperty('--app-h', full ? screen.height + 'px' : '100%');
@@ -1036,8 +1036,8 @@ function renderThemes() {
     fitWord();
     return;
   }
-  const q = $('search').value.trim().toLowerCase();
-  const ok = (t) => !q || t.name.includes(q) || t.ws.some((w) => w.word.toLowerCase().includes(q) || w.zh.includes(q));
+  const q = noAccent($('search').value.trim().toLowerCase());
+  const ok = (t) => !q || t.name.includes(q) || t.ws.some((w) => noAccent(w.word.toLowerCase()).includes(q) || w.zh.includes(q));
   const A = themeList('theme').filter(ok), B = themeList('group').filter(ok);
   box.innerHTML = (A.length ? `<div class="tsub">情境主題 <small>同一個場景會用到的字</small></div>${A.map(themeRow).join('')}` : '') +
     (B.length ? `<div class="tsub">語義群組 <small>意思相近或相反的字・${B.length} 組</small></div>${B.map(themeRow).join('')}` : '') ||
@@ -1055,7 +1055,7 @@ function renderList() {
   $('search').placeholder = themes ? '搜尋主題或單字…' : '搜尋英文或中文…';
   if (themes) return renderThemes();
   $('search').style.display = '';
-  const q = $('search').value.trim().toLowerCase();
+  const q = noAccent($('search').value.trim().toLowerCase());
   const sts = [['all', '全部'], ['new', '未學'], ['learn', '學習中'], ['known', '已記得'], ['hard', '頑固字']];
   $('fStatus').innerHTML = sts.map(([k, l]) => `<button class="chip ${st.listStatus === k ? 'on' : ''}" data-st="${k}">${l}</button>`).join('');
   const lvs = LEVELS.filter((l) => st.words.some((w) => w.lv === l));
@@ -1065,7 +1065,7 @@ function renderList() {
   const items = st.words.filter((w) =>
     (st.listStatus === 'all' || statusOf(w) === st.listStatus) &&
     (!st.listLevels.length || st.listLevels.includes(w.lv)) &&
-    (!q || w.word.toLowerCase().includes(q) || w.zh.includes(q)));
+    (!q || noAccent(w.word.toLowerCase()).includes(q) || w.zh.includes(q)));
   $('listCount').textContent = `共 ${items.length} 筆`;
   $('list').innerHTML = items.map(rowHTML).join('') || '<p class="hint" style="margin-top:20px">沒有符合的單字</p>';
 }
@@ -1160,7 +1160,8 @@ const QTYPE = {
 const QSHORT = { en2zh: '英選中', zh2en: '中選英', listen: '聽音選字', cloze: '例句填空', match: '配對', spell: '拼字', lsent: '聽例句', simple: '簡單說法', group: '語義群組' };
 const qz = { qs: [], i: 0, right: 0, wrong: [], answered: false, result: null, scope: '', byType: {}, marks: [] };
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const norm = (s) => String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+const noAccent = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');   // déjà vu → deja vu，手機不用打重音
+const norm = (s) => noAccent(String(s || '').toLowerCase()).replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 const isoDay = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const scopeLabel = () => [...st.set.levels, ...st.set.domains].join('・') || '全部';
 const quizPool = () => st.words.filter((w) => st.prog[w.id] && inFilter(w));
@@ -1181,7 +1182,8 @@ function distract(w, n = 3, ok = () => true) {   // 干擾選項：同詞性、�
   const seen = new Set([w.zh, w.word.toLowerCase()]);
   const all = shuffle(st.words.filter((x) => x.id !== w.id && ok(x) && !(w.group && x.group === w.group)));
   const cand = [...all.filter((x) => x.pos === w.pos && x.dom === w.dom), ...all.filter((x) => x.pos === w.pos), ...all];
-  return cand.filter((x) => { const a = x.word.toLowerCase(); if (seen.has(a) || seen.has(x.zh)) return false; seen.add(a); seen.add(x.zh); return true; }).slice(0, n);
+  return cand.filter((x) => { const a = x.word.toLowerCase(); if (w.ipa && x.ipa === w.ipa) return false;   // 同音字（peak／peek）不當選項，聽力題才有解
+    if (seen.has(a) || seen.has(x.zh)) return false; seen.add(a); seen.add(x.zh); return true; }).slice(0, n);
 }
 const simpleOthers = (w) => { const c = shuffle(st.words.filter((x) => x.simple && x.id !== w.id && norm(x.simple) !== norm(w.simple) && !(w.group && x.group === w.group)));
   return [...c.filter((x) => x.pos === w.pos), ...c.filter((x) => x.pos !== w.pos)]; };   // 同詞性的簡單說法優先，比較不好猜
